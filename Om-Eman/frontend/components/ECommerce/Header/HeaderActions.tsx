@@ -3,7 +3,7 @@
 import { Suspense, useCallback, useEffect, useId, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { LocaleSwitcher } from "./LocaleSwitcher";
+import { LocaleSwitcher } from "@/components/shared/LocaleSwitcher";
 import MobileNavMenu from "./MobileNavMenu";
 import { ThemeSwitcher } from "@/components/shared/ThemeSwitcher";
 import { CartLink } from "./CartLink";

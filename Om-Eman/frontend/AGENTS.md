@@ -2,9 +2,10 @@
 
 > Read this file before writing or modifying any code.
 > These are my conventions, not suggestions. Follow them unless I explicitly ask otherwise.
-> Last synced with the real project state: 2026-11-16 (after Foundation Day 1).
-> Project docs to read next: `docs/PROGRESS.md` (what is done / what is left),
-> `docs/DESIGN_SYSTEM.md` (colors, themes, motion), `docs/FRONTEND_TASKS_10_DAYS.md` (plan).
+> Last synced with the real project state: 2026-11-28 (`G8 — DAY 10 FINAL REVIEW & HANDOFF`; documentation sync only).
+> Project docs to read next: `docs/PROGRESS.md` (current `§§81–84`: G6/G7/G7.1/G8),
+> `docs/DAY10_TASKS.md` (G8 handoff), `docs/DESIGN_SYSTEM.md` (colors, themes, motion),
+> `docs/FRONTEND_TASKS_10_DAYS.md` (original plan).
 
 I build **React + TypeScript** applications (mostly **Next.js App Router**) with a strong focus on:
 clean architecture, **small files**, domain-based organization, strict typing, explicit validation,
@@ -63,19 +64,19 @@ This repository is the reference implementation. Versions are the real installed
 | Framework | Next.js **16.4** App Router (Turbopack) + React 19.3 + TypeScript (strict) | installed |
 | Next config | `cacheComponents: true`, `partialPrefetching`, `createNextIntlPlugin()` wrapper in `next.config.ts` | active |
 | Styling | Tailwind CSS v4 (`@theme` tokens in `styles/`) + `class-variance-authority` | installed |
-| UI primitives | Hand-written in `components/ui/` with `cva` + tokens (no shadcn CLI) | Button, Input, Skeleton, Badge |
+| UI primitives | Hand-written in `components/ui/` with `cva` + tokens (no shadcn CLI) | Button, Input, Skeleton, Badge, Toaster, Sheet, Table |
 | Routing / i18n | `app/[locale]` + `next-intl` 4 (`ar` default RTL, `en`) | installed |
 | Locale middleware | **`proxy.ts`** at the project root (Next 16 name for `middleware.ts`) | active |
-| Global client state | Redux Toolkit (`createSlice`) | store ready, no slices yet |
-| Server state | **RTK Query** (`createApi`, custom base query in `store/baseApi.ts`) | base ready, no endpoints yet |
-| Forms | React Hook Form + `zodResolver` | installed, unused yet |
-| Validation | **Zod 4** schemas | installed, unused yet |
+| Global client state | Redux Toolkit (`createSlice`) | store ready: `baseApi` + `dashboardApi` registered; no feature `createSlice` yet |
+| Server state | **RTK Query** (`createApi`, custom base query in `store/baseApi.ts`; dashboard uses `store/dashboardApi.ts` + same-origin `/api/admin`) | storefront + dashboard endpoints registered |
+| Forms | React Hook Form + `zodResolver` | installed and used |
+| Validation | **Zod 4** schemas | installed and used |
 | Toasts | `sonner` | installed, `Toaster` mounted in the root layout |
 | Icons | `lucide-react` | installed |
 | Animation | **`motion`** (import from `motion/react`) with `LazyMotion` + `m.*` | installed |
 | Utilities | `clsx` + `tailwind-merge` via `cn` in `lib/utils.ts` | installed |
 | Charts | `recharts` | NOT installed (add on the reports day) |
-| Email/server | Route Handlers + `resend` | NOT installed (add only when needed) |
+| Email/server | Route Handlers + `resend` | Route Handlers exist (`app/api/*`); `resend` NOT installed in frontend |
 | Smooth scroll | `lenis` | NOT installed (undecided, see `docs/DESIGN_SYSTEM.md`) |
 
 Rules:
@@ -110,13 +111,13 @@ app/
 │   ├── error.tsx             # [exists] client error boundary (messages from `errors`)
 │   ├── not-found.tsx         # [exists] client 404 (messages from `notFound`)
 │   ├── [...rest]/page.tsx    # [exists] catch-all -> notFound(), so unknown URLs get a translated 404
-│   └── (Dashboard)/dashboard/# [planned] employee dashboard routes
-├── api/<endpoint>/route.ts   # [planned] route handlers (e.g. session cookie proxy)
+│   └── (Dashboard)/dashboard/# [exists] employee dashboard routes (login + protected shell/products)
+├── api/<endpoint>/route.ts   # [exists] route handlers: app/api/session + app/api/admin/[...path]
 ├── globals.css               # [exists] only @imports tailwind + styles/*.css (<= 30 lines)
 ├── sitemap.ts                # [exists] static /ar,/en entries (expanded with products later)
 └── robots.ts                 # [exists] disallows /ar/design and /en/design
 components/
-├── ui/                 # [exists] hand-written cva primitives: Button, Input, Skeleton, Badge, Toaster (named exports)
+├── ui/                 # [exists] hand-written cva primitives: Button, Input, Skeleton, Badge, Toaster, Sheet, Table, Dialog (named exports)
 ├── shared/             # [exists] ThemeScript, ThemeSwitcher, JsonLd, PriceTag, SectionHeading, TrustStrip, Empty/ErrorState, GlowCard, StoreImage, BrandLoader, SocialIcon
 ├── Animation/          # [exists] motion wrappers (see 3.2)
 ├── design/             # [exists] internal /design sections + labeled demo fixtures only
@@ -128,9 +129,9 @@ hooks/                  # [exists] useAppDispatch, useAppSelector, useFlyToCart,
 interface/              # [exists] api.ts (envelope types), store.ts (storefront contracts), index.ts (barrel)
 lib/                    # [exists] utils/config/locale/theme/seo/motion/price/confetti, store helpers, brand/contact assets; [exists] lib/server/* (server-only data layer)
 Providers/              # [exists] ReduxProvider, ThemeProvider (PascalCase folder)
-store/                  # [exists] store.ts + baseApi.ts; [planned] <Domain>/<name>Slice.ts, services/<domain>Api.ts
+store/                  # [exists] store.ts + baseApi.ts + dashboardApi.ts (+ storefront RTK Query services); [planned] <Domain>/<name>Slice.ts
 styles/                 # [exists] tokens.css (@theme), themes.css ([data-theme]), animations.css (ambient keyframes)
-validation/             # [planned] Zod schemas + barrel index.ts
+validation/             # [exists] Zod schemas + barrel index.ts
 i18n/                   # [exists] routing.ts, navigation.ts, request.ts
 messages/               # [exists] ar.json, en.json (identical keys)
 proxy.ts                # [exists] next-intl locale proxy (Next 16 name; there is NO middleware.ts)
@@ -157,7 +158,9 @@ Casing rules:
 | JSON-LD | `<JsonLd data={...} />` from `@/components/shared/JsonLd` |
 | Theme names, cookie, no-flash script | `@/lib/theme` + `ThemeScript` + `ThemeProvider` + `useTheme()` |
 | Motion constants | `EASE_OUT`, `SPRING_CARD` from `@/lib/motion` |
-| API base + errors | `baseApi`, `unwrapEnvelope` from `@/store/baseApi`; types in `@/interface/api` |
+| API base + errors | `baseApi`, `unwrapEnvelope` from `@/store/baseApi` (storefront only); types in `@/interface/api` |
+| Dashboard server data | `lib/server/adminFetch.ts` (RSC, cookie → Bearer, Zod-enforced, never `baseApi`) |
+| Dashboard client data | `store/dashboardApi.ts` + `lib/adminClientFetch.ts` (same-origin `app/api/admin/[...path]`, no customer token) |
 | Animation wrappers | `FadeIn`, `Stagger` + `StaggerItem`, `ScaleOnHover`, `Shake`, `CountUp` (has `decimals`), `ScrollProgressBar`, `BackToTop`, `MotionProvider`, `Spotlight`, `BorderBeam` (+ `useRotatingIndex`), `PulseRing`, `Marquee`, `useFlyToCart` + `CartBounce`, `useConfetti` in `components/Animation/` / `hooks/` |
 | SSR-visible entrances | Above the fold = CSS only: `animate-fade-up` / `animate-page-in` (keyframes in `styles/animations.css`, tokens in `styles/tokens.css`) — they run without JS. `FadeIn`/`Stagger` (whileInView) stay below the fold only. |
 | Shared recipes | `PriceTag`, `SectionHeading`, `TrustStrip`, `EmptyState`/`ErrorState` (+ their SVG illustrations), `GlowCard`, `StoreImage`, `BrandLoader`, `SocialIcon` in `components/shared/`; `Toaster` in `components/ui/` |
@@ -670,10 +673,11 @@ export default Page;
 - Set `dir` from the locale (`ar` -> `rtl`, otherwise `ltr`) once in the root layout.
 - Use logical Tailwind utilities (`ms-*`, `me-*`, `start-*`, `end-*`) and `rtl:` modifiers, not
   left/right assumptions.
-- Auth model of this project (backend contract, implemented on the dashboard/customer days, **[planned]**):
+- Auth model of this project (backend contract; implemented on the dashboard/customer days):
   - **Employees** (dashboard): `POST /api/auth/login` returns `{ employee, token }` in the body (JWT).
-    The token must be stored in an httpOnly cookie through a Next route handler (`app/api/session/route.ts`)
-    and never in `localStorage`. Roles are `OWNER` and `ADMIN`.
+    The token must be stored in an httpOnly cookie through the existing Next route handler (`app/api/session/route.ts`)
+    and never in `localStorage`. Backend roles are `OWNER`, `ADMIN`, and `STAFF`; backend policy is the authority,
+    while `lib/dashboardRoles.ts` is only a UI mirror. There is no backend logout/revoke or login rate-limit.
   - **Customers** (store): `POST /api/store/auth/*` returns `{ customer, token, expiresInDays }`. The token is
     an opaque session token (not a JWT) sent as `Authorization: Bearer <token>`. Guests use a `guestToken`.
   - Guard protected dashboard routes on the server (layout or `proxy.ts`) by validating the session,
@@ -703,8 +707,8 @@ export default Page;
   to all four themes, never to one component. No SASS/SCSS.
 - Shared primitives today: `Button` (`primary|soft|ghost|whatsapp` + `.btn-shine`, `sm|md|lg`,
   `isLoading`), `Input` (`forwardRef`, `hasError`), `Skeleton` (`skeleton-shimmer`), `Badge`
-  (`neutral|primary|accent|outline|bundle|soldOut`), `Toaster` (token-colored sonner wrapper).
-  `Dialog`, `Table`, `Tabs`, `Select`, `Sheet` are **[planned]** and are written by hand with
+  (`neutral|primary|accent|outline|bundle|soldOut`), `Toaster` (token-colored sonner wrapper),
+  `Table`, `Sheet`, `Dialog`. `Tabs`, `Select` are **[planned]** and are written by hand with
   `cva`, not generated.
   Extend primitives with `className`/variants; do not duplicate them.
 - Icons: `lucide-react`.

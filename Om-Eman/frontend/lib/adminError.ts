@@ -16,6 +16,13 @@ const ADMIN_ERROR_KEYS: Record<string, string> = {
   TOO_MANY_REQUESTS: "dashboard.errors.rateLimited",
   RATE_LIMITED: "dashboard.errors.rateLimited",
   ROUTE_NOT_ALLOWED: "dashboard.errors.routeNotAllowed",
+  FORBIDDEN: "dashboard.errors.forbidden",
+  AUTH_REQUIRED: "dashboard.errors.authRequired",
+  CONFLICT: "dashboard.errors.conflict",
+  NOT_FOUND: "dashboard.errors.notFound",
+  PRODUCT_NOT_FOUND: "dashboard.errors.productNotFound",
+  FOREIGN_KEY_ERROR: "dashboard.errors.foreignKey",
+  VALUE_TOO_LONG: "dashboard.errors.valueTooLong",
   INVALID_RESPONSE: "dashboard.errors.invalidResponse",
 };
 

@@ -5,7 +5,7 @@ import { adminProductQuerySchema, type TAdminProductQueryForm } from "@/validati
 
 export interface IAdminClientRequest<T> {
   url: string;
-  method: "GET" | "POST" | "DELETE";
+  method: "GET" | "POST" | "PATCH" | "DELETE";
   schema: z.ZodType<T>;
   metaSchema?: z.ZodType<IPaginationMeta>;
   body?: unknown;
@@ -82,3 +82,6 @@ export const adminProductListUrl = (args: IAdminProductListArgs): string => {
   const suffix = params.toString();
   return `/api/admin/products${suffix ? `?${suffix}` : ""}`;
 };
+
+export const adminProductUrl = (id: string): string =>
+  `/api/admin/products/${encodeURIComponent(id)}`;

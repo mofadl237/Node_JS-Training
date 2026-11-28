@@ -18,6 +18,7 @@ interface IProps {
   busy: boolean;
   errorKey: string | null;
   devToken: string | null;
+  sentTo: string | null;
   onSubmit: (event?: BaseSyntheticEvent) => void;
 }
 
@@ -26,7 +27,7 @@ const optional = (value: unknown) => {
   return text ? text : undefined;
 };
 
-const RegisterFields = ({ form, busy, errorKey, devToken, onSubmit }: IProps) => {
+const RegisterFields = ({ form, busy, errorKey, devToken, sentTo, onSubmit }: IProps) => {
   const t = useTranslations("account");
   const tRoot = useTranslations();
   const { errors, isSubmitted, isValid, touchedFields } = form.formState;
@@ -107,6 +108,14 @@ const RegisterFields = ({ form, busy, errorKey, devToken, onSubmit }: IProps) =>
       <Button type="submit" isLoading={busy} disabled={!isValid} className="w-full transition-all duration-200 hover:shadow-hover">
         {t("register.submit")}
       </Button>
+      {sentTo ? (
+        <div role="status" className="animate-fade-up space-y-1 rounded-md bg-success/10 p-3 text-sm text-ink">
+          <p>{t("register.sentNotice", { email: sentTo })}</p>
+          <Link href={ACCOUNT_VERIFY_EMAIL_HREF} className="font-semibold text-primary hover:underline">
+            {t("register.resendLink")}
+          </Link>
+        </div>
+      ) : null}
       {devToken ? (
         <Link
           href={{ pathname: ACCOUNT_VERIFY_EMAIL_HREF, query: { token: devToken } }}

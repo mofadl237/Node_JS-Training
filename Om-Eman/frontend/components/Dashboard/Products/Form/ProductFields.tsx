@@ -1,0 +1,62 @@
+"use client";
+
+import { memo } from "react";
+import { useTranslations } from "next-intl";
+import type { UseFormReturn } from "react-hook-form";
+import type { IAdminSubcategory } from "@/interface";
+import type { TLocale } from "@/lib/locale";
+import type { TProductForm } from "@/validation/adminProductForm";
+import { FORM_ERROR_ALERT_CLASS } from "./formControlClass";
+import ProductIdentityFields from "./ProductIdentityFields";
+import ProductNotice from "./ProductNotice";
+import type { IProductFormLabels } from "./productFormLabels";
+import ProductSettingsFields from "./ProductSettingsFields";
+
+interface IProps {
+  form: UseFormReturn<TProductForm>;
+  isBusy: boolean;
+  subcategories: readonly IAdminSubcategory[];
+  locale: TLocale;
+  labels: IProductFormLabels;
+  errorKey: string | null;
+  slugErrorKey: string | null;
+}
+
+const ProductFields = ({
+  form,
+  isBusy,
+  subcategories,
+  locale,
+  labels,
+  errorKey,
+  slugErrorKey,
+}: IProps) => {
+  const tRoot = useTranslations();
+
+  return (
+    <div className="space-y-6">
+      {errorKey ? (
+        <p role="alert" className={FORM_ERROR_ALERT_CLASS}>
+          {tRoot(errorKey)}
+        </p>
+      ) : null}
+      <ProductNotice />
+      <ProductIdentityFields
+        form={form}
+        isBusy={isBusy}
+        labels={labels.fields}
+        slugHint={labels.slugHint}
+        slugErrorKey={slugErrorKey}
+      />
+      <ProductSettingsFields
+        form={form}
+        isBusy={isBusy}
+        subcategories={subcategories}
+        locale={locale}
+        labels={labels}
+      />
+    </div>
+  );
+};
+
+export default memo(ProductFields);

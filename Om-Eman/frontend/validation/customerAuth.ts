@@ -8,6 +8,8 @@ export const customerTokenSchema = z
 
 const emailSchema = z.string().trim().email().toLowerCase();
 
+const localeSchema = z.enum(["ar", "en"]).optional();
+
 const passwordSchema = z.string().min(8).max(72);
 
 const phoneSchema = z
@@ -21,6 +23,7 @@ export const registerCustomerSchema = z.object({
   firstName: z.string().trim().min(1).max(60).optional(),
   lastName: z.string().trim().max(60).optional(),
   phone: phoneSchema.optional(),
+  locale: localeSchema,
 });
 
 export const verifyEmailSchema = z.object({
@@ -34,7 +37,10 @@ export const customerLoginSchema = z.object({
 
 export const forgotPasswordSchema = z.object({
   email: emailSchema,
+  locale: localeSchema,
 });
+
+export const resendVerificationSchema = forgotPasswordSchema;
 
 export const resetPasswordSchema = z.object({
   token: z.string().min(20),
@@ -66,4 +72,5 @@ export type TRegisterCustomerForm = z.infer<typeof registerCustomerSchema>;
 export type TCustomerLoginForm = z.infer<typeof customerLoginSchema>;
 export type TVerifyEmailForm = z.infer<typeof verifyEmailSchema>;
 export type TForgotPasswordForm = z.infer<typeof forgotPasswordSchema>;
+export type TResendVerificationForm = z.infer<typeof resendVerificationSchema>;
 export type TResetPasswordForm = z.infer<typeof resetPasswordSchema>;

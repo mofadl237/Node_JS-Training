@@ -15,8 +15,8 @@ const LoginCard = () => {
   const tRoot = useTranslations();
   const auth = useAdminLogin();
 
-  const shell = (children: ReactNode) => (
-    <GlowCard accent="card-2" className="w-full max-w-md p-6 md:p-8">
+  const shell = (children: ReactNode, isBeamActive = false) => (
+    <GlowCard accent="card-2" className="w-full max-w-md p-6 md:p-8" isBeamActive={isBeamActive}>
       {children}
     </GlowCard>
   );
@@ -70,6 +70,7 @@ const LoginCard = () => {
       </div>
       <LoginForm auth={auth} />
     </div>,
+    true,
   );
 };
 

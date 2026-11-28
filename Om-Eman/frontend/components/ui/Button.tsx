@@ -4,7 +4,7 @@ import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export const buttonVariants = cva(
-  "relative inline-flex cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-md font-semibold transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-50",
+  "relative inline-flex cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-md font-semibold transition-[background-color,box-shadow,transform] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {
@@ -44,7 +44,11 @@ export const Button = ({
 }: IButtonProps) => (
   <button
     type={type ?? "button"}
-    className={cn(buttonVariants({ variant, size }), "active:scale-[0.97]", className)}
+    className={cn(
+      buttonVariants({ variant, size }),
+      "motion-safe:active:scale-[0.97] motion-reduce:transform-none",
+      className,
+    )}
     disabled={disabled || isLoading}
     aria-busy={isLoading || undefined}
     {...props}

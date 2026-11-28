@@ -4,9 +4,15 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-export const useDrawerFocus = () => {
+export interface IUseDrawerFocusOptions {
+  lockBodyScroll?: boolean;
+}
+
+export const useDrawerFocus = <T extends HTMLElement = HTMLElement>({
+  lockBodyScroll = true,
+}: IUseDrawerFocusOptions = {}) => {
   const [isOpen, setIsOpen] = useState(false);
-  const panelRef = useRef<HTMLElement>(null);
+  const panelRef = useRef<T>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
 
   const open = useCallback(() => setIsOpen(true), []);
@@ -20,7 +26,7 @@ export const useDrawerFocus = () => {
     const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const previousOverflow = document.body.style.overflow;
     panelRef.current?.focus();
-    document.body.style.overflow = "hidden";
+    if (lockBodyScroll) document.body.style.overflow = "hidden";
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -47,10 +53,10 @@ export const useDrawerFocus = () => {
     document.addEventListener("keydown", onKeyDown);
     return () => {
       document.removeEventListener("keydown", onKeyDown);
-      document.body.style.overflow = previousOverflow;
+      if (lockBodyScroll) document.body.style.overflow = previousOverflow;
       previousFocus?.focus();
     };
-  }, [close, isOpen]);
+  }, [close, isOpen, lockBodyScroll]);
 
   return { isOpen, open, close, panelRef, triggerRef };
 };

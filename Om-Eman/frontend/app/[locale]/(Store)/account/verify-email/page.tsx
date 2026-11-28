@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { setRequestLocale } from "next-intl/server";
-import VerifyEmailForm from "@/components/ECommerce/Account/VerifyEmailForm";
+import VerifyEmailPanel from "@/components/ECommerce/Account/VerifyEmail/VerifyEmailPanel";
 import AccountSkeleton from "@/components/Skelton/AccountSkeleton";
 
 export { generateMetadata } from "./metadata";
@@ -16,7 +16,7 @@ export default async function VerifyEmailPage({ params }: IProps) {
   return (
     <div className="mx-auto max-w-xl px-4 py-8">
       <Suspense fallback={<AccountSkeleton />}>
-        <VerifyEmailForm />
+        <VerifyEmailPanel />
       </Suspense>
     </div>
   );

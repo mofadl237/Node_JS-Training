@@ -1,3 +1,5 @@
+import type { TLocale } from "@/lib/locale";
+
 export type TCustomerStatus = "ACTIVE" | "BLOCKED" | "MERGED";
 
 export interface IStoreCustomer {
@@ -27,6 +29,7 @@ export interface IRegisterCustomerPayload {
   firstName?: string;
   lastName?: string;
   phone?: string;
+  locale?: TLocale;
 }
 
 export interface IVerifyEmailPayload {
@@ -40,6 +43,12 @@ export interface ICustomerLoginPayload {
 
 export interface IForgotPasswordPayload {
   email: string;
+  locale?: TLocale;
+}
+
+export interface IResendVerificationPayload {
+  email: string;
+  locale?: TLocale;
 }
 
 export interface IResetPasswordPayload {

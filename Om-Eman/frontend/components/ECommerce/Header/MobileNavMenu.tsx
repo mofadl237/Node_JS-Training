@@ -4,7 +4,7 @@ import { Suspense, useRef } from "react";
 import { AnimatePresence, m } from "motion/react";
 import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { LocaleSwitcher } from "./LocaleSwitcher";
+import { LocaleSwitcher } from "@/components/shared/LocaleSwitcher";
 import MobileNavItems from "./MobileNavItems";
 import { ThemeSwitcher } from "@/components/shared/ThemeSwitcher";
 import useBodyScrollLock from "@/hooks/useBodyScrollLock";

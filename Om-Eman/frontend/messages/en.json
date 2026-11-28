@@ -378,38 +378,38 @@
       "couponMinOrder": "Your order must reach the minimum value for this coupon.",
       "couponLimitReached": "This coupon has reached its usage limit.",
       "couponPerCustomerReached": "You have used this coupon the maximum number of times.",
-        "rateLimited": "Too many attempts. Please wait and try again.",
-        "unexpected": "Something unexpected happened during checkout.",
-        "networkUnclear": "We cannot confirm whether your order was submitted. Please wait and contact us before retrying.",
-        "receiptStorageFailed": "Your order was submitted, but we could not save the receipt in this browser. Contact us immediately and do not submit again."
-      }
-    },
-    "orderSuccess": {
-      "metaTitle": "Order submitted | Om Eman",
-      "metaDescription": "Your submitted order receipt from Om Eman store.",
-      "pageTitle": "Order submitted",
-      "pageSubtitle": "Your Om Eman order receipt.",
-      "confirmed": "Order submitted",
-      "title": "Thank you for your order",
-      "codMessage": "Your order is registered for cash on delivery.",
-      "onlineMessage": "Your order is registered for bank transfer. Payment will be reviewed later.",
-      "orderNumber": "Order number",
-      "paymentMethod": "Payment method",
-      "paymentCod": "Cash on delivery",
-      "paymentOnline": "Bank transfer",
-      "subtotal": "Subtotal",
-      "discount": "Discount",
-      "shipping": "Shipping",
-      "tax": "Tax",
-      "grandTotal": "Grand total",
-      "sessionNotice": "The receipt is available for this browser session only.",
-      "continueShopping": "Continue shopping",
-      "trackOrder": "Track your order",
-      "missingTitle": "Receipt unavailable",
-      "missingBody": "The session ended or the receipt is missing. Check your cart or contact us.",
-      "backToCart": "Back to cart"
-    },
-    "payment": {
+      "rateLimited": "Too many attempts. Please wait and try again.",
+      "unexpected": "Something unexpected happened during checkout.",
+      "networkUnclear": "We cannot confirm whether your order was submitted. Please wait and contact us before retrying.",
+      "receiptStorageFailed": "Your order was submitted, but we could not save the receipt in this browser. Contact us immediately and do not submit again."
+    }
+  },
+  "orderSuccess": {
+    "metaTitle": "Order submitted | Om Eman",
+    "metaDescription": "Your submitted order receipt from Om Eman store.",
+    "pageTitle": "Order submitted",
+    "pageSubtitle": "Your Om Eman order receipt.",
+    "confirmed": "Order submitted",
+    "title": "Thank you for your order",
+    "codMessage": "Your order is registered for cash on delivery.",
+    "onlineMessage": "Your order is registered for bank transfer. Payment will be reviewed later.",
+    "orderNumber": "Order number",
+    "paymentMethod": "Payment method",
+    "paymentCod": "Cash on delivery",
+    "paymentOnline": "Bank transfer",
+    "subtotal": "Subtotal",
+    "discount": "Discount",
+    "shipping": "Shipping",
+    "tax": "Tax",
+    "grandTotal": "Grand total",
+    "sessionNotice": "The receipt is available for this browser session only.",
+    "continueShopping": "Continue shopping",
+    "trackOrder": "Track your order",
+    "missingTitle": "Receipt unavailable",
+    "missingBody": "The session ended or the receipt is missing. Check your cart or contact us.",
+    "backToCart": "Back to cart"
+  },
+  "payment": {
     "form": {
       "title": "Transfer proof",
       "subtitle": "Upload a clear image of the transfer receipt so we can review your payment.",
@@ -519,7 +519,9 @@
       "title": "Create an account",
       "submit": "Create account",
       "hasAccount": "Already have an account?",
-      "loginLink": "Sign in"
+      "loginLink": "Sign in",
+      "sentNotice": "A confirmation link was sent to {email}. Open the message and select the button to activate your account. If you registered with this address before, we have sent the link again.",
+      "resendLink": "Did not receive it? Request a new link"
     },
     "fields": {
       "email": "Email address",
@@ -532,8 +534,43 @@
     },
     "verifyEmail": {
       "title": "Verify your email",
-      "subtitle": "Enter the verification token sent to your email.",
-      "submit": "Confirm verification"
+      "loginCta": "Sign in",
+      "verifying": {
+        "title": "Confirming your email address",
+        "body": "One moment please, we are checking your confirmation link.",
+        "loader": "Checking the link"
+      },
+      "success": {
+        "title": "Your email address is confirmed",
+        "body": "Your account has been activated. You can now sign in and start shopping."
+      },
+      "missing": {
+        "title": "The confirmation link is incomplete",
+        "body": "Open the link from the email we sent you, or request a new confirmation link below."
+      },
+      "invalid": {
+        "title": "This confirmation link is not valid",
+        "body": "We could not recognise this link. It may be incomplete or incorrect. Request a new confirmation link below."
+      },
+      "expired": {
+        "title": "This link has expired",
+        "body": "The confirmation link is no longer valid. Request a new one and we will send it to your email."
+      },
+      "used": {
+        "title": "This link has already been used",
+        "body": "This link was already used or has been replaced by a newer one. If you have confirmed your email, sign in. Otherwise, request a new link."
+      },
+      "failed": {
+        "title": "We could not confirm your email",
+        "body": "Something went wrong while confirming. Check your connection and try again.",
+        "retry": "Try again"
+      },
+      "resend": {
+        "title": "Request a new confirmation link",
+        "description": "Enter the email address you registered with and we will send a new link if your account is waiting for confirmation.",
+        "submit": "Send a new link",
+        "sent": "If an account is waiting for confirmation on this email address, we have sent it a new link. Please check your inbox and your spam folder."
+      }
     },
     "forgotPassword": {
       "title": "Forgot password",
@@ -562,7 +599,7 @@
       "continueShopping": "Continue shopping"
     },
     "status": {
-      "verificationSent": "The verification link was sent.",
+      "verificationSent": "A confirmation link was sent to your email. Please check your inbox and spam folder.",
       "signedIn": "You have signed in.",
       "emailVerified": "Your email address has been verified.",
       "resetLinkSent": "If the email is registered, you will receive a reset link.",
@@ -575,7 +612,7 @@
       "requestFailed": "The request failed. Please try again shortly.",
       "network": "The connection failed. Please try again in a moment.",
       "emailAlreadyRegistered": "This email is already registered.",
-      "emailNotVerified": "Verify your email first.",
+      "emailNotVerified": "You need to confirm your email first. Open the confirmation link we sent you, or request a new one from the confirmation page.",
       "invalidCredentials": "The email or password is incorrect.",
       "customerUnavailable": "This account is unavailable right now.",
       "tokenInvalid": "The token is invalid.",
@@ -602,6 +639,13 @@
       "sessionExpired": "The session has expired. Please sign in again.",
       "rateLimited": "Too many attempts. Please wait and try again.",
       "routeNotAllowed": "This action is not allowed.",
+      "forbidden": "You do not have permission to perform this action.",
+      "authRequired": "You need to sign in to continue.",
+      "conflict": "This data already exists. Try a different value.",
+      "notFound": "The requested item was not found.",
+      "productNotFound": "The requested product was not found.",
+      "foreignKey": "This action is linked to another record that is missing or invalid.",
+      "valueTooLong": "One of the fields is too long. Shorten it and try again.",
       "invalidResponse": "The server returned invalid data. Please try again.",
       "unexpected": "Something unexpected happened. Please try again."
     },
@@ -633,6 +677,168 @@
       "title": "Dashboard problem",
       "body": "Please try again. If the problem continues, contact an administrator.",
       "retry": "Try again"
+    },
+    "overview": {
+      "meta": {
+        "title": "Dashboard | Om Eman",
+        "description": "Employee dashboard overview for Om Eman."
+      },
+      "eyebrow": "Dashboard overview",
+      "welcome": "Welcome, {name}",
+      "subtitle": "This area shows verified session information and available links. Summary metrics are not available yet.",
+      "roleLabel": "Verified role",
+      "availabilityTitle": "Available now",
+      "availabilityBody": "The product list is now available from the navigation. No summary numbers are shown because summary data is not available yet.",
+      "storeLink": "Back to store"
+    },
+    "products": {
+      "meta": {
+        "title": "Products | Dashboard | Om Eman",
+        "description": "Om Eman dashboard product list with search, sorting, and pagination.",
+        "newTitle": "New product | Dashboard | Om Eman",
+        "newDescription": "Create a core product record from the Om Eman dashboard.",
+        "editTitle": "Edit product | Dashboard | Om Eman",
+        "editDescription": "Update the core fields of an existing Om Eman product."
+      },
+      "title": "Products",
+      "subtitle": "Browse the available product data and search or sort as needed.",
+      "toolbar": {
+        "searchLabel": "Search by name or slug",
+        "searchPlaceholder": "Enter a product name or search words",
+        "search": "Search",
+        "sortByLabel": "Sort by",
+        "sortOrderLabel": "Sort direction",
+        "sortAsc": "Ascending",
+        "sortDesc": "Descending"
+      },
+      "columns": {
+        "name": "Name",
+        "slug": "Slug",
+        "productType": "Type",
+        "status": "Status",
+        "featured": "Featured",
+        "publishedAt": "Published",
+        "updatedAt": "Updated"
+      },
+      "featured": "Featured",
+      "notFeatured": "Standard",
+      "notAvailable": "Not available",
+      "status": {
+        "DRAFT": "Draft",
+        "ACTIVE": "Active",
+        "INACTIVE": "Inactive",
+        "ARCHIVED": "Archived"
+      },
+      "productType": {
+        "FINISHED": "Finished product",
+        "PREDEFINED_BUNDLE": "Predefined bundle"
+      },
+      "fields": {
+        "id": "ID",
+        "primarySubcategoryId": "Subcategory",
+        "nameAr": "Arabic name",
+        "nameEn": "English name",
+        "slug": "Slug",
+        "descriptionAr": "Arabic description",
+        "descriptionEn": "English description",
+        "productType": "Type",
+        "status": "Status",
+        "brand": "Brand",
+        "searchNameArNormalized": "Normalized Arabic name",
+        "searchNameEnNormalized": "Normalized English name",
+        "searchKeywords": "Search keywords",
+        "searchText": "Search text",
+        "isFeatured": "Featured",
+        "publishedAt": "Published at",
+        "archivedAt": "Archived at",
+        "createdAt": "Created at",
+        "updatedAt": "Updated at"
+      },
+      "form": {
+        "createTitle": "New product",
+        "editTitle": "Edit product",
+        "createSubtitle": "Add the core identity and settings for a new product.",
+        "editSubtitle": "Update the core identity and settings for this product.",
+        "newProduct": "New product",
+        "edit": "Edit",
+        "submitCreate": "Create product",
+        "submitEdit": "Save changes",
+        "cancel": "Cancel",
+        "notice": "A product without a published package will not appear in the storefront.",
+        "selectSubcategory": "Choose a subcategory",
+        "slugHint": "Use lowercase letters, numbers, and hyphens only.",
+        "slugConflict": "This slug is already used by another product.",
+        "errorTitle": "Could not load the product form",
+        "notFoundTitle": "Product not found",
+        "notFoundBody": "The product may have been removed or the link is wrong.",
+        "noSubcategoriesTitle": "No subcategories available",
+        "noSubcategoriesBody": "Add a subcategory before creating a product.",
+        "statusCreated": "Product created successfully.",
+        "statusUpdated": "Product updated successfully."
+      },
+      "pagination": {
+        "label": "Product pages",
+        "previous": "Previous page",
+        "next": "Next page",
+        "pageLabel": "Page {page} of {total}"
+      },
+      "actions": {
+        "column": "Actions",
+        "archive": "Archive",
+        "restore": "Restore",
+        "activate": "Activate",
+        "archiveTitle": "Confirm archive product",
+        "restoreTitle": "Confirm restore product",
+        "activateTitle": "Confirm activate product",
+        "archiveBody": "This action moves the product to archived and sets the archive date.",
+        "restoreBody": "This action returns the product to inactive and clears the archive date.",
+        "activateBody": "This action moves the product to active and sets the publish date.",
+        "confirm": "Confirm",
+        "cancel": "Cancel",
+        "unavailable": "This action is not available for the current status",
+        "invalidTransition": "This action is not available for the current status.",
+        "errorUnexpected": "Something unexpected happened while changing the status. Please try again.",
+        "successArchive": "Product archived successfully.",
+        "successRestore": "Product restored successfully.",
+        "successActivate": "Product activated successfully."
+      },
+      "errorTitle": "Could not load products",
+      "errorUnexpected": "Something unexpected happened. Please try again.",
+      "emptyTitle": "No products",
+      "emptyBody": "No products are available right now.",
+      "noResultsTitle": "No matching results",
+      "noResultsBody": "Try changing the search words or sorting.",
+      "backToList": "Back to product list",
+      "outOfRangeTitle": "This page is not available",
+      "outOfRangeBody": "Go back to the first page to see available products."
+    },
+    "nav": {
+      "overview": "Overview",
+      "products": "Products",
+      "orders": "Orders",
+      "customers": "Customers",
+      "reports": "Reports",
+      "payments": "Payments"
+    },
+    "roles": {
+      "OWNER": "Owner",
+      "ADMIN": "Admin",
+      "STAFF": "Staff"
+    },
+    "shell": {
+      "brandName": "Om Eman",
+      "navigationTitle": "Dashboard navigation",
+      "navigationLabel": "Dashboard links",
+      "breadcrumbLabel": "Dashboard breadcrumb",
+      "breadcrumbHome": "Dashboard",
+      "breadcrumbPage": "Page",
+      "openNavigation": "Open navigation",
+      "closeNavigation": "Close navigation",
+      "collapseSidebar": "Collapse sidebar",
+      "expandSidebar": "Expand sidebar",
+      "employeeMenu": "Employee menu",
+      "signOut": "Sign out",
+      "roleHint": "Signed in as {role}"
     }
   },
   "errors": {

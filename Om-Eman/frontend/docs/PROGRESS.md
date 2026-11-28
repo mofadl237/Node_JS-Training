@@ -1,8 +1,12 @@
 # PROGRESS — سجل الشغل (محدَّث بعد كل جلسة)
 
 > ده ملف المتابعة الوحيد: أي AI يقراه يعرف اتعمل إيه بالظبط، وإيه اللي لسه.
-> **آخر تحديث (2026-11-26): §63 — `End Day8` closure fixes. Day 8 = SOURCE COMPLETE — PARTIAL HANDOFF، NOT SEALED، ما اتعملوش Browser Verification شامل.** الجدول القديم أدناه (حالة الأيام) تاريخي؛ الحالة الصحيحة في `REVIEW_DAY8.md §3.1` و`§10`، وخطة اليوم التالي في `DAY9_TASKS.md`.
-> **آخر تحديث (2026-11-26): §65 — `G2 — DAY 9 SESSION & API PLUMBING` (SOURCE + AUTOMATED). الداشبورد لسه `BROWSER NOT TESTED` و`G3 BLOCKED (owner_count:0)`.** أي Gate/commit/browser acceptance لاحق محتاج إذن صريح باسمه.
+> (سابق) 2026-11-26 §63 — `End Day8` closure fixes. Day 8 = SOURCE COMPLETE — PARTIAL HANDOFF، NOT SEALED، ما اتعملوش Browser Verification شامل. الجدول القديم أدناه (حالة الأيام) تاريخي؛ الحالة الحالية في `§§81–84`، وخطة اليوم 10 في `DAY10_TASKS.md`.
+> **آخر تحديث (2026-11-28): §84 — `G8 — DAY 10 FINAL REVIEW & HANDOFF` (مراجعة مستقلة + أوامر آلية + مزامنة وثائق فقط). SOURCE PASS WITH FINDINGS (1 HIGH، 1 MEDIUM، 3 LOW)؛ AUTOMATED PASS؛ G7/G7.1 evidence محفوظ؛ VISUAL NOT TESTED؛ OWNER ACCEPTED NOT ACCEPTED؛ PRODUCTION READY NOT ACCEPTED. لا إصلاحات كود في G8.**
+> (سابق) 2026-11-27: §69 — `G6 — DAY 9 STYLE & MOTION` (SOURCE + AUTOMATED). حركة/إضاءة الداشبورد منفذة؛ `BROWSER NOT TESTED`، `OWNER VISUAL PENDING`، `G7/G8/DAY 10 LOCKED`. المالك اعتمد G5 بصريًا وفتح G6 صراحةً؛ `owner_count:0` ما زال قيد التسجيل.
+> (سابق) §67 — `G4 — DAY 9 DASHBOARD SHELL` (SOURCE + AUTOMATED). المالك قبل G4 including visual وفتح G5. Shell/Sidebar/Topbar/Breadcrumb/Overview منفذين؛ `BROWSER NOT TESTED` و`owner_count:0` ما زالا قيد التسجيل.
+> (سابق) §66 — `G3 — DAY 9 LOGIN & GUARD` (SOURCE + AUTOMATED؛ المالك قبلها وفتح G4). Login/Guard/Logout منفذين؛ `BROWSER NOT TESTED`، لا acceptance بصري.
+> (سابق) §65 — `G2 — DAY 9 SESSION & API PLUMBING` (SOURCE + AUTOMATED). الداشبورد كان `BROWSER NOT TESTED` و`G3 BLOCKED (owner_count:0)`. أي Gate/commit/browser acceptance لاحق محتاج إذن صريح باسمه.
 > (سابق) §64 — `G0 — DAY 9 PRE-FLIGHT / DAY 8 CLOSURE` (وثائق فقط). الداشبورد كان `PLAN WRITTEN — NO DAY-9 GATE OPENED — NO DAY-9 IMPLEMENTATION AUTHORIZED`.
 > (تاريخي) آخر تسليم قبل Day 8: `G6 — DAY 7 FINAL REVIEW & HANDOFF` — مراجعة وثائق/أدلة وتسليم جزئي فقط؛ DAY 7 = PARTIAL HANDOFF.
 > **رموز الحالة:** ✅ متأكد بأوامر · 🟢 بصري اعتمده المالك · 🟡 بصري بانتظار المالك · ⛔ محجوب · ⚠️ جزئي.
@@ -41,7 +45,8 @@
 | 6 | Checkout + شحن + كوبون + إثبات تحويل | ✅ | ✅ | ⛔ NOT TESTED | 🟡 |
 | 7 | تتبع + Email auth + merge | ✅ | ✅ | 🟡 | ⚠️ partial |
 | 8 | هوم/SEO/Google-UI/Cart→Checkout/FAQ/Wishlist-UI/Motion + إصلاحات الإغلاق | ✅ | ✅ | ⛔ NOT TESTED | G5 🟢؛ باقي 🟡 |
-| 9 (فعلي) | Dashboard Foundation — جلسة/بروكسي RTK plumbing (G2 فقط، بلا UI) | ✅ | ✅ | ⛔ NOT TESTED | — |
+| 9 (فعلي) | Dashboard Foundation — جلسة/بروكسي + Login/Guard/Logout + Shell (G2+G3+G4) | ✅ | ✅ | ⛔ NOT TESTED | 🟡 في انتظار المالك |
+| 10 (فعلي) | Dashboard products: create/edit + status actions + G1 stabilization + G7/G7.1 review + G8 handoff | ✅ مع findings مفتوحة | ✅ | DOM فقط؛ VISUAL NOT TESTED | 🟡 NOT ACCEPTED |
 | 15 (فعلي) | إطلاق + `D15-SEO-SITEMAP` + مراجعة معمارية | ❌ مؤجل | — | — | — |
 
 ## Deferred Tasks / Upcoming Work
@@ -3580,3 +3585,1288 @@ SMART EGYPT ADDRESS SYSTEM — PLANNING COMPLETE — DOCUMENTATION ONLY — IMPL
 - **Owner acceptance:** لم يُطلب بعد داخل هذا التقرير؛ المالك هو من يعتمد G2 وقرار الانتقال.
 
 ⛔ STOP — Gate 2
+
+---
+
+## §66) G3 — DAY 9 LOGIN & GUARD (2026-11-27)
+
+- **Authorization / Environment:** إذن مالك صريح باسم `G3 — DAY 9 LOGIN & GUARD`. فُتح G3 فقط؛ لم يُفتح G4/G6/Gate 4. لا credentials، لا رفع صور/لقطات، لا browser حقيقي، لا backend/DB/seed/env/deps/config/commit/push/deploy. `owner_count:0` ما زال blocker لإثبات الدخول الناجح.
+- **Preflight:** قُرئت `frontend/AGENTS.md`، `docs/DAY9_TASKS.md §0/§2.1/§4.3/§5/Gate 3`، `docs/REVIEW_DAY8.md`، أحدث `docs/PROGRESS.md §§64-65`، وفُحصت عقود G2 الفعلية: `validation/adminLogin.ts`، `lib/server/requireEmployee.ts`، `store/dashboardApi.ts`، `lib/adminClientFetch.ts`، `lib/adminError.ts`، `i18n/navigation.ts`، أنماط RHF/Zod و`Shake` و`robots.ts` و`buildMetadata`. فُحص `git diff` الكامل قبل الكتابة؛ لا تعارض مع عقود G2.
+- **Git baseline / external event:** قبل G3 كان HEAD `5a64603 End Day8` مع 8 tracked modified و13 untracked G2. أثناء التنفيذ ظهر خارجيًا commit `356e3ca End Task Day8 Frontend` على HEAD وضم G0/G2/G3 في 31 ملفًا (`git show --stat HEAD`); المساعد لم ينفّذ commit/push/reset/checkout/clean/stash. وقت الفحص الآلي كانت الشجرة نظيفة (`git status --porcelain --untracked-files=all` → 0 سطر)، ثم أُضيف هذا القسم إلى `docs/PROGRESS.md`.
+
+### FILE PLAN vs ACTUAL
+
+| الخطة (`DAY9_TASKS §4.3`) | الفعلي |
+| --- | --- |
+| `app/[locale]/(Dashboard)/dashboard/login/{page,metadata}.tsx` | أُنشئا؛ `page.tsx` 22 سطرًا، `metadata.ts` 23 سطرًا، `isNoIndex: true`. |
+| `components/Dashboard/Auth/{LoginCard,LoginForm,LoginFields}.tsx` | أُنشئت؛ 76/56/91 سطرًا؛ الفورم بلا شبكة، والحالة/الشيك في card. |
+| `hooks/useAdminLogin.ts` | أُنشئ؛ 128 سطرًا؛ جلسة + login + logout + toast + shake + redirect. |
+| `app/[locale]/(Dashboard)/dashboard/(protected)/layout.tsx` | أُنشئ؛ 28 سطرًا؛ `<Suspense>` حول `requireEmployee()`. |
+| `app/[locale]/(Dashboard)/dashboard/{loading,error}.tsx` | أُنشئا؛ 10/26 سطرًا. |
+| `app/robots.ts` | أُضيف `/ar/dashboard` و`/en/dashboard` إلى `disallow`. |
+| `messages/{ar,en}.json` | أُضيف `dashboard.login.*` و`dashboard.error.*` بتماثل تام. |
+| `docs/PROGRESS.md` | هذا القسم + البانر + جدول اليوم 9. |
+
+### SOURCE
+
+- `/dashboard/login` يستخدم `setRequestLocale` و`buildMetadata` مع `robots: {index:false,follow:false}`؛ `robots.ts` يمنع مسارات الداشبورد باللغتين. لا sitemap جديد (مؤجل لـ`D15-SEO-SITEMAP`).
+- `LoginForm` يستخدم `react-hook-form` + `zodResolver(adminLoginSchema)` فقط؛ صفر `fetch` وصفر storage وصفر إيميل/باسورد وصفر نصوص hardcoded. `Shake` الموجود يلتف حول الفورم ويُفعّل عند validation/server error.
+- `useAdminLogin` يملك منطق الشبكة: `useGetEmployeeSessionQuery` يكتشف الجلسة الصالحة ويعمل `router.replace("/dashboard")`؛ `useLoginEmployeeMutation` يرسل إلى `POST /api/session`؛ `useLogoutEmployeeMutation` يستدعي `DELETE /api/session` ثم `resetApiState()`؛ الأخطاء تمر عبر `resolveAdminErrorKey` و`tRoot(key)` بلا رسائل باك خام.
+- `LoginCard` يعرض loading skeleton، خطأ الجلسة مع retry، حالة redirects مع زر signout، ثم الفورم. `INVALID_CREDENTIALS` و`EMPLOYEE_DISABLED` و`TOKEN_*` و`VALIDATION_ERROR` و429/network كلها من `messages/`؛ لا كشف لوجود الإيميل.
+- `(protected)/layout.tsx` يستدعي `requireEmployee()` داخل `<Suspense>` ويعتمد redirect المترجم من G2 إلى `/dashboard/login`؛ لا `export const dynamic`، لا `cookies()` خارج الـ boundary.
+- `dashboard/loading.tsx` skeleton مطابق، و`dashboard/error.tsx` client boundary مع `ErrorState` وزر retry مترجم. لم يُمس `store/baseApi.ts` ولا أي customer token.
+
+### AUTOMATED
+
+- `cmd.exe //c "npm run lint && echo EXIT=0 || echo EXIT=%ERRORLEVEL%"` → `> frontend@0.1.0 lint` / `> eslint` / `EXIT=0`.
+- `cmd.exe //c "npm run check && echo EXIT=0 || echo EXIT=%ERRORLEVEL%"` → `Scanned 331 code files, 541 message keys per locale.` / `0 failure(s), 0 warning(s).` / `EXIT=0`.
+- `node node_modules/typescript/bin/tsc --noEmit --incremental false --pretty false` → بلا output / `EXIT=0`. ظهرت أولًا أخطاء من `.next/dev/types/validator.ts` قبل rebuild، واختفت بعد build ناجح.
+- `cmd.exe //c "npm run build > NUL 2>&1 && echo EXIT=0 || echo EXIT=%ERRORLEVEL%"` → `EXIT=0`. محاولات تشغيل مباشرة أُغلقت من مشغّل الـ shell، لكن السجل الكامل كُتب في `C:/Users/mohamed/AppData/Local/Temp/opencode/g3-build.log` وانتهى بـ`Generating static pages (66/66)` بلا تحذير route segment. جدول المسارات: `○ /ar/dashboard/login`، `○ /en/dashboard/login`، `◐ /[locale]/dashboard/login`، `ƒ /api/admin/[...path]`، `ƒ /api/session`.
+- translation parity: `node -e ...` → `arKeys=541 enKeys=541 arOnly=0 enOnly=0` / `EXIT=0`.
+- `git diff --check` → `CHECK_EXIT=0`؛ `git diff --exit-code -- package.json package-lock.json` → `PKG_EXIT=0`؛ `git diff --stat` بعد الـ commit الخارجي → 0 سطر؛ `git status --porcelain --untracked-files=all` → 0 سطر قبل إضافة هذا القسم.
+- فحص مصدر: لا `localStorage`/`sessionStorage`، لا JWT decode، لا `console.log`، لا `any`، لا raw colors في ملفات G3؛ `npm run check` يؤكد 0 findings. فحص سجل البناء: لا قيم tokens أو كلمات مرور أو إيميلات حقيقية؛ تطابقان فقط في ملفات قديمة خارج G3 (`ScrollProgressRing.tsx` clipPath id، `FooterContact.tsx` mailto) لم يُنشأهما G3.
+
+### BROWSER
+
+- `BROWSER: NOT TESTED`. لا CDP/Playwright/Puppeteer، لا بيانات اعتماد، لا مستخدم OWNER/ADMIN/STAFF. لم تُختبر ar/en، ولا 360px/desktop، ولا الثيمات الأربعة، ولا خطأ البيانات، ولا الموظف المعطل، ولا انتهاء الجلسة، ولا Tab/focus، ولا reduced-motion. لا ادعاء بنجاح login أو logout حيًا؛ لا acceptance بصري.
+
+### OWNER VISUAL
+
+- `OWNER VISUAL: NOT REQUESTED / NOT TESTED`؛ الشكل الجديد بانتظار مراجعة المالك. لا يُترجم نجاح `build` إلى موافقة بصرية.
+
+### SECURITY FINDINGS
+
+- التوكن ما زال في cookie httpOnly `oe.admin.session` فقط؛ لا توكن في `localStorage`/`sessionStorage`/React state/URL/log/client payload؛ لا `Authorization` في أي URL؛ لا فك JWT؛ لا عرض رسائل باك خام.
+- Login/logout يمرّان عبر Route Handlers G2 (`/api/session`)؛ الحارس يمر عبر `requireEmployee()` و`/auth/me`. لا تغيير backend/DB/env/deps/scripts/Docker/CI/next.config، لا إنشاء موظف، لا remember-me/forgot-password/Google، لا دخول G4/G6.
+
+### REMAINING BLOCKERS / KS-19
+
+- `owner_count:0` يمنع إثبات login/disabled/expiry وسلوك Routes المحمية بالمتصفح. `D8-SEAL NOT SEALED`، Day 8 Browser Matrix `NOT TESTED`، Cloudinary revoke مسؤولية المالك، `D9-BE-5` (rate limit) و`D9-BROWSER` مفتوحة، `D15-SEO-SITEMAP` مؤجل.
+- `KS-19`: لا سجل محدّث داخل `G0–G3` يثبت إغلاقها؛ حالتها في هذا التقرير `NOT FOUND / NOT VERIFIED`، ولم تُغلق عبر G3.
+
+- **Astra recommendation (منفصل عن اعتماد المالك):** `G3 SOURCE COMPLETE — AUTOMATED VERIFIED — KEEP G4/G6 LOCKED`; يُقبل G3 كـ source-only بعد مراجعة diff الفعلي، مع بقاء BROWSER/OWNER VISUAL غير مكتملين. لا توصية بفتح G4 قبل إذن مالك صريح.
+- **Owner acceptance:** لم يُطلب بعد داخل هذا التقرير؛ المالك هو من يعتمد G3 وقرار الانتقال.
+
+⛔ STOP — Gate 3
+
+---
+
+## §67) G4 — DAY 9 DASHBOARD SHELL (2026-11-27)
+
+- **Authorization / Environment:** إذن مالك صريح باسم `G4 — DAY 9 DASHBOARD SHELL` بعد قبول G3. فُتح G4 فقط؛ **لم يُفتح G5/G6/G7/G8/Day 10**. لا backend/DB/seed/env/deps/config/Docker/CI/commit/push/deploy. لا بيانات اعتماد حقيقية ولا اختبار متصفح حي.
+- **Preflight:** قُرئت `frontend/AGENTS.md`، `docs/DAY9_TASKS.md §0/§2/§4.4/§5/Gate 4/§8/§10`، `docs/REVIEW_DAY8.md`، `docs/DESIGN_SYSTEM.md`، `PROGRESS.md §§64-66`. فُحصت عقود G3 الفعلية: `hooks/useAdminLogin.ts`، `lib/server/requireEmployee.ts`، `store/dashboardApi.ts`، `interface/dashboard.ts`، `validation/adminLogin.ts`، `(protected)/layout.tsx`. فُحصت أنماط `LocaleSwitcher` و`ThemeSwitcher` و`useDrawerFocus` و`useBodyScrollLock` و`Button` و`StoreBreadcrumb` و`i18n/navigation.ts`. لا تعارض عقد منع التنفيذ.
+- **Git baseline / external event:** HEAD قبل وبعد G4 ما زال `356e3ca1cff1f0844c6c9bf0cd4235932e5cbda2` (`356e3ca End Task Day8 Frontend`). قبل الكتابة كان التعديل الوحيد `docs/PROGRESS.md` من تسليم G3 (67 سطر إدخال، 3 حذف). لم ينفّذ المساعد commit/push/reset/checkout/clean/stash. تحذيرات `.claude/.windsurf/skills/prisma-*` وLF→CRLF ضجيج Windows موروث، ليست whitespace errors.
+
+### FILE PLAN vs ACTUAL
+
+| الخطة (`DAY9_TASKS §4.4`) | الفعلي |
+| --- | --- |
+| `components/shared/LocaleSwitcher.tsx` | أُنشئ بنسخ سلوك المكوّن القديم؛ حُذف `components/ECommerce/Header/LocaleSwitcher.tsx` وتحديث استيراد `HeaderActions` و`MobileNavMenu`. |
+| `components/ui/Sheet.tsx` | أُنشئ؛ 94 سطرًا؛ `cva` + `cn` + `useDrawerFocus<HTMLDivElement>` + `useBodyScrollLock`؛ بلا `motion`/`AnimatePresence`. |
+| `components/Dashboard/Shell/{DashboardShell,Sidebar,SidebarItem,Topbar,EmployeeMenu,DashboardBreadcrumb}.tsx` | أُنشئت؛ 47/97/46/53/101/46 سطرًا. الهيكل يركّب فقط؛ الحالة المحلية في hook مستقل؛ الخروج يعيد استخدام `useAdminLogin`. |
+| `components/Dashboard/data/dashboardNavLinks.ts` | أُنشئ؛ 54 سطرًا؛ `overview` متاح لكل الأدوار، وباقي الوحدات مخفية بـ`isAvailable:false` مع أدوارها المسموح لها. |
+| `lib/dashboardRoles.ts` | أُنشئ؛ `canAccess(role, item)` مرآة UI فقط. |
+| `hooks/useSidebarState.ts` | أُنشئ؛ 24 سطرًا؛ `useState`/`useCallback` محليان بلا effect ولا Redux ولا localStorage. |
+| `app/[locale]/(Dashboard)/dashboard/(protected)/page.tsx` | أُنشئ؛ 30 سطرًا فعليًا؛ `generateMetadata` + `requireEmployee()` + overview صادق. |
+| `messages/{ar,en}.json` | أُضيف `dashboard.overview.*`، `dashboard.nav.*`، `dashboard.roles.*`، `dashboard.shell.*` بتماثل تام. |
+| `docs/PROGRESS.md` | هذا القسم + البانر + جدول اليوم 9. |
+
+**انحرافات مبررة عن الخطة:** (1) تعديل `(protected)/layout.tsx` لتمرير `employee` المؤكد من `requireEmployee()` إلى `DashboardShell` مع بقاء `<Suspense>` والحارس؛ (2) حذف نسخة الهيدر القديمة بعد تحديث كل الاستيرادات؛ (3) إضافة `IDashboardNavLink`/`ISheetTriggerProps` إلى `interface/dashboard.ts` وتصديرها من `interface/index.ts` بدل تكرار العقود؛ (4) إضافة `components/Dashboard/Shell/DashboardOverview.tsx` تبقي الصفحة ≤30 سطرًا وتمنع الأرقام المفبركة؛ (5) إضافة خيار `lockBodyScroll` إلى `useDrawerFocus` مع default `true` حتى لا يتغير سلوك `CartDrawer`، بينما `Sheet` يسند القفل إلى `useBodyScrollLock` فقط ويتجنب double-restore.
+
+### SOURCE
+
+- `(protected)/layout.tsx` يستدعي `requireEmployee()` داخل `<Suspense>` ويمرّر `employee` إلى `DashboardShell`؛ لم يتغير redirect ولا أي عقد جلسة. `DashboardShell` يركّب `Sidebar`/`Topbar`/`Sheet` و`<main>{children}</main>` فقط، مع تخطيط RTL-safe وخمس ثيمات موجودة دون dark mode جديد.
+- `LocaleSwitcher` انتقل إلى `components/shared` بنفس السلوك والترجمات؛ فحص grep يُظهر 3 مستهلكين فقط، كلهم يستوردون النسخة المشتركة، ولا يوجد استيراد قديم.
+- `Sheet` يوفر dialog semantic (`role=dialog`, `aria-modal`, `aria-labelledby`, `tabIndex=-1`)، overlay، زر إغلاق، Escape وfocus restore من `useDrawerFocus`، وقفل scroll عبر `useBodyScrollLock` على الموبايل فقط. لا حركة مخصصة ولا مكتبة جديدة.
+- `Sidebar` يفلتر `dashboardNavLinks` بـ`canAccess(employee.role, link)` و`isAvailable`; `SidebarItem` يعرض رابطًا واحدًا محليًا بحالة active و`aria-current`. القرار المختار: إخفاء الوحدات غير المبنية، لا روابط `soon` ولا وجهات 404. `STAFF` لا يرى عناصر `OWNER/ADMIN` في الـUI.
+- `Topbar` يدمج breadcrumb، مشغّل تنقل الموبايل، `LocaleSwitcher` داخل `Suspense`، `ThemeSwitcher`، و`EmployeeMenu`. `DashboardBreadcrumb` يقرأ `usePathname` المحلي ولا يعيد استخدام `StoreBreadcrumb` لأنه خاص بـJSON-LD المتجر.
+- `EmployeeMenu` يعرض `fullName` و`email` و`role` من الموظف المؤكد ويستدعي `logout` من `useAdminLogin`؛ لا منطق تسجيل خروج جديد ولا توكن في client storage.
+- `page.tsx` يستخدم `setRequestLocale` و`buildMetadata(..., isNoIndex:true)` ثم `requireEmployee()`؛ `DashboardOverview` يعرض اسم الموظف الحقيقي ودوره ورسالة صادقة بعدم توفر ملخص الأرقام ورابطًا حقيقيًا للمتجر، بلا KPIs أو إحصاءات أو وحدات وهمية.
+
+### AUTOMATED
+
+- `cmd.exe //c "npm run lint"` → نظيف بعد إصلاح 4 أخطاء `react-hooks/refs` في `Sheet`؛ استلزم ذلك تفكيك نتيجة `useDrawerFocus`. النتيجة النهائية: `> eslint` بلا findings.
+- `npm run check` → `Scanned 343 code files, 572 message keys per locale.` / `0 failure(s), 0 warning(s).` (ظهر تحذير واحد للصفحة 31 سطرًا قبل حذف سطر فارغ؛ زال في التشغيل النهائي).
+- `node node_modules/typescript/bin/tsc --noEmit --incremental false --pretty false` → بلا output بعد تعميم `useDrawerFocus<T extends HTMLElement>`؛ ظهر أولًا `TS2322` بين `RefObject<HTMLElement>` و`<div>`، وأُصلح.
+- `cmd.exe //c npm run build` → `EXIT 0`؛ `Next.js 16.4.5`، `Compiled successfully`، `Generating static pages (69/69)`. جدول المسارات يُظهر `◐ /[locale]/dashboard`، `◐ /ar/dashboard`، `◐ /en/dashboard`، `○ /ar/dashboard/login`، `○ /en/dashboard/login`، `ƒ /api/admin/[...path]`، `ƒ /api/session`؛ مسارات المتجر ما زالت موجودة. محاولة أولى بصيغة quoted أُغلقت من مشغّل الـshell بلا findings، ثم نجحت الصيغة غير المقتبسة.
+- translation parity: `arKeys=572 enKeys=572 arOnly=0 enOnly=0`.
+- `git diff --check` → لا whitespace errors (تحذيرات LF→CRLF فقط). `git diff --stat` → 10 tracked files, `255 insertions(+), 127 deletions(-)` (منها 139 سطر docs/PROGRESS.md)؛ `git status --short --untracked-files=all` → 10 tracked modified/deleted + 13 untracked G4 files. `git diff -- package.json package-lock.json` → فارغ. `git log -1` → `356e3ca End Task Day8 Frontend`.
+- فحص مصدر: `grep LocaleSwitcher` → 3 استيرادات مشتركة وصفر استيراد قديم؛ `grep @/components/ECommerce` داخل `Dashboard` → none؛ `grep @/components/Dashboard` داخل `ECommerce` → none؛ `grep motion|AnimatePresence|m\.|animate-` داخل `Shell` و`Sheet` → none؛ `grep localStorage|sessionStorage|baseApi|any|console.log|@ts-ignore` داخل `Shell` و`Sheet` → none. فحص أطوال الملفات: `ALL_UNDER_150_LINES=YES`.
+- Complete diff review tracked وuntracked تم بعد آخر تعديل؛ لا secrets ولا tokens ولا كلمات مرور في الـdiff أو هذا السجل.
+
+### BROWSER
+
+- `BROWSER: NOT TESTED`. لا CDP/Playwright/Puppeteer، ولا حسابات OWNER/ADMIN/STAFF، ولا seed/DB modification. لم تُختبر القائمة الجانبية، collapse/expand، الموبايل، RTL، 4 ثيمات، Tab order، ولا horizontal overflow. لا ادعاء بنجاح تفاعل حي.
+
+### OWNER VISUAL
+
+- `OWNER VISUAL: NOT REQUESTED / NOT TESTED`. نجاح lint/check/tsc/build لا يعني اعتمادًا بصريًا.
+
+### SECURITY FINDINGS
+
+- التوكن ما زال في cookie httpOnly `oe.admin.session` فقط؛ لا توكن في `localStorage`/`sessionStorage`/URL/log/client payload؛ لا تغيير في `useAdminLogin` أو `dashboardApi` أو `baseApi` أو Route Handlers. `canAccess` مرآة UI فقط والباك هو الحَكَم؛ لا صلاحيات مخترعة ولا فتح بوابات غير مبنية.
+
+### REMAINING BLOCKERS / KS-20
+
+- `owner_count:0` ما زال blocker لإثبات تسجيل الدخول وسلوك المسارات المحمية؛ `D8-SEAL NOT SEALED`، Day 8 Browser Matrix `NOT TESTED`، Cloudinary revoke مسؤولية المالك، `D9-BE-5`، `D9-BROWSER`، و`D15-SEO-SITEMAP` مؤجلة.
+- `KS-20`: `SOURCE COMPLETE — AUTOMATED VERIFIED — BROWSER NOT TESTED — OWNER VISUAL NOT TESTED`. **لم تُقبل KS-20**؛ source/build pass ليس acceptance.
+- `G5 — DAY 9 PRODUCTS LIST`: **NOT OPENED**. لم تُنشأ صفحة `/dashboard/products` ولا أي جدول/skeleton/صفحات؛ `isAvailable:false` يمنع الروابط إليها.
+
+- **Astra recommendation (منفصل عن اعتماد المالك):** `G4 SOURCE COMPLETE — AUTOMATED VERIFIED — KEEP G5/G6/G7/G8 LOCKED`; يُقبل G4 كـ shell source-only بعد مراجعة diff الفعلي، مع بقاء BROWSER/OWNER VISUAL غير مكتملين.
+- **Owner acceptance:** لم يُطلب بعد داخل هذا التقرير؛ المالك هو من يعتمد G4 وقرار الانتقال إلى G5.
+
+⛔ STOP — Gate 4
+
+---
+
+## §68) G5 — DAY 9 PRODUCTS LIST (2026-11-27)
+
+- **Authorization / Environment:** إذن مالك صريح باسم `G5 — DAY 9 PRODUCTS LIST` بعد مراجعة خطة الملفات، مع توضيح معماري نهائي: المالك قبل `G4 — DAY 9 DASHBOARD SHELL` **including visual acceptance** وفتح G5. فُتح G5 فقط؛ **لم يُفتح G6/G7/G8/Day 10**. لا backend/DB/seed/env/deps/config/Docker/CI/commit/push/deploy. لا بيانات اعتماد حقيقية ولا اختبار متصفح حي.
+- **Preflight:** قُرئت `AGENTS.md`، `docs/REVIEW_DAY8.md`، `docs/DAY9_TASKS.md`، `PROGRESS.md §§62-67`، وفُحصت حالة git الفعلية. فُحص عقد الباك من المصدر: `product/validation.ts`، `product/service.ts`، `product/controller.ts`، `product/router.ts`، `shared/pagination.ts`، `app.ts`، `modules/index.ts`. فُحصت عقود الفرونت: `lib/server/adminFetch.ts`، `adminAllowlist.ts`، `app/api/admin/[...path]/route.ts`، `requireEmployee.ts`، `useAdminLogin.ts`، `store/dashboardApi.ts`، `validation/adminProduct.ts`، `interface/dashboard.ts`، `lib/adminError.ts`، `lib/trackFormat.ts`، `i18n/navigation.ts`. لا تعارض عقد منع التنفيذ بعد توضيح المالك.
+- **Contract decision:** `GET /api/products` في الباك **public**؛ لا يُوثَّق ولا يُعامل كأنه يتطلب Bearer. صفحة `/dashboard/products` والبروكسي `/api/admin/*` محميان بجلسة الموظف httpOnly. التنفيذ من RSC عبر `adminFetch` المسموح به فقط؛ لا `store/baseApi.ts`، لا `store/dashboardApi.ts#getAdminProducts`، لا بوابة ثانية، ولا إعادة توجيه cookies/headers/Host.
+- **Verified backend contract:** `q`، `page` (default 1)، `limit` (default 20، max 100)، `sortBy` من 19 قيمة، `sortOrder: asc|desc`؛ الاستجابة `{success,message,data,meta}` و`meta={page,limit,total,totalPages,hasNextPage,hasPreviousPage}`. الأعمدة المعروضة هي الحقول الحقيقية فقط: الاسم ع/إن، slug، productType، status، featured، publishedAt، updatedAt. لا صور/أسعار/aggregate لأن BE-4 ما زال محجوبًا.
+- **Git baseline:** HEAD قبل وبعد G5 ما زال `356e3ca1cff1f0844c6c9bf0cd4235932e5cbda2` (`356e3ca End Task Day8 Frontend`). تعديل `docs/DAY9_TASKS.md` الخارجي بسطر فارغ واحد حُفظ كما هو. لم ينفّذ المساعد commit/push/reset/checkout/clean/stash/overwrite. تحذيرات `.claude/.windsurf/skills/prisma-*` وLF→CRLF ضجيج Windows موروث، ليست whitespace errors.
+
+### FILE PLAN vs ACTUAL
+
+| الخطة المعتمدة | الفعلي |
+| --- | --- |
+| `(protected)/products/page.tsx` | أُنشئ؛ 30 سطرًا؛ `Promise.all([params, searchParams])` + `setRequestLocale` + normalization + `<Suspense>`، بلا fetch أو منطق عمل. |
+| `(protected)/products/metadata.ts` | أُنشئ كـ`.ts` (انحراف موثّق)، 23 سطرًا؛ `generateProductsMetadata` + `buildMetadata(..., isNoIndex:true)`، ويُعاد تصديره كـ`generateMetadata` من الصفحة. |
+| `components/Dashboard/Products/ProductsSection.tsx` | أُنشئ؛ 143 سطرًا؛ RSC واحد للبيانات + كل الحالات: error/empty/no-results/out-of-range/success. |
+| `components/Dashboard/Products/ProductsToolbar.tsx` | أُنشئ؛ 133 سطرًا؛ بحث وترتيب من URL، state محلي، بلا `useEffect`، إعادة تعيين `page` عند أي تغيير، ومفتاح remount من سلسلة الاستعلام. |
+| `components/Dashboard/Products/ProductsTable.tsx` | أُنشئ؛ 46 سطرًا؛ رأس جدول دلالي + صفوف فقط. |
+| `components/Dashboard/Products/ProductRow.tsx` | أُنشئ؛ 53 سطرًا؛ صف واحد، `pickLocalized`، `formatTrackDate`، شارات عقدية. |
+| `components/Dashboard/Products/ProductStatusBadge.tsx` | أُنشئ؛ 29 سطرًا؛ خريطة `status/productType` إلى variants موجودة في `Badge`. |
+| `components/ui/Table.tsx` | أُنشئ؛ 34 سطرًا؛ `Table/TBody/THead/TR/TH/TD` عامة بلا منطق عمل. |
+| `components/shared/Pagination.tsx` | أُنشئ؛ 56 سطرًا؛ يعمّم سلوك الترقيم ويحفظ كل معاملات URL الحالية. |
+| `components/ECommerce/Catalog/CatalogSection.tsx` | حُدّث لاستخدام `Pagination` المشترك؛ حُذف `CatalogPagination.tsx` بعد تأكيد عدم وجود مستهلك كودي. |
+| `components/Skelton/ProductsTableSkeleton.tsx` | أُنشئ؛ 42 سطرًا؛ هيكل toolbar + جدول بـ7 أعمدة و6 صفوف. |
+| `lib/adminProductsQuery.ts` | أُنشئ؛ 42 سطرًا؛ تحقق/تطبيع/تسلسل الاستعلام؛ لا ملف `validation/adminProductsQuery.ts` مكرر. |
+| `lib/server/adminQueries.ts` | أُنشئ؛ 14 سطرًا؛ `getAdminProducts` عبر `adminFetch` مع `adminProductListSchema` و`adminPaginationMetaSchema`. |
+| `validation/adminProduct.ts` | عُدّل؛ 70 سطرًا؛ استخراج `ADMIN_PRODUCT_SORT_BY_VALUES` و`TAdminProductSortBy` من نفس الـenum بدل تكرار القيم الـ19. |
+| `components/Dashboard/data/dashboardNavLinks.ts` | `products` أصبح `isAvailable:true` لـ`OWNER/ADMIN`. |
+| `messages/{ar,en}.json` | أُضيف `dashboard.products.*` + تحديث نص `overview`؛ 631 مفتاحًا لكل لغة. |
+| `docs/PROGRESS.md` | هذا القسم + البانر. |
+
+**انحرافات مبررة عن الخطة:** (1) `metadata.ts` بدل `metadata.tsx` لأنه لا JSX؛ (2) لا ملف تحقق جديد لأن `validation/adminProduct.ts` هو المصدر الوحيد؛ (3) `Pagination` المشترك حلّ محل `CatalogPagination` واستخدمه المتجر أيضًا؛ (4) `Table` يشمل `TBody`؛ (5) تفعيل رابط المنتجات كان مطلوبًا لإثبات الصفحة؛ (6) تحديث عبارة `overview.availabilityBody` لأن القائمة لم تعد «الخطوة التالية».
+
+### SOURCE
+
+- `normalizeAdminProductsQuery` يتحقق من كل حقل عبر `adminProductQuerySchema.shape`، ويتجاهل المصفوفات والمفاتيح غير المدعومة، ويطبّق قيمًا آمنة عند القيم غير الصالحة؛ `buildAdminProductsPath` يرسل دائمًا `page/limit/sortBy/sortOrder` و`q` فقط عند وجوده.
+- `getAdminProducts` يمرر المخططات فوق غلاف `adminFetch`؛ النجاح والفشل كلاهما `TAdminResult` ولا يرمي استثناءات. التحقق من envelope و`meta` يتم في طبقة `adminFetch` الموجودة.
+- `ProductsSection` يستخدم `resolveAdminErrorKey` لترجمة أكواد الفشل إلى `dashboard.errors.*`، ويعرض رسائل صادقة عند غياب البيانات أو تجاوز الصفحة، مع رابط حقيقي للقائمة.
+- `ProductsToolbar` يجعل URL مصدر الحقيقة؛ الإدخال والترتيب يعدّلان المعاملات المعتمدة ويحذفان `page`، ويحفظان `limit` وباقي المعاملات. لا Redux، لا مخزن محلي، لا effect، ولا مكوّن يتصل بالباك مباشرة.
+- `Pagination` يقرأ `useSearchParams` ويبني رابطًا بالمسار المحلي عبر `@/i18n/navigation`، ويخفي نفسه عند صفحة واحدة. `CatalogSection` يمرّر تسمياته من مساحة `catalog`، فما تغيّر سلوك المتجر.
+- الجدول يعرض البيانات الحقيقية فقط؛ الشارات تستخدم variants موجودة، والتواريخ تمر عبر `formatTrackDate(locale)` مع بديل مترجم عند غياب التاريخ. لا N+1 ولا mock ولا أعمدة متخيلة.
+- رابط المنتجات ظهر في `Sidebar` لـ`OWNER/ADMIN` فقط عبر `canAccess` + `isAvailable`؛ صلاحية الباك ما زالت الحَكَم، وهذه مرآة UI فقط.
+
+### AUTOMATED
+
+- `npm run lint` → `EXIT_CODE:0` بلا findings.
+- `npm run check` → `Scanned 354 code files, 631 message keys per locale.` / `0 failure(s), 0 warning(s).` / `EXIT_CODE:0`.
+- `node node_modules/typescript/bin/tsc --noEmit --incremental false --pretty false` → بلا output / `EXIT_CODE:0`.
+- `npm run build` → `EXIT_CODE:0`؛ `Next.js 16.4.5`، `Compiled successfully`، TypeScript finished، `Generating static pages (72/72)`؛ جدول المسارات يُظهر `◐ /[locale]/dashboard/products` و`◐ /ar/dashboard/products` و`◐ /en/dashboard/products`، مع بقاء مسارات المتجر و`ƒ /api/admin/[...path]` و`ƒ /api/session`.
+- translation parity → `arKeys=631 enKeys=631 missingInAr=0 missingInEn=0` / `EXIT_CODE:0`.
+- `git diff --check` → `EXIT_CODE:0` بلا whitespace errors (تحذيرات LF→CRLF فقط). `git diff --stat` → 14 tracked files، `446 insertions(+), 198 deletions(-)` قبل إضافة هذا القسم. `git status --short --untracked-files=all` → 14 tracked modified/deleted + 25 untracked (منها 12 ملف G5 جديد؛ الباقي G4). `git diff -- package.json package-lock.json` → فارغ / `EXIT_CODE:0`.
+- فحص أطوال الملفات الجديدة: `page=30`، `metadata=23`، `ProductsSection=143`، `ProductsToolbar=133`، `ProductsTable=46`، `ProductRow=53`، `ProductStatusBadge=29`، `Pagination=56`، `Table=34`، `ProductsTableSkeleton=42`، `adminProductsQuery=42`، `adminQueries=14` — كلها تحت 150 سطرًا، والصفحة عند هدف الـ30 بالضبط.
+- Complete diff review tracked وuntracked تم بعد آخر تعديل؛ لا secrets ولا tokens ولا كلمات مرور في الـdiff أو هذا السجل.
+
+### BROWSER
+
+- `BROWSER: NOT TESTED`. لم يُختبر بحث عربي/إنجليزي، ترتيب، `pagination`، صفر نتائج، خطأ API، 401 أثناء الصفحة، 360px وانزلاق الجدول أفقيًا، RTL، ولا الثيمات الأربعة. لا CDP/Playwright/Puppeteer، ولا حسابات OWNER/ADMIN/STAFF، ولا seed/DB modification. لا ادعاء بنجاح تفاعل حي.
+
+### OWNER VISUAL
+
+- `OWNER VISUAL FOR G5: NOT REQUESTED / NOT TESTED`. نجاح lint/check/tsc/build لا يعني اعتمادًا بصريًا لهذه الصفحة. اعتماد G4 البصري مسجّل قبل فتح G5 فقط.
+
+### SECURITY FINDINGS
+
+- لا توكن في `localStorage`/`sessionStorage`/URL/log/client payload. لا تغيير في `useAdminLogin`، `dashboardApi`، `baseApi`، `adminFetch`، `adminAllowlist`، أو Route Handlers. لا cookies/arbitrary headers/Host forwarded. endpoint الباك العام ما تحوّل إلى Bearer إلزامي، والصفحة ما فتحت للعموم.
+
+### REMAINING BLOCKERS / KS-20
+
+- `owner_count:0` ما زال blocker لإثبات تسجيل الدخول وسلوك المسارات المحمية بالمتصفح؛ `D8-SEAL NOT SEALED`، Day 8 Browser Matrix `NOT TESTED`، Cloudinary revoke مسؤولية المالك، `D9-BE-5`، `D9-BROWSER`، و`D15-SEO-SITEMAP` مؤجلة.
+- `KS-20`: المالك قبل G4 **including visual acceptance**؛ لا يُعاد فتحه داخل G5. G5 نفسها: `SOURCE COMPLETE — AUTOMATED VERIFIED — BROWSER NOT TESTED — OWNER VISUAL PENDING`.
+- `G6 — DAY 9 STYLE & MOTION`، `G7 — DAY 9 BROWSER EVIDENCE`، `G8/Day 10`: **LOCKED**. لا حركة/تجميل/صور/أسعار/aggregate داخل G5.
+
+- **Astra recommendation (منفصل عن اعتماد المالك):** `G5 SOURCE COMPLETE — AUTOMATED VERIFIED — KEEP G6/G7/G8 LOCKED`; يُقبل G5 كـsource-only بعد مراجعة diff الفعلي، مع بقاء BROWSER/OWNER VISUAL غير مكتملين. لا توصية بفتح G6 قبل إذن مالك صريح.
+- **Owner decision update (بعد هذا التقرير):** المالك اعتمد G5 بصريًا صراحةً وفتح `G6 — DAY 9 STYLE & MOTION` بعد مراجعة خطة الملفات. الأسطر أعلاه تحكي حالة نهاية G5 ولا تُعاد كتابتها تاريخيًا؛ الحالة الحالية في `§69`.
+
+⛔ STOP — Gate 5
+
+---
+
+## §69) G6 — DAY 9 STYLE & MOTION (2026-11-27)
+
+- **Authorization / Environment:** إذن مالك صريح باسم `G6 — DAY 9 STYLE & MOTION` بعد مراجعة خطة الملفات المعتمدة، مع تسجيل اعتماد G5 البصري. فُتح G6 فقط؛ **لم يُفتح G7/G8/Day 10**. لا backend/DB/seed/env/deps/config/Docker/CI/commit/push/deploy. لا بيانات اعتماد حقيقية ولا اختبار متصفح حي.
+- **Preflight:** أُعيد فحص `git status` الفعلي: HEAD `356e3ca1cff1f0844c6c9bf0cd4235932e5cbda2`، branch `main...origin/main`، 14 tracked modified/deleted + 25 untracked، و`package.json`/lock بلا diff. فُحصت مكتبات المتصفح: `playwright` و`@playwright/test` و`puppeteer` غير موجودة. رُوجعت مصادر G4/G5 و`components/Animation/` و`app/[locale]/template.tsx` و`styles/animations.css` و`docs/DESIGN_SYSTEM.md` قبل التنفيذ.
+- **Scope discipline:** لا مكتبات حركة جديدة، لا keyframe جديد، لا تعديل `styles/animations.css`، لا CountUp، لا مفاتيح ترجمة جديدة، لا حركة خروج تؤجّل unmount، لا تغيير ECommerce، لا API/auth/DB/URL state/ترتيب focus/منطق عمل.
+
+### FILE PLAN vs ACTUAL
+
+| الخطة المعتمدة | الفعلي |
+| --- | --- |
+| `components/Dashboard/Auth/LoginCard.tsx` | عُدّل؛ 77 سطرًا؛ `shell` يقبل `isBeamActive`، ويُفعّل `GlowCard`/`BorderBeam` في حالة guest فقط. loading/error/authenticated تبقى هادئة. |
+| `components/Dashboard/Shell/Sidebar.tsx` | عُدّل؛ 98 سطرًا؛ `motion-safe:transition-[width]` للـaside، وسهم واحد بـ`rotate`/`rtl` و`motion-reduce:transition-none`. |
+| `components/Dashboard/Shell/SidebarItem.tsx` | عُدّل؛ 45 سطرًا؛ انتقال hover/press خفيف تحت `motion-safe` فقط؛ الرابط و`aria-current` وترتيب focus بلا تغيير. |
+| `components/ui/Sheet.tsx` | عُدّل؛ 93 سطرًا؛ `motion-safe:animate-fade-up` للـoverlay والpanel عند الفتح؛ لا تأخير خروج ولا تغيير focus. |
+| `components/Dashboard/Products/ProductRow.tsx` | عُدّل؛ 55 سطرًا؛ يقبل `rowIndex`، يستخدم `Math.min(rowIndex, 8) * 30ms`، ويضيف `active:bg-surface-2/80` مع `motion-safe:animate-fade-up` على `TR`. |
+| `components/Dashboard/Products/ProductsTable.tsx` | عُدّل؛ 46 سطرًا؛ يمرّر `rowIndex` فقط. |
+| `components/Dashboard/Products/ProductsSection.tsx` | عُدّل؛ 145 سطرًا؛ يحسب `productsPath` مرة ويستخدمه كـkey لـtoolbar وtable حتى تُعاد حركة الصفوف عند تغيير page/search/sort. |
+| `docs/PROGRESS.md` | هذا القسم + البانر + تحديث قرار المالك بعد §68. |
+
+### SOURCE
+
+- BorderBeam يعمل داخل `GlowCard` الموجود؛ الحالة guest فقط تُمرّر `isBeamActive=true`، بينما loading/error/authenticated تُمرّر القيمة الافتراضية false. لا مكوّن حركة جديد ولا نص جديد.
+- Sidebar ينتقل عرضه فقط تحت `motion-safe`؛ السهم يستخدم عنصرًا واحدًا مع `rotate-180 rtl:rotate-0` و`rtl:rotate-180` حسب الحالة، فيبقى الاتجاه صحيحًا في ar/en. زر التoggle و`aria-label` كما هما.
+- عناصر التنقل تحصل على انتقال ألوان/تحجيم طفيف تحت `motion-safe` فقط؛ `motion-reduce` يلغي الانتقال، و`active:scale` محصور في `motion-safe`.
+- Sheet يضيف `animate-fade-up` إلى طبقة الإغلاق واللوحة تحت `motion-safe`؛ `useDrawerFocus` و`role="dialog"` و`aria-modal` وTab/Escape/ScrollLock لم تُلمس.
+- جدول المنتجات يستخدم `animate-fade-up` الموجود على `TR` مع تأخير مقيّد لأول 9 صفوف بحد أقصى 240ms؛ لا wrapper `<div>` داخل `<tbody>`، ولا `Stagger` client، ولا تغيير للبيانات أو الروابط.
+- `productsPath` من `buildAdminProductsPath(query)` يُستخدم كـkey للـtable وtoolbar؛ URL والاستعلام والترتيب والصفحات ما زالت كما كانت في G5.
+
+### REDUCED MOTION
+
+- `MotionProvider` يطبّق `MotionConfig reducedMotion="user"` (موجود سابقًا). كل حركة جديدة في G6 تستخدم `motion-safe:` أو classًا موجودًا يتوقف في `@media (prefers-reduced-motion: reduce)` داخل `styles/animations.css`.
+- `BorderBeam` يتوقف عبر قاعدة `.border-beam` الموجودة، و`.animate-fade-up` يتوقف عبر القاعدة الموجودة، و`motion-reduce:transition-none` يلغي انتقال السهم. لا حركة تعيق القراءة أو الإدخال.
+
+### AUTOMATED
+
+- `npm run lint` → `EXIT_CODE=0` بلا findings.
+- `npm run check` → `Scanned 354 code files, 631 message keys per locale.` / `0 failure(s), 0 warning(s).` / `EXIT_CODE=0`.
+- `node node_modules/typescript/bin/tsc --noEmit --incremental false --pretty false` → بلا output / `EXIT_CODE=0`.
+- `npm run build` → أول محاولة انقطعت بـtimeout من أداة التنفيذ (لا exit code نهائي)، ثم أُعيدتشغيلها → `EXIT_CODE=0`؛ `Next.js 16.4.5`، `Compiled successfully in 6.8s`، TypeScript `15.9s`، `72/72` static pages؛ مسارات الداشبورد ما زالت ظاهرة.
+- translation parity → `arKeys=631 enKeys=631 missingInAr=[] missingInEn=[]` / `EXIT_CODE=0`.
+- `git diff --check` → `EXIT_CODE=0` بلا whitespace errors (تحذيرات LF→CRLF فقط).
+- فحص أحجام ملفات G6: `LoginCard=77`، `Sidebar=98`، `SidebarItem=45`، `Sheet=93`، `ProductRow=55`، `ProductsTable=46`، `ProductsSection=145` — كلها ≤150.
+- مراجعة reduced-motion مصدرية: PASS على مستوى الكود؛ `styles/animations.css` لم يُعدَّل، ولا keyframe جديد.
+- `git diff --stat` final: `15 files changed, 599 insertions(+), 200 deletions(-)`؛ `git status --short --untracked-files=all` final: `15` tracked modified/deleted + `25` untracked، مع بقاء `docs/DAY9_TASKS.md` external blank-line edit محفوظة ولم تُلمس. `git diff -- package.json package-lock.json` → فارغ / `EXIT_CODE=0`. `git diff --check` أُعيد بعد تحديث PROGRESS → `EXIT_CODE=0`.
+- Complete diff review tracked/untracked تم بعد آخر تعديل؛ لا secrets ولا tokens ولا كلمات مرور. ملاحظة `components/ui/Table.tsx:25` (`transition-colors`) هي من G5 ولم يلمسها G6.
+
+### BROWSER
+
+- `BROWSER: NOT TESTED`. لا متصفح فعلي ولا CDP/Playwright/Puppeteer في البيئة؛ لا ادعاء باختبار حي.
+- Manual checklist المطلوب لاحقًا: ar/en؛ 360px/desktop؛ `zafran/attar/cinnamon/hibiscus`؛ normal/reduced motion؛ collapse/expand؛ mobile Sheet؛ login guest/loading/error؛ stagger الصفوف بعد pagination؛ Tab/focus/Escape؛ لا flicker ولا overflow ولا layout shift.
+
+### OWNER VISUAL
+
+- `OWNER VISUAL FOR G6: PENDING / NOT TESTED`. لا ترقية تلقائية؛ المالك يراجع الشكل بعد التسليم.
+
+### SECURITY / SCOPE
+
+- لا توكن في URL/log/client payload، ولا تغيير auth/cookies/headers/Host. لا مفاتيح ترجمة ولا ألوان خام ولا `any`. لا تعديل ECommerce داخل G6؛ التعديلات القديمة في الشجرة محفوظة كما هي.
+
+### REMAINING BLOCKERS
+
+- `owner_count:0`، `D8-SEAL NOT SEALED`، Day 8 Browser Matrix `NOT TESTED`، Cloudinary revoke مسؤولية المالك، `D9-BE-5`، `D9-BROWSER`، و`D15-SEO-SITEMAP` مؤجلة ولا تُعالج داخل G6.
+- `G7 — DAY 9 BROWSER EVIDENCE` و`G8/Day 10`: **LOCKED**. G6 لا يحوّل NOT TESTED إلى PASS، ولا يمنح accepted بصري.
+
+- **Astra recommendation (منفصل عن اعتماد المالك):** `G6 SOURCE COMPLETE — AUTOMATED VERIFIED — REDUCED MOTION PASS SOURCE-LEVEL — BROWSER NOT TESTED — OWNER VISUAL PENDING — KEEP G7/G8/DAY 10 LOCKED`. لا عيب حجابي في الـdiff؛ يُقبل كمصدر فقط بعد مراجعة المالك للشكل، ولا يُفتح Gate تالٍ بإذن ضمني.
+- **Owner decision:** G5 معتمد بصريًا، وG6 مفتوح بتصريح صريح؛ اعتماد G6 البصري لم يحدث بعد.
+
+⛔ STOP — Gate 6
+
+## §70) G7 — DAY 9 BROWSER EVIDENCE (2026-11-27)
+
+- **Authorization / Environment:** إذن مالك صريح باسم `G7 — DAY 9 BROWSER EVIDENCE` مع بيئة محلية مأذونة: frontend `:3001` وbackend `:3002` دون تغيير. المتصفح الحقيقي `Chrome/158.0.8127.37` عبر CDP `http://127.0.0.1:9222` وبروفايل مؤقت. لا بيانات اعتماد حقيقية طُلبت أو طُبعت أو خُزّنت؛ الكوكيز سُجلت كأعلام فقط. لا commit/push/deploy ولا تعديل backend/DB/seed/env/deps/config.
+- **Host correction:** `http://127.0.0.1:3001` فشل في hydration بسبب `WebSocket connection to 'ws://127.0.0.1:3001/_next/hmr?id=ZNBT4mzWvH30j9Q9XZNry' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE`. كل الاختبارات المعتمدة أدناه أُعيدتشغيلها على `http://localhost:3001` بعد تأكيد `reactFibers=447` / `reactProps=410` / `consoleErrors=0`.
+- **Evidence files:** `C:/Users/mohamed/AppData/Local/Temp/opencode/g7-evidence/public4.json`, `noauth2.json`, `loginform6.json`, `freshlogin-after-fix.json`, `google2.json`, `auth2.json`, `logout3.json`, `hydration-localhost.json`. اللقطات في نفس المجلد (`g6-*`, `d9-*`) محفوظة كمراجع فقط؛ **لم تُراجَع بصريًا** لأن أداة القراءة لا تدخل صورًا، لذلك كل ما يخص `Visual` يبقى `NOT TESTED`.
+- **Scope note / explicit fix:** أثناء التنفيذ ظهر عيب حقيقي: زر submit في login ظل `disabled` بعد إدخال قيم صالحة. أُصلح بطلب مالك صريح خارج نطاق Gate 7، في ملف واحد `components/Dashboard/Auth/LoginFields.tsx` فقط: استخدام `useFormState({ control: form.control })` بدل قراءة `form.formState` من مكوّن `memo`، حتى يُعاد رسم الزر عند تغيّر `isValid`. `npm run lint` PASS، `npm run build` PASS (`Next.js 16.4.5`، 72/72 pages). بقية الشجرة المتسخة محفوظة كما كانت.
+
+### DAY 8 / REVIEW_DAY8 §6
+
+- `G6-HOME-AR/EN` — **DOM PASS**: `/ar` `lang=ar`, `dir=rtl`, h1 عربي، hero/CTA `/ar/products` نصه `تسوّق`؛ `/en` `lang=en`, `dir=ltr`, h1 إنجليزي، CTA `/en/products` نصه `Shop`. `visual NOT TESTED`.
+- `G6-SEO-AR/EN` — **DOM PASS**: title عربي/إنجليزي، description، canonical `http://localhost:3001/ar|/en`، `hreflangCount=4`، `ogLocale=ar_EG|en_US`، `jsonLdCount=2`.
+- `G6-FAQ-AR/EN` — **DOM/FOCUS PASS**: 3 `details` لكل لغة، أول سؤال مغلق ثم فُتح وظهر الجواب؛ `summary` وصل بالـTab بعد 14 ضغطة مع `outlineStyle=solid` و`outlineWidth=2px`.
+- `G6-WISHLIST-AR/EN` — **DOM PASS**: empty state صادق `قائمة المفضلة غير مفعّلة بعد` / `Wishlist is not active yet` مع CTA إلى `/ar/products` / `/en/products`.
+- `G6-GOOGLE-AR/EN` — **DOM/NETWORK PASS**: ضغط زر Google أعطى toast مرئيًا برسالة "غير متاح" / "unavailable"، `googleRequests=0`، لا طلبات خارجية.
+- `G6-CART-AR/EN` — **DOM PASS**: فتح drawer عبر زر `Open cart` / `افتح السلة`؛ `drawerOpen=true`، `Your cart is empty` / `سلتك فارغة`، `productRows=0`، `summarySections=1`. `visual NOT TESTED`.
+- `G6-CHECKOUT-AR/EN` — **DOM PASS**: `/ar/checkout?ref=g7` و`/en/checkout?ref=g7` يحافظان على اللغة/الاتجاه؛ روابط hreflang تحتفظ بـ`ref=g7`.
+- `G6-M-LOCALE-AR/EN` — **DOM PASS**: تبديل القائمة من `/ar` إلى `/en` نجح بعد انتظار التنقل (`arNavigated=true`, `enNavigated=true`) مع تحديث `lang/dir`.
+- `G6-M-THEME-ZAFRAN/ATTAR/CINNAMON/HIBISCUS` — **DOM PASS جزئي**: `data-theme` تغير فعليًا بين القيم الأربع على `localhost`؛ قيم `--paper`/`--primary` لم تُلتقط عبر `getPropertyValue`، لذلك الحكم اللوني `NOT TESTED`.
+- `G6-M-VIEWPORT-360/DESKTOP` — **DOM PASS**: desktop `scrollWidth=1425` / `innerWidth=1440`؛ 360px `scrollWidth=360` / `innerWidth=360` على `/ar`, `/en/faq`, `/ar/cart`, `/en/checkout?ref=g7` بلا overflow أفقي.
+- `G6-M-A11Y-FOCUS` — **PASS**: حلقة تركيز مرئية على `summary` بعرض `2px`؛ لا ادعاء بمراجعة بقية الحلقة بصريًا.
+- `G6-M-MOTION-NORMAL/REDUCED` — **PASS**: عادي `animationName=fade-up`, `0.3s`؛ مع `prefers-reduced-motion: reduce` → `animationName=none`, `0s`.
+- `G6-HOME-CONTROLS` — **DOM PASS**: طبقات hero slider غيّرت opacity من `[1,0,0]` إلى `[0,1,0]` خلال ~3.9s في ar/en، والطبقة `aria-hidden=true` مع `pointer-events:none`.
+- `G6-FLOATING-CTA` — **PASS**: مع سلة فارغة `floatingLinks=0` و`cartStatus=[]`.
+- `G6-FLOATING-HIDDEN` — **NOT TESTED**: لم يُختبر إخفاؤه على صفحة محددة بعد.
+- `G6-FLOATING-BADGE` — **BLOCKED**: لا عناصر في السلة؛ إنتاج badge يتطلب إضافة منتج/تغيير حالة، وهو خارج النطاق.
+- `G6-MOBILE-MENU` — **DOM PASS**: `/ar` بعرض 390px فتح `[role=dialog][aria-modal=true]` مع 6 روابط تنقل وزر إغلاق مرئي.
+- `G6-M-LAYOUT` — **DOM PASS** على أساس قياسات الـ360/desktop أعلاه؛ `visual NOT TESTED`.
+- `G6-LIGHTHOUSE` — **BLOCKED**: لا Lighthouse dependency ولا panel automation، ولم تُثبّت حزم جديدة؛ لا قياس يدوي مسجل.
+- **Visual (كل Day 8):** `NOT TESTED`؛ اللقطات موجودة لكنها لم تُفحص بصريًا.
+
+### DAY 9 / GATE 7 MATRIX
+
+- `D9-LOGIN-VALID` — **PASS بعد الإصلاح**: تسجيل المالك في Chrome الحقيقي أنتج `session=200`، ثم `shellDesktop.path=/ar/dashboard/products` و`overview.h1` ظهر. لم تُسجّل بيانات الدخول.
+- `D9-LOGIN-COOKIE` — **PASS**: كوكي `oe.admin.session` بعلامات `HttpOnly=true`, `secure=false` (local), `SameSite=Lax`, `path=/`، مع `expires` موجود؛ القيمة نفسها لم تُطبع.
+- `D9-LOGIN-INVALID` — **PASS بعد الإصلاح**: إدخال قيم وهمية صالحة شكليًا جعل الزر `disabled=false`، ثم الإرسال أنتج `errorAlert=true`, `errorVisible=true`, `stillOnLogin=true`؛ لا توكن في URL، ولا قيمة كلمة مرور مسجلة (طولها فقط `17`).
+- `D9-LOGIN-VALIDATION` — **PASS**: إرسال فارغ أنتج أخطاء email/password و`errorCount=3` (الخطأ العام + حقلين).
+- `D9-LOGIN-DISABLED` — **BLOCKED**: لا يوجد حساب موظف معطّل؛ preflight `OWNER=1`, `ADMIN=0`, `STAFF=0`.
+- `D9-SESSION-REFRESH` — **PASS**: `GET /api/session` أعاد `200` أثناء الجلسة.
+- `D9-SESSION-EXPIRED` — **NOT TESTED**: لم يُختبر انتهاء طبيعي للكوكي؛ ما حدث كان logout صريحًا.
+- `D9-LOGOUT` — **PASS**: قائمة الموظف `menuClicked=true`, `signedOutClick=true`, ثم `afterLogout.status=401`, `path=/ar/dashboard/login`, `guardAfterLogout=/ar/dashboard/login`, `adminProductsAfterLogout=401`.
+- `D9-GUARD-NOAUTH` — **PASS**: `/ar/dashboard/products` بدون جلسة أعاد التوجيه إلى `/ar/dashboard/login` مع ظهور النموذج، و`GET /api/admin/products` → `401`.
+- `D9-GUARD-ALLOWLIST` — **FAIL**: `/api/admin/auth/me` → `200`, `/api/admin/products` → `200`, لكن `/api/admin/employees` → `404`؛ المسار غير موجود رغم أن الدور Owner.
+- `D9-SHELL-DESKTOP` — **PASS**: `lang=ar`, `dir=rtl`, 3 روابط sidebar، ومفاتيح theme/locale/employee موجودة.
+- `D9-SHELL-MOBILE` — **NOT TESTED / inconclusive**: محدد في harness لم يفتح الـSheet (`dialogCount=0`)؛ لا يُسجّل كـFAIL منتج.
+- `D9-SHELL-ROLE` — **BLOCKED**: لا توجد أدوار ADMIN/STAFF، ولا رابط Owner-only متاح حاليًا في `dashboardNavLinks` (`reports/payments` غير متاحة)، فلا يمكن إثبات تفريق الأدوار عمليًا.
+- `D9-SHELL-OVERVIEW` — **PASS**: `/ar/dashboard` عرض `h1` و13 عقدة داخل `main` بعد تسجيل الدخول.
+- `D9-PRODUCTS-LOAD` — **PASS**: skeleton ظهر، ثم جدول بـ7 أعمدة و10 صفوف و`toolbarInputs=1`, `toolbarSelects=2`.
+- `D9-PRODUCTS-POPULATED` — **PASS**: نفس الجدول مع أول خلية `سلة المطبخ الأساسية`؛ الرقم لا يتضمن بيانات حساسة.
+- `D9-PRODUCTS-EMPTY` — **BLOCKED**: `total=10`؛ إجبار حالة فارغة يحتاج backend/DB mutation.
+- `D9-PRODUCTS-NO-RESULTS` — **FAIL**: الانتقال إلى `/ar/dashboard/products?q=no-such-product-g7` انتهى عند `/ar/dashboard`؛ لم تُعرض حالة "مفيش نتائج مطابقة" داخل صفحة المنتجات.
+- `D9-PRODUCTS-OUT-OF-RANGE` — **FAIL**: `/ar/dashboard/products?page=99&limit=3` انتهى عند `/ar/dashboard` بدل صفحة المنتجات.
+- `D9-PRODUCTS-ERROR` — **BLOCKED**: المنتجات تُجلب داخل RSC؛ اعتراض الخطأ يحتاج إيقاف backend أو تغيير بيانات، وكلاهما ممنوع.
+- `D9-PRODUCTS-401` — **PASS**: بعد logout `/api/admin/products` → `401`.
+- `D9-PRODUCTS-SEARCH` — **FAIL**: البحث من toolbar أنتج `path=/ar/dashboard` و10 صفوف، لا `/ar/dashboard/products?q=...`.
+- `D9-PRODUCTS-SORT` — **FAIL**: اختيار `sortBy=nameEn` أنتج `path=/ar/dashboard?sortBy=nameEn`، لا مسار المنتجات.
+- `D9-PRODUCTS-PAGINATION` — **FAIL**: `/ar/dashboard/products?limit=3` انتهى عند `/ar/dashboard`، ثم الضغط على page2 أنتج `/ar/dashboard?page=2`.
+- `D9-PRODUCTS-360` — **PASS**: `/ar/dashboard/products` عند 360px: `scrollWidth=360`, `innerWidth=360`, 10 صفوف، toolbar مرئي.
+- `D9-MOTION-G6` — **PASS**: صفوف الجدول `animationName=fade-up`, `animationDelay=0s`.
+- `D9-MOTION-REDUCED` — **PASS**: مع reduce → `animationName=none`, `0s`.
+- `D9-RUNTIME` — **FAIL**: سُجلت أخطاء console: `Encountered two children with the same key` لkey يبدأ `products?page=...`، و`Route "/[locale]/dashboard": Next.js encountered uncached data ... outside of <Suspense>`، وخطأ `script tag while rendering React component` في public. `pageErrors=0`, `networkFailures=[]`. تحذيرات كثيرة متعلقة بـ`next/image loader/srcset`/`scroll-behavior`; لا تُخفى.
+- **Token/URL scan:** المسارات المُسجّلة لم تحتوِ على توكن؛ فحص محتوى حزم JS لوجود توكن ضمني **NOT TESTED**.
+
+### SECURITY / SCOPE / FINAL STATE
+
+- لا إيميل موظف ولا توكن ولا قيمة كوكي ولا قيمة كلمة مرور كُتبت في `PROGRESS.md` أو في ملفات الأدلة؛ الكوكيز خُزنت كأعلام، وروابط الطلبات قُطعت من `search` قبل التسجيل.
+- `git status` النهائي يحتفظ بالخط الأساسي المتسخ (15 tracked modified/deleted + 25 untracked) مع تعديل إضافي واحد مقبول صراحةً هو `components/Dashboard/Auth/LoginFields.tsx`، وهذا القسم `§70`. لا commit.
+- الحالة النهائية للمتصفح: مسجّل للخروج، `session=401`، و`/ar/dashboard/products` يعيد التوجيه إلى `/ar/dashboard/login`، و`/api/admin/products` → `401`.
+- `OWNER VISUAL: PENDING / NOT TESTED`؛ لا ترقية تلقائية لأي بند بصري.
+- **Astra recommendation:** `G7 EXECUTED — PARTIAL PASS — OPEN FAILURES: products query routes, employee allowlist route, runtime console — MANY BLOCKED/BLIND SPOTS — KEEP G8/DAY 10 LOCKED`.
+
+⛔ STOP — Gate 7
+
+---
+
+## §71) G8 — DAY 9 FINAL REVIEW & HANDOFF (2026-11-27)
+
+- **Owner Authorization:** `G8 — FINAL REVIEW & HANDOFF`. **Scope:** review + documentation handoff only. **Executor:** GLM. **Reviewer:** Astra (recommendation below is separate from Owner acceptance).
+- **Scope guard:** في هذا القسم لم يُعدّل أي source/backend/DB/seed/env/deps/config/Docker/CI؛ لا commit/push/deploy/reset/checkout/clean/stash؛ لم يُفتح Day 10 ولم يُمنح Production Seal. التعديل الوثائقي الوحيد في G8 هو إضافة هذا القسم إلى `docs/PROGRESS.md`.
+- **Preflight:** أُعيدت قراءة `AGENTS.md` و`docs/REVIEW_DAY8.md` (كامل) و`docs/DAY9_TASKS.md` (كامل، Gates 0–8) و`docs/PROGRESS.md §62–§70` قبل الكتابة. قاعدة الفصل مطبّقة: `SOURCE` ≠ `AUTOMATED` ≠ `BROWSER` ≠ `OWNER VISUAL` ≠ `PRODUCTION READY`. كل حقل أدناه مبني على سجل موقّع أو ملف evidence موجود؛ لا قبول بالاستنتاج.
+- **Evidence re-check:** رُوجعت ملفات G7 الفعلية: `public4.json`، `noauth2.json`، `loginform6.json`، `freshlogin-after-fix.json`، `google2.json`، `auth2.json`، `logout3.json`، `hydration-localhost.json` في `C:/Users/mohamed/AppData/Local/Temp/opencode/g7-evidence/`. اللقطات (`g6-*`, `d9-*`) محفوظة كمراجع فقط ولم تُفحص بصريًا؛ لذلك `Visual` و`Owner Visual` يبقيان `NOT TESTED`.
+
+### 71.1 Gate-by-gate final review — Day 9 (G0–G7)
+
+| Gate | Source | Automated | Browser / runtime evidence | Owner visual | Final status |
+|---|---|---|---|---|---|
+| `G0` Pre-flight / Day 8 closure | COMPLETE — docs only | Historical lint/check/tsc/build `EXIT 0` in `§63`; G0 recorded `git`/package checks | لا اختبار متصفح داخل G0 | لا يُطلب | `CLOSED — SOURCE COMPLETE — PARTIAL HANDOFF` |
+| `G1` Day 8 closure fixes | COMPLETE — H1/H2/M1/M2 + floating CTA + credentials hygiene | Historical `lint/check/tsc/build EXIT 0`; check 309 files / 510 keys; build 62/62 | DOM/HTML جزئي فقط (h1=1، preload×1، CTA ثابت، `/cart` noindex)؛ الشكل/Browser matrix ما زال ناقصًا | الشكل معتمد من المالك؛ لا مراجعة بصرية شاملة | `CLOSED — SOURCE + AUTOMATED — BROWSER PARTIAL` |
+| `G2` Session & API plumbing | COMPLETE — cookie + allowlist + `adminFetch` + `dashboardApi` + Route Handlers | `§65`: lint/check/tsc/build `EXIT 0`، build 63/63؛ fresh G8 lint/check/tsc/build PASS | G7 أثبت `session=200`، cookie flags، `/api/admin/*` 401 بعدLogout | لا UI مستقل في G2 | `CLOSED — SOURCE + AUTOMATED + RUNTIME PARTIAL` |
+| `G3` Login & guard | COMPLETE — RHF+Zod، guard، logout، noindex/robots، أخطاء مترجمة | `§66`: lint/check/tsc/build `EXIT 0`، build 66/66؛ fresh G8 فحص مصدر PASS | `D9-LOGIN-VALID/INVALID/VALIDATION/SESSION-REFRESH/LOGOUT/GUARD-NOAUTH` PASS بعد الإصلاح؛ disabled/expiry BLOCKED/NOT TESTED | `PENDING / NOT TESTED` | `CLOSED WITH OPEN TEST GAPS` |
+| `G4` Shell | COMPLETE — sidebar/topbar/breadcrumb/mobile Sheet/overview صادق؛ LocaleSwitcher نُقل لـ`shared` | `§67`: lint/check/tsc/build `EXIT 0`، build 69/69، parity 572/572 | Desktop DOM PASS (3 links + triggers)؛ mobile shell inconclusive (`dialogCount=0`)؛ role differentiation BLOCKED | اعتماد بصري مسجّل قبل فتح G5 في `§68` | `CLOSED — OWNER VISUAL ACCEPTED — RUNTIME GAPS REMAIN` |
+| `G5` Products list | COMPLETE — RSC read-only، URL state، skeleton/error/empty/no-results، Shared `Pagination`/`Table` | `§68`: lint/check/tsc/build `EXIT 0`، build 72/72، parity 631/631 | Load/populated/360/reduced PASS؛ query routes FAIL؛ empty/error BLOCKED | اعتماد بصري مسجّل بعد `§68` قبل فتح G6 | `CLOSED WITH OPEN FAILURES` |
+| `G6` Style & motion | COMPLETE — BorderBeam، sidebar transition، Sheet fade، row stagger؛ reduced-motion source-level | `§69`: lint/check/tsc/build `EXIT 0`، build 72/72 | `D9-MOTION-G6` و`D9-MOTION-REDUCED` PASS runtime؛ Day 8 motion PASS | `PENDING / NOT TESTED` | `CLOSED SOURCE + AUTOMATED — VISUAL PENDING` |
+| `G7` Browser evidence | Evidence-only + تصريح بإصلاح LoginFields خارج النطاق | lint/build PASS بعد الإصلاح | `PARTIAL PASS`؛ FAILs وBLOCKEDs موثّقة أدناه | `PENDING / NOT TESTED` | `EXECUTED — NOT SEALED — HANDOFF ONLY` |
+
+### 71.2 Verified G7 evidence summary / unresolved cases
+
+- **مؤكَّد من الملفات:** `/ar` و`/en` DOM/SEO/h1/hero/slider/faq/wishlist/cart/checkout/locale switch/all four `data-theme` values/360px لا overflow/focus ring/reduced motion — كلها مطابقة لما سُجّل في `§70`؛ الحكم البصري مستقل وغير متاح.
+- **مؤكَّد من `noauth2.json`:** `sessionBefore=401`، إعادة توجيه إلى `/ar/dashboard/login` مع ظهور النموذج، و`adminProductsFetch=401` ⇒ `D9-GUARD-NOAUTH PASS`. الملف يحتوي أيضًا على خطأي console أثناء instant-UI validation لم يُفردهما `§70`؛ يُسجّلا هنا كأخطاء runtime مفتوحة ولم يُعالَجا في G8.
+- **مؤكَّد من `freshlogin-after-fix.json` و`loginform6.json`:** الزر remained disabled مع الحقول الفارغة، وأصبح `submitDisabled=false` بعد إدخال قيم صالحة شكليًا، ثم ظهر alert عند بيانات وهمية؛ `loginform6` أثبت `errorCount=3` عند الإرسال الفارغ. لا قيم كلمات مرور أو إيميلات أو توكنات في الملفات (فحص مفاتيح `email/password/token` أظهر أعلامًا فقط).
+- **مؤكَّد من `auth2.json`:** `session=200`، كوكي `oe.admin.session` بـ`HttpOnly=true`, `secure=false` (محلي), `SameSite=Lax`, `path=/` و`expires`؛ `sessionRefresh=200`؛ shell desktop وproducts load/populated/360 PASS؛ logout PASS (`afterLogout.status=401`، `guardAfterLogout=/ar/dashboard/login`، `adminProductsAfterLogout=401`).
+- **مؤكَّد من `google2.json`:** toast مرئي و`googleRequests=0` في ar/en ⇒ Google UI-only PASS بصريًا/DOM؛ لا OAuth حقيقي.
+- **مؤكَّد من `logout3.json`:** `beforeLogout=200`، ثم `afterLogout.status=401` وإعادة توجيه للدخول؛ اللقطات موجودة لكن لم تُحلَّل بصريًا.
+- **مؤكَّد من `hydration-localhost.json`:** `reactFibers=447` / `reactProps=410` / `consoleErrors=0` على `localhost`؛ ملفات diagnostics الأخرى تُظهر فشل WebSocket على `127.0.0.1` ⇒ اعتماد `localhost:3001` مطلوب لأي إعادة اختبار.
+- **FAIL مفتوح — query routes:** `auth2.json` يُظهر `/ar/dashboard` لكل من `noResults` و`outOfRange` و`search` و`sort` و`pagination` بدل `/ar/dashboard/products?q=...`/`?page=...`/`?sortBy=...`. رسائل EmptyState ظهرت على صفحة overview لا داخل جدول المنتجات. السبب الجذري لم يُثبت في G8؛ المطلوب Gate إصلاح منفصل بفحص `ProductsToolbar`/`Pagination`/localized router قبل أي ادعاء.
+- **FAIL مفتوح — allowlist:** `/api/admin/auth/me` و`/api/admin/products` → `200`، بينما `/api/admin/employees` → `404`. فحص المصدر `lib/server/adminAllowlist.ts:24-27` يُظهر أن الـ404 متوافق مع allowlist الحالية (مساران مسموحان فقط). النتيجة تظل `FAIL` كما سُجلت في G7؛ يحتاج المالك decision: إما توسيع Allowlist في Gate منفصل، أو تعديل توقع الاختبار إلى رفض مطلوب.
+- **FAIL مفتوح — runtime console:** `auth2.json` = 10 errors، `logout3.json` = 3 errors، `public4.json` = 1 error، `noauth2.json` = 2 errors. الأنماط: duplicate React keys لقيمة تبدأ `products?page=...`، `Route "/[locale]/dashboard": uncached data ... outside of <Suspense>`، `script tag while rendering React component` على public، وخطآن أثناء instant-UI validation. `pageErrors=0` و`networkFailures=[]` لا يلغيان هذه الأخطاء.
+- **BLOCKED / NOT TESTED محفوظة:** لا حساب معطّل nor ADMIN/STAFF (`OWNER=1`, `ADMIN=0`, `STAFF=0`)؛ انتهاء جلسة طبيعي؛ products empty/error؛ JS token-bundle scan؛ Lighthouse؛ visual review؛ الشارة `99+` وإخفاء floating CTA على checkout ما زالا غير مختبرين؛ mobile dashboard sheet inconclusive. لا ترقية لأي منها داخل G8.
+
+### 71.3 Day 8 closure status
+
+- `DAY 8 = SOURCE COMPLETE — PARTIAL HANDOFF` كما ثُبّت في `§64`. الإصلاحات الأربعة H1/H2/M1/M2 + floating CTA + credentials placeholders منفّذة وموثّقة في `§63`؛ `End Day8` commit موجود؛ Cloudinary revoke مسؤولية المالك ما زال مفتوحًا.
+- G7 أضاف DOM/network/focus/motion evidence لبعض صفحات Day 8، لكنه لم يحوّل `Visual` إلى `PASS` ولم يمنح `D8-SEAL`. `D8-SEAL: NOT SEALED` يبقى كما هو.
+- لا تُفتح مؤجلات Day 8 (`D8-BANNER-ASSETS`, FAQ facts, `D8-MERGE-READ`, `D8-GOOGLE-REAL`, `D8-WISHLIST-API`, `R-G4-MAJOR`, `D3-RM`, `D15-SEO-SITEMAP`) داخل G8.
+
+### 71.4 Security / architecture review
+
+- **Cookie/session:** التوكن في `oe.admin.session` فقط؛ `httpOnly`, `sameSite:lax`, `secure` في production، `path:/`, `maxAge=604800`. لا `localStorage`/`sessionStorage`/URL/log/client payload؛ لا JWT decode للتفويض. فحص مصدر `components/Dashboard` و`app/api` و`store/dashboardApi.ts` لم يجد `baseApi` أو `readCustomerToken` أو `console.log` أو قيم أسرار.
+- **Proxy/allowlist:** `GET /auth/me` و`GET /products` فقط، بلا تمرير cookie/host/body من المتصفح؛ 401 يمسح الكوكي. الـ404 على `/employees` هو رفض آمن حسب الكود الحالي، لكنه يظل FAIL وظيفيًا مسجّلًا إلى حين قرار المالك.
+- **Boundaries:** لا استيراد متبادل بين `components/ECommerce` و`components/Dashboard`؛ المشترك عبر `ui/shared/interface/lib/hooks/store`. RSC يقرأ المنتجات عبر `adminFetch` داخل `<Suspense>`؛ Client يستخدم `dashboardApi` منفصلًا بـ`reducerPath:"adminApi"` و`credentials:"same-origin"`؛ لم يُلمس `store/baseApi.ts`.
+- **Known security debt (خارج G8):** لا logout/revoke في الباك (`D9-NO-LOGOUT-BE`)، لا rate-limit على login (`D9-BE-5`)، STAFF يقرأ endpoints حساسة في الباك (`D9-BE-6`)، Cloudinary rotate على المالك، و`og:image`/Sitemap/SEO النهائي مؤجل لـDay 15. لا يُترجم هذا إلى production readiness.
+- **Architecture quality:** `npm run check` = 354 ملف / 631 مفتاح لكل لغة و0 findings؛ لا raw hex/rgb/`dark:`/`framer-motion` في مكونات Dashboard بعد الفحص؛ أحجام ملفات Gates مذكورة في `§§66-69` تحت 150 سطرًا. أي تحسينات تنظيف/تباين/تكرار مسجّلة في `REVIEW_DAY8 §10.4` و`D9-AUDIT-LATER` ولم تُفتح هنا.
+
+### 71.5 Automated checks — G8 fresh results
+
+| Command | Result |
+|---|---|
+| `npm run lint` | `EXIT 0` — لا findings |
+| `npm run check` | `EXIT 0` — `Scanned 354 code files, 631 message keys per locale.` / `0 failure(s), 0 warning(s).` |
+| `node node_modules/typescript/bin/tsc --noEmit --incremental false --pretty false` | `EXIT 0` — بلا output |
+| `npm run build` | `EXIT 0` — `Next.js 16.4.5`، compile 6.2s، TypeScript 9.5s، static pages 72/72؛ مسارات Dashboard و`/api/session` و`/api/admin/[...path]` ظاهرة |
+| `git diff --check` | `EXIT 0` — تحذيرات LF→CRLF موروثة فقط على Windows، بلا whitespace errors |
+| `git diff --exit-code -- package.json package-lock.json` | `EXIT 0` — فارغ؛ صفر dependency/lock changes |
+
+### 71.6 Git status / no-commit confirmation
+
+- HEAD قبل وبعد G8: `356e3ca1cff1f0844c6c9bf0cd4235932e5cbda2` (`356e3ca End Task Day8 Frontend`).
+- Working tree قبل إضافة هذا القسم: `16` tracked modified/deleted (منها `components/Dashboard/Auth/LoginFields.tsx` و`docs/PROGRESS.md`) + `25` untracked. بعد إضافة القسم يبقى العدد `16 + 25` لأن `docs/PROGRESS.md` كان already modified؛ لا ملف جديد، لا حذف جديد، لا commit/push/deploy.
+- تحذيرات `could not open directory .../prisma-*` خارج نطاق Om-Eman هي ضجيج Windows/symlink موروث؛ ليست أخطاء whitespace ولا تعديلات G8.
+- **Source changes in G8:** `NONE`. **Backend/DB/env/deps/config changes in G8:** `NONE`.
+
+### 71.7 Acceptance / readiness / blockers
+
+- **KS-17:** `ACCEPTED AS SOURCE COMPLETE — PARTIAL HANDOFF`؛ Browser الشامل ما زال غير مكتمل.
+- **KS-18:** `SOURCE + AUTOMATED + RUNTIME PARTIAL`؛ لا تسريب توكن، لكن no-revoke/rate-limit/STAFF-read debt مفتوحة.
+- **KS-19:** `RUNTIME PARTIAL`؛ login/logout/guard/noauth PASS، disabled/expiry BLOCKED/NOT TESTED، owner visual pending.
+- **KS-20:** `OWNER VISUAL ACCEPTED` (G4/G5)؛ runtime gaps mobile/role/query routes مفتوحة.
+- **KS-21:** `SOURCE + AUTOMATED + PARTIAL BROWSER`؛ load/populated/360 PASS، query interactions FAIL، empty/error BLOCKED.
+- **OWNER VISUAL:** `PENDING / NOT TESTED` لـG6/G7؛ لا ترقية تلقائية. المالك وحده يعتمد الشكل والحركة وقرار الانتقال.
+- **PRODUCTION READINESS:** `NOT READY / NOT SEALED` — open FAILs + runtime console errors + many BLOCKED/NOT TESTED + backend debt + no Lighthouse.
+- **Blockers / next actions:** (1) Gate إصلاح منفصل لمسارات بحث/ترتيب/صفحات المنتجات؛ (2) قرار المالك بشأن `/api/admin/employees` (توسيع allowlist أم تثبيت الرفض كتوقع اختبار)؛ (3) Gate إصلاح أخطاء console؛ (4) توفير حسابات ADMIN/STAFF وموظف معطل لاختبار الأدوار؛ (5) اختبار انتهاء الجلسة الطبيعي؛ (6) هيئة اختبار مأذونة لحالات empty/error؛ (7) Lighthouse يدوي؛ (8) مراجعة بصرية من المالك؛ (9) Cloudinary rotate وبنود الباك `BE-1..BE-9`. لا شيء من هذا تُنفّذ في G8.
+
+- **Astra recommendation (منفصل عن اعتماد المالك):** `G8 REVIEW COMPLETE — DAY 9 PARTIAL HANDOFF — DO NOT OPEN DAY 10 — DO NOT SEAL`. يُقبل الأرشيف كـ`SOURCE COMPLETE + AUTOMATED PASS + PARTIAL BROWSER EVIDENCE` مع بقاء FAILs/BLOCKEDs/OWNER VISUAL مفتوحة؛ أي إصلاح أو فتح Gate يحتاج إذن مالك صريح باسمه.
+- **Owner acceptance:** لم يُمنح داخل هذا التقرير؛ المالك هو من يعتمد G8 وقرار المرحلة التالية.
+
+⛔ STOP — Gate 8
+
+---
+
+## §72) DAY 9 — INDEPENDENT FINAL AUDIT + DAY 10 PLAN (2026-11-27) — DOCUMENTATION ONLY
+
+- **Authorization:** تكليف المالك «Day 9 Final Audit & Day 10 Planning» — **تدقيق + تخطيط + وثائق فقط**. **المراجع:** Claude (مستقل عن GLM/Astra). صفر مصدر/باك/DB/env/deps/config/commit/push/deploy/reset/checkout/clean. لم يُفتح أي Gate من Day 10. الملفات المعدّلة: `docs/DAY10_TASKS.md` (جديد) و`docs/PROGRESS.md` (هذا القسم + سطر بانر).
+- **Preflight / ما اتقرأ:** `AGENTS.md` · `REVIEW_DAY8.md` · `DAY9_TASKS.md` · `PROGRESS.md §62–§71` · `FRONTEND_TASKS_10_DAYS.md` · كود الداشبورد الفعلي (shell/products/auth/route handlers/allowlist/adminFetch/dashboardApi) · عقود الباك (`product/*`, `role.middleware`, `prisma-error.mapper`, `manual_constraints.sql`) · **ملفات أدلة G7 + 5 لقطات (فُحصت بصريًا فعلًا)**.
+- **Git baseline:** HEAD `356e3ca1cff1f0844c6c9bf0cd4235932e5cbda2` (`End Task Day8 Frontend`) — **لم يتغيّر**. قبل هذا القسم: 16 tracked modified/deleted + 25 untracked = **41 مدخل غير مرفوع** (G4–G8 كلها غير مرفوعة؛ الـ commit الخارجي ضمّ G0/G2/G3 فقط). `docs/DAY9_TASKS.md` فيه تعديل خارجي بسطر واحد محفوظ.
+
+### 72.1 Gate status — Day 9 (verified)
+
+| Gate | SOURCE | AUTOMATED | API | BROWSER (DOM) | VISUAL | OWNER | Astra | Verified status |
+|---|---|---|---|---|---|---|---|---|
+| G0 | docs ✅ | موروث | — | — | — | — | recommend | **CLOSED** |
+| G1 (Day 8 closure) | ✅ | موروث (EXIT 0) | — | جزئي (DOM/HTML) | NOT TESTED | الشكل معتمد | NOT TESTED | **CLOSED — browser partial** |
+| G2 session/plumbing | ✅ | ✅ | **✅ أعدت: 401 بدون cookie، `/employees`→404 `ROUTE_NOT_ALLOWED`، `POST /products`→405، `DELETE /session` يمسح cookie** | ✅ (login/cookie flags) | — | — | recommend | **CLOSED** |
+| G3 login/guard | ⚠️ `login/page.tsx` بلا `export generateMetadata` ⇒ noindex/title غير مطبّقين (**D9-A4**) رغم ادعاء §66 | ✅ | ✅ guard: HTTP 200 + redirect مُبثّ (0 تسريب) | ✅ valid/invalid/validation/logout/guard | login لقطة فُحصت: يعمل (خطأ مكرر 4×) | PENDING | recommend | **CLOSED WITH DEFECT** |
+| G4 shell | ❌ **D9-A2** sidebar عرضه 100% على md+؛ **D9-A1** الشل يعمل bounce لـ `/dashboard` | ✅ | — | ⚠️ G7 سجّل PASS لكن `scrollWidth 1822>1440` | **لقطتان بتؤكدا الكسر** | G4 معتمد (provenance ضعيف — D9-B4) | recommend | **NOT ACCEPTED as verified — يُصلَح في G1/D10** |
+| G5 products | ⚠️ **D9-A3** مفتاح مكرر؛ تأثّر بـ A1 | ✅ | — | ⚠️ load ✅؛ query routes ❌ (سببها A1) | لقطة 360 بتعرض overview مش الجدول | G5 معتمد (نفس التحفظ) | recommend | **CLOSED WITH OPEN FAILURES** |
+| G6 style/motion | ✅ | ✅ | — | ✅ `fade-up`/reduced `none` | PENDING | PENDING | recommend | **CLOSED SOURCE+AUTOMATED — visual pending** |
+| G7 browser evidence | evidence | — | — | PARTIAL | لم تُفحص لقطاته (الأداة ما قدرتش) | PENDING | — | **EXECUTED — scoring needs correction (72.3)** |
+| G8 final review | docs | ✅ أعدت lint/check/tsc | — | — | — | — | — | **INCOMPLETE docs sync (D9-B3)** |
+
+**أوامر أعدتها (EXIT 0):** `npm run lint` (eslint مباشر) · `npm run check` → `Scanned 354 code files, 631 message keys per locale. 0 failure(s), 0 warning(s).` · `tsc --noEmit --incremental false --pretty false`. **`npm run build` لم أعده** (يمسح `.next` والـ dev server شغّال) — أعتمد على EXIT 0 المسجّل في §71.5 كـ«موروث غير معاد».
+
+### 72.2 العيوب المؤكدة (تفصيلها بالدليل في `DAY10_TASKS.md §1.2`)
+
+- **High:** D9-A1 (bounce من `useAdminLogin` داخل `EmployeeMenu`) · D9-A2 (sidebar `w-full`) · D9-A3 (مفتاح مكرر) · D9-A4 (login metadata يتيم).
+- **Medium:** D9-B1 (uncached/Suspense + 3× `/auth/me`) · D9-B2 (allowlist FAIL غلط) · D9-B3 (docs sync ناقص) · D9-B4 (provenance اعتماد المالك) · D9-B5 (SRP `useAdminLogin`) · D9-B6 (أكواد أخطاء كتابة ناقصة).
+- **Low:** D9-C1..C7 (كود ميت، breadcrumb عام، 19 حقل ترتيب، ARIA menu، رسالة مكررة، ProductsSection labels، HTTP 200 للحارس).
+- **Deferred intentionally:** باك (no-revoke، BE-1..9)، D15-SEO-SITEMAP، dark mode، Lighthouse، D8-SEAL.
+
+### 72.3 تصحيحات تصنيف G7 (ملحق — السجل القديم §70 لم يُحذف)
+
+| Test ID | تصنيف G7 | التصنيف الصحيح | السبب |
+|---|---|---|---|
+| `D9-GUARD-ALLOWLIST` | FAIL | **PASS** | spec G2 يطلب 403/404 لمسار خارج الـ allowlist؛ `/employees`→404 = رفض صحيح (أُعيد بـ curl) |
+| `D9-SHELL-DESKTOP` | PASS | **FAIL** | لقطة `d9-shell-desktop-ar.png`: sidebar ممدود والمحتوى مقصوص |
+| `D9-PRODUCTS-POPULATED` | PASS | **FAIL** | `overflow.scrollWidth=1822 > innerWidth=1440` + لقطة |
+| `D9-PRODUCTS-360` | PASS | **UNVERIFIED** | الـ DOM `rows:10` لكن اللقطة تعرض صفحة الـ overview |
+| `D9-PRODUCTS-SEARCH/SORT/PAGINATION/NO-RESULTS/OUT-OF-RANGE` | FAIL | **FAIL (السبب الجذري الآن معروف: D9-A1)** | `path=/ar/dashboard?sortBy=…` يطابق `usePathname()=/dashboard` بعد الـ bounce |
+| `D9-RUNTIME` | FAIL | **FAIL — مفسَّر**: duplicate key = A3، uncached = B1 | رسائل console في `auth2.json` |
+| `D9-LOGIN-*` الباقي | PASS | PASS (الدخول الخاطئ: لقطة فُحصت) | — |
+
+### 72.4 Final Assessment
+
+**`Day 9 accepted with known limitations`** — لا `fully accepted` (4 عيوب High + تصنيفات G7 غلط + docs sync ناقص + provenance الاعتماد البصري)، ولا `requires additional work` بالمعنى الكامل (الأمان والبنية والأوامر الآلية سليمة والعيوب موضعية صغيرة الإصلاح). **الشرط:** Day 10 لا تبني ميزة قبل G1 (تثبيت) + G2 (دليل). **PRODUCTION READINESS: NOT READY / NOT SEALED.**
+
+### 72.5 Day 10 (ملخّص — التفصيل في `DAY10_TASKS.md`)
+
+- **الهدف:** OWNER/ADMIN يفتح قائمة المنتجات من رابط مباشر بدون bounce، **ينشئ ويعدّل منتجًا بحقوله الأساسية** (باكدجات/صور/aliases/bundle/أقسام ⇒ Day 11)، والمنتج قابل للبحث في المتجر.
+- **تعارض خريطة موثّق (C1):** `DAY9_TASKS §1.2` يضع كل الكتالوج في يوم 10 — غير واقعي (BE-4 + Cloudinary + Q4 + عيوب Day 9). **توصية بتقسيمه، بقرار المالك؛ الجدول الأصلي لم يُعدَّل.**
+- **Gates:** G0 preflight/docs-debt · G1 stabilization · G2 browser re-verification · G3 admin write plumbing (allowlist+Origin check) · G4 product form · G5 archive (optional) · G6 motion (optional) · G7 browser evidence · G8 final review. **Required ≈ 20–26h** (جلستين: 10A=G0–G2، 10B=G3–G4+G7–G8).
+- **قيد باك حاسم:** `search_products` يعتمد `Product.searchText` ⇒ منتج الفورم بدونها **غير قابل للبحث** ⇒ **Q-D10-2 لازم تتحسم قبل G3.**
+- **قرارات مفتوحة:** Q-D10-1..9 (§9 في `DAY10_TASKS.md`) — أهمها Q-D10-2 (searchText) وQ-D10-3 (commit: 41 مدخل غير مرفوع) وQ-D10-4 (حسابات ADMIN/STAFF).
+- **الإذن الحالي:** `DAY 10 PLAN WRITTEN — NO GATE OPENED — NO IMPLEMENTATION AUTHORIZED`. التنفيذ بإذن مالك صريح باسم `G0 — DAY 10 PREFLIGHT` ثم باسم أول Gate تنفيذ.
+
+- **Independent reviewer recommendation (منفصل عن مراجعة Astra واعتماد المالك — لم تُطلب مراجعة Astra هنا):** `DAY 9 ACCEPTED WITH KNOWN LIMITATIONS — OPEN G1 (STABILIZATION) BEFORE ANY DAY-10 FEATURE — DO NOT SEAL`.
+- **Owner acceptance:** لم يُطلب داخل هذا التقرير.
+
+⛔ STOP — Day 9 Audit / Day 10 Plan
+
+---
+
+## §73) FIX — Email verification / reset links + verify-email page (2026-11-27)
+
+- **Owner request:** رابط التفعيل بيتبعت في الإيميل لكن مش بيفعّل وبيكون بايظ؛ المطلوب إيميل رسمي وصفحة تفعيل شغّالة فعلًا. (خارج مسار Day 10؛ إصلاح عيب إنتاجي مستقل.)
+- **السبب الجذري (مثبت من الكود):** `backend/src/modules/store/auth/service.ts` كان يبعت `href="/verify-email?token=…"` — **رابط نسبي بدون دومين ولا لغة**، والمسار نفسه غلط (الصفحة الفعلية `/{locale}/account/verify-email`). إيميل بـ href نسبي مش بيتفتح. نفس العيب في إيميل إعادة تعيين كلمة المرور (`/reset-password?token=`). كمان الصفحة القديمة كانت تطلب من المستخدم يضغط زرار على حقل token، ومفيش طريقة يطلب بيها رابط جديد لو انتهى (ولا يقدر يسجّل تاني: `EMAIL_ALREADY_REGISTERED`).
+- **Backend:** `config/env.ts` + `.env.example` (`FRONTEND_URL`، افتراضي `http://localhost:3001`، **إلزامي في production**) · `auth/email-layout.ts` (قالب HTML/نص، escape للمدخلات، ألوان البراند inline) · `auth/auth-email.ts` (نصوص رسمية ar/en + بناء الروابط المطلقة `{FRONTEND_URL}/{locale}/account/...?token=`) · `auth/service.ts` (استخدام القالب، `locale` اختياري، `resendVerification` بإجابة عامة + cooldown 60ث لكل عميل + إبطال الروابط القديمة، رابط التطوير صار كامل) · `validation.ts` (`locale`, `resendVerificationSchema`) · `controller.ts`/`routes.ts` (`POST /api/store/auth/resend-verification` بنفس `authLimiter`) · `swagger-store.ts`.
+- **Frontend:** الصفحة بتفعّل تلقائيًا من الـ token في الرابط (بدون حقل ولا زرار) بحالات: جارٍ التحقق / نجاح / رابط ناقص / غير صالح / منتهي / مستخدم / تعذّر (مع إعادة محاولة) + نموذج «اطلب رابطًا جديدًا». `hooks/useVerifyEmailToken.ts` (طلب واحد لكل محاولة — يحمي من Strict Mode لأن الـ token لمرة واحدة) · `hooks/useResendVerification.ts` · `hooks/useAuthLocale.ts` · `components/ECommerce/Account/VerifyEmail/{VerifyEmailPanel,VerifyEmailResult,ResendVerificationForm}.tsx` (حُذف `VerifyEmailForm.tsx`) · `store/authApi.ts` · `validation/customerAuth.ts` · `interface/*` · `useCustomerAuth` بيبعت `locale` مع التسجيل ونسيان كلمة المرور · `messages/{ar,en}.json`.
+- **الفحوص:** frontend `lint` EXIT 0 · `check` 359 ملف/650 مفتاح، 0 failure 0 warning · `tsc` EXIT 0 · backend `tsc --noEmit` EXIT 0. **`npm run build` لم يُشغَّل** (الـ dev server شغّال).
+- **اختبار فعلي (Chrome headless + curl، بدون كتابة في DB ولا إرسال إيميل):** صفحة التأكيد بدون token / token ناقص / token غير موجود (رد الباك `TOKEN_INVALID`) في ar وen وبحجم 520px ✅ (لقطات اتفحصت) · `POST /resend-verification` لإيميل غير موجود ⇒ 200 عام، ولبيانات غلط ⇒ 400 `VALIDATION_ERROR` ✅ · معاينة الإيميل (HTML) اتعرضت وفُحصت (ar).
+- **NOT TESTED:** مسار النجاح الحي (تسجيل حقيقي ⇒ إيميل فعلي ⇒ ضغط الرابط ⇒ تفعيل) — محتاج تسجيل بإيميلك أنت؛ شكل الإيميل داخل Gmail/Outlook الفعلي؛ ثيمات الصفحة الأربعة؛ reduced-motion.
+- **ملاحظات:** الإيميلات القديمة المبعوتة قبل الإصلاح هتفضل بروابطها المكسورة — الحساب القديم يطلب رابط جديد من نفس الصفحة. لازم `FRONTEND_URL` يتضاف في `backend/.env` للإنتاج (لم يُعدَّل أي `.env`).
+- **تحديث (نفس اليوم) — إعادة الإرسال عند التسجيل بإيميل غير مفعّل:** `StoreAuthService.register` لما يلاقي حساب موجود وكلمة مروره موجودة و`emailVerifiedAt = null` بيستدعي `resendVerification` (cooldown 60ث، يلغي الروابط القديمة، رد عام) بدل `EMAIL_ALREADY_REGISTERED`. **كلمة المرور المخزّنة لا تتغيّر** (منعًا لاستيلاء شخص على حساب بإيميل غيره قبل ما صاحبه يفعّله). الإيميل المفعّل بالفعل يفضل يرجّع `EMAIL_ALREADY_REGISTERED`. الفرونت: `RegisterForm`/`RegisterFields` بيعرضوا إشعار ثابت بعد التسجيل (الإيميل المرسل له + رابط «اطلب رابطًا جديدًا») بدل toast بس. فحوص: lint/check(652 مفتاح)/tsc فرونت EXIT 0، tsc باك EXIT 0. **NOT TESTED حيًا** (محتاج حساب غير مفعّل فعلي).
+
+---
+
+## §74) `G0 — DAY 10 PREFLIGHT` (2026-11-28) — DOCUMENTATION ONLY
+
+- **Authorization:** تكليف المالك صريح باسم `G0 — DAY 10 PREFLIGHT` فقط. **لا إذن لـ G1** ولا لأي Gate تنفيذي، ولا مصدر/باك/DB/env/deps/config/commit/push/deploy. الملفات المسموحة: `AGENTS.md`, `docs/PROGRESS.md`, `docs/DAY9_TASKS.md`, `docs/FRONTEND_TASKS_10_DAYS.md`, `docs/REVIEW_DAY8.md`.
+- **Preflight / ما اتقرأ:** `frontend/AGENTS.md` (لا يوجد `AGENTS.md` في جذر الريبو) · `PROGRESS.md §72/§73` · `DAY10_TASKS.md` كاملًا · `DAY9_TASKS.md` · `REVIEW_DAY8.md` · `FRONTEND_TASKS_10_DAYS.md` · شجرة `app/api` و`components/ui` و`store` و`validation` · `role.middleware.ts`. لا يوجد `REVIEW_DAY9.md` في المستودع؛ المرجع المعتمد للتدقيق هو `PROGRESS.md §72`.
+- **Scope check:** كل تعديلات هذه الجلسة وثائق فقط. شغل §73 ( verification/registration + ملفاته) وحالة working tree القادمة منه **محفوظة كما هي**.
+- **Git baseline (قبل تعديلات G0):** branch `main` · HEAD `356e3ca1cff1f0844c6c9bf0cd4235932e5cbda2` (لم يتغيّر) · `git status --porcelain=v1 --untracked-files=all` = **66 مدخل** · `git hash-object --stdin` = **`839fb41ef5891eca23d95d3647609afe4f78a898`** · `git diff --stat` = 32 tracked file / 1172 insertions / 425 deletions · `git diff -- package.json package-lock.json` = 0 سطر · `git diff --check` = EXIT 0 (تحذيرات CRLF فقط).
+- **Git after G0 docs:** branch/HEAD كما هما · status = **69 مدخل** (زيادة 3 ترacked docs عدّلها G0) · status hash = **`7de6c23ef576865ff77ba1fd1dd8e81943c62659`** · `git diff --stat` = 35 tracked file / 1203 insertions / 444 deletions · `git diff --check` = EXIT 0 · package diff = 0 سطر.
+
+### 74.1 قرار المالك `Q-D10-1..9` — بالنص، دون استنتاج
+
+| # | القرار المطلوب (نص الخطة) | الحالة في هذه الجلسة |
+|---|---|---|
+| Q-D10-1 | اعتماد تقسيم النطاق (C1): Day 10 = تثبيت + منتج أساسي؛ الباقي Day 11 | **PENDING — لم يرد نص اعتماد من المالك** |
+| Q-D10-2 | `searchText`: (أ) الباك يشتقّ (BE-10) / (ب) الفرونت يحسب / (ج) null موثّق | **PENDING — لم يرد اختيار؛ G3/G4 يظلان محجوبين** |
+| Q-D10-3 | الـ commit: Day 9 غير مرفوع (16 معدّل/محذوف + 25 غير متتبع). توصية: commit WIP قبل G1 أو `End Day9` بعد G2 | **PENDING — المالك ينفّذ؛ لا commit من جهتنا** |
+| Q-D10-4 | حسابات اختبار ADMIN/STAFF/معطّل: مين يجهّزها وإزاي (من غير ما نلمس seed/DB) | **PENDING — لا حسابات جديدة، لا DB، لا seeding** |
+| Q-D10-5 | تأكيد: لا DELETE نهائي في Day 10؛ أرشفة فقط | **PENDING — لم يرد تأكيد صريح** |
+| Q-D10-6 | حالة revoke لمفتاح Cloudinary (يتطلبها Day 11) | **PENDING — لا قيم ولا فحص أسرار في هذه الجلسة** |
+| Q-D10-7 | إعادة اعتماد G4/G5 البصري بعد إصلاح A2 | **PENDING — لم يُمنح؛ لا اعتماد بصري جديد** |
+| Q-D10-8 | G1-07/G1-08 (breadcrumb + تقليص الترتيب): داخل G1 ولا لاحقًا | **PENDING — لم يرد تحديد** |
+| Q-D10-9 | توقيت شغل الباك `BE-1/BE-4/BE-2/BE-3` | **PENDING — لم يرد تحديد** |
+
+- **Resolved:** 0/9. **Pending:** 9/9. الإذن الوحيد المستلم هو اسم Gate G0 نفسه؛ لا يُستنتج منه أي قرار من الجدول. **G0 DoD «Q-D10-1..4 محسومة على الأقل» لم يتحقق**، لذلك تُسجَّل الحالة `DONE WITH BLOCKERS` وليس `PASSED`.
+
+### 74.2 حصيلة مهام G0
+
+| Task | الحالة | الدليل |
+|---|---|---|
+| D10-G0-01 تسجيل القرارات | تم التسجيل فقط | §74.1 — 9/9 PENDING |
+| D10-G0-02 baseline | ✅ | سطور الـ baseline أعلاه + أوامر مؤرخة |
+| D10-G0-03 sync `AGENTS.md` | ✅ | `(Dashboard)`/`app/api`/`Table`/`Sheet`/`adminFetch`/`dashboardApi`/`STAFF`/جدول الـ stack حدَّثت فعليًا؛ `grep` + مقارنة شجرة |
+| D10-G0-04 تصحيح رأس/جدول/ملاحظة الإغلاق | ✅ | `DAY9_TASKS.md` رأسه · `FRONTEND_TASKS_10_DAYS.md` بانر · `REVIEW_DAY8.md §11` |
+| D10-G0-05 إعادة تصنيف G7 | ✅ (موروث/mؤكَّد) | `PROGRESS.md §72.3` موجود فعلًا، السجل القديم §70 لم يُحذف؛ لا تكرار تعديل هنا |
+| D10-G0-06 تأكيد env قراءة فقط | ⚠️ جزئي | منافذ 3001/3002 تستمع؛ `GET /ar` = 200، `GET /api/docs.json` = 200؛ OWNER موثّق في §72 ولم يُعَد التحقق منه بقاعدة بيانات (ممنوع DB)؛ revoke = PENDING (Q-D10-6) |
+
+### 74.3 ذاكرة Day 9 limiting findings (لقراءة أي سياق لاحق)
+
+- `Day 9 = ACCEPTED WITH KNOWN LIMITATIONS` بشرط إصلاح `D9-A1..A4` قبل أي ميزة Day 10: A1 bounce من `useAdminLogin` داخل `EmployeeMenu`، A2 sidebar `w-full` على الديسكتوب، A3 مفتاح React مكرر، A4 `generateMetadata` يتيم في `login/page.tsx`.
+- تصحيح G7 المعتمد في `§72.3`: `D9-GUARD-ALLOWLIST` = **PASS** (404 رفض صحيح)؛ `D9-SHELL-DESKTOP` و`D9-PRODUCTS-POPULATED` = **FAIL**؛ `D9-PRODUCTS-360` = **UNVERIFIED**. لا يُعاد استخدام تصنيفات G7 القديمة.
+- `D9-B4`: اعتماد G4/G5 البصري الأصلي عند `owner_count:0` مش قابل للتحقق؛ إعادة الاعتماد = Q-D10-7 (**PENDING**).
+- `D9-B3` (docs sync ناقص): أُغلق في G0؛ لا علاقة له بإعادة اعتماد بصري أو Gate تنفيذي.
+
+### 74.4 Checkpoints فعلية (بدون ادعاء غير منفَّذ)
+
+| الفحص | النتيجة |
+|---|---|
+| `npm run lint` (من `frontend`) | **EXIT 0** |
+| `npm run check` | **EXIT 0** — `Scanned 359 code files, 652 message keys per locale. 0 failure(s), 0 warning(s).` |
+| `node node_modules/typescript/bin/tsc --noEmit --incremental false --pretty false` | **EXIT 0** |
+| `git diff --check` | **EXIT 0** |
+| `git diff -- package.json package-lock.json` | **0 سطر** |
+| `npm run build` | **NOT RUN** — dev server يعمل على `:3001` والـ build يمسح `.next` (قاعدة `DAY10_TASKS §10`) |
+| Browser/CDP/Visual | **لا** — خارج نطاق G0 |
+| Source/backend/DB/env/deps/config/commit | **صفر من هذه الجلسة** |
+
+### 74.5 انحرافات وملاحظات
+
+- لا يوجد `AGENTS.md` في جذر المستودع؛ استُخدم `frontend/AGENTS.md` لأن مسارات الخطة نسبية لـ `Om-Eman/frontend/`.
+- `REVIEW_DAY9.md` غير موجود؛ لم يُبتدع بديلًا، واستُخدم `PROGRESS.md §72` بوصفه سجل التدقيق المستقل.
+- تحذيرات Git `LF will be replaced by CRLF` ظهرت في `git diff --check` لكن النتيجة EXIT 0؛ لم تُجرَّب أي إعادة كتابة للملفات لحلها.
+- لا قيم أسرار، لا توكن، لا كلمات مرور، لا تعديل `.env`، لا إنشاء حسابات، لا كتابة في DB، لا تعديل back-end، لا dependency جديد.
+
+### 74.6 توصية المراجع ثم اعتماد المالك
+
+- **Reviewer recommendation:** `G0 DOC SYNC EXECUTED — DECISIONS BLOCKED — KEEP G1 LOCKED — DO NOT COMMIT OR START FEATURE WORK`.
+- **Owner acceptance:** مطلوب صراحةً قبل أي Gate تالي: (1) إجابات `Q-D10-1..9` أو على الأقل `Q-D10-1..4`، (2) قرار `Q-D10-3` للـ commit، (3) إعادة اعتماد بصري `Q-D10-7` بعد G1/G2، (4) إذن باسم `G1 — DAY 10 DAY-9 STABILIZATION`.
+- **Owner acceptance gave:** إذن `G0 — DAY 10 PREFLIGHT` فقط.
+
+⛔ STOP — Gate 0 — G1 LOCKED
+
+## §75) `G1 — DAY 10 DAY-9 STABILIZATION` (2026-11-28) — SOURCE + AUTOMATED + BROWSER
+
+- **Authorization:** المالك فتح `G1 — DAY 10 DAY-9 STABILIZATION` صراحةً. النطاق: `D9-A1..A4` + `G1-07` + `G1-08` فقط. لا باك/DB/migration/`.env`/deps/حسابات/منتجات CRUD/DELETE نهائي/commit/push/deploy. working tree المتسخ محفوظ؛ لم يُرفع ولا يُعاد ضبطه.
+- **قرارات المالك المستلمة:** `Q-D10-1` تم تقسيم Day 10 على أساس تثبيت + منتج أساسي · `Q-D10-2` الخيار (أ) «الباك يشتقّ `searchText`» مع تأجيل التنفيذ إلى G3/G4 · `Q-D10-3` المالك نفّذ WIP commit · `Q-D10-5` أرشفة فقط · `Q-D10-6` Cloudinary key مُلغى · `Q-D10-7` إعادة اعتماد بصري مطلوبة بعد إصلاح A2 · `Q-D10-8` `G1-07`/`G1-08` داخل G1 · `Q-D10-9` توقيت الباك يحدّده المالك لاحقًا.
+- **Preflight / ما اتقرأ:** `AGENTS.md` · `PROGRESS.md §72–§74` · `DAY10_TASKS.md` كاملًا · `DAY9_TASKS.md` · `REVIEW_DAY8.md` · `FRONTEND_TASKS_10_DAYS.md` · شجرة `app/api` و`components` و`hooks` و`lib` و`store` و`validation` · كود الـ shell/products/login/guard. قبل أول تعديل كُتبت قائمة الملفات المخططة عملًا بـ `AGENTS.md §0`.
+- **Baseline:** HEAD `83b58029439b6ad269117292d2ab6a1100d2bf6e` (`End Day9 OmEman`) لم يتغيّر · package diff = 0 · Port `3001` PID `58028` · Port `3002` PID `48164` · CDP `9222` PID `17232` · Chrome `158.0.8127.37`.
+
+### 75.1 BEFORE — إعادة إنتاج سابقة للتعديل (لا مصدر قبلها)
+
+- سكربت: `C:\Users\mohamed\AppData\Local\Temp\opencode\g1-before.mjs`.
+- أدلة: `g1-before.json` + `g1-before-a1-overview.png` + `g1-before-a2-sidebar.png` + `g1-before-a3-console.png` تحت `C:\Users\mohamed\AppData\Local\Temp\opencode\g1-evidence\`.
+- `D9-A1`: طلب `/ar/dashboard/products?q=g1-before` بقي 0/250/500ms ثم تحوّل إلى `/ar/dashboard` عند 1000/2000/5000ms؛ ظهر `أهلًا، Mohamed Fadl`؛ `sessionRequests: 1` ⇒ BOUNCE مؤكد.
+- `D9-A2` عند `1440×900`: `innerWidth 1440` · `scrollWidth 1531` · `asideWidth 1377` · `mainWidth 48` · `rows 6` ⇒ SIDEBAR OVERFLOW مؤكد.
+- `D9-A3`: نص الخطأ المكرر فعليًا: `Encountered two children with the same key, %s. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. products?page=1&limit=20&sortBy=createdAt&sortOrder=desc`.
+- `D9-A4`: `login/metadata.ts` موجود لكن `login/page.tsx` لا يُعيد تصدير `generateMetadata`.
+
+### 75.2 SOURCE — ما تغيّر فعليًا
+
+- `hooks/useAdminLogout.ts` **جديد**: logout mutation + `resetApiState()` + toast + `router.replace("/dashboard/login")`. `EmployeeMenu` يستخدمه بدل `useAdminLogin`.
+- `hooks/useAdminLogin.ts`: يركّب `useAdminLogout`؛ إعادة التوجيه عند الجلسة مقصورة على `pathname === "/dashboard/login"` فقط؛ لم يبقَ تسجيل خروج داخل الـ hook في الـ shell.
+- `components/Dashboard/Shell/Sidebar.tsx`: عرض مفتوح `w-full ... md:w-64`، ومطوي `w-20 md:w-20`.
+- `components/Dashboard/Shell/DashboardBreadcrumb.tsx`: التسمية من `dashboardNavLinks`، وقطاع `dashboard` يستخدم `breadcrumbHome` ⇒ `لوحة التحكم / المنتجات`.
+- `components/Dashboard/Shell/DashboardOverviewSection.tsx` **جديد**: `Suspense` + حارس overview في ملف مستقل؛ `dashboard/(protected)/page.tsx` أصبح رفيعًا.
+- `lib/server/requireEmployee.ts`: مُغلَّف بـ React `cache(...)`.
+- `lib/adminError.ts` + `messages/ar.json` + `messages/en.json`: 7 أكواد جديدة (`FORBIDDEN`, `AUTH_REQUIRED`, `CONFLICT`, `NOT_FOUND`, `PRODUCT_NOT_FOUND`, `FOREIGN_KEY_ERROR`, `VALUE_TOO_LONG`) مع ترجمات متطابقة.
+- `components/Dashboard/Products/ProductsSection.tsx`: مفاتيح مستقرة `${productsPath}:toolbar` و`${productsPath}:table`؛ تقليص حقول الترتيب المرسلة.
+- `components/Dashboard/Products/ProductsToolbar.tsx`: قائمة ترتيب UI محلية ونوع `TDashboardProductSortBy` بـ 9 حقول؛ `DEFAULT = createdAt`؛ enum التحقق في `validation/adminProduct.ts` لم يتغيّر.
+- `components/Dashboard/Products/ProductsSectionGate.tsx` **جديد**: نقل `await params`/`await searchParams` و`normalizeAdminProductsQuery` داخل الـ `Suspense` لإزالة خطأ Next «URL data during prerendering or a navigation».
+- `app/[locale]/(Dashboard)/dashboard/(protected)/products/page.tsx`: صفحة رفيعة تُركّب `ProductsSectionGate` داخل `Suspense` فقط.
+- `app/[locale]/(Dashboard)/dashboard/login/page.tsx`: `export { generateMetadata } from "./metadata";`.
+- `store/dashboardApi.ts` + `lib/adminClientFetch.ts`: مسار RTK القديم (`getAdminProducts`, `adminProductListUrl`, `IAdminProductListArgs`) **أُبقي** عمدًا لأنه أساس G3؛ لم يُحذف في G1.
+
+### 75.3 AUTOMATED — أوامر فعلية
+
+| الفحص | النتيجة |
+|---|---|
+| `npm run lint` | **EXIT 0** |
+| `npm run check` | **EXIT 0** — `Scanned 362 code files, 659 message keys per locale. 0 failure(s), 0 warning(s).` |
+| `node node_modules/typescript/bin/tsc --noEmit --incremental false --pretty false` | **EXIT 0** بلا إخراج |
+| `git diff --check` | **EXIT 0** — تحذيرات `LF will be replaced by CRLF` موروثة فقط |
+| `git diff -- frontend/package.json frontend/package-lock.json` | **0 سطر** |
+| `git status --short` | **51 مدخل** · status hash `38c0c4a0bf32c5a9e3238a665037d7ff0377f69a` |
+| `npm run build` | **NOT RUN** — الـ dev server يعمل على `:3001` والـ build يمسح `.next` (قاعدة `DAY10_TASKS §10`) |
+
+- أثناء G1 ظهر تحذير `app/[locale]/(Dashboard)/dashboard/(protected)/page.tsx: page has 53 lines (target 30)`؛ أُصلح بفصل `DashboardOverviewSection.tsx` ثم صار `0 failure(s), 0 warning(s)`.
+- بعد أول جولة browser ظل خطأ Next `Route "/[locale]/dashboard/products": Next.js encountered URL data during prerendering or a navigation.`؛ أُصلح بـ `ProductsSectionGate.tsx`، ثم عادت الجولة الثانية بصفر أخطاء/تحذيرات console.
+
+### 75.4 BROWSER (DOM/NETWORK) — بعد الإصلاح
+
+- سكربت: `C:\Users\mohamed\AppData\Local\Temp\opencode\g1-after.mjs`.
+- أدلة: `g1-after.json` + `g1-after-a1-products.png` + `g1-after-a2-sidebar-ar-1440.png` + `g1-after-a2-breadcrumb-sort-en-1440.png` + `g1-after-a2-sidebar-ar-768.png` + `g1-after-a3-console.png` تحت `C:\Users\mohamed\AppData\Local\Temp\opencode\g1-after\`.
+- `D9-A1 PASS (DOM/network)`: `/ar/dashboard/products?q=g1-after` بقي كما هو عند 0/250/750/1750/3750/8750ms؛ `sessionRequests: 0`؛ لا أخطاء console. الصفحة تعرض empty state `مفيش نتائج مطابقة` عبر `h3` (لا `h1`) لأن الاستعلام بلا نتائج.
+- `D9-A2 PASS (DOM)`: `ar` و`en` عند `1440` و`1024` و`768` كلها `scrollWidth <= innerWidth` (`1425<=1440`, `1009<=1024`, `753<=768`)؛ `asideWidth 256`؛ `mainWidth 1169/753/497`.
+- `G1-07 PASS (DOM)`: `breadcrumb = لوحة التحكم/المنتجات` (AR) و`Dashboard/Products` (EN).
+- `G1-08 PASS (DOM)`: `sortValues = nameAr, nameEn, slug, productType, status, isFeatured, publishedAt, createdAt, updatedAt` ⇔ `sortCount 9` في كل الحالات الست.
+- `D9-A3 PASS (console)`: `duplicateKeyMessages: []`، `consoleErrors: 0`، `consoleWarnings: 0`.
+- `D9-A4 PASS (HTTP)`: `GET /ar/dashboard/login` → `200`، `<title>دخول لوحة التحكم | أوم إيمان</title>`، `robots = noindex, nofollow`.
+
+### 75.5 VISUAL / OWNER ACCEPTANCE — حدود صريحة
+
+- الـ screenshots التقطت فعليًا، لكن النموذج الحالي لا يقبل إدخال الصور؛ لذلك `VISUAL NOT VERIFIED BY THIS MODEL`. لم يُدَّعِ acceptance بصري من النموذج.
+- نُسخت 8 صور إلى `frontend/docs/evidence/g1-visual-review/` لمراجعة المالك، و**المالك اعتمدها بصريًا** بعد اكتمال G1.
+- `Q-D10-7` (إعادة اعتماد G4/G5 بصريًا) نفّذها المالك كجزء من اعتماد G1 visuals.
+- التصنيف النهائي: `SOURCE DONE` · `AUTOMATED PASS` · `BROWSER DOM/NETWORK PASS` · `OWNER VISUAL ACCEPTED`.
+
+### 75.6 حدود و停止 نقطة
+
+- لم يُنشأ أي حساب، ولم يُلمس باك/DB/env/deps/package files، ولم يُنفّذ G2/G3/G4 أو منتج CRUD.
+- `DAY10_TASKS.md` ما زال رأسه historical؛ هذا القسم هو السجل الفعلي لـ G1.
+- **Reviewer recommendation:** `G1 SOURCE + AUTOMATED + BROWSER DOM PASS — OWNER VISUAL ACCEPTED — BUILD DEFERRED — G2 AUTHORIZED`.
+- ✅ G1 CLOSED — ✅ G2 AUTHORIZED — ⛔ G3 LOCKED
+
+## 76) G2 — DAY 9 BROWSER RE-VERIFICATION (FRESH, POST-G1)
+
+### 76.1 PREFLIGHT / AUTHORITY
+
+- المالك صرّح بـ `G2 — DAY 9 BROWSER RE-VERIFICATION` بعد قبول G1 بصريًا؛ G3 ما زال مغلقًا تمامًا.
+- قبل التنفيذ: `main` · HEAD `83b58029439b6ad269117292d2ab6a1100d2bf6e` · `git status --short` = **52 مدخل** · status hash `394237892a8478792db38b2b52b31c483dfddcde`.
+- تحققت من بقاء علامات G1 في الكود: `useAdminLogout`, `md:w-64`, `${productsPath}:toolbar`, `generateMetadata`, `ProductsSectionGate`, `FORBIDDEN`, `VALUE_TOO_LONG`.
+- لم يُعاد استخدام أي دليل من G7؛ كل الأدلة أدناه جديدة بعد G1.
+- الخدمات المستخدمة: frontend `:3001` · backend `:3002` · CDP `9222` · Chrome `158.0.8127.37`.
+- السكربتات والأدلة خارج المستودع حتى لا تتغير شجرة العمل:
+  - سكربتات: `C:\Users\mohamed\AppData\Local\Temp\opencode\g2-lib.mjs`, `g2-a.mjs`, `g2-b.mjs`, `g2-d.mjs`, `g2-d03-repeat.mjs`, `g2-d03-sequence-repeat.mjs`.
+  - أدلة: `C:\Users\mohamed\AppData\Local\Temp\opencode\g2-evidence\g2-{a,b,d}-results.json` + 28 صورة `g2-*.png`.
+- لم يُعدل أي مصدر/باك/DB/migration/`.env`/deps/config أثناء G2؛ التعديل الوحيد المسموح هو هذا القسم في `PROGRESS.md`.
+
+### 76.2 TEST MATRIX — DOM/NETWORK RESULTS
+
+`VISUAL` = `NOT TESTED` في كل الصفوف لأن النموذج لا يقبل إدخال الصور؛ القيم أدناه هي DOM/Console/Network فقط. بادئة مسار كل صورة: `C:\Users\mohamed\AppData\Local\Temp\opencode\g2-evidence\`.
+
+| ID | الفحص | DOM/Network | Screenshot | ما تُثبته الصورة/القيمة |
+|---|---|---|---|---|
+| `A01-direct` | دخول مباشر `/ar/dashboard/products` | **PASS** — HTTP 200، `h1=المنتجات`، `rows=10`، `scrollWidth 1351<=1440` | `g2-A01-direct.png` | صفحة المنتجات العربية تُعرض مباشرة بلا bounce |
+| `A02-search` | بحث `g2-search` | **PASS** — المسار `/ar/dashboard/products?q=g2-search` بقي، empty state `مفيش نتائج مطابقة` | `g2-A02-search.png` | البحث يحدّث URL ويعرض empty state |
+| `A03-sort` | ترتيب `nameAr` + `asc` | **PASS** — المسار `?sortBy=nameAr&sortOrder=asc`، 9 خيارات ترتيب | `g2-A03-sort.png` | أدوات الترتيب تعمل وتحافظ على query |
+| `A04-pagination` | `page=2` | **PASS** — المسار بقي، empty state `الصفحة دي مش متاحة` | `g2-A04-pagination.png` | صفحة خارج المحتوى لا تكسر الصفحة |
+| `A05-no-results` | `q=g2-no-result-9f3c` | **PASS** — `h3=مفيش نتائج مطابقة` | `g2-A05-no-results.png` | حالة لا نتائج واضحة |
+| `A06-out-of-range` | `page=999` | **PASS** — المسار بقي، لا console errors | `g2-A06-out-of-range.png` | pagination خارج النطاق آمن |
+| `A07-refresh-query` | تحديث مع `q=سلة&sortBy=nameAr&sortOrder=asc` | **PASS** — المسار بقي، `rows=1`، قيمة البحث والترتيب محفوظة | `g2-A07-refresh-query.png` | refresh لا يفقد حالة URL |
+| `A08-history` | back/forward بعد بحث | **PASS** — back إلى base، forward إلى query | `g2-A08-history.png` | تاريخ المتصفح يعمل |
+| `B01-sidebar-expanded-1440` | sidebar مفتوح عند 1440 | **PASS** — `aside 256`، `main 1169`، بلا clipping | `g2-B01-sidebar-expanded-1440.png` | تخطيط ديسكتوب سليم |
+| `B02-sidebar-collapsed-1440` | طيّ الـ sidebar | **PASS** — `aside 80`، `main 1345` | `g2-B02-sidebar-collapsed-1440.png` | الطيّ يعمل ويوسّع المحتوى |
+| `B03-responsive-1024` | 1024×768 | **PASS** — `scrollWidth 1009<=1024` | `g2-B03-responsive-1024.png` | لا overflow عند 1024 |
+| `B04-responsive-768` | 768×1024 | **PASS** — `scrollWidth 768<=768`، mobile trigger موجود | `g2-B04-responsive-768.png` | SSR يظهر زر التنقل للجوال |
+| `B05-responsive-360` | 360×800 | **PASS** — `scrollWidth 360<=360`، 9 خيارات ترتيب | `g2-B05-responsive-360.png` | أصغر عرض tested بلا انفجار تخطيط |
+| `B06-sheet-open-360` | فتح mobile Sheet | **PASS** — `dialogCount=1` | `g2-B06-sheet-open-360.png` | الـ Sheet يفتح فعليًا |
+| `B07-sheet-escape-focus` | Escape + إرجاع focus | **PASS** — `dialogCount=0`، focus على زر `فتح التنقل` مع outline | `g2-B07-sheet-escape-focus.png` | إغلاق لوحة المفاتيح واستعادة التركيز |
+| `B08-keyboard-focus` | Tab من حقل البحث | **PASS** — focus انتقل إلى `SELECT` و`outlineStyle=solid` | `g2-B08-keyboard-focus.png` | focus مرئي بلون الثيم |
+| `C01-ar-rtl` | عربي RTL | **PASS** — `lang=ar`, `dir=rtl`، breadcrumb عربي | `g2-C01-ar-rtl.png` | الاتجاه واللغة صحيحان |
+| `C02-en-ltr` | إنجليزي LTR | **PASS** — `lang=en`, `dir=ltr`، breadcrumb `Dashboard/Products` | `g2-C02-en-ltr.png` | الاتجاه واللغة صحيحان |
+| `C03-theme-zafran` | ثيم `zafran` | **PASS** — `data-theme=zafran`، `--color-primary=#b8451f` | `g2-C03-theme-zafran.png` | تبديل الثيم ينعكس على DOM/tokens |
+| `C03-theme-attar` | ثيم `attar` | **PASS** — `data-theme=attar`، `--color-primary=#3f6b3a` | `g2-C03-theme-attar.png` | تبديل الثيم ينعكس على DOM/tokens |
+| `C03-theme-cinnamon` | ثيم `cinnamon` | **PASS** — `data-theme=cinnamon`، `--color-primary=#e8892b`، `bodyBg=rgb(30,19,14)` | `g2-C03-theme-cinnamon.png` | الثيم الداكن مطبّق |
+| `C03-theme-hibiscus` | ثيم `hibiscus` | **PASS** — `data-theme=hibiscus`، `--color-primary=#a3203a` | `g2-C03-theme-hibiscus.png` | ثيم الفايروزي مطبّق |
+| `C07-reduced-motion` | `prefers-reduced-motion: reduce` | **PASS** — `matchMedia` = `true`، بلا overflow | `g2-C07-reduced-motion.png` | تقليل الحركة مُحاكى ومقبول |
+| `D01-valid-owner-session` | جلسة OWNER صحيحة | **PASS** — صفحة محمية، قائمة الموظف تعرض `Mohamed Fadl` / `omeman.herbs@gmail.com` / `مالك` | `g2-D01-valid-owner-session.png` | صلاحية OWNER ظاهرة في UI |
+| `D02-invalid-cookie` | كوكيز جلسة غير صالح | **PASS** — تحويل إلى `/ar/dashboard/login`، title صحيح، `GET /api/session` → 401 متوقع | `g2-D02-invalid-cookie.png` | حارس الجلسة يرفض الكوكيز المزيف |
+| `D03-missing-cookie` | كوكيز جلسة مفقود | **PASS** — تحويل إلى `/ar/dashboard/login`، title صحيح، `GET /api/session` → 401 متوقع | `g2-D03-missing-cookie.png` | حارس الجلسة يرفض غياب الكوكيز |
+| `D04-logout` | تسجيل الخروج من قائمة الموظف | **PASS** — `DELETE /api/session` → 200، تحويل إلى login، الكوكيز أُزيل، ثم أُعيدت جلسة المالك | `g2-D04-logout.png` | Logout يعمل فعليًا |
+| `D05-role-scenarios` | ADMIN / STAFF / disabled | **BLOCKED** — لا توجد حسابات اختبار، ولم يُنشأ أي حساب | `g2-D05-role-scenarios.png` | صورة صفحة login فقط؛ السيناريوهات لم تُختبر |
+
+### 76.3 COUNTS / CONSOLE / NETWORK
+
+- الإجمالي: **28 سيناريو** · DOM/Network `PASS 27` · `FAIL 0` · `BLOCKED 1` · Visual `NOT TESTED 28`.
+- الصور: **28 صورة** موجودة فعليًا؛ لا صورة واحدة استُخدمت كدليل بصري من هذا النموذج.
+- Console: `consoleErrors 5` · `consoleWarnings 4` · `pageExceptions 0`.
+  - الأخطاء الخمسة كلها `Failed to load resource: 401 (Unauthorized)` متوقعة من `GET /api/session` في `D02`, `D03`, `D04`, `D05`.
+  - التحذيرات الأربعة: `Detected scroll-behavior: smooth ...` في `A02`, `A03`, `A08`, `D04`؛ تحذير Next معروف وليس FAIL.
+  - أثناء نسختين سابقتين من جولة D ظهر خطآن متقطعان: `Could not validate instant because the target segment was prevented from rendering` و`An error occurred while attempting to validate instant UI` أثناء تحويل missing-cookie إلى login. لم يتكررا في الجولة المحتفظة ولا في 9 محاولات إعادة منفصلة؛ سُجّلا كـ known intermittent dev-console finding دون تعديل مصدر.
+- Network: كل طلبات الصفحات `200`؛ `/api/session` أعاد `401` فقط في سيناريوهات الجلسة السالبة؛ `DELETE /api/session` أعاد `200` في `D04`؛ لا طلبات فاشلة غير متوقعة.
+- ملاحظة `A04`: لا توجد روابط pagination فعلية لأن البيانات الحالية صفحة واحدة؛ اختُبر التنقل بـ query `page=2`، أما «نقر رابط pagination» فغير قابل للاختبار حاليًا.
+
+### 76.4 VISUAL LIMITATION / HANDOFF
+
+- حاول النموذج قراءة كل الصور الـ28 عبر أداة القراءة، لكن النتيجة الصريحة: `ERROR: Cannot read image (this model does not support image input)`. لذلك لا يجوز تحويل أي صف في الجدول إلى `PASS` بصريًا.
+- الصور جاهزة لمراجعة المالك في `C:\Users\mohamed\AppData\Local\Temp\opencode\g2-evidence\`؛ عمود «ما تُثبته الصورة/القيمة» يوضح ما ينبغي تأكيده بصريًا.
+- لم تُنقل صور G2 إلى المستودع؛ هذا يحافظ على شجرة العمل ويبقي الدليل خارج Git.
+- `npm run build` لم يُنفّذ لأن dev server ما زال على `:3001` (قاعدة `DAY10_TASKS §10`).
+
+### 76.5 STOP POINT
+
+- لا يوجد إصلاح مصدر داخل G2؛ أي finding موثّق فقط.
+- بعد تحديث هذا القسم: `main` · HEAD `83b58029439b6ad269117292d2ab6a1100d2bf6e` · `git status --short` ما زال **52 مدخل** · status hash `394237892a8478792db38b2b52b31c483dfddcde` (لأن `PROGRESS.md` كان modified أصلًا).
+- تحقق نهائي: `npm run lint` EXIT 0 · `npm run check` EXIT 0 (`362` ملفات كود، `659` مفاتيح ترجمة، `0 failure(s), 0 warning(s)`) · `tsc --noEmit --incremental false --pretty false` EXIT 0 · `git diff --check` EXIT 0 مع تحذيرات CRLF/prisma موروثة فقط.
+- `ADMIN`, `STAFF`, disabled account ما زالت `BLOCKED` حتى يوفّر المالك حسابات.
+- **Reviewer recommendation:** `G2 DOM/NETWORK PASS — VISUAL NOT TESTED BY MODEL — 1 BLOCKED — NO SOURCE CHANGES — BUILD DEFERRED`.
+- ⛔ STOP — Gate 2 complete — G3 REMAINS LOCKED
+
+## 77) G3 — DAY 10 ADMIN WRITE PLUMBING (NO UI)
+
+### 77.1 PREFLIGHT / AUTHORITY
+
+- المالك صرّح باسم `G3 — DAY 10 ADMIN WRITE PLUMBING` بعد اكتمال G2 وتسجيله في `§76`. G4 ما زال مغلقًا.
+- قرار `Q-D10-2` الحالي من المالك: **الباك يشتقّ `searchText`**، والفرونت يرفض `searchText` وأي حقل `search*`؛ لا حساب/fronend derivation، ولا تعديل باك داخل G3. سطر `§74.1` القديم `PENDING` سجل تاريخي لجلسة G0 ولا يُستخدم كقرار حالي.
+- قبل التنفيذ: branch `main` · HEAD `83b58029439b6ad269117292d2ab6a1100d2bf6e` · `git status --short` = **52 مدخل** · hash `394237892a8478792db38b2b52b31c483dfddcde` · `git status --short --untracked-files=all` = **74 مدخل** · hash `e5567fb2878fe4d4e3ccd6dc83935685d476da6c`.
+- راجعت أدلة G2 الفعلية: `g2-{a,b,d}-results.json` = **28 سيناريو** · DOM/Network `PASS 27` · `FAIL 0` · `BLOCKED 1` · `visualStatus=NOT TESTED` لـ 28/28. مجلد الأدلة يحتوي 29 ملف `g2-*.png` (28 لقطة سيناريو + لقطة `g2-D03-missing-cookie-no-repro.png`)؛ لم تُقرأ أي صورة بصريًا، فلا تحويل إلى `VISUAL PASS`.
+- تأكدت من `backend/src/modules/product/validation.ts`: أنواع/-enums/اختيارية حقول الفورم مطابقة لـ `createProductSchema` للحقول المملوكة للفورم. الباك ما زال يقبل `searchText` اختياريًا، لكن الـ proxy لا يرسله أطلقًا.
+- قائمة الملفات كُتبت قبل الكود؛ لا reset/clean/checkout/stash/overwrite/discard، ولا commit/push/deploy.
+
+### 77.2 FILE PLAN / SOURCE RESULT
+
+| Task | الملف | المسؤولية |
+|---|---|---|
+| D10-G3-01 | `lib/server/adminFetch.ts` | تعميم `adminFetch` بـ `method`/`body` مع توقيع GET القديم دون تغيير |
+| D10-G3-02 | `lib/server/adminAllowlist.ts` | allowlist مغلقة method-aware مع تحقق صارم للجسم |
+| D10-G3-02 | `validation/adminProductForm.ts` | `productFormSchema` / `productUpdateFormSchema` / `TProductForm` |
+| D10-G3-02 | `validation/adminProduct.ts` | `adminProductIdSchema` |
+| D10-G3-03 | `lib/server/adminOrigin.ts` | فحص `Origin` + `Sec-Fetch-Site` same-origin فقط |
+| D10-G3-04 | `app/api/admin/[...path]/route.ts` | `GET`/`POST`/`PATCH` رقيقة + مسح الجلسة عند 401 |
+| D10-G3-05 | `store/dashboardApi.ts` | `createProduct` / `updateProduct` / `getAdminProductById` |
+| D10-G3-05 | `lib/adminClientFetch.ts` | دعم `PATCH` + `adminProductUrl(id)` |
+| D10-G3-06 | `validation/index.ts` | تصدير مخططات/أنواع الفورم |
+| D10-G3-07 | `interface/dashboard.ts` + `interface/index.ts` | `ICreateProductPayload` / `IUpdateProductPayload` / عقود الـ proxy |
+
+- أكبر ملف مصدر بعد التعديل: `lib/server/adminFetch.ts` = **140 سطر**. كل الملفات المعدّلة/الجديدة أقل من 150 سطرًا.
+- لا `any`، لا `@ts-ignore`، لا `localStorage`، لا استيراد `baseApi` في ملفات G3، لا حقول `search*` في مخططات الكتابة، لا تمرير cookie/host عشوائي، لا رسالة باك خام.
+
+### 77.3 FINAL ALLOWLIST
+
+| Method + path | الجسم/الاستعلام | النتيجة |
+|---|---|---|
+| `GET /auth/me` | استعلام فارغ فقط | مسموح، مخطط `adminEmployeeSchema` |
+| `GET /products` | `q/page/limit/sortBy/sortOrder` فقط | مسموح، كما كان قبل G3 |
+| `GET /products/:id` | استعلام فارغ + id مُتحقق منه | مسموح، مخطط `adminProductRowSchema` |
+| `POST /products` | `productFormSchema.strict()` | مسموح؛ `searchText`/`search*`/التواريخ غير مقبولة |
+| `PATCH /products/:id` | id + `productUpdateFormSchema.strict()` | مسموح؛ الحقول كلها اختيارية بنمط update الباك |
+| أي `DELETE` | أي شيء | مرفوض |
+| أي مسار/طريقة أخرى | أي شيء | `404 ROUTE_NOT_ALLOWED` |
+
+- جسم غير صالح أو مفقود أو يحمل حقلًا خارج المخطط ⇒ `400 VALIDATION_ERROR`.
+- CSRF: `Origin` مطلوب ويطابق تمامًا `request.nextUrl.origin`، و`Sec-Fetch-Site` يجب أن يكون `same-origin`. الغياب/السوء/cross-site ⇒ `403 FORBIDDEN`. لا ثقة في `x-forwarded-host`.
+- 401 من الباك أو غياب التوكن ⇒ مسح كوكي الجلسة ثم `{success:false,message:"",code}` كما كان.
+
+### 77.4 CHECKS
+
+| الفحص | النتيجة |
+|---|---|
+| `npm run lint` | EXIT 0 |
+| `npm run check` | EXIT 0 — `Scanned 364 code files, 659 message keys per locale. 0 failure(s), 0 warning(s).` |
+| `node node_modules/typescript/bin/tsc --noEmit --incremental false --pretty false` | EXIT 0 |
+| `npm run build` | EXIT 0 — Next 16.4.5 Turbopack، 72 صفحة، `/api/admin/[...path]` Dynamic |
+| dev server بعد الـ build | أُعيد تشغيله على `:3001`؛ `GET /ar` ⇒ 200 |
+| `git diff --check` | EXIT 0 مع تحذيرات CRLF/prisma موروثة فقط |
+| `git diff -- frontend/package.json frontend/package-lock.json backend/package.json backend/package-lock.json` | 0 سطر |
+| حجم الملفات | 11 ملفًا مصدرًا؛ الأكبر 140 سطرًا |
+
+### 77.5 API VERIFICATION — REJECTION ONLY
+
+أُجريت الطلبات محليًا ضد `:3001` دون أي كتابة صالحة على الباك؛ كوكي OWN استُخدم للقراءة فقط عبر سكربت CDP خارج المستودع، ولم يُطبع التوكن في أي سجل.
+
+| الحالة | الكود |
+|---|---|
+| `POST /api/admin/products` بدون كوكي، بنفس الأصل | **401** |
+| `POST` بـ `Origin: https://evil.example` + `Sec-Fetch-Site: cross-site` | **403** |
+| `POST` بدون `Origin` | **403** |
+| `POST` بـ `Origin: not-a-url` | **403** |
+| `POST` بدون `Sec-Fetch-Site` | **403** |
+| `POST` بحقل `searchText` خارج المخطط | **400** |
+| `POST /api/admin/foo` (مسار خارج الـ allowlist) | **404** |
+| `DELETE /api/admin/products/x` | **405** |
+| `GET /api/admin/products?page=1&limit=1` بجلسة OWNER | **200** · `success=true` · صف واحد |
+| `GET /api/admin/products/:id` بجلسة OWNER | **200** · `success=true` · المعرّف مطابق |
+
+- لا منتج أُنشئ ولا عُدّل ولا حُذف أثناء G3.
+
+### 77.6 SCOPE / HANDOFF
+
+- لم يُلمس UI، ولا `baseApi`، ولا باك/DB/migration/seed/`.env`/deps، ولا Cloudinary/صور/باكدجات، ولا DELETE فعلي.
+- لم يُنفّذ أي commit أو push أو deploy. working tree القديم محفوظ كما هو.
+- G2 visual يظل `NOT TESTED`؛ ADMIN/STAFF/disabled يظل `BLOCKED` (Q-D10-4).
+- بعد تحديث هذا القسم: `main` · HEAD `83b58029439b6ad269117292d2ab6a1100d2bf6e` · `git status --short` ما زال **52 مدخل** / hash `394237892a8478792db38b2b52b31c483dfddcde` · `git status --short --untracked-files=all` = **82 مدخل** / hash `31c27b3ee953e1a782256aa6d680bc865dbbb8ea` (منها ملفا G3 الجديدان) · dev server `:3001` PID `37232`.
+- **Reviewer recommendation:** `G3 SOURCE + AUTOMATED + REJECTION API PASS — NO VALID WRITE — NO UI — BUILD PASS — DEV SERVER RESTARTED`.
+- ⛔ STOP — Gate 3 — G4 REMAINS LOCKED
+
+## 78) G4 — DAY 10 PRODUCT FORM (CREATE / EDIT)
+
+### 78.1 PREFLIGHT / AUTHORITY
+
+- المالك صرّح باسم `G4 — DAY 10 PRODUCT FORM` بعد `§77`، وأجاز التنفيذ داخل خطة الملفات المعلنة فقط. G5/G6/G7 ما فُتحتش.
+- قبل الكود: branch `main` · HEAD `83b58029439b6ad269117292d2ab6a1100d2bf6e` · `git status --short --untracked-files=all` = **82 مدخل** · hash `31c27b3ee953e1a782256aa6d680bc865dbbb8ea`.
+- راجعت عقود الباك: `backend/src/modules/subcategory/{router,validation,types}.ts`، `backend/src/modules/product/validation.ts`، `backend/src/modules/product/service.ts`، `backend/src/modules/productImport/service.ts`. لا تعديل باك/DB/migration/seed/deps/CSV.
+- `GET /api/subcategories/` public، ويقبل `q/page/limit/sortBy/sortOrder` فقط؛ `limit` بحد أقصى 100، ولا يوجد `categoryId` ولا `isActive`. تحميل الفرونت يقرأ أول 100 قسم فرعي بترتيب `nameAr asc` فقط.
+- BE-10 ما زال مفتوحًا: إنشاء/تعديل المنتج العام لا يشتقّ `searchText` (`product/service.ts:35-41` و`:98-105`)، بينما استيراد CSV يشتقّه (`productImport/service.ts:73-118`). سُجّل كـ blocker توثيقي فقط ولم يُصلح.
+- لا reset/clean/checkout/stash/overwrite/discard، ولا commit/push/deploy. الـ working tree القديم محفوظ.
+
+### 78.2 FILE PLAN / SOURCE RESULT
+
+| المسؤولية | الملفات |
+|---|---|
+| عقود وبيانات | `validation/adminSubcategory.ts` · `lib/productFormValues.ts` · `lib/dashboardRoles.ts` · `lib/server/adminQueries.ts` · `interface/dashboard.ts` · `interface/index.ts` · `validation/index.ts` |
+| Hook و client form | `hooks/useProductForm.ts` · `components/Dashboard/Products/Form/{ProductForm,ProductFields,ProductIdentityFields,ProductSettingsFields,ProductFormFooter,ProductNotice,FormSelect,FormTextarea,FormCheckbox,formControlClass,optionalTextValue,productFormLabels}.*` |
+| RSC وroutes | `components/Dashboard/Products/Form/{ProductFormGate,ProductFormSection}.tsx` · `components/Skelton/ProductFormSkeleton.tsx` · `products/{metadata,new/page,new/loading,[id]/edit/page,[id]/edit/loading}.tsx` |
+| روابط القائمة والرسائل | `components/Dashboard/Products/{ProductsSection,ProductsTable,ProductRow}.tsx` · `messages/{ar,en}.json` · `docs/PROGRESS.md` |
+
+- أُعيد استخدام `productFormSchema` / `productUpdateFormSchema` / `TProductForm` من `validation/adminProductForm.ts` كما هي. الحقول المطلوبة: `nameAr`, `slug`, `primarySubcategoryId`. الاختيارية: `nameEn`, `descriptionAr`, `descriptionEn`, `brand`. الافتراضات: `FINISHED`, `DRAFT`, `isFeatured=false`.
+- النصوص الاختيارية الفارغة تُحوَّل إلى `null` عبر `optionalTextValue.ts` قبل الإرسال. `CONFLICT` يعرض مفتاح `dashboard.products.form.slugConflict` ويضع الخطأ على `slug`. لا حقول `searchText` أو `search*` في الفورم أو الأنواع.
+- `ProductFormGate` يستخدم `requireEmployee()` و`canManageProducts()`؛ غير `OWNER`/`ADMIN` يُحوَّل إلى `/dashboard/products`. الروابط في القائمة مخفية بنفس الشرط، والباك يظل المرجع النهائي للصلاحية.
+- `ProductFormSection` يجلب الأقسام والمنتج الاختياري بالتوازي عبر RSC، ويعالج loading وerror وempty وnot-found قبل تمرير البيانات للعميل.
+- كل النصوص الجديدة في `messages/ar.json` و`messages/en.json` بمفاتيح متطابقة؛ لا نص مستخدم مكتوب داخل الكود، ولا ألوان خام، ولا مسارات Tailwind ديناميكية، ولا `any`، ولا `console.log`، ولا `framer-motion`.
+- أكبر ملفات G4: `ProductsSection.tsx` = **150 سطر**، `ProductIdentityFields.tsx` = **142**، `ProductFormSection.tsx` = **136**، `ProductSettingsFields.tsx` = **131**. كل الملفات أقل من الحد الصلب 200، وصفحات routes من 5 إلى 18 سطرًا.
+
+### 78.3 CHECKS
+
+| الفحص | النتيجة |
+|---|---|
+| `npm run lint` | EXIT 0 |
+| `npm run check` | EXIT 0 — `Scanned 386 code files, 683 message keys per locale. 0 failure(s), 0 warning(s).` |
+| `node node_modules/typescript/bin/tsc --noEmit --incremental false --pretty false` | EXIT 0 |
+| `npm run build` | EXIT 0 — Next 16.4.5 Turbopack، 78 صفحة |
+| route table | `/[locale]/dashboard/products/new` و`/[locale]/dashboard/products/[id]/edit` موجودان لكل من `ar` و`en` |
+| dev server بعد الـ build | أُعيد تشغيله على `:3001`؛ wrapper PID `4144` ومستمع المنفذ PID `121628` |
+| smoke بلا كوكي | `GET /ar` = 200 · list/new/edit shell = 200 · لا طلبات كتابة |
+| `git diff --check` | EXIT 0 مع تحذيرات CRLF/prisma موروثة فقط |
+| `git diff -- frontend/package.json frontend/package-lock.json` | 0 سطر |
+
+- سجل الـ dev أظهر `NEXT_REDIRECT;replace;/ar/dashboard/login;307` أثناء prefetch لصفحات محمية بلا جلسة؛ هذا سلوك `ProtectedLayout` الحالي وليس خطأ G4.
+- سجل الـ dev أظهر تحذير prefetch لميتاداتا `/[locale]/dashboard/products/[id]/edit` لأن `generateMetadata()` يقرأ `params`؛ البناء والصفحة نجحا، وسُجّل كـ advisory لا كـ blocker.
+- تحذيرات `next/image loader width` في الـ dev موروثة من صفحات المتجر وليست من ملفات G4.
+- لم يُنشأ منتج ولم يُعدَّل ولم يُحذف أثناء G4.
+
+### 78.4 SCOPE / HANDOFF
+
+- نُفّذت routes و forms و role gating وروابط القائمة والرسائل فقط. لم يُلمس `baseApi`، ولا باك/DB/env/deps، ولا Cloudinary/الصور/الباقات، ولا CSV import.
+- G2 visual يظل `NOT TESTED`؛ ADMIN/STAFF/disabled يظل `BLOCKED` (Q-D10-4)؛ BE-10 يظل blocker موثّقًا للباك.
+- بعد تحديث هذا القسم: `main` · HEAD `83b58029439b6ad269117292d2ab6a1100d2bf6e` · `git status --short` = **64 مدخل** / hash `69ca31c18499f3c8bb0a85d1938fb664ad5d5161` · `git status --short --untracked-files=all` = **104 مدخل** / hash `c8979919250d67c28a3e3b6ea69e0c6a9d3801c5`.
+- **Reviewer recommendation:** `G4 SOURCE + AUTOMATED + BUILD PASS — ROUTES PRESENT — NO VALID WRITE — NO VISUAL CLAIM — DEV SERVER RESTARTED`.
+- ⛔ STOP — Gate 4
+
+## 79) G5 — DAY 10 PRODUCT STATUS ACTIONS (ARCHIVE / RESTORE / ACTIVATE)
+
+### 79.1 PREFLIGHT / AUTHORITY
+
+- المالك صرّح باسم `G5 — DAY 10 PRODUCT STATUS ACTIONS` بعد اعتماد `§78`، وأجاز خطة الملفات عبر `Approve plan (Recommended)`. G6/G7 ما فُتحتش.
+- قبل الكود: branch `main` · HEAD `83b58029439b6ad269117292d2ab6a1100d2bf6e` · `git status --short` = **68 مدخل** / hash `848a52bfae1f4c266feaa8b56444501f9120f05d` · `git status --short --untracked-files=all` = **110 مدخل** / hash `f879f761153166ccc3f2036990ab111866484347`.
+- راجعت عقود الباك الفعلية: `PATCH /api/products/:id` هو مسار التغيير الوحيد؛ `updateProductSchema` يقبل `status` و`publishedAt` و`archivedAt`. مفيش routes مخصصة لـ archive/restore/activate، ومفيش transition matrix أو status history في الباك.
+- صلاحية الباك للتعديل `OWNER`/`ADMIN` و`STAFF` ممنوع؛ الفرونت يطابقها بـ `canManageProducts`. حذف المنتج (`DELETE`) موجود في الباك لكنه لسه غير معروض وغير مستخدم.
+- لا backend/DB/schema/migration/seed/env/deps/package/config، لا Cloudinary/صور/باقات/category CRUD، ولا reset/clean/checkout/stash/overwrite/discard، ولا commit/push/deploy. الـ working tree القديم محفوظ.
+
+### 79.2 FILE PLAN / SOURCE RESULT
+
+| المسؤولية | الملفات |
+|---|---|
+| عقود وقواعد | `validation/adminProductStatus.ts` · `validation/index.ts` · `interface/dashboard.ts` · `interface/index.ts` · `lib/productStatusActions.ts` |
+| Proxy و mutation | `lib/server/adminAllowlist.ts` · `store/dashboardApi.ts` |
+| Dialog و action و hook | `components/ui/Dialog.tsx` · `hooks/useProductStatus.ts` · `components/Dashboard/Products/{ProductStatusAction,productStatusActionLabels}.tsx` |
+| ربط الجدول والرسائل | `components/Dashboard/Products/{ProductRow,ProductsTable,ProductsSection}.tsx` · `messages/{ar,en}.json` |
+| التوثيق | `docs/PROGRESS.md` |
+
+- أُضيف schema صارم منفصل لـ `PATCH /products/:id` فقط؛ `productUpdateFormSchema` القديم ما اتسعش. القيم المقبولة: `ACTIVE` مع `publishedAt` ISO، `ARCHIVED` مع `archivedAt` ISO، و`INACTIVE` مع `archivedAt: null`.
+- القواعد المنفذة: أرشفة `DRAFT|ACTIVE|INACTIVE → ARCHIVED` مع حفظ `publishedAt`؛ استعادة `ARCHIVED → INACTIVE` مع مسح `archivedAt`؛ تفعيل `DRAFT|INACTIVE → ACTIVE` مع `publishedAt` جديد ومسح `archivedAt`. أي إجراء غير صالح يظهر معطلًا مع سبب مترجم، وvalidation الباك يفضل موجود.
+- `Dialog.tsx` primitives مكتوب يدويًا بـ `cva` ويعيد استخدام `useDrawerFocus` و`useBodyScrollLock`؛ كل الإجراءات الثلاثة لديها تأكيد، حالة تحميل، toast نجاح/خطأ، وإغلاق بعد النجاح.
+- النجاح يعمل invalidate لـ `AdminProducts` و`router.refresh()`. الأزرار تظهر فقط لـ `OWNER`/`ADMIN` في FRONTEND، والعمود مخفي تمامًا لـ `STAFF`. الباك يظل المرجع النهائي للصلاحية.
+- كل النصوص الجديدة في `messages/ar.json` و`messages/en.json` بمفاتيح متطابقة؛ لا نص مستخدم داخل الكود، ولا ألوان خام، ولا Tailwind ديناميكي، ولا `any`، ولا `console.log`.
+- أكبر ملفات G5: `Dialog.tsx` = **127 سطر**، `useProductStatus.ts` = **84**، `ProductStatusAction.tsx` = **71**، و`ProductsSection.tsx` = **149**. كل الملفات أقل من الحد الصلب 200.
+
+### 79.3 CHECKS
+
+| الفحص | النتيجة |
+|---|---|
+| `npm run lint` | EXIT 0 |
+| `npm run check` | EXIT 0 — `Scanned 392 code files, 701 message keys per locale. 0 failure(s), 0 warning(s).` |
+| `node node_modules/typescript/bin/tsc --noEmit --incremental false --pretty false` | EXIT 0 |
+| `npm run build` | EXIT 0 — Next 16.4.5 Turbopack، 78 صفحة |
+| smoke بلا كوكي | `GET /ar` = 200 · `GET /ar/dashboard/products` = 200 · لا طلبات كتابة |
+| dev server بعد الـ build | أُعيد تشغيله على `:3001`؛ مستمع المنفذ PID `127056`، wrapper PID `44436` |
+| `git diff --check` | EXIT 0 مع تحذيرات CRLF/prisma موروثة فقط |
+| `git diff -- frontend/package.json frontend/package-lock.json` | 0 سطر |
+| `git diff --name-only -- backend` | 0 سطر |
+
+- سجل الـ dev أظهر compilation أولي لـ `/ar/dashboard/products` مع `SyntaxError: Unexpected end of JSON input` ثم الطلب نفسه 200؛ سُجل كـ advisory لا كـ blocker لأن البناء والفحص نجحوا ولم يُظهر أثناء الـ smoke النهائي.
+- تحذيرات `next/image loader width` في الـ dev موروثة من صفحات المتجر وليست من ملفات G5.
+- ما اتعملش أي archive/restore/activate أو أي DELETE أو أي طلب write حقيقي أثناء G5.
+
+### 79.4 SCOPE / HANDOFF
+
+- نُفّذت قواعد الحالة والـ schema والـ proxy والـ mutation والـ dialog وأزرار الصف والرسائل فقط. الباك والقاعدة والبيانات وال/env والتبعيات ما اتحركوش.
+- قيود الباك المتبقية: مفيش transition matrix أو audit/history، والـ API المباشر مش محمي من انتقالات غير منطقية؛ ده توثيق limitation مش blocker لإنهاء FRONTEND G5.
+- G2 visual يظل `NOT TESTED`؛ ADMIN/STAFF/disabled يظل `BLOCKED` (Q-D10-4)؛ BE-10 يظل blocker موثّقًا للباك.
+- بعد تحديث هذا القسم: `main` · HEAD `83b58029439b6ad269117292d2ab6a1100d2bf6e` · `git status --short` = **68 مدخل** / hash `848a52bfae1f4c266feaa8b56444501f9120f05d` · `git status --short --untracked-files=all` = **110 مدخل** / hash `f879f761153166ccc3f2036990ab111866484347`.
+- **Reviewer recommendation:** `G5 SOURCE + AUTOMATED + BUILD PASS — NO BACKEND — NO VALID WRITE — NO VISUAL CLAIM — DEV SERVER RESTARTED`.
+- ⛔ STOP — Gate 5
+
+## 80) READ-ONLY AUDIT — PRODUCT MULTI-SUBCATEGORY ASSIGNMENT (DEFERRED)
+
+### 80.1 AUTHORITY / SCOPE
+
+- المالك طلب فحصًا READ ONLY للباك لتحديد إمكانية ظهور منتج واحد تحت أكثر من قسم فرعي بدون تكرار Product، ثم وافق على خطة توثيق docs-only عبر `Approve docs-only plan (Recommended)`.
+- فُحص الباك فعليًا بالقراءة فقط؛ ما اتنفّذش أي backend/DB/schema/migration/seed/env/deps/package/Cloudinary/DELETE، ولا أي product write ولا source/UI mutation.
+- الملفات المعدّلة في هذه الدفعة وثائق فقط: `frontend/docs/DAY10_TASKS.md` و`frontend/docs/PROGRESS.md`. working tree القديم محفوظ؛ لا reset/clean/checkout/stash/overwrite/discard، ولا commit/push/deploy.
+- الحالة قبل وبعد هذا القسم: branch `main` · HEAD `83b58029439b6ad269117292d2ab6a1100d2bf6e` · `git status --short` = **68 مدخل** / hash `848a52bfae1f4c266feaa8b56444501f9120f05d` · `git status --short --untracked-files=all` = **110 مدخل** / hash `f879f761153166ccc3f2036990ab111866484347`.
+
+### 80.2 FINDINGS / DECISION
+
+- **الحكم النهائي: `DOES NOT FULLY SUPPORT`.** الباك النشط يسمح بقسم فرعي واحد لكل منتج عبر `Product.primarySubcategoryId` (`backend/prisma/schema.prisma:512`) وعلاقة واحدة `primarySubcategory` (`schema.prisma:536`). لا يوجد join model ولا حقل مصفوفة ولا relation إضافي في `schema.prisma`.
+- الـ schema النشط هو `backend/prisma/schema.prisma`؛ النسخة التي تحتوي `ProductSubcategory` و`additionalSubcategories` مؤرشفة في `backend/prisma/legacy/full-schema.prisma:1052`, `:1079`, `:1099-1110` ولا تُستخدم. لا توجد migrations فعلية.
+- Create/Update DTOs والـ validation تقبل `primarySubcategoryId` مفردًا فقط (`backend/src/modules/product/validation.ts:4-40`)؛ `IProductResponse` والخدمة يعيدان نفس الحقل المفرد (`product/types.ts:8-28`, `product/service.ts:12-32`, `:35-41`, `:98-105`). لا Endpoint يقبل `subcategoryIds`، واستيراد CSV كذلك مفرد (`productImport/csv.ts:4-8`).
+- كل استعلامات المتجر تمر عبر الأساسي فقط: العد (`store/categories/service.ts:67-79`)، الكتالوج والفلتر (`store/products/list.ts:48-50`, `:115-118`)، ذات الصلة (`:178-195`)، والتفاصيل/الـ breadcrumb (`store/products/service.ts:21-27`, `:146-151`). الردود تعرض `subcategory`/`category` مفردين.
+- **القرار:** لا محاكاة فرونتية لاختيار متعدد، لا تعديل باك في هذه المهمة، ولا فتح Gate جديد. المنتج لا يزال مقيدًا بقسم فرعي واحد في الواجهة الحالية حتى يتوفر عقد باك حقيقي.
+
+### 80.3 DEFERRED TASK / HANDOFF
+
+- سُجّل `D15-PRODUCT-MULTI-SUBCATEGORY` كعمل مؤجل إلى Day 15 في `frontend/docs/DAY10_TASKS.md §13` مع المواصفة كاملة: data model/relation، migration + backfill، API contracts/validation، services/transactions، CSV import، storefront queries، backward compatibility، وtests.
+- أعمال الفرونت المسموح بها لاحقًا فقط بعد اكتمال الباك وإذن Gate جديد: multi-select في فورم Create/Edit، ترطيب كل الإسنادات، إرسال الحقل بالعقد الفعلي، حفظ `primarySubcategoryId`، AR/EN، validation، loading/error، وتحقق بلا product writes حقيقية.
+- G2 visual يظل `NOT TESTED`؛ Q-D10-4 يظل `BLOCKED`؛ BE-10 يظل blocker موثّقًا. لا تُترجم هذه المراجعة إلى جاهزية إنتاج.
+- **Reviewer recommendation:** `DOC-ONLY AUDIT RECORDED — BACKEND DOES NOT FULLY SUPPORT — DEFERRED TO DAY 15 — NO GATE OPENED`.
+- ⛔ STOP — Gate 5 — NO NEW GATE OPENED
+
+## 81) G6 — DAY 10 STYLE & MOTION (LIGHT)
+
+### 81.1 AUTHORITY / SCOPE
+
+- المالك فتح `G6 — Style & Motion (Light)` صراحةً، واكتمل الـ preflight قبل أي تعديل، ثم وُافقت على الخطة عبر `Approve G6 plan (Recommended)`.
+- نُفّذ G6 على 12 ملفًا فقط: تحسينات تنسيق/انتقال/حركة خفيفة داخل فورم منتج Create/Edit، أزرار، وتوasts. لا ملفات جديدة، ولا تغيير في السلوك الوظيفي أو البيانات أو مسارات الـ API.
+- ما اتنفّذش أي backend/DB/schema/migration/seed/env/deps/package/Cloudinary/DELETE، ولا أي product write/status change، ولا تعديل على `frontend/docs/DAY10_TASKS.md` أو مهمة D15 المؤجلة.
+- لا keyframes جديدة، ولا مكتبة أنيميشن جديدة، ولا ألوان خام، ولا تكرار لـ `FadeIn`/`Stagger`/`ScaleOnHover`. استُخدمت الـ CSS token الحالية `animate-fade-up` و`Shake` الموجود فعليًا.
+- working tree القديم محفوظ بالكامل؛ لا reset/clean/checkout/stash/overwrite/discard، ولا commit/push/deploy.
+- branch `main` وHEAD `83b58029439b6ad269117292d2ab6a1100d2bf6e` قبل وبعد التنفيذ. بعد G6 (قبل تحديث هذا القسم): `git status --short` = **70 مدخل** / hash `816c846e0364775308eb36286c76a7012e79194c` · `git status --short --untracked-files=all` = **112 مدخل** / hash `f94b3f3400ab81d0991a4f6e91c2c84d6f7e3df7`. الزيادة مدخلان فقط هما `components/ui/Button.tsx` و`components/ui/Toaster.tsx` لأنهما أصبحا ضمن الـ tracked diff؛ عدد الـ untracked ظل 73.
+
+### 81.2 FILES / RESPONSIBILITY
+
+| الملف | المسؤولية |
+|---|---|
+| `components/Dashboard/Products/Form/formControlClass.ts` | ثوابت مشتركة لحالات focus/error/hover/active وطبقات الحركة الخفيفة. |
+| `components/Dashboard/Products/Form/ProductForm.tsx` | إعادة استخدام `Shake` الموجود وإضافة دخول خفيف لعنوان الفورم. |
+| `components/Dashboard/Products/Form/ProductFields.tsx` | تنسيق رسالة الخطأ العامة مع الحفاظ على `role="alert"`. |
+| `components/Dashboard/Products/Form/ProductNotice.tsx` | دخول `fade-up` خفيف للتنبيه العلوي. |
+| `components/Dashboard/Products/Form/ProductIdentityFields.tsx` | دخول متدرج + حالات focus/error لحقول الاسم/Slug. |
+| `components/Dashboard/Products/Form/ProductSettingsFields.tsx` | دخول متدرج + حالة focus/error لحقل البراند والإعدادات. |
+| `components/Dashboard/Products/Form/ProductFormFooter.tsx` | دخول متدرج للـ footer، وhover/press خفيفان لزر الإلغاء والإرسال. |
+| `components/Dashboard/Products/Form/FormSelect.tsx`, `FormTextarea.tsx`, `FormCheckbox.tsx` | توحيد طبقة التفاعل عبر `FORM_CONTROL_INTERACTION_CLASS`. |
+| `components/ui/Button.tsx` | تقليل نطاق الـ transition إلى `background-color,box-shadow,transform`، وجعل active scale محترمًا لـ `prefers-reduced-motion`. |
+| `components/ui/Toaster.tsx` | إضافة `motion-safe:animate-fade-up motion-reduce:animation-none` مع بقاء ألوان الـ token كما هي. |
+
+### 81.3 STYLE / MOTION RULES
+
+- كل دخول جديد يعتمد على `animate-fade-up` الموجود في `styles/tokens.css`/`styles/animations.css` مع تأخيرات `60ms` و`120ms` فقط؛ لا `opacity:0` فوق الـ fold، ولا whileInView على عناصر الفورم الظاهرة.
+- `Shake` مُعاد استخدامه كما هو عبر `hooks/useProductForm.ts`؛ لم يُنشأ wrapper مكرر، ولم يُستبدل بمنطق JS جديد.
+- ألوان focus/error/primary/ink من الـ semantic tokens فقط. فحص الأنماط المحظورة (`#hex`, `rgb(`, `hsl(`, `@keyframes`, `framer-motion`, `any`, `console.log`, `@ts-ignore`) أعاد 0 نتيجة.
+- زر `Button` الأساسي يستخدم `motion-safe:active:scale-[0.97] motion-reduce:transform-none`؛ زر الإرسال في `ProductFormFooter` يمرّر `scale-[0.98]` عبر `cn`، فالنتيجة المحسوبة في الحالة النشطة `scale: 0.98`، وتحت تقليل الحركة `scale: none`.
+- Toast يظهر بلون `bg-surface text-ink` وحدود `border-ink/15` و`border-danger/40` للحالة الخاطئة، مع entrance `fade-up` فقط عندما تسمح تفضيلات المستخدم بالحركة.
+
+### 81.4 AUTOMATED CHECKS
+
+| الفحص | النتيجة |
+|---|---|
+| `npm run lint` | EXIT 0 |
+| `npm run check` | EXIT 0 — `Scanned 392 code files, 701 message keys per locale. 0 failure(s), 0 warning(s).` |
+| `node node_modules/typescript/bin/tsc --noEmit --incremental false --pretty false` | EXIT 0 |
+| `npm run build` | EXIT 0 — Next `16.4.5` Turbopack، ترجمة ناجحة، TypeScript ناجح، `78/78` صفحة ثابتة |
+| `git diff --check` | EXIT 0؛ تحذيرات LF→CRLF اعتيادية فقط |
+| `git diff --name-only -- backend` | 0 سطر |
+| `git diff -- frontend/package.json frontend/package-lock.json` | 0 سطر |
+| `git diff --name-only -- frontend/docs/DAY10_TASKS.md` | 0 سطر |
+| فحص حجم الملفات | كل ملفات G6 ≤ 150 سطر؛ `ProductIdentityFields.tsx` = 150 بالضبط، `ProductSettingsFields.tsx` = 137، `Button.tsx` = 65، `Toaster.tsx` = 35 |
+| smoke بعد إعادة تشغيل الـ dev | `GET /ar` = 200 · `GET /ar/dashboard/products/new` = 200 · لا طلبات كتابة |
+
+- أُعيد تشغيل dev server بعد الـ build؛ أُوقف المستمع القديم PID `127056` والـ wrapper PID `44436`، ثم wrapper جديد PID `131560` ومستمع المنفذ `:3001` PID `71892`.
+- محاولة فحص شجرة العمليات عبر PowerShell تعرّضت لتوسيع bash لـ `$_.ProcessId` وأعادت `/usr/bin/bash.ProcessId : The term '/usr/bin/bash.ProcessId' is not recognized...`؛ لم يكن ذلك خطأ كود، واكتملت إعادة التشغيل والـ smoke بنجاح.
+
+### 81.5 BROWSER / DOM + CSS VERIFICATION
+
+- استُخدم CDP على التاب المصادّق عليه الموجود أصلًا في `http://localhost:3001/ar/dashboard/products`، ثم التنقّل للقراءة فقط إلى `/ar/dashboard/products/new`؛ لا create/update/delete ولا تغيير حالة منتج.
+- AR: `dir=rtl`, `lang=ar`, title `منتج جديد`. EN: `dir=ltr`, `lang=en`, title `New product`. موبايل 360px: `scrollWidth=360` و`innerWidth=360` بلا overflow أفقي؛ desktop: `1425/1440`.
+- الحركة الطبيعية (`prefers-reduced-motion: no-preference`): `notice` و`identity` و`toast` كلها تعرض `animationName: fade-up`؛ الحقول ذات التأخير `120ms` والتنبيه `60ms`.
+- Submit فارغ أطلق رسائل التحقق دون كتابة: 4 عناصر `role="alert"`، و`aria-invalid=true` على `product-name-ar` و`product-slug` و`product-subcategory`، مع `aria-describedby` مقابلها. ظهر toast خطأ بلون `danger` و`animationName: fade-up`.
+- تقليل الحركة (`prefers-reduced-motion: reduce`): `notice`/`identity`/`toast` كلها `animationName: none`، و`transform: none` للعناصر، وزر الإرسال `translate: none` و`scale: none` حتى مع فرض `:hover`/`:active`.
+- Focus عبر لوحة المفاتيح على `#product-name-ar`: `outlineStyle: solid`, `outlineWidth: 2px`, `outlineColor: rgb(163, 32, 58)`.
+- Hover على زر الإرسال: `translate: 0px -2px` وظل hover فعلي؛ `:active` مُخمّن عبر CDP: `scale: 0.98`. كل ذلك يعود إلى `none` تحت تقليل الحركة.
+- لا `console errors` ولا `exceptions` ولا استجابات HTTP ≥ 400 أثناء جلسة CDP.
+- لقطات شاشة أُخذت في `C:\Users\mohamed\AppData\Local\Temp\opencode\`: `g6-ar-1440-error.png`, `g6-en-1440-normal.png`, `g6-ar-360-normal.png`, `g6-ar-1440-reduced.png`. النموذج لم يستطع معاينة الصور بصريًا؛ لذلك **لا يُمنح VISUAL PASS**، والمطلوب اعتماد بصري من المالك.
+
+### 81.6 STATUS / HANDOFF
+
+- `IMPLEMENTED IN SOURCE`: نعم — 12 ملفًا معدّلًا، لا ملفات جديدة، لا تغيير وظيفي أو بيانات.
+- `AUTOMATED CHECKS`: نعم — lint/check/tsc/diff-check/build بـexit codes موثّقة في 81.4.
+- `BROWSER VERIFIED`: جزئيًا — CDP DOM/CSS pass فقط؛ لا اعتماد بصري لأن الصور لم تُعاين.
+- `ASTRA REVIEWED`: PENDING.
+- `OWNER APPROVED`: إذن G6 موجود؛ مراجعة/اعتماد النتيجة لم تحدث بعد؛ G7 وG8 مقفولان.
+- G2 visual يظل `NOT TESTED`؛ Q-D10-4 يظل `BLOCKED`؛ D15 يظل مؤجلًا إلى Day 15؛ لا تُترجم هذه المراجعة إلى جاهزية إنتاج.
+- **Reviewer recommendation:** `G6 SOURCE + AUTOMATED + BUILD + CDP DOM/CSS PASS — NO BACKEND — NO DEPENDENCIES — NO PRODUCT WRITE — SCREENSHOTS NOT VISUALLY INSPECTED — WAITING FOR OWNER REVIEW — G7 LOCKED`.
+- ⛔ STOP — Gate 6
+
+## 82) G7 — DAY 10 BROWSER EVIDENCE (2026-11-28)
+
+### 82.1 AUTHORITY / SCOPE
+
+- المالك فتح `G7 — DAY 10 BROWSER EVIDENCE` صراحةً بعد تسليم G6، ووافق على مصفوفة/خطة الأدلة عبر `Approve plan (Recommended)` قبل التنفيذ.
+- النطاق **evidence-only**: لا إصلاح source، لا backend/DB/schema/migration/seed/env/deps/config/package، لا إنشاء حسابات، لا رفع/حذف/تعديل منتجات حقيقي، لا commit/push/deploy، لا فتح G8.
+- كل سكربتات CDP وملفات الأدلة خارج repo في `C:\Users\mohamed\AppData\Local\Temp\opencode\`؛ التعديل الوحيد داخل repo هو هذا القسم في `frontend/docs/PROGRESS.md`.
+- branch `main` وHEAD `83b58029439b6ad269117292d2ab6a1100d2bf6e` قبل/بعد التنفيذ. قبل وبعد إضافة هذا القسم: `git status --short` = **70 مدخل** / SHA-1 `2a61bbeb3857d4f93bc2f779388abbe993236a9c` · `git status --short --untracked-files=all` = **112 مدخل** / SHA-1 `54cb96fe564eecda0b93680d130b1e36df496f0e`.
+- الحالة النهائية للمصفوفة: **PASS 42 · BLOCKED 2 · FAIL 0 · لقطات 25 · استدعاءات API موثّقة 11**.
+- `VISUAL: NOT TESTED` لكل اللقطات؛ النموذج لا يستقبل صورًا، فلا يُمنح OWNER VISUAL PASS ولا تُترجم اللقطات إلى قبول بصري.
+
+### 82.2 ENVIRONMENT / PREFLIGHT
+
+- الخدمة الأمامية `:3001` PID `99556`، الخلفية `:3002` PID `136548`، CDP `:9222` PID `27980`، Chrome `Chrome/158.0.8127.37`، profile `C:\Users\mohamed\AppData\Local\Temp\opencode\g7-chrome-profile`.
+- `GET /api/store/settings -> 200`، `GET /api/auth/me` بلا cookie -> `401`؛ `/api/health` و`/api` `404` متوقعان حسب توثيق الباك.
+- الجلسة المصادّق عليها OWNER: `Mohamed Fadl` / `omeman.herbs@gmail.com` / id `cmwzbioch0000vkuyfede34xn`. cookie `oe.admin.session` `httpOnly=true`, `secure=false`, `SameSite=Lax`, `path=/`.
+- الحسابات: `OWNER=1`, `ADMIN=0`, `STAFF=0`؛ لذلك `C06` و`D05` `BLOCKED` وليسا PASS.
+- منتج المرجع القرائي `cmwjlh1c8001b8cuy58gaezic`: `سلة المطبخ الأساسية` / `home-starter-bundle` / subcategory `cmwjlh1bd001a8cuy2q18qkqx` / `ACTIVE` / `PREDEFINED_BUNDLE` / featured.
+- أول تشغيل كشف 14 FAIL ناتجًا عن انتظار DOM قبل اكتمال hydration في تبويب مخفي، وحالة `PATCH` خاطئة في اختبار proxy. عُدّل السكربت المؤقت لانتظار `__reactProps`، واستبدال جسم `PATCH` بقيم غير صالحة فعليًا، وتصحيح توقع `noCookie`، وعزل تحذير الـ cache. النتائج المعتمدة أدناه هي من التشغيل النهائي النظيف.
+- **انحراف موثّق ومُفشى عنه:** أثناء التشخيص قبل النهائي أُجري `PATCH /api/admin/products/cmwjlh1c8001b8cuy58gaezic` بجسم `{status:"ACTIVE"}` لأن السكربت اعتبره غير صالح، فردّ الباك `200`. القيم المرئية للمنتج بقيت كما هي عند إعادة القراءة بعد التشغيل النهائي، لكن `updatedAt` لم يكن مسجّلًا قبل ذلك فلا يُدّعى أن الطلب لم يمس الطابع الزمني. هذا طلب كتابة غير مقصود واحد، ولا يوجد أي طلب كتابة صالح في التشغيل النهائي الذي أُخذت منه الأدلة؛ جسم `PATCH` النهائي `{status:"NOT_A_STATUS"}` رُفض بـ`400 VALIDATION_ERROR`.
+
+### 82.3 BROWSER MATRIX
+
+| المجموعة | IDs | الحالة | الدليل المختصر |
+|---|---|---|---|
+| A — Create | `A01-ar`, `A01-en`, `A02-ar`, `A02-en`, `A03-ar`, `A04-ar`, `A05-ar`, `A06-en`, `A07-ar`, `A08-ar` | PASS | route/create بـ`dir/lang` صحيحين؛ تحقق فارغ بـ4 alerts و3 `aria-invalid` بلا write؛ slug غير صالح؛ CONFLICT عبر POST مجتاز بـ409؛ `VALIDATION_ERROR` مجتاز بـ400 مع busy `aria-busy=true` ثم رسالة/toast؛ skeleton ظاهر أثناء التنقل. |
+| B — Edit | `B01-ar`, `B01-en`, `B02-ar`, `B02-en`, `B03-ar`, `B05-ar`, `B06-ar` | PASS | ترطيب كامل للاسمين/slug/subcategory/type/status/brand/featured بعد hydration؛ title/h1/submitText مترجمان؛ حالة not-found مقروءة؛ تحقق التعديل بلا PATCH. |
+| C — Status actions | `C01-ar`, `C01-en`, `C02-ar`, `C04-ar`, `C05-ar` | PASS | أزرار OWNER ظاهرة؛ restore/activate معطلان ولهما title؛ حوار تأكيد يُفتح ويُغلق بـEscape مع إرجاع focus لزر الأرشفة؛ busy/error عبر PATCH مجتاز بـ400؛ success غير مختبر. |
+| C — Role gating | `C06` | BLOCKED | لا توجد حسابات ADMIN/STAFF أو مستخدم معطل؛ لم يُنشأ أي حساب. |
+| D — Auth/security | `D01-valid`, `D01-invalid`, `D02-ar`, `D03`, `D04` | PASS | route محمي بجلسة صحيحة؛ cookie غير صالحة/مفقودة → redirect للدخول و`/api/session=401` ثم استعادة الجلسة `200`؛ صفر توكن في URL/DOM/HTML/resource URLs/31 bundle/ردود API؛ proxy يرفض query/method/body/origin/cookie غير المسموحة. |
+| D — Role accounts | `D05` | BLOCKED | `ADMIN=0`, `STAFF=0`. |
+| E — i18n/responsive/themes/focus | `E01`, `E02-new-360`, `E02-list-360`, `E02-new-768`, `E02-list-768`, `E02-new-1440`, `E02-list-1440`, `E03`, `E04` | PASS | AR/RTL وEN/LTR؛ لا overflow أفقي عند 360/768/1440؛ `data-theme` صحيح للثيمات الأربعة مع خلفيات محسوبة مختلفة؛ focus على `#product-name-ar` بـ`solid 2px`. |
+| F — Motion | `F01`, `F02`, `F03` | PASS | أخطاء عادية بـ`fade-up`؛ تحت reduced motion `animationName=none` وتبقى الرسائل مرئية؛ hover `translate 0 -2px` وactive `scale 0.98`، وكلاهما `none` مع تقليل الحركة؛ focus/Escape مغطى في C02. |
+| G — Logs/token | `G01`, `G02`, `G03` | PASS | صفر console errors/exceptions/طلبات HTTP غير متوقعة؛ تحذير reduced-motion متوقع؛ توكن لا يظهر في URL/DOM/JS/HTML/API/log. |
+
+- `E03` يُسجّل PASS استنادًا إلى `data-theme` الصحيح واختلاف `body backgroundColor` بين الثيمات؛ خاصية `--paper` المحسوبة ظهرت فارغة في CDP، ولم يُعتبر ذلك فشلًا في تبديل الثيم لأن لون الجسم الفعلي تغيّر.
+- `A08` skeleton PASS من مراقبة DOM أثناء التنقل المحلي؛ لا يُترجم إلى تقييم بصري.
+- `C05` يغطي loading/error لحوار الحالة فقط؛ نجاح الأرشفة/الاستعادة/التفعيل لم يُختبر لأنه يتطلب كتابة حقيقية غير مأذونة.
+
+### 82.4 API / PROXY EVIDENCE
+
+| Label | Source | Method | Status | Code |
+|---|---|---|---:|---|
+| `authMe` | browser-fetch | GET | 200 | — |
+| `products` | browser-fetch | GET | 200 | — |
+| `productById` | browser-fetch | GET | 200 | — |
+| `invalidQuery` | browser-fetch | GET | 404 | `ROUTE_NOT_ALLOWED` |
+| `unknownRoute` | browser-fetch | GET | 404 | `ROUTE_NOT_ALLOWED` |
+| `delete` | browser-fetch | DELETE | 405 | — |
+| `invalidPost` | browser-fetch | POST | 400 | `VALIDATION_ERROR` |
+| `invalidPatch` | browser-fetch | PATCH | 400 | `VALIDATION_ERROR` |
+| `missingOrigin` | node-fetch | POST | 403 | `FORBIDDEN` |
+| `crossSite` | node-fetch | POST | 403 | `FORBIDDEN` |
+| `noCookie` | node-fetch | POST | 401 | `TOKEN_MISSING` |
+
+- `invalidPost`/`invalidPatch` رُفضا قبل أي write صالح؛ `delete` مرفوض بالتصميم؛ `invalidQuery` و`unknownRoute` يثبتان إغلاق الـ allowlist؛ `missingOrigin`/`crossSite` يثبتان فحص الـ Origin؛ `noCookie` استخدم جسمًا صالحًا شكليًا لاختبار الجلسة نفسها.
+- لا توجد أسرار أو توكنات في أي رد أو سجل؛ لم تُسجَّل قيم cookie الخام في الأدلة.
+
+### 82.5 CONSOLE / NETWORK / TOKEN
+
+- `consoleErrors=0`, `unexpectedConsoleErrors=0`, `exceptions=0`, `unexpectedRequests=0`, `unexpectedNetworkFailures=0`.
+- تحذيران متوقعان فقط: `You have Reduced Motion enabled on your device...` أثناء محاكاة `prefers-reduced-motion`.
+- `networkFailures` سجّل حالة واحدة `url=unknown`, `type=Other`, `error=net::ERR_CACHE_MISS`؛ لا يقابل أي مورد `/api/` أو `/dashboard/` أو ملف ثابت، فصُنّف كـCDP/browser cache probe وعُزل عن حكم التطبيق مع إبقاء السجل كاملًا في `g7-console-network.json`.
+- فحص التوكن: `jwtInUrl=false`, `jwtInHtml=false`, `jwtInResourceUrls=false`, `tokenQueryParam=false`, `bundlesScanned=31`, `bundleHits=0`, `apiHits=0`.
+
+### 82.6 SCREENSHOT INVENTORY
+
+كل المسارات بادئتها `C:\Users\mohamed\AppData\Local\Temp\opencode\g7-evidence\`، وكلها `visualStatus=NOT TESTED`:
+
+| اللقطة | الوصف المُلتقط | VISUAL |
+|---|---|---|
+| `g7-A01-create-direct-ar-1440.png` | create AR 1440 | NOT TESTED |
+| `g7-A01-create-direct-en-1440.png` | create EN 1440 | NOT TESTED |
+| `g7-A02-required-ar-1440.png` | required validation AR | NOT TESTED |
+| `g7-A02-required-en-1440.png` | required validation EN | NOT TESTED |
+| `g7-A05-invalid-slug-ar-1440.png` | invalid slug AR | NOT TESTED |
+| `g7-A06-conflict-en-1440.png` | slug conflict EN | NOT TESTED |
+| `g7-A07-submit-busy-ar-1440.png` | intercepted submit busy AR | NOT TESTED |
+| `g7-B01-edit-hydrated-ar-1440.png` | edit hydrated AR | NOT TESTED |
+| `g7-B01-edit-hydrated-en-1440.png` | edit hydrated EN | NOT TESTED |
+| `g7-B03-missing-product-ar-1440.png` | missing product AR | NOT TESTED |
+| `g7-C01-status-actions-ar-1440.png` | status actions AR | NOT TESTED |
+| `g7-C01-status-actions-en-1440.png` | status actions EN | NOT TESTED |
+| `g7-C02-confirm-dialog-ar-1440.png` | confirmation dialog AR | NOT TESTED |
+| `g7-C05-status-busy-ar-1440.png` | intercepted status busy AR | NOT TESTED |
+| `g7-D01-invalid-session-ar-1440.png` | invalid session redirect AR | NOT TESTED |
+| `g7-E02-new-360-ar.png` | create 360 | NOT TESTED |
+| `g7-E02-list-360-ar.png` | list 360 | NOT TESTED |
+| `g7-E02-new-768-ar.png` | create 768 | NOT TESTED |
+| `g7-E02-list-768-ar.png` | list 768 | NOT TESTED |
+| `g7-E03-theme-zafran-ar-1440.png` | zafran | NOT TESTED |
+| `g7-E03-theme-attar-ar-1440.png` | attar | NOT TESTED |
+| `g7-E03-theme-cinnamon-ar-1440.png` | cinnamon | NOT TESTED |
+| `g7-E03-theme-hibiscus-ar-1440.png` | hibiscus | NOT TESTED |
+| `g7-E04-keyboard-focus-ar-1440.png` | keyboard focus | NOT TESTED |
+| `g7-F01-reduced-validation-ar-1440.png` | reduced-motion validation | NOT TESTED |
+
+- ملفات JSON المرجعية: `g7-preflight.json`, `g7-matrix.json`, `g7-api.json`, `g7-console-network.json`, `g7-screenshots.json` في نفس المجلد.
+
+### 82.7 VERIFICATION / HANDOFF
+
+| الفحص | النتيجة |
+|---|---|
+| `npm run lint` | EXIT 0 |
+| `npm run check` | EXIT 0 — `Scanned 392 code files, 701 message keys per locale. 0 failure(s), 0 warning(s).` |
+| `node node_modules/typescript/bin/tsc --noEmit --incremental false --pretty false` | EXIT 0 |
+| `git diff --check` | EXIT 0؛ تحذيرات LF→CRLF موروثة فقط بلا whitespace errors |
+| `git diff --name-only -- backend` | 0 سطر |
+| `git diff --name-only -- frontend/docs/DAY10_TASKS.md` | 0 سطر |
+| `git diff -- frontend/package.json frontend/package-lock.json` | 0 سطر |
+| `git diff --stat` | 39 ملفًا متسخًا (`2161 insertions(+), 468 deletions(-)`، منها هذا القسم داخل `PROGRESS.md`)؛ G7 لم يضف ملف مصدر جديدًا |
+
+- `SOURCE`: لم يتغيّر. `AUTOMATED`: lint/check/tsc ناجحة. `API/BROWSER`: 42 PASS و2 BLOCKED و0 FAIL. `VISUAL`: NOT TESTED. `OWNER`: اعتماد النتيجة/اللقطة لم يحدث بعد. `ASTRA`: PENDING.
+- القيود المفتوحة: OWNER VISUAL، حسابات ADMIN/STAFF، نجاح mutations الحقيقية، وتحسين/تأكيد طبيعة `ERR_CACHE_MISS` الخاص بـCDP إن لزم.
+- **Reviewer recommendation:** `G7 BROWSER EVIDENCE COMPLETE — 42 PASS / 2 BLOCKED / 0 FAIL — NO SOURCE FIX — NO VALID WRITE IN FINAL RUN — VISUAL NOT TESTED — WAITING FOR OWNER REVIEW — G8 LOCKED`.
+- ⛔ STOP — Gate 7
+
+## 83) G7.1 — RESPONSIVE PRODUCT ACTIONS UI POLISH (2026-11-28)
+
+### 83.1 AUTHORITY / SCOPE
+
+- المالك فتح `G7.1 — Responsive Product Actions UI Polish (Pre-G8)` صراحةً، واختار `Keep View blocked` بعد ما تبيّن في الـpreflight إن `View` غير منفذ، ولا يوجد dashboard detail route، ولا مفتاح ترجمة `view`؛ إضافته كانت ستغيّر routes/navigation خارج نطاق المهمة.
+- النطاق UI-only: لا API/mutations/routes/roles/status transitions/backend/DB/schema/migration/seed/env/deps/package/config، لا منتجات حقيقية، لا حسابات، لا commit/push/deploy، لا Day 11.
+- تعديلات المصدر داخل `frontend/components/Dashboard/Products/` فقط: ملفات جديدة `ProductActionContent.tsx`, `ProductRowActions.tsx`, `productActionIcons.ts`, `productActionStyles.ts`؛ وتعديل `ProductRow.tsx`, `ProductStatusAction.tsx`. هذا القسم هو التعديل الوثائقي الوحيد خارجها.
+- تم نقل رابط `Edit` من خلية الاسم إلى مجموعة الإجراءات، وإضافة أيقونات lucide وlabels تظهر عند `lg` فقط، مع `title` للـtooltip الأصلي الموجود و`aria-label` لكل عنصر. لم تتغير مسارات/hooks/transition rules.
+- branch `main` وHEAD `83b58029439b6ad269117292d2ab6a1100d2bf6e`. قبل إضافة هذا القسم: `git status --short` = **70 مدخل** / SHA-1 `2a61bbeb3857d4f93bc2f779388abbe993236a9c`؛ `git status --short --untracked-files=all` = **116 مدخل** / SHA-1 `ed491e07c3b6aaf5a1dcceeaffb038d608a01a9a` (زيادة 4 ملفات مصدر غير متتبّعة عن G7). `git diff --stat` بقي 39 ملفًا متتبّعًا / `2161 insertions(+), 468 deletions(-)` لأن ملفات Products غير متتبّعة أصلًا.
+
+### 83.2 AUTOMATED
+
+| الأمر | النتيجة |
+|---|---|
+| `npm run lint` | EXIT 0 |
+| `npm run check` | EXIT 0 — `Scanned 396 code files, 701 message keys per locale. 0 failure(s), 0 warning(s).` |
+| `node node_modules/typescript/bin/tsc --noEmit --incremental false --pretty false` | EXIT 0 |
+| `npm run build` | EXIT 0 — compiled successfully in 71s، TypeScript في 14.2s، 78 static pages |
+| `git diff --check` | EXIT 0؛ تحذيرات LF→CRLF موروثة فقط بلا whitespace errors |
+
+- `npm run build` كتب في `.next` أثناء سيرفر التطوير على `:3001`، فأُعيد تشغيل السيرفر بنفس أمر `next dev -p 3001`؛ PID الأمامي تغيّر من `99556` إلى `84484` (الأب `60968`) والمنفذ استجاب `200` قبل المتصفح.
+- لا تغيير في `frontend/package.json`, `frontend/package-lock.json`, backend, DB, migrations, seeds أو env.
+
+### 83.3 BROWSER DOM / API
+
+- الأدلة كلها خارج repo في `C:\Users\mohamed\AppData\Local\Temp\opencode\g7.1-evidence\`؛ JSON المرجعي `g7.1-matrix.json`.
+- مصفوفة نهائية: **18 حالة + لقطة focus واحدة**. AR/EN × 360/768/1440 بحالة `ACTIVE` وثيم `zafran`؛ AR/EN × الثيمات `attar/cinnamon/hibiscus` عند 1440؛ AR/EN × `DRAFT/INACTIVE/ARCHIVED` عند 768.
+- قراءة API بـbrowser-fetch أظهرت 10 منتجات كلها `ACTIVE`؛ لذلك حالات `DRAFT/INACTIVE/ARCHIVED` تمت محاكاتها بتغيير `disabled/aria-label/title` في الـDOM فقط، بدون PATCH أو أي كتابة. هذا يُصنّف كـDOM simulation لا كـserver-rendered status variant test.
+- نتائج DOM لكل الحالات: 4 عناصر إجراء في نفس الصف تمامًا، `flex-nowrap`, `white-space:nowrap`, `overflow-x:auto` على حاوية الخلية، `scrollWidth > clientWidth` عند تضييق الحاوية تجريبيًا، لا overflow أفقي للصفحة، أيقونة واحدة لكل عنصر، labels مخفية تحت `lg` وظاهرة عند 1440، وأهداف لمس `44×44` عند 360/768 و`36px` ارتفاع عند 1440 مع labels.
+- `dir=rtl` لـ`ar` و`dir=ltr` لـ`en`، و`data-theme` مطابق لكل ثيم. Tab رقم 13 وصل إلى رابط `Edit` بـ`outlineStyle=solid` و`outlineWidth=2px`.
+- التشغيل النهائي: `consoleErrors=0`, `exceptions=0`, `networkFailures=0`, `writeMethods=[]`. أخطاء hydration ظهرت في مسودة سكربت سابقة لأن المحاكاة نُفّذت قبل اكتمال hydration؛ بعد انتظار hydration صفر أخطاء، ولم يحدث أي تعديل مصدر بسببها.
+
+### 83.4 SCREENSHOT INVENTORY
+
+- 19 PNG بادئتها `C:\Users\mohamed\AppData\Local\Temp\opencode\g7.1-evidence\`:
+  - `g7.1-{ar|en}-{360|768|1440}-zafran-ACTIVE.png`
+  - `g7.1-{ar|en}-1440-{attar|cinnamon|hibiscus}-ACTIVE.png`
+  - `g7.1-{ar|en}-768-zafran-{DRAFT|INACTIVE|ARCHIVED}.png`
+  - `g7.1-en-1440-zafran-focus.png`
+- كل اللقطات `VISUAL: NOT TESTED`: النموذج لا يستقبل صورًا، فلم تُفتح/تُعاين بصريًا. لا يُستنتج من التقاط اللقطة أي قبول بصري أو OWNER ACCEPTANCE.
+
+### 83.5 CLASSIFICATION / HANDOFF
+
+| التصنيف | الحالة |
+|---|---|
+| SOURCE | PASS للإجراءات الموجودة: Edit/Activate/Archive/Restore؛ View BLOCKED بقرار المالك |
+| AUTOMATED | PASS — lint/check/tsc/build/diff-check |
+| API | لا mutations؛ قراءة قائمة المنتجات 200؛ صفر POST/PATCH/PUT/DELETE في التشغيل النهائي |
+| BROWSER DOM | PASS — 18 حالة + focus، بلا أخطاء أو فشل شبكة |
+| VISUAL | NOT TESTED — 19 لقطة لم تُعاين |
+| OWNER ACCEPTED | NOT ACCEPTED |
+| PRODUCTION READY | NOT ACCEPTED |
+
+- **Known limitation:** الحالات غير `ACTIVE` محاكاة DOM فقط؛ نجاح Activate/Archive/Restore الحقيقي ما زال NOT TESTED لأنه يتطلب كتابة غير مأذونة.
+- **Reviewer recommendation:** `G7.1 SOURCE + AUTOMATED + BUILD + CDP DOM PASS — VIEW BLOCKED BY OWNER DECISION — VISUAL NOT TESTED — NO PRODUCT WRITE — WAITING FOR OWNER REVIEW — G8 LOCKED`.
+- ⛔ STOP — Gate 7.1
+
+---
+
+## 84) G8 — FINAL REVIEW & HANDOFF (2026-11-28)
+
+### 84.1 AUTHORIZATION / PREFLIGHT
+
+- المالك فتح G8 صراحةً بعد §83؛ لذلك سطر `WAITING FOR OWNER REVIEW — G8 LOCKED` في §83 تاريخي ولم يعد الحالة الحالية.
+- G8 كان **مراجعة مستقلة + أوامر آلية + مزامنة وثائق فقط**. ما حصلش أي تعديل كود، إصلاح findings، backend/DB/migration/seed/env/deps/package/commit/push/deploy.
+- مج Preflight قراءة `AGENTS.md` كاملًا، و`PROGRESS.md` (Day9 stabilization + §§81–83)، و`DAY10_TASKS.md §§0/3/5/9/10/13`، وفحص `git status/branch/HEAD/staged/untracked`، وتأكيد وجود تقرير G7.1 وأدلته قبل أي مراجعة.
+- قاعدة الفصل طُبقت: `SOURCE`/`AUTOMATED`/`API`/`BROWSER DOM`/`VISUAL`/`OWNER`/`PRODUCTION` سجلات منفصلة، ولم يُستنتج PASS من لقطة أو من build.
+
+### 84.2 INDEPENDENT SOURCE REVIEW
+
+| المنطقة | الحالة | الدليل / الملاحظة |
+|---|---|---|
+| Provider hierarchy + instant config | PASS | `app/[locale]/layout.tsx:86-95` = `NextIntlClientProvider > ReduxProvider > ThemeProvider > MotionProvider > Toaster` |
+| Store/API isolation | PASS | `store/baseApi.ts` storefront only؛ `store/dashboardApi.ts` dashboard via same-origin `/api/admin`؛ لا استيراد متبادل بين `ECommerce` و`Dashboard` |
+| Server-only proxy chain | PASS | `lib/server/adminFetch.ts`, `adminAllowlist.ts`, `adminOrigin.ts`, `app/api/admin/[...path]/route.ts`؛ allowlist مغلقة GET/POST/PATCH، لا DELETE |
+| Product Create/Edit | PASS WITH FINDINGS | routes/form/skeleton/gates/zod/messages موجودة؛ Findings أدناه |
+| Product Status Actions | PASS | activate/archive/restore فقط، Dialog، role gate، no DELETE |
+| G6 motion/style | PASS | tokens/wrappers/reduced motion؛ لا raw colors في كود اليوم 10 |
+| G7.1 responsive actions | PASS | 18 حالة DOM + focus؛ 4 إجراءات نفس الصف، nowrap/overflow، RTL/LTR، 360/768/1440 |
+| Code quality | PASS WITH FINDINGS | lint/check/tsc/build أخضر؛ Findings أدناه موثّقة بلا إصلاح |
+
+#### Open source findings (documented only; no fixes applied)
+
+1. **HIGH — submit lock never clears after client-side validation failure.** `hooks/useProductForm.ts:75-76` يضبط `inFlight.current = true` قبل `form.handleSubmit(...)`, والتصفير الوحيد داخل `finally` في `onValid` عند `:108-110`. مسار `handleInvalid` عند `:65-71` لا يصفّر العلم؛ لذلك أي submit غير صالح على نفس Mount قد يمنع كل المحاولات التالية. `components/Dashboard/Products/Form/ProductForm.tsx:31` يربطه بـ form. لم يُعاد إنتاجه في المتصفح خلال G8.
+2. **MEDIUM — status/timestamp contract mismatch.** `lib/productFormValues.ts:12,25` و`hooks/useProductForm.ts:81-84` يرسلون `status` مباشرة دون اشتقاق `publishedAt`/`archivedAt`، بينما `validation/adminProductStatus.ts:10-19` يشترط timestamps لحالات ACTIVE/ARCHIVED. يحتاج مراجعة عقد باك/قاعدة اشتقاق في Gate جديدة.
+3. **LOW — hardcoded validation/error strings.** `validation/adminProductForm.ts:3,13` و`hooks/useProductForm.ts:102`؛ الواجهة تُظهر رسالة عامة بدل التوجيه الحقلي.
+4. **LOW — dead/unused surface.** `productFormLabels.slugConflict` و`handleInvalid` غير مستهلكين في `ProductForm.tsx`، و`isApiError` مستورد من `lib/cartError.ts` في سياق admin.
+5. **LOW — 3 dialogs per status row.** `ProductStatusAction.tsx:46-64` ينشئ حوارات Archive/Restore/Activate حتى للإجراءات المعطّلة؛ overhead بسيط فقط.
+
+### 84.3 FRESH AUTOMATED VERIFICATION
+
+كل أمر نُفذ من `Om-Eman/frontend` في G8، بعد مراجعة المصدر، وسُجّل بشكل مستقل:
+
+| الأمر | Exit | Output مختصر |
+|---|---:|---|
+| `npm run lint` | 0 | بلا أخطاء ESLint |
+| `npm run check` | 0 | `Scanned 396 code files, 701 message keys per locale.` + `0 failure(s), 0 warning(s).` |
+| `node node_modules/typescript/bin/tsc --noEmit --incremental false --pretty false` | 0 | بلا أخطاء |
+| `npm run build` | 0 | Next.js 16.4.5 Turbopack؛ `Compiled successfully in 4.4s`؛ `Finished TypeScript in 6.9s`؛ 78 static pages؛ dashboard products routes موجودة |
+| `git diff --check` | 0 | تحذيرات LF→CRLF موروثة فقط، بلا whitespace errors |
+
+- بعد الـ build: `:3001` رجع `200`، `:9222/json/version` `200`، `:3002/api/products?page=1&limit=1` `200`؛ ما احتاجش restart.
+- AUTOMATED = **PASS**؛ لكنه لا يغطي VISUAL، OWNER، أو mutations.
+
+### 84.4 REPO / DIFF AUDIT
+
+- Branch `main`؛ HEAD `83b58029439b6ad269117292d2ab6a1100d2bf6e`.
+- خط أساس G8 قبل مزامنة هذه الوثيقة: `git status --short` = **70** مدخل / SHA-1 `816c846e0364775308eb36286c76a7012e79194c`؛ `git status --short --untracked-files=all` = **116** مدخل / SHA-1 `87b799201392ed1acdd68bfe5d81017fd30e986f`.
+- خط أساس G8 قبل مزامنة الوثيقة: `git diff --stat` = `39 files changed, 2218 insertions(+), 468 deletions(-)`؛ وبعد المزامنة = `39 files changed, 2307 insertions(+), 470 deletions(-)`. `git diff --stat HEAD` مطابق؛ `git diff --cached --name-status` فارغ.
+- `git diff -- package.json package-lock.json` فارغ ⇒ لا dependency drift.
+- كل الملفات غير المتتبعة داخل `frontend/` (dashboard routes/components/hooks/lib/validation/docs/evidence/ui primitives)؛ لا backend/schema/migration/seed/env/package تغييرات في G8.
+- `git status` emit تحذيرات لمجلدات skills مفقودة تحت `Day7-caching/...` و`Om-Eman/backend/...`؛ تحذيرات قراءة فقط، لا أخطاء Git، ولم تُحذف أو تُعدَّل ملفات.
+- بعد مزامنة الوثائق: نفس الفرع/HEAD، `70` مدخلًا في `git status --short` و`116` مدخلًا مع `--untracked-files=all`، ونفس SHA-1 لأن أسماء المسارات لم تتغير؛ `git diff --cached --name-status` فارغ، `git diff --check` = 0، `git diff -- package.json package-lock.json` فارغ، و40 سطر تحذير قراءة فقط من مجلدات skills المفقودة.
+- الحالة النهائية: لا commit، لا staged changes، لا حذف/استعادة/تنظيف working tree، لا تعديل backend أو DB أو env.
+
+### 84.5 EVIDENCE CLASSIFICATION (PRESERVED, NOT REWRITTEN)
+
+| التصنيف | الحالة |
+|---|---|
+| SOURCE | PASS WITH FINDINGS — 1 HIGH، 1 MEDIUM، 3 LOW؛ لا إصلاحات في G8 |
+| AUTOMATED | PASS — lint/check/tsc/build/diff-check |
+| API | NOT TESTED جديد في G8؛ لا writes؛ G7/G7.1 محفوظة كما هي |
+| BROWSER DOM | محفوظ: G7 = 42 PASS / 2 BLOCKED / 0 FAIL؛ G7.1 = 18 حالة + focus بلا console/network/write أخطاء؛ لا تشغيل متصفح جديد في G8 |
+| VISUAL | NOT TESTED — لا لقطة فُتحت في G7/G7.1/G8؛ بعض لقطات G7.1 متطابقة بايت-بايت وبالتالي لا تثبت اختلاف الحالات بصريًا |
+| OWNER ACCEPTED | NOT ACCEPTED |
+| PRODUCTION READY | NOT ACCEPTED |
+
+- G7 exploratory no-op `PATCH /api/admin/products/cmwjlh1c8001b8cuy58gaezic` بجسم `{status:"ACTIVE"}` ظاهر ومحفوظ في §82؛ لا يُقال إنه «لم يحدث write». التشغيل النهائي استخدم `{status:"NOT_A_STATUS"}` فرفضه الخادم `400 VALIDATION_ERROR`.
+- G7.1 زعم «قراءة قائمة 200 و10 منتجات كلها ACTIVE» محفوظ؛ الحالات غير ACTIVE كانت DOM simulation فقط.
+- لا يجوز تحويل أي لقطة إلى VISUAL PASS، ولا استنتاج قبول المالك من نجاح الأوامر.
+
+### 84.6 DOCS SYNC / DEFERRED SCOPE
+
+- `frontend/AGENTS.md`: مزامنة الحالة الحالية، إضافة `Dialog` إلى primitives، وإبقاء `Tabs`/`Select` planned.
+- `docs/PROGRESS.md`: تحديث أعلى السجل، إضافة صف Day 10، وإلحاق هذا القسم دون مسح §§81–83.
+- `docs/DAY10_TASKS.md`: تحديث حالة المستند، سلسلة القراءة، عدد working tree، سؤال الـ commit، الخطر، الإذن الحالي، وSTOP النهائي فقط؛ STOPs الخاصة بكل Gate تاريخية.
+- مؤجل صراحةً: `searchText` derivation في الباك، `D15-PRODUCT-MULTI-SUBCATEGORY`، Day 11 packages/prices/images/Cloudinary/aliases/bundles، production deployment/seal/release، commit/push، وأي إصلاح للـ findings الموثقة أعلاه.
+
+### 84.7 HANDOFF
+
+- **Recommendation:** `G8 REVIEW COMPLETE — HANDOFF WITH OPEN SOURCE FINDINGS — AUTOMATED PASS — VISUAL NOT TESTED — OWNER/PRODUCTION NOT ACCEPTED — DAY 11 LOCKED`.
+- ⛔ STOP — GATE 8 COMPLETE — DAY 10 REVIEW & HANDOFF FINISHED — WITH OPEN SOURCE FINDINGS — NOT OWNER ACCEPTED — NOT PRODUCTION READY

@@ -1,8 +1,9 @@
 # اليوم 9 — Dashboard Foundation: دخول الموظف + الهيكل + قائمة المنتجات (قراءة فقط) — تاسكات التخطيط والتفكيك
 
-> آخر تحديث: 2026-11-26. **حالة المستند: DAY 9 PLAN WRITTEN — NO DAY-9 GATE OPENED — NO DAY-9 IMPLEMENTATION AUTHORIZED.** (استثناء مسجّل: الإصلاحات السابقة لليوم 9 — H1/H2/M1/M2 + الزرار العايم + credentials — اتنفذت بإذن مالك صريح واتسجلت في `PROGRESS.md §63`، وبتشتغل كـ "G1 منفّذة".)
+> آخر تحديث: 2026-11-28 (`G0 — DAY 10 PREFLIGHT`). **الحالة الفعلية: DAY 9 G0–G8 EXECUTED — SOURCE COMPLETE — ACCEPTED WITH KNOWN LIMITATIONS (`PROGRESS.md §72`)؛ DAY 10: `G0 PREFLIGHT ONLY` منفَّذ — G1+ مقفل.** حالة التخطيط الأصلية (`DAY 9 PLAN WRITTEN — NO DAY-9 GATE OPENED — NO DAY-9 IMPLEMENTATION AUTHORIZED`) كانت صحيحة وقت كتابة الملف ولم تُحذف. (استثناء مسجّل: الإصلاحات السابقة لليوم 9 — H1/H2/M1/M2 + الزرار العايم + credentials — اتنفذت بإذن مالك صريح واتسجلت في `PROGRESS.md §63`، وبتشتغل كـ "G1 منفّذة".)
 > **المدير/المراجع:** Astra. **المنفّذ المقترح:** GLM. **المالك:** صاحب القرار في فتح كل Gate، الشكل والحركة، ومتى ننتقل لللي بعده.
 > **الخط المتبع:** `AGENTS.md` → `FRONTEND_TASKS_10_DAYS.md §0.3` (Phase B) → **`REVIEW_DAY8.md`** (إلزامي: بيحدد G0/G1 وحدود الباك) → `PROGRESS.md §62` → `DAY8_TASKS.md §6/§12` → `DESIGN_SYSTEM.md`.
+
 > المسارات نسبية لـ `Om-Eman/frontend/` إلا لو ذُكر الباك صراحة. **ملف تخطيط فقط**: ما يفتحش Gate ولا يسمح بكود/باك/DB/env/deps/commit. كل Gate محتاجة إذن مالك صريح باسمها.
 > **ترقيم الأيام (تثبيت):** الخطة الأصلية «اليوم 9/10» (كتالوج/سلة/checkout/تتبع) اتنفذت فعليًا في أيام 4–7. **اليوم 9 الفعلي = أول يوم Dashboard.** الإطلاق + المراجعة المعمارية + `D15-SEO-SITEMAP` = اليوم 15.
 

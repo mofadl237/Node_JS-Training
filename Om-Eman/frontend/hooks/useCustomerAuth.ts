@@ -10,6 +10,7 @@ import type {
   IVerifyEmailPayload,
 } from "@/interface";
 import { useAppDispatch } from "@/hooks/useAppDispatch";
+import { useAuthLocale } from "@/hooks/useAuthLocale";
 import { resolveAccountErrorKey } from "@/lib/accountError";
 import {
   clearCustomerToken,
@@ -67,6 +68,7 @@ const runAction = async <TResult,>(
 };
 export const useCustomerAuth = (): IUseCustomerAuthResult => {
   const dispatch = useAppDispatch();
+  const locale = useAuthLocale();
   const token = useSyncExternalStore(
     subscribeCustomerSession,
     getCustomerSessionSnapshot,
@@ -98,21 +100,21 @@ export const useCustomerAuth = (): IUseCustomerAuthResult => {
   const register = useCallback(
     async (values: IRegisterCustomerPayload): Promise<IRegisterActionResult> => {
       let devVerificationLink: string | null = null;
-      const errorKey = await runAction(() => registerRequest(values), (result) => {
+      const errorKey = await runAction(() => registerRequest({ ...values, locale }), (result) => {
         devVerificationLink =
           process.env.NODE_ENV === "production" ? null : (result.devVerificationLink ?? null);
       });
       return { errorKey, devVerificationLink };
     },
-    [registerRequest],
+    [locale, registerRequest],
   );
   const verifyEmail = useCallback(
     (values: IVerifyEmailPayload) => runAction(() => verifyRequest(values)),
     [verifyRequest],
   );
   const forgotPassword = useCallback(
-    (values: IForgotPasswordPayload) => runAction(() => forgotRequest(values)),
-    [forgotRequest],
+    (values: IForgotPasswordPayload) => runAction(() => forgotRequest({ ...values, locale })),
+    [forgotRequest, locale],
   );
   const resetPassword = useCallback(
     (values: IResetPasswordPayload) => runAction(() => resetRequest(values)),

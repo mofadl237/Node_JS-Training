@@ -1,0 +1,55 @@
+import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
+import { routing } from "@/i18n/routing";
+import { isLocale } from "@/lib/locale";
+import { buildMetadata } from "@/lib/seo";
+
+interface IProps {
+  params: Promise<{ locale: string }>;
+}
+
+interface IEditProps {
+  params: Promise<{ locale: string; id: string }>;
+}
+
+export const generateProductsMetadata = async ({ params }: IProps): Promise<Metadata> => {
+  const { locale } = await params;
+  const safeLocale = isLocale(locale) ? locale : routing.defaultLocale;
+  const t = await getTranslations({ locale: safeLocale, namespace: "dashboard.products.meta" });
+
+  return buildMetadata({
+    title: t("title"),
+    description: t("description"),
+    path: "/dashboard/products",
+    locale: safeLocale,
+    isNoIndex: true,
+  });
+};
+
+export const generateProductNewMetadata = async ({ params }: IProps): Promise<Metadata> => {
+  const { locale } = await params;
+  const safeLocale = isLocale(locale) ? locale : routing.defaultLocale;
+  const t = await getTranslations({ locale: safeLocale, namespace: "dashboard.products.meta" });
+
+  return buildMetadata({
+    title: t("newTitle"),
+    description: t("newDescription"),
+    path: "/dashboard/products/new",
+    locale: safeLocale,
+    isNoIndex: true,
+  });
+};
+
+export const generateProductEditMetadata = async ({ params }: IEditProps): Promise<Metadata> => {
+  const { locale, id } = await params;
+  const safeLocale = isLocale(locale) ? locale : routing.defaultLocale;
+  const t = await getTranslations({ locale: safeLocale, namespace: "dashboard.products.meta" });
+
+  return buildMetadata({
+    title: t("editTitle"),
+    description: t("editDescription"),
+    path: `/dashboard/products/${encodeURIComponent(id)}/edit`,
+    locale: safeLocale,
+    isNoIndex: true,
+  });
+};

@@ -20,7 +20,8 @@ export const Toaster = ({ position = "bottom-center" }: IProps) => {
       className="font-body"
       toastOptions={{
         classNames: {
-          toast: "bg-surface text-ink border border-ink/15 rounded-md shadow-floating",
+          toast:
+            "bg-surface text-ink border border-ink/15 rounded-md shadow-floating motion-safe:animate-fade-up motion-reduce:animation-none",
           title: "text-ink",
           description: "text-ink-soft",
           actionButton: "bg-primary text-on-primary",

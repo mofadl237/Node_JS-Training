@@ -3,15 +3,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { useRouter } from "@/i18n/navigation";
+import { usePathname, useRouter } from "@/i18n/navigation";
 import { useAppDispatch } from "@/hooks/useAppDispatch";
+import { useAdminLogout } from "@/hooks/useAdminLogout";
 import { resolveAdminErrorKey } from "@/lib/adminError";
 import { isApiError } from "@/lib/cartError";
 import {
   dashboardApi,
   useGetEmployeeSessionQuery,
   useLoginEmployeeMutation,
-  useLogoutEmployeeMutation,
 } from "@/store/dashboardApi";
 import type { TAdminLoginForm } from "@/validation/adminLogin";
 
@@ -33,10 +33,11 @@ export interface IUseAdminLoginResult {
 export const useAdminLogin = (): IUseAdminLoginResult => {
   const dispatch = useAppDispatch();
   const router = useRouter();
+  const pathname = usePathname();
   const tRoot = useTranslations();
   const session = useGetEmployeeSessionQuery();
   const [loginRequest, loginState] = useLoginEmployeeMutation();
-  const [logoutRequest, logoutState] = useLogoutEmployeeMutation();
+  const { logout, isLoggingOut } = useAdminLogout();
   const [errorKey, setErrorKey] = useState<string | null>(null);
   const [isShaking, setIsShaking] = useState(false);
   const shakeTimeout = useRef<number | null>(null);
@@ -55,8 +56,8 @@ export const useAdminLogin = (): IUseAdminLoginResult => {
   );
 
   useEffect(() => {
-    if (session.data) router.replace("/dashboard");
-  }, [router, session.data]);
+    if (session.data && pathname === "/dashboard/login") router.replace("/dashboard");
+  }, [pathname, router, session.data]);
 
   const login = useCallback(
     async (values: TAdminLoginForm): Promise<string | null> => {
@@ -77,20 +78,6 @@ export const useAdminLogin = (): IUseAdminLoginResult => {
     },
     [dispatch, loginRequest, router, tRoot, triggerShake],
   );
-
-  const logout = useCallback(async (): Promise<string | null> => {
-    try {
-      await logoutRequest().unwrap();
-      dispatch(dashboardApi.util.resetApiState());
-      toast.success(tRoot("dashboard.login.status.signedOut"));
-      router.replace("/dashboard/login");
-      return null;
-    } catch (error) {
-      const key = resolveAdminErrorKey(error);
-      toast.error(tRoot(key));
-      return key;
-    }
-  }, [dispatch, logoutRequest, router, tRoot]);
 
   const handleInvalid = useCallback(() => {
     const key = "dashboard.errors.validation";
@@ -116,8 +103,8 @@ export const useAdminLogin = (): IUseAdminLoginResult => {
   return {
     errorKey,
     isShaking,
-    isBusy: loginState.isLoading || logoutState.isLoading,
-    isLoggingOut: logoutState.isLoading,
+    isBusy: loginState.isLoading || isLoggingOut,
+    isLoggingOut,
     sessionErrorKey: session.error ? resolveAdminErrorKey(session.error) : null,
     sessionStatus,
     login,

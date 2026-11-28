@@ -350,3 +350,12 @@ Chrome موجود فعليًا (`C:\Program Files\Google\Chrome\Application\chro
 | موبايل 360px | فتح قايمة الموبايل بتغطي الشاشة صح (احتمال containing block بسبب `backdrop-blur` للهيدر) | ☐ | ☐ |
 | كارت المنتج | Tab ⇒ حلقة تركيز ظاهرة حوالين الكارت | ☐ | ☐ |
 | الهوم | الـ CTA بحركة دخول، الـ slider بيتبدّل، DevTools: h1 واحد | ☐ | ☐ |
+
+---
+
+## 11) ملاحظة إغلاق محدَّثة (2026-11-28 — `G0 — DAY 10 PREFLIGHT`, وثائق فقط)
+
+- هذا الملف يظل **مراجعة Day 8 التاريخية**؛ لم يُعاد فتحه ولا تغيير حكمه: `Day 8 = SOURCE COMPLETE — PARTIAL HANDOFF` و`D8-SEAL = NOT SEALED`.
+- الحالة اللاحقة الموثّقة في `PROGRESS.md §72`: **`Day 9 = ACCEPTED WITH KNOWN LIMITATIONS`** مع عيوب High `D9-A1..A4` وتصحيح تصنيف G7 في `§72.3`؛ لا يُقرأ هذا الملف بمفرده لتحديد حالة Day 9/10.
+- أُغلق دين الوثائق `D9-B3` في نطاق `G0 — DAY 10 PREFLIGHT` (مزامنة `AGENTS.md` و`DAY9_TASKS.md` و`FRONTEND_TASKS_10_DAYS.md` و`PROGRESS.md`)؛ لا يعني هذا إعادة اعتماد بصري ولا فتح أي Gate تنفيذي.
+- `DAY10_TASKS.md` هو المرجع الحالي لخطة اليوم 10 ولقرارات المالك `Q-D10-1..9`؛ الإذن المثبّت في هذه الجلسة هو **G0 فقط**.

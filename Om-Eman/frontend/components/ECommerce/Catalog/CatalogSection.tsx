@@ -3,6 +3,7 @@ import { Link } from "@/i18n/navigation";
 import { JsonLd } from "@/components/shared/JsonLd";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { ErrorState } from "@/components/shared/ErrorState";
+import { Pagination } from "@/components/shared/Pagination";
 import { FeaturedGrid } from "@/components/ECommerce/Home/FeaturedGrid";
 import { buttonVariants } from "@/components/ui/Button";
 import { SITE_URL } from "@/lib/config";
@@ -10,7 +11,6 @@ import { pickLocalized } from "@/lib/localized";
 import { getStoreCategories, getStoreProducts } from "@/lib/server/storeQueries";
 import type { INormalizedCatalogQuery } from "@/lib/catalogQuery";
 import { CatalogFilters } from "./CatalogFilters";
-import { CatalogPagination } from "./CatalogPagination";
 
 interface IProps {
   locale: string;
@@ -125,7 +125,20 @@ export const CatalogSection = async ({ locale, query }: IProps) => {
       ) : (
         <div className="space-y-8">
           <FeaturedGrid products={productsResult.data} locale={locale} />
-          {productsResult.meta ? <CatalogPagination query={query} meta={productsResult.meta} /> : null}
+          {productsResult.meta ? (
+            <Pagination
+              meta={productsResult.meta}
+              labels={{
+                ariaLabel: t("title"),
+                previous: t("previousPage"),
+                next: t("nextPage"),
+                pageLabel: t("pageLabel", {
+                  page: productsResult.meta.page,
+                  total: productsResult.meta.totalPages,
+                }),
+              }}
+            />
+          ) : null}
         </div>
       )}
     </section>

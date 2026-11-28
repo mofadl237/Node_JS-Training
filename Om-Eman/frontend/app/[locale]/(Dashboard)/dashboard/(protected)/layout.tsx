@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import type { ReactNode } from "react";
+import DashboardShell from "@/components/Dashboard/Shell/DashboardShell";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { requireEmployee } from "@/lib/server/requireEmployee";
 
@@ -8,8 +9,8 @@ interface IProps {
 }
 
 const Guard = async ({ children }: IProps) => {
-  await requireEmployee();
-  return <>{children}</>;
+  const employee = await requireEmployee();
+  return <DashboardShell employee={employee}>{children}</DashboardShell>;
 };
 
 const ProtectedLayout = ({ children }: IProps) => (

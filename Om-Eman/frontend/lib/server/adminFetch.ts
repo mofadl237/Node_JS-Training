@@ -1,6 +1,10 @@
 import "server-only";
 import type { z } from "zod";
-import type { IAdminLoginBackendResult, IPaginationMeta } from "@/interface";
+import type {
+  IAdminLoginBackendResult,
+  IPaginationMeta,
+  TAdminProxyMethod,
+} from "@/interface";
 import { API_BASE_URL } from "@/lib/config";
 import { isEnvelopeFailure, isEnvelopeSuccess } from "@/lib/envelope";
 import {
@@ -19,6 +23,11 @@ export type TAdminResult<T> =
       code: TAdminFailureCode;
       unauthenticated: boolean;
     };
+
+export interface IAdminFetchOptions {
+  method?: TAdminProxyMethod;
+  body?: unknown;
+}
 
 const baseUrl = (process.env.API_INTERNAL_URL || API_BASE_URL).replace(/\/+$/, "");
 const timeoutMs = 8000;
@@ -83,19 +92,27 @@ export const adminFetch = async <T>(
   path: string,
   schema: z.ZodType<T>,
   metaSchema?: z.ZodType<IPaginationMeta>,
+  options?: IAdminFetchOptions,
 ): Promise<TAdminResult<T>> => {
   const token = await readAdminSessionToken();
   if (!token) {
     return { ok: false, status: 401, code: "TOKEN_MISSING", unauthenticated: true };
   }
 
+  const body = options?.body;
+  const hasBody = body !== undefined;
+  const headers: Record<string, string> = {
+    Accept: "application/json",
+    Authorization: `Bearer ${token}`,
+  };
+  if (hasBody) headers["Content-Type"] = "application/json";
+
   try {
     const response = await fetch(endpointUrl(path), {
+      method: options?.method ?? "GET",
       signal: AbortSignal.timeout(timeoutMs),
-      headers: {
-        Accept: "application/json",
-        Authorization: `Bearer ${token}`,
-      },
+      headers,
+      ...(hasBody ? { body: JSON.stringify(body) } : {}),
     });
     return await parseResponse(response, schema, metaSchema);
   } catch (error) {

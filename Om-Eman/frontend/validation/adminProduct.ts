@@ -1,33 +1,37 @@
 import { z } from "zod";
 
+export const ADMIN_PRODUCT_SORT_BY_VALUES = [
+  "id",
+  "primarySubcategoryId",
+  "nameAr",
+  "nameEn",
+  "slug",
+  "descriptionAr",
+  "descriptionEn",
+  "productType",
+  "status",
+  "brand",
+  "searchNameArNormalized",
+  "searchNameEnNormalized",
+  "searchKeywords",
+  "searchText",
+  "isFeatured",
+  "publishedAt",
+  "archivedAt",
+  "createdAt",
+  "updatedAt",
+] as const;
+
+export type TAdminProductSortBy = (typeof ADMIN_PRODUCT_SORT_BY_VALUES)[number];
+
+export const adminProductIdSchema = z.string().trim().min(1);
+
 export const adminProductQuerySchema = z
   .object({
     q: z.string().trim().min(1).max(200).optional(),
     page: z.coerce.number().int().positive().default(1),
     limit: z.coerce.number().int().positive().max(100).default(20),
-    sortBy: z
-      .enum([
-        "id",
-        "primarySubcategoryId",
-        "nameAr",
-        "nameEn",
-        "slug",
-        "descriptionAr",
-        "descriptionEn",
-        "productType",
-        "status",
-        "brand",
-        "searchNameArNormalized",
-        "searchNameEnNormalized",
-        "searchKeywords",
-        "searchText",
-        "isFeatured",
-        "publishedAt",
-        "archivedAt",
-        "createdAt",
-        "updatedAt",
-      ])
-      .default("createdAt"),
+    sortBy: z.enum(ADMIN_PRODUCT_SORT_BY_VALUES).default("createdAt"),
     sortOrder: z.enum(["asc", "desc"]).default("desc"),
   })
   .strict();

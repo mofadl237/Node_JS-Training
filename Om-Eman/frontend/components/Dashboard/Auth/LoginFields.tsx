@@ -2,7 +2,7 @@
 
 import { memo } from "react";
 import type { BaseSyntheticEvent } from "react";
-import type { UseFormReturn } from "react-hook-form";
+import { useFormState, type UseFormReturn } from "react-hook-form";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -23,7 +23,7 @@ const describedBy = (...ids: Array<string | null>): string | undefined => {
 const LoginFields = ({ form, busy, errorKey, onSubmit }: IProps) => {
   const t = useTranslations("dashboard.login");
   const tRoot = useTranslations();
-  const { errors, isSubmitted, isValid, touchedFields } = form.formState;
+  const { errors, isSubmitted, isValid, touchedFields } = useFormState({ control: form.control });
   const fieldMessage = tRoot("dashboard.errors.validation");
   const showEmailError = Boolean((touchedFields.email || isSubmitted) && errors.email);
   const showPasswordError = Boolean((touchedFields.password || isSubmitted) && errors.password);

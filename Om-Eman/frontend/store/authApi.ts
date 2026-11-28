@@ -6,6 +6,7 @@ import type {
   ICustomerMessageResponse,
   IForgotPasswordPayload,
   IRegisterCustomerPayload,
+  IResendVerificationPayload,
   IResetPasswordPayload,
   IStoreCustomer,
   IVerifyEmailPayload,
@@ -16,6 +17,7 @@ import {
   customerMessageResponseSchema,
   forgotPasswordSchema,
   registerCustomerSchema,
+  resendVerificationSchema,
   resetPasswordSchema,
   storeCustomerSchema,
   verifyEmailSchema,
@@ -42,6 +44,15 @@ export const authApi = baseApi.injectEndpoints({
         method: "POST",
         body: verifyEmailSchema.parse(payload),
       }),
+    }),
+    resendVerification: build.mutation<ICustomerMessageResponse, IResendVerificationPayload>({
+      query: (payload) => ({
+        url: "/store/auth/resend-verification",
+        method: "POST",
+        body: resendVerificationSchema.parse(payload),
+      }),
+      transformResponse: (response: IApiSuccess<ICustomerMessageResponse>) =>
+        customerMessageResponseSchema.parse(unwrapEnvelope(response).data),
     }),
     loginCustomer: build.mutation<ICustomerAuthResponse, ICustomerLoginPayload>({
       query: (payload) => ({
@@ -86,6 +97,7 @@ export const authApi = baseApi.injectEndpoints({
 export const {
   useRegisterCustomerMutation,
   useVerifyEmailMutation,
+  useResendVerificationMutation,
   useLoginCustomerMutation,
   useForgotPasswordMutation,
   useResetPasswordMutation,

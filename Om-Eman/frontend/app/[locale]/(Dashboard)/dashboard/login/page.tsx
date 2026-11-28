@@ -3,6 +3,8 @@ import LoginCard from "@/components/Dashboard/Auth/LoginCard";
 import { routing } from "@/i18n/routing";
 import { isLocale } from "@/lib/locale";
 
+export { generateMetadata } from "./metadata";
+
 interface IProps {
   params: Promise<{ locale: string }>;
 }

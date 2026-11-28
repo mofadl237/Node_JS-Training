@@ -22,6 +22,7 @@ const RegisterForm = () => {
   const { register: registerCustomer, isRegistering } = useCustomerAuth();
   const [errorKey, setErrorKey] = useState<string | null>(null);
   const [devToken, setDevToken] = useState<string | null>(null);
+  const [sentTo, setSentTo] = useState<string | null>(null);
   const inFlight = useRef(false);
 
   const form = useForm<TRegisterCustomerForm>({
@@ -51,6 +52,7 @@ const RegisterForm = () => {
             return;
           }
           setDevToken(result.devVerificationLink ? parseToken(result.devVerificationLink) : null);
+          setSentTo(values.email);
           toast.success(t("status.verificationSent"));
           form.reset(defaultValues);
         } finally {
@@ -68,6 +70,7 @@ const RegisterForm = () => {
         busy={busy}
         errorKey={errorKey}
         devToken={devToken}
+        sentTo={sentTo}
         onSubmit={submit}
       />
     </AccountFormCard>
