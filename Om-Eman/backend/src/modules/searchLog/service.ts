@@ -33,12 +33,12 @@ export class SearchLogService {
     const where: Prisma.SearchLogWhereInput = {};
     if (query.q) {
       where.OR = [
-      { id: { contains: query.q, mode: "insensitive" } },
-      { rawQuery: { contains: query.q, mode: "insensitive" } },
-      { normalizedQuery: { contains: query.q, mode: "insensitive" } },
-      { customerId: { contains: query.q, mode: "insensitive" } },
-      { sessionId: { contains: query.q, mode: "insensitive" } },
-      { clickedProductId: { contains: query.q, mode: "insensitive" } },
+        { id: { contains: query.q, mode: "insensitive" } },
+        { rawQuery: { contains: query.q, mode: "insensitive" } },
+        { normalizedQuery: { contains: query.q, mode: "insensitive" } },
+        { customerId: { contains: query.q, mode: "insensitive" } },
+        { sessionId: { contains: query.q, mode: "insensitive" } },
+        { clickedProductId: { contains: query.q, mode: "insensitive" } },
       ];
     }
 

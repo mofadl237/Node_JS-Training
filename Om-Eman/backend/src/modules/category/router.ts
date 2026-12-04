@@ -20,12 +20,12 @@ const controller = new CategoryController();
 
 router.get(
   "/",
-  validateQuery(listCategoryQuerySchema),
+  authenticate, validateQuery(listCategoryQuerySchema),
   controller.list,
 );
 router.get(
   "/:id",
-  validateParams(categoryIdParamSchema),
+  authenticate, validateParams(categoryIdParamSchema),
   controller.getById,
 );
 

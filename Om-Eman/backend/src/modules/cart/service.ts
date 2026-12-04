@@ -32,10 +32,10 @@ export class CartService {
     const where: Prisma.CartWhereInput = {};
     if (query.q) {
       where.OR = [
-      { id: { contains: query.q, mode: "insensitive" } },
-      { customerId: { contains: query.q, mode: "insensitive" } },
-      { guestToken: { contains: query.q, mode: "insensitive" } },
-      { mergedIntoCartId: { contains: query.q, mode: "insensitive" } },
+        { id: { contains: query.q, mode: "insensitive" } },
+        { customerId: { contains: query.q, mode: "insensitive" } },
+        { guestToken: { contains: query.q, mode: "insensitive" } },
+        { mergedIntoCartId: { contains: query.q, mode: "insensitive" } },
       ];
     }
 

@@ -29,7 +29,7 @@ export const CategoriesSection = async () => {
         ) : result.data.length === 0 ? (
           <EmptyState title={t("emptyTitle")} body={t("emptyBody")} />
         ) : (
-          <Stagger className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+          <Stagger className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {result.data.map((category, index) => (
               <StaggerItem key={category.id}>
                 <CategoryCard

@@ -52,18 +52,18 @@ export class OrderService {
     const where: Prisma.OrderWhereInput = {};
     if (query.q) {
       where.OR = [
-      { id: { contains: query.q, mode: "insensitive" } },
-      { orderNumber: { contains: query.q, mode: "insensitive" } },
-      { trackingToken: { contains: query.q, mode: "insensitive" } },
-      { customerId: { contains: query.q, mode: "insensitive" } },
-      { cancelReason: { contains: query.q, mode: "insensitive" } },
-      { customerNotes: { contains: query.q, mode: "insensitive" } },
-      { internalNotes: { contains: query.q, mode: "insensitive" } },
-      { fbp: { contains: query.q, mode: "insensitive" } },
-      { fbc: { contains: query.q, mode: "insensitive" } },
-      { clientIp: { contains: query.q, mode: "insensitive" } },
-      { clientUserAgent: { contains: query.q, mode: "insensitive" } },
-      { eventSourceUrl: { contains: query.q, mode: "insensitive" } },
+        { id: { contains: query.q, mode: "insensitive" } },
+        { orderNumber: { contains: query.q, mode: "insensitive" } },
+        { trackingToken: { contains: query.q, mode: "insensitive" } },
+        { customerId: { contains: query.q, mode: "insensitive" } },
+        { cancelReason: { contains: query.q, mode: "insensitive" } },
+        { customerNotes: { contains: query.q, mode: "insensitive" } },
+        { internalNotes: { contains: query.q, mode: "insensitive" } },
+        { fbp: { contains: query.q, mode: "insensitive" } },
+        { fbc: { contains: query.q, mode: "insensitive" } },
+        { clientIp: { contains: query.q, mode: "insensitive" } },
+        { clientUserAgent: { contains: query.q, mode: "insensitive" } },
+        { eventSourceUrl: { contains: query.q, mode: "insensitive" } },
       ];
     }
 

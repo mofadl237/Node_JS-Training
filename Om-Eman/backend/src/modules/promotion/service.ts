@@ -45,9 +45,9 @@ export class PromotionService {
     const where: Prisma.PromotionWhereInput = {};
     if (query.q) {
       where.OR = [
-      { id: { contains: query.q, mode: "insensitive" } },
-      { name: { contains: query.q, mode: "insensitive" } },
-      { description: { contains: query.q, mode: "insensitive" } },
+        { id: { contains: query.q, mode: "insensitive" } },
+        { name: { contains: query.q, mode: "insensitive" } },
+        { description: { contains: query.q, mode: "insensitive" } },
       ];
     }
 

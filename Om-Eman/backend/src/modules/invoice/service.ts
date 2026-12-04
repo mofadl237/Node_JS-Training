@@ -50,18 +50,18 @@ export class InvoiceService {
     const where: Prisma.InvoiceWhereInput = {};
     if (query.q) {
       where.OR = [
-      { id: { contains: query.q, mode: "insensitive" } },
-      { invoiceNumber: { contains: query.q, mode: "insensitive" } },
-      { orderId: { contains: query.q, mode: "insensitive" } },
-      { issuedByEmployeeId: { contains: query.q, mode: "insensitive" } },
-      { sellerName: { contains: query.q, mode: "insensitive" } },
-      { sellerTaxNumber: { contains: query.q, mode: "insensitive" } },
-      { customerName: { contains: query.q, mode: "insensitive" } },
-      { customerPhone: { contains: query.q, mode: "insensitive" } },
-      { customerEmail: { contains: query.q, mode: "insensitive" } },
-      { notes: { contains: query.q, mode: "insensitive" } },
-      { voidReason: { contains: query.q, mode: "insensitive" } },
-      { pdfUrl: { contains: query.q, mode: "insensitive" } },
+        { id: { contains: query.q, mode: "insensitive" } },
+        { invoiceNumber: { contains: query.q, mode: "insensitive" } },
+        { orderId: { contains: query.q, mode: "insensitive" } },
+        { issuedByEmployeeId: { contains: query.q, mode: "insensitive" } },
+        { sellerName: { contains: query.q, mode: "insensitive" } },
+        { sellerTaxNumber: { contains: query.q, mode: "insensitive" } },
+        { customerName: { contains: query.q, mode: "insensitive" } },
+        { customerPhone: { contains: query.q, mode: "insensitive" } },
+        { customerEmail: { contains: query.q, mode: "insensitive" } },
+        { notes: { contains: query.q, mode: "insensitive" } },
+        { voidReason: { contains: query.q, mode: "insensitive" } },
+        { pdfUrl: { contains: query.q, mode: "insensitive" } },
       ];
     }
 

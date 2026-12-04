@@ -41,18 +41,18 @@ export class OrderAddressSnapshotService {
     const where: Prisma.OrderAddressSnapshotWhereInput = {};
     if (query.q) {
       where.OR = [
-      { id: { contains: query.q, mode: "insensitive" } },
-      { orderId: { contains: query.q, mode: "insensitive" } },
-      { recipientName: { contains: query.q, mode: "insensitive" } },
-      { phone: { contains: query.q, mode: "insensitive" } },
-      { governorate: { contains: query.q, mode: "insensitive" } },
-      { city: { contains: query.q, mode: "insensitive" } },
-      { district: { contains: query.q, mode: "insensitive" } },
-      { street: { contains: query.q, mode: "insensitive" } },
-      { building: { contains: query.q, mode: "insensitive" } },
-      { floor: { contains: query.q, mode: "insensitive" } },
-      { landmark: { contains: query.q, mode: "insensitive" } },
-      { sourceAddressId: { contains: query.q, mode: "insensitive" } },
+        { id: { contains: query.q, mode: "insensitive" } },
+        { orderId: { contains: query.q, mode: "insensitive" } },
+        { recipientName: { contains: query.q, mode: "insensitive" } },
+        { phone: { contains: query.q, mode: "insensitive" } },
+        { governorate: { contains: query.q, mode: "insensitive" } },
+        { city: { contains: query.q, mode: "insensitive" } },
+        { district: { contains: query.q, mode: "insensitive" } },
+        { street: { contains: query.q, mode: "insensitive" } },
+        { building: { contains: query.q, mode: "insensitive" } },
+        { floor: { contains: query.q, mode: "insensitive" } },
+        { landmark: { contains: query.q, mode: "insensitive" } },
+        { sourceAddressId: { contains: query.q, mode: "insensitive" } },
       ];
     }
 

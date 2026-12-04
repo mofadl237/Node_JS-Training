@@ -20,12 +20,12 @@ const controller = new ProductPackageController();
 
 router.get(
   "/",
-  validateQuery(listProductPackageQuerySchema),
+  authenticate, validateQuery(listProductPackageQuerySchema),
   controller.list,
 );
 router.get(
   "/:id",
-  validateParams(productPackageIdParamSchema),
+  authenticate, validateParams(productPackageIdParamSchema),
   controller.getById,
 );
 

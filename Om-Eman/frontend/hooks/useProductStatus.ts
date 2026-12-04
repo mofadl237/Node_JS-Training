@@ -21,9 +21,10 @@ const SUCCESS_KEYS: Record<TProductStatusAction, string> = {
 interface IArgs {
   id: string;
   status: TProductStatus;
+  publishedAt?: string | null;
 }
 
-const useProductStatus = ({ id, status }: IArgs) => {
+const useProductStatus = ({ id, status, publishedAt }: IArgs) => {
   // 1- state
   const router = useRouter();
   const tRoot = useTranslations();
@@ -51,7 +52,10 @@ const useProductStatus = ({ id, status }: IArgs) => {
 
       setPendingAction(action);
       try {
-        const result = await updateStatus({ id, body: buildProductStatusChangeBody(action) });
+        const result = await updateStatus({
+          id,
+          body: buildProductStatusChangeBody(action, { publishedAt }),
+        });
         if ("error" in result) {
           const key = resolveAdminErrorKey(
             result.error,
@@ -68,7 +72,7 @@ const useProductStatus = ({ id, status }: IArgs) => {
         setPendingAction(null);
       }
     },
-    [clearError, id, router, status, tRoot, updateStatus],
+    [clearError, id, publishedAt, router, status, tRoot, updateStatus],
   );
 
   // 3- render

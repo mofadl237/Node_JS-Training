@@ -1,4 +1,4 @@
-import { isApiError } from "./cartError";
+import { isApiError } from "./apiError";
 
 const ADMIN_ERROR_KEYS: Record<string, string> = {
   VALIDATION_ERROR: "dashboard.errors.validation",
@@ -19,11 +19,17 @@ const ADMIN_ERROR_KEYS: Record<string, string> = {
   FORBIDDEN: "dashboard.errors.forbidden",
   AUTH_REQUIRED: "dashboard.errors.authRequired",
   CONFLICT: "dashboard.errors.conflict",
+  CONFLICT_SKU: "dashboard.errors.conflictSku",
+  CONFLICT_BARCODE: "dashboard.errors.conflictBarcode",
+  CHECK_VIOLATION: "dashboard.errors.checkViolation",
   NOT_FOUND: "dashboard.errors.notFound",
   PRODUCT_NOT_FOUND: "dashboard.errors.productNotFound",
+  PACKAGE_NOT_FOUND: "dashboard.errors.packageNotFound",
+  PRODUCTPACKAGE_NOT_FOUND: "dashboard.errors.packageNotFound",
   FOREIGN_KEY_ERROR: "dashboard.errors.foreignKey",
   VALUE_TOO_LONG: "dashboard.errors.valueTooLong",
   INVALID_RESPONSE: "dashboard.errors.invalidResponse",
+  BODY_TOO_LARGE: "dashboard.errors.bodyTooLarge",
 };
 
 export const resolveAdminErrorKey = (

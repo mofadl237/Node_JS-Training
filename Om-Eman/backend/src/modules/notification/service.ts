@@ -40,12 +40,12 @@ export class NotificationService {
     const where: Prisma.NotificationWhereInput = {};
     if (query.q) {
       where.OR = [
-      { id: { contains: query.q, mode: "insensitive" } },
-      { customerId: { contains: query.q, mode: "insensitive" } },
-      { employeeId: { contains: query.q, mode: "insensitive" } },
-      { title: { contains: query.q, mode: "insensitive" } },
-      { body: { contains: query.q, mode: "insensitive" } },
-      { idempotencyKey: { contains: query.q, mode: "insensitive" } },
+        { id: { contains: query.q, mode: "insensitive" } },
+        { customerId: { contains: query.q, mode: "insensitive" } },
+        { employeeId: { contains: query.q, mode: "insensitive" } },
+        { title: { contains: query.q, mode: "insensitive" } },
+        { body: { contains: query.q, mode: "insensitive" } },
+        { idempotencyKey: { contains: query.q, mode: "insensitive" } },
       ];
     }
 

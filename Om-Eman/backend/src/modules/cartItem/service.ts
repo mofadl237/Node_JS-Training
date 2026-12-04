@@ -32,9 +32,9 @@ export class CartItemService {
     const where: Prisma.CartItemWhereInput = {};
     if (query.q) {
       where.OR = [
-      { id: { contains: query.q, mode: "insensitive" } },
-      { cartId: { contains: query.q, mode: "insensitive" } },
-      { productPackageId: { contains: query.q, mode: "insensitive" } },
+        { id: { contains: query.q, mode: "insensitive" } },
+        { cartId: { contains: query.q, mode: "insensitive" } },
+        { productPackageId: { contains: query.q, mode: "insensitive" } },
       ];
     }
 

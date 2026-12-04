@@ -20,7 +20,7 @@ interface IProps {
 }
 
 const ProductForm = ({ productId, defaultValues, subcategories, locale, labels }: IProps) => {
-  const { form, errorKey, slugErrorKey, isBusy, isShaking, submit } = useProductForm({
+  const { form, errorKey, isBusy, isShaking, submit } = useProductForm({
     productId,
     defaultValues,
   });
@@ -43,7 +43,7 @@ const ProductForm = ({ productId, defaultValues, subcategories, locale, labels }
           locale={locale}
           labels={labels}
           errorKey={errorKey}
-          slugErrorKey={slugErrorKey}
+          isEdit={Boolean(productId)}
         />
         <ProductFormFooter submit={labels.submit} cancel={labels.cancel} isBusy={isBusy} />
       </form>

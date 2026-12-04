@@ -37,12 +37,12 @@ export class BannerService {
     const where: Prisma.BannerWhereInput = {};
     if (query.q) {
       where.OR = [
-      { id: { contains: query.q, mode: "insensitive" } },
-      { titleAr: { contains: query.q, mode: "insensitive" } },
-      { titleEn: { contains: query.q, mode: "insensitive" } },
-      { imageUrl: { contains: query.q, mode: "insensitive" } },
-      { mobileImageUrl: { contains: query.q, mode: "insensitive" } },
-      { linkUrl: { contains: query.q, mode: "insensitive" } },
+        { id: { contains: query.q, mode: "insensitive" } },
+        { titleAr: { contains: query.q, mode: "insensitive" } },
+        { titleEn: { contains: query.q, mode: "insensitive" } },
+        { imageUrl: { contains: query.q, mode: "insensitive" } },
+        { mobileImageUrl: { contains: query.q, mode: "insensitive" } },
+        { linkUrl: { contains: query.q, mode: "insensitive" } },
       ];
     }
 

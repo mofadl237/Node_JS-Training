@@ -29,6 +29,7 @@ export const shippingCarrierIdParamSchema = z.object({
 
 export const listShippingCarrierQuerySchema = z.object({
   q: z.string().trim().min(1).max(200).optional(),
+  isActive: z.enum(["true", "false"]).transform((value) => value === "true").optional(),
   page: z.coerce.number().int().positive().default(1),
   limit: z.coerce.number().int().positive().max(100).default(20),
   sortBy: z.enum(["id", "name", "code", "contactPerson", "phone", "email", "isActive", "supportsApi", "notes", "createdAt", "updatedAt"]).default("createdAt"),

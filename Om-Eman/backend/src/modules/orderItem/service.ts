@@ -43,15 +43,15 @@ export class OrderItemService {
     const where: Prisma.OrderItemWhereInput = {};
     if (query.q) {
       where.OR = [
-      { id: { contains: query.q, mode: "insensitive" } },
-      { orderId: { contains: query.q, mode: "insensitive" } },
-      { productId: { contains: query.q, mode: "insensitive" } },
-      { productPackageId: { contains: query.q, mode: "insensitive" } },
-      { productNameArSnapshot: { contains: query.q, mode: "insensitive" } },
-      { productNameEnSnapshot: { contains: query.q, mode: "insensitive" } },
-      { packageNameArSnapshot: { contains: query.q, mode: "insensitive" } },
-      { packageNameEnSnapshot: { contains: query.q, mode: "insensitive" } },
-      { skuSnapshot: { contains: query.q, mode: "insensitive" } },
+        { id: { contains: query.q, mode: "insensitive" } },
+        { orderId: { contains: query.q, mode: "insensitive" } },
+        { productId: { contains: query.q, mode: "insensitive" } },
+        { productPackageId: { contains: query.q, mode: "insensitive" } },
+        { productNameArSnapshot: { contains: query.q, mode: "insensitive" } },
+        { productNameEnSnapshot: { contains: query.q, mode: "insensitive" } },
+        { packageNameArSnapshot: { contains: query.q, mode: "insensitive" } },
+        { packageNameEnSnapshot: { contains: query.q, mode: "insensitive" } },
+        { skuSnapshot: { contains: query.q, mode: "insensitive" } },
       ];
     }
 

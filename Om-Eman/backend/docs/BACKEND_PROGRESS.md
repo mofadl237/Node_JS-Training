@@ -1,6 +1,6 @@
 # حالة Backend المتجر (BACKEND_PROGRESS)
 
-> آخر تحديث: 2026-11-16. يلخص تنفيذ `docs/STORE_BACKEND_TASKS.md` (B1–B16)
+> آخر تحديث: 2026-12-03. يلخص تنفيذ `docs/STORE_BACKEND_TASKS.md` (B1–B16)
 > وما تبقى، وما مطلوب من صاحب المتجر شخصيًا.
 
 ## 🗄️ مزامنة قاعدة البيانات (2026-11-16)
@@ -160,3 +160,301 @@ idempotent). النتيجة المتحقق منها بالاستعلام الم�
 - No backend source, Prisma schema, migration, seed, endpoint, environment variable, provider account, or data was added or modified.
 - The plan records the existing `CustomerAddress`/`ShippingTariff` facts, the rule that administrative geography is not serviceability, candidate future architecture/APIs, data-source limitations, phases, and owner decisions.
 - Status: **planning only; implementation not authorized**.
+
+## GB — Day 11 Backend Prerequisites (2026-11-29)
+
+**Authorization:** `GB — DAY 11 BACKEND PREREQUISITES` is open and authorized. `G3 — OWNER ACCEPTED` was recorded by the owner; GB itself remains awaiting owner review. Q-D11-6 recommends BE-10 + BE-13, but that recommendation is not an independent BE-13 implementation decision.
+
+### SOURCE
+
+- Added `src/utils/product-search-fields.ts`: pure helper deriving `searchNameArNormalized`, `searchNameEnNormalized`, and `searchText` from `nameAr`, `nameEn`, `searchKeywords`, and `brand`. Explicit derived values are preserved only when `preserveExplicitDerived: true`, matching the CSV importer contract.
+- Reused the helper in `src/modules/productImport/service.ts`, preserving importer order and null handling: explicit derived CSV values win; otherwise ar/en normalized names, keywords, and brand are joined by single spaces; empty result is `null`.
+- Encoded the behavior in `scripts/generate-modules.ts` so regeneration keeps it: `POST /products` derives fields from the create DTO; `PATCH /products/:id` reads the current `nameAr/nameEn/brand/searchKeywords`, merges the patch, and refreshes derived fields. Client-supplied `search*` fields never override server derivation on product CRUD.
+- Added `tests/unit/product-search-fields.test.ts` (6 tests) covering importer order, `normalizeArabic` parity, empty blob, client-field override prevention, explicit importer preservation, and merged-update refresh.
+- Added `scripts/backfill-product-search.ts`. Default mode is `dry-run`: reads `searchText IS NULL`, prints affected count plus up to five before/after samples, rereads the same snapshot, and verifies it is unchanged. `--apply` exists only for a separately authorized live run and was not executed.
+- No schema, migration, seed, `.env`, dependency, frontend source, commit, push, PR, or deploy change. Aliases/category names and other schema-comment promises remain a documented follow-up.
+
+### AUTOMATED
+
+- `npx prisma format` — EXIT 0.
+- `npx prisma validate` — EXIT 0 (`The schema ... is valid`).
+- `npx prisma generate` — EXIT 0.
+- `npm run modules:generate` — EXIT 0 (`Generated 41 modules`); only `src/modules/product/service.ts` changed among generated modules.
+- `npx tsc --noEmit` — EXIT 0 after strict `exactOptionalPropertyTypes` adjustment.
+- `npm run build` — EXIT 0.
+- `npm test` — EXIT 0 (`6 files`, `53 tests passed`).
+- `npx tsx scripts/verify-swagger.ts` — EXIT 0 (`Live routes: 120 paths / 223 operations`, `Spec paths: 120 paths / 223 operations`, exact match).
+- `npx tsx scripts/backfill-product-search.ts` — EXIT 0: `{"mode":"dry-run","matched":0,"representativeSampleSize":0,"writeCallsPlanned":0}` and `{"mode":"dry-run","dryRunUnchanged":true}`.
+- `git diff --check -- backend` — no errors (known LF/CRLF warnings only). No backend package/dependency diff.
+
+### API
+
+- `BLOCKED`: no throw-away product create/update was authorized, so no valid-write API evidence was produced and no `GET /store/search` proof was attempted.
+- No failing write probe, live backfill, or other persisting API call was executed in GB.
+
+### BROWSER
+
+- `NOT APPLICABLE` to this backend-only gate. No frontend source changed and no browser evidence was collected.
+
+### VISUAL
+
+- `NOT APPLICABLE` to this backend-only gate. No screenshots were captured or claimed.
+
+### PROPOSALS / DECISIONS
+
+- BE-13: **proposal only, not implemented.** Smallest safe option is to require employee authentication on the four generated admin-oriented reads (`GET /api/products`, `GET /api/products/:id`, `GET /api/product-packages`, `GET /api/product-packages/:id`) by removing `Product` and `ProductPackage` from `publicReadModels` in `scripts/generate-modules.ts`, regenerating modules/metadata, and letting Swagger add `bearerAuth`/`401`. Do not hand-edit `src/config/swagger.ts`. Regression plan: anonymous reads → 401; STAFF/ADMIN/OWNER reads → 200; storefront `/api/store/products*` unchanged → 200; `verify-swagger.ts` exact parity. Implementation remains blocked until an explicit owner decision is recorded.
+- BE-1a: **recommendation only, not implemented.** Add a generator-backed `productId` filter to `/product-packages`; current workaround remains `q=<productId>` plus equality filtering.
+- BE-12: **recommendation only, not implemented.** Add strict decimal positivity, cross-field `compareAtPrice > sellingPrice`, and SQLSTATE 23514 → 400 `CHECK_VIOLATION` mapping through the generator/shared mapper.
+- Live backfill remains `BLOCKED` pending explicit owner approval after review of the dry-run output.
+
+### OWNER ACCEPTED
+
+- G3: accepted by owner (not re-recorded here).
+- GB: accepted by owner as inspection complete only; that acceptance did not authorize implementation.
+
+### PRODUCTION READY
+
+- `NOT READY`: no valid-write API proof, no live backfill, BE-13 decision still open, and other Day 11 production blockers remain outside GB.
+
+GB IMPLEMENTATION COMPLETE — BE-10 DELIVERED — BACKFILL DRY-RUN ONLY — BE-13 STATUS EXPLICIT — LIVE WRITES/BACKFILL BLOCKED PENDING OWNER AUTHORIZATION — NO COMMIT — STOP — AWAITING OWNER REVIEW.
+
+## RU1 — BE-17 Error Mapping (2026-12-02)
+
+**Authorization:** RU1 only, explicitly limited to BE-17. GB's acceptance was inspection-only and did not authorize implementation. RU2 and all deferred scope remain unauthorized.
+
+### SOURCE
+
+- Updated `src/shared/errors/prisma-error.mapper.ts`:
+  - `P2003` on `DELETE` → `409 REFERENCED_BY_OTHER_RECORDS`.
+  - `P2003` outside `DELETE` remains `400 FOREIGN_KEY_ERROR`.
+  - SQLSTATE `23514` → `400 CHECK_VIOLATION`, including Prisma `P2010` messages/meta and the PostgreSQL driver-adapter `DriverAdapterError` shape.
+  - Added optional `{ isDelete }` mapping context; existing response envelope is unchanged.
+- Updated `src/middlewares/error.middleware.ts` to pass `{ isDelete: req.method === "DELETE" }`.
+- Added `tests/unit/prisma-error.mapper.test.ts` and `tests/integration/error-mapping.test.ts`.
+
+### AUTOMATED
+
+- `npm test` — EXIT 0 (`8 files`, `62 tests passed`).
+- `npx vitest run tests/unit/prisma-error.mapper.test.ts tests/integration/error-mapping.test.ts --reporter=verbose` — EXIT 0 (`2 files`, `9 tests passed`).
+- `npm run typecheck` — EXIT 0.
+- `npm run build` — EXIT 0.
+- `npx tsx scripts/verify-swagger.ts` — EXIT 0 (`120 paths / 223 operations`, exact match).
+- `git diff --check -- backend` — EXIT 0 with known LF/CRLF warnings only.
+
+### DB INTEGRATION
+
+- Real PostgreSQL CHECK violation (`23514`) mapped to `400 CHECK_VIOLATION`: **PASSED**.
+- Real restricted category delete mapped to `409 REFERENCED_BY_OTHER_RECORDS`: **PASSED**.
+- Same `P2003` without delete context mapped to `400 FOREIGN_KEY_ERROR`: **PASSED**.
+- Test rows use the `zz-ru1-` prefix and are removed in `afterAll`.
+
+### API
+
+- `NOT RUN / NOT AUTHORIZED`: no live API write or HTTP endpoint verification was performed under RU1.
+
+### SCOPE
+
+- No schema, migration, seed, dependency, environment, generated module, frontend, Git stage/commit/push, or deploy change.
+
+### OWNER ACCEPTED
+
+- RU1: awaiting Owner review. No RU1 acceptance written by the model.
+
+RU1 IMPLEMENTATION COMPLETE — BE-17 DELIVERED — AUTOMATED + DB INTEGRATION PASSED — API VERIFICATION NOT AUTHORIZED — NO COMMIT — STOP — AWAITING OWNER REVIEW.
+
+## RU2 — BE-14 Equality Filters (2026-12-02)
+
+**Authorization:** RU2 only. RU1 accepted for execution continuity; RU3+ remain unauthorized.
+
+### SOURCE
+
+- Updated `scripts/generate-modules.ts` with per-model list filter config and generator-driven validation/service/metadata output.
+- Added equality filters:
+  - `product-packages`: `productId`
+  - `product-images`: `productId`
+  - `subcategories`: `categoryId`, `isActive`
+  - `categories`: `isActive`
+  - `shipping-carriers`: `isActive`
+  - `shipping-tariffs`: `carrierId`, `isActive`
+- Updated `src/config/swagger.ts` to render `listFilters` query params from module metadata.
+- Regenerated modules/metadata (`npm run modules:generate`); generator formatting also normalized indentation in generated service files.
+- Added `tests/unit/module-filters.test.ts` and `tests/integration/module-filters.test.ts`.
+
+### AUTOMATED
+
+- `npm run modules:generate` — EXIT 0 (`Generated 41 modules`).
+- `npm test` — EXIT 0 (`10 files`, `66 tests passed`).
+- `npx vitest run tests/integration/module-filters.test.ts --reporter=verbose` — EXIT 0 (`1 file`, `2 tests passed`) after fixing test fixture to include required `ShippingCarrier.code`.
+- `npm run typecheck` — EXIT 0.
+- `npm run build` — EXIT 0.
+- `npx tsx scripts/verify-swagger.ts` — EXIT 0 (`120 paths / 223 operations`, exact match).
+- `git diff --check -- backend` — EXIT 0 with known LF/CRLF warnings only.
+
+### DB INTEGRATION
+
+- Real DB filter checks passed for `productId` (packages/images), `categoryId` (subcategories), and `isActive=false` (categories/subcategories/shipping carriers/shipping tariffs).
+- `isActive=false` parsed as boolean `false` (unit coverage) and returned only inactive rows in DB integration.
+
+### API
+
+- `NOT RUN / NOT AUTHORIZED`: no live API writes/HTTP endpoint verification performed under RU2.
+
+### SCOPE
+
+- No schema, migration, seed, dependency, environment, frontend, Git stage/commit/push, or deploy change.
+
+### OWNER ACCEPTED
+
+- RU2: awaiting Owner review. No RU2 acceptance written by the model.
+
+RU2 IMPLEMENTATION COMPLETE — BE-14 DELIVERED — AUTOMATED + DB INTEGRATION PASSED — API VERIFICATION NOT AUTHORIZED — NO COMMIT — STOP — AWAITING OWNER REVIEW.
+
+## RU3 — BE-13 Authentication on Generated Catalog Reads (2026-12-02)
+
+**Authorization:** RU3 only. RU2 accepted for execution continuity; RU4+ remain unauthorized.
+
+### SOURCE
+
+- Updated `scripts/generate-modules.ts`: removed `Product`, `ProductPackage`, `ProductImage`, `Category`, `Subcategory` from `publicReadModels`.
+- Regenerated modules/metadata. The five target modules now require `authenticate` on `GET /` and `GET /:id`; writes remain `OWNER/ADMIN`.
+- `/api/store/*` unchanged (preserved store modules; not generated CRUD). No frontend changes.
+
+### AUTOMATED
+
+- `npm run modules:generate` — EXIT 0 (`Generated 41 modules`).
+- `npm test` — EXIT 0 (`10 files`, `66 tests passed`).
+- `npm run typecheck` — EXIT 0.
+- `npm run build` — EXIT 0.
+- `npx tsx scripts/verify-swagger.ts` — EXIT 0 (`120 paths / 223 operations`, exact match).
+
+### DB INTEGRATION
+
+- `NOT APPLICABLE / NOT RUN`: RU3 is route/auth/metadata wiring; no DB behavior changed.
+
+### API
+
+- `NOT RUN / NOT AUTHORIZED`: no live API writes/HTTP endpoint verification performed under RU3.
+
+### SCOPE
+
+- No schema, migration, seed, dependency, environment, frontend, Git stage/commit/push, or deploy change.
+
+### OWNER ACCEPTED
+
+- RU3: awaiting Owner review. No RU3 acceptance written by the model.
+
+RU3 IMPLEMENTATION COMPLETE — BE-13 DELIVERED — AUTOMATED PASSED — DB INTEGRATION N/A — API VERIFICATION NOT AUTHORIZED — NO COMMIT — STOP — AWAITING OWNER REVIEW.
+
+## RU4 — BE-12 Validation & Duplicate Tariffs (2026-12-03)
+
+**Authorization:** RU4 only. RU3 accepted for execution continuity; RU5+ remain unauthorized.
+
+### SOURCE
+
+- Updated `scripts/generate-modules.ts`:
+  - `ProductPackage` create validation: `sellingPrice >= 0`, `sizeValue > 0`, optional `compareAtPrice > sellingPrice`.
+  - `ProductPackage` update validates merged existing + PATCH values.
+  - `ShippingTariff` create/update validation: `baseCost >= 0`, `etaMaxDays >= etaMinDays`; update validates merged values.
+  - Added generated base schemas/refinement helpers so `.omit()` is no longer used after `.superRefine()`.
+  - Added generated `ShippingTariff` duplicate precheck on normalized `carrierId + governorate + city`.
+- Updated `src/modules/productImport/validation.ts` and `service.ts`: CSV product/package import now uses the same package refinement; removed the separate duplicated `compareAtPrice` check.
+- Duplicate tariff check includes active/inactive rows, trims and lowercases governorate/city, treats `city = null` separately, and excludes the current record on update.
+- No Schema, migration, seed, dependency, environment, frontend, live API write, or deploy change.
+- No DB unique constraint was added. Duplicate prevention is a service-level precheck only; concurrent requests can still race. This limitation is documented in generated code.
+
+### AUTOMATED
+
+- `npm run modules:generate` — EXIT 0 (`Generated 41 modules`).
+- `npm test` — EXIT 0 (`12 files`, `77 tests passed`).
+- `npm run typecheck` — EXIT 0.
+- `npm run build` — EXIT 0.
+- `npx prisma validate` — EXIT 0.
+- `npx prisma generate` — EXIT 0.
+- `npx tsx scripts/verify-swagger.ts` — EXIT 0 (`120 paths / 223 operations`, exact match).
+- `git diff --check -- backend` — EXIT 0 (no whitespace errors).
+
+### DB INTEGRATION
+
+- RU4 integration tests ran against the available test DB and passed:
+  - `ProductPackage` update rejects invalid merged `sellingPrice`, `sizeValue`, and `compareAtPrice`.
+  - `ShippingTariff` update rejects invalid merged `baseCost` and ETA bounds.
+  - Normalized duplicates are rejected across active and inactive rows.
+  - `city = null` is treated separately from a named city.
+  - Updating a tariff excludes its own row from duplicate detection.
+- Test data uses `zz-ru4-*` identifiers and is cleaned in `afterAll`.
+
+### API
+
+- `NOT RUN / NOT AUTHORIZED`: no live API write or HTTP endpoint verification was performed under RU4.
+
+### SCOPE
+
+- No schema, migration, seed, dependency, environment, frontend, Git stage/commit/push, or deploy change.
+
+### OWNER ACCEPTED
+
+- RU4: awaiting Owner review. No RU4 acceptance written by the model.
+
+RU4 IMPLEMENTATION COMPLETE — BE-12 DELIVERED — AUTOMATED + DB INTEGRATION PASSED — API VERIFICATION NOT AUTHORIZED — NO COMMIT — STOP — AWAITING OWNER REVIEW.
+
+## RU5 — BE-15 Atomic Set Primary (2026-12-03)
+
+**Authorization:** RU5 only. RU4 accepted for execution continuity; GB review and G1+ remain unauthorized.
+
+### SOURCE
+
+- Updated `scripts/generate-modules.ts`:
+  - Added generated `ProductImageService.setPrimary(imageId, actorEmployeeId)`.
+  - Uses one `Prisma.TransactionIsolationLevel.Serializable` transaction for target lookup, old-primary lookup, clearing, setting, and AuditLog creation.
+  - Retries `P2002` / `P2034` up to `maxAttempts = 3`; exhaustion throws `ConflictError` with code `PRODUCT_IMAGE_PRIMARY_CONFLICT`.
+  - Already-primary images return success without update or new AuditLog.
+  - Old-primary lookup is scoped to the target image’s `productId`.
+  - Added generated `ProductImageController.setPrimary` using `IAuthRequest` / `req.employee!.id`.
+  - Added generated `POST /:id/set-primary` route with `authenticate`, `authorize(OWNER, ADMIN)`, and `validateParams`.
+- Generated files updated:
+  - `src/modules/productImage/service.ts`
+  - `src/modules/productImage/controller.ts`
+  - `src/modules/productImage/router.ts`
+- Updated `src/config/swagger.ts` with `/product-images/{id}/set-primary`, `operationId: setProductImagePrimary`, bearer security, `IdPath`, and standard success/error responses.
+- Existing partial unique index `ProductImage_productId_primary_key` remains the database uniqueness guard.
+- No schema, migration, seed, dependency, environment, frontend, live API write, Cloudinary, or deploy change.
+
+### AUTOMATED
+
+- `npx vitest run tests/unit/product-image-set-primary.test.ts tests/integration/product-image-set-primary.test.ts` — EXIT 0 (`2 files`, `5 tests passed`).
+- `npm run modules:generate` — EXIT 0 (`Generated 41 modules`).
+- `npm test` — EXIT 0 (`14 files`, `82 tests passed`).
+- `npm run typecheck` — EXIT 0.
+- `npm run build` — EXIT 0.
+- `npx prisma validate` — EXIT 0.
+- `npx prisma generate` — EXIT 0 (Prisma Client v7.10.1).
+- `npx tsx scripts/verify-swagger.ts` — EXIT 0 (`121 paths / 224 operations`, exact match).
+- `git diff --check -- backend` — EXIT 0 (line-ending warnings only; no whitespace errors).
+- Added generator persistence coverage in `tests/unit/product-image-set-primary.test.ts`.
+- Added DB integration coverage in `tests/integration/product-image-set-primary.test.ts`.
+
+### DB INTEGRATION
+
+- RU5 integration tests ran against the available test DB and passed:
+  - Missing image returns `404 PRODUCTIMAGE_NOT_FOUND` and writes no audit.
+  - Switching primary clears the previous primary, sets the target primary, and leaves another product’s primary untouched.
+  - AuditLog records actor, action `PRODUCT_IMAGE_SET_PRIMARY`, module `productImage`, entity `ProductImage`, and old/new `productId` + `primaryImageId`.
+  - Repeating the request on an already-primary image returns success without a new audit.
+  - Concurrent switches within one product settle successfully and leave exactly one primary image.
+- Test data uses `zz-ru5-*` identifiers and is cleaned in `afterAll`; audit cleanup temporarily disables the append-only trigger inside the test transaction only.
+
+### API VERIFICATION
+
+- Swagger verification passed: `121 paths / 224 operations`, exact match with live routes.
+- `NOT RUN / NOT AUTHORIZED`: no live HTTP API write or Cloudinary verification was performed under RU5.
+
+### RISK / LIMITATION
+
+- Under extreme concurrent contention, three serializable retry attempts may be exhausted and return `409 PRODUCT_IMAGE_PRIMARY_CONFLICT`; state remains consistent via transaction rollback and the existing partial unique index.
+- No additional DB constraint or migration was added.
+
+### OWNER ACCEPTED
+
+- RU5: awaiting Owner’s full GB review. No RU5 or GB acceptance written by the model.
+
+RU5 IMPLEMENTATION COMPLETE — BE-15 DELIVERED — AUTOMATED + DB INTEGRATION PASSED — SWAGGER EXACT — NO COMMIT — STOP — AWAITING OWNER FULL GB REVIEW.

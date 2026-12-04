@@ -1,9 +1,13 @@
+import type { NextRequest } from "next/server";
 import { adminErrorResponse, adminSuccessResponse } from "@/lib/server/adminResponse";
 import { adminFetch, adminLoginRequest } from "@/lib/server/adminFetch";
+import { isSameOriginAdminWrite } from "@/lib/server/adminOrigin";
 import { clearAdminSession, writeAdminSession } from "@/lib/server/adminSession";
 import { adminEmployeeSchema, adminLoginSchema } from "@/validation/adminLogin";
 
-export const POST = async (request: Request): Promise<Response> => {
+export const POST = async (request: NextRequest): Promise<Response> => {
+  if (!isSameOriginAdminWrite(request)) return adminErrorResponse(403, "FORBIDDEN");
+
   const body: unknown = await request.json().catch(() => null);
   const parsed = adminLoginSchema.safeParse(body);
   if (!parsed.success) return adminErrorResponse(400, "VALIDATION_ERROR");
@@ -24,7 +28,8 @@ export const GET = async (): Promise<Response> => {
   return adminSuccessResponse(result.data);
 };
 
-export const DELETE = async (): Promise<Response> => {
+export const DELETE = async (request: NextRequest): Promise<Response> => {
+  if (!isSameOriginAdminWrite(request)) return adminErrorResponse(403, "FORBIDDEN");
   await clearAdminSession();
   return adminSuccessResponse(null);
 };

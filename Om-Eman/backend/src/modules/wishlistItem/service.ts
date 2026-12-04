@@ -29,9 +29,9 @@ export class WishlistItemService {
     const where: Prisma.WishlistItemWhereInput = {};
     if (query.q) {
       where.OR = [
-      { id: { contains: query.q, mode: "insensitive" } },
-      { customerId: { contains: query.q, mode: "insensitive" } },
-      { productPackageId: { contains: query.q, mode: "insensitive" } },
+        { id: { contains: query.q, mode: "insensitive" } },
+        { customerId: { contains: query.q, mode: "insensitive" } },
+        { productPackageId: { contains: query.q, mode: "insensitive" } },
       ];
     }
 

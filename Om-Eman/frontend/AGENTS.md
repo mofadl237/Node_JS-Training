@@ -2,9 +2,9 @@
 
 > Read this file before writing or modifying any code.
 > These are my conventions, not suggestions. Follow them unless I explicitly ask otherwise.
-> Last synced with the real project state: 2026-11-28 (`G8 — DAY 10 FINAL REVIEW & HANDOFF`; documentation sync only).
-> Project docs to read next: `docs/PROGRESS.md` (current `§§81–84`: G6/G7/G7.1/G8),
-> `docs/DAY10_TASKS.md` (G8 handoff), `docs/DESIGN_SYSTEM.md` (colors, themes, motion),
+> Last synced with the real project state: 2026-12-02 (`G8 — DAY 11 FINAL REVIEW & HANDOFF`; documentation sync only).
+> Project docs to read next: `docs/PROGRESS.md` (current `§§90–93`: G6/G7/G7.1/G8),
+> `docs/DAY11_TASKS.md` (G8 handoff), `docs/DESIGN_SYSTEM.md` (colors, themes, motion),
 > `docs/FRONTEND_TASKS_10_DAYS.md` (original plan).
 
 I build **React + TypeScript** applications (mostly **Next.js App Router**) with a strong focus on:
@@ -161,6 +161,7 @@ Casing rules:
 | API base + errors | `baseApi`, `unwrapEnvelope` from `@/store/baseApi` (storefront only); types in `@/interface/api` |
 | Dashboard server data | `lib/server/adminFetch.ts` (RSC, cookie → Bearer, Zod-enforced, never `baseApi`) |
 | Dashboard client data | `store/dashboardApi.ts` + `lib/adminClientFetch.ts` (same-origin `app/api/admin/[...path]`, no customer token) |
+| Dashboard packages/workspace | `components/Dashboard/Packages/*` + `components/Dashboard/Products/{Packages,Workspace}/*`; server reads `lib/server/adminPackageQueries.ts`, `lib/server/productWorkspaceQueries.ts`, `lib/server/admin/*` |
 | Animation wrappers | `FadeIn`, `Stagger` + `StaggerItem`, `ScaleOnHover`, `Shake`, `CountUp` (has `decimals`), `ScrollProgressBar`, `BackToTop`, `MotionProvider`, `Spotlight`, `BorderBeam` (+ `useRotatingIndex`), `PulseRing`, `Marquee`, `useFlyToCart` + `CartBounce`, `useConfetti` in `components/Animation/` / `hooks/` |
 | SSR-visible entrances | Above the fold = CSS only: `animate-fade-up` / `animate-page-in` (keyframes in `styles/animations.css`, tokens in `styles/tokens.css`) — they run without JS. `FadeIn`/`Stagger` (whileInView) stay below the fold only. |
 | Shared recipes | `PriceTag`, `SectionHeading`, `TrustStrip`, `EmptyState`/`ErrorState` (+ their SVG illustrations), `GlowCard`, `StoreImage`, `BrandLoader`, `SocialIcon` in `components/shared/`; `Toaster` in `components/ui/` |

@@ -40,13 +40,13 @@ export class InvoiceLineService {
     const where: Prisma.InvoiceLineWhereInput = {};
     if (query.q) {
       where.OR = [
-      { id: { contains: query.q, mode: "insensitive" } },
-      { invoiceId: { contains: query.q, mode: "insensitive" } },
-      { orderItemId: { contains: query.q, mode: "insensitive" } },
-      { productPackageId: { contains: query.q, mode: "insensitive" } },
-      { descriptionAr: { contains: query.q, mode: "insensitive" } },
-      { descriptionEn: { contains: query.q, mode: "insensitive" } },
-      { sku: { contains: query.q, mode: "insensitive" } },
+        { id: { contains: query.q, mode: "insensitive" } },
+        { invoiceId: { contains: query.q, mode: "insensitive" } },
+        { orderItemId: { contains: query.q, mode: "insensitive" } },
+        { productPackageId: { contains: query.q, mode: "insensitive" } },
+        { descriptionAr: { contains: query.q, mode: "insensitive" } },
+        { descriptionEn: { contains: query.q, mode: "insensitive" } },
+        { sku: { contains: query.q, mode: "insensitive" } },
       ];
     }
 

@@ -34,15 +34,18 @@ export class CategoryService {
 
   async list(query: IListCategoryQuery = {} as IListCategoryQuery) {
     const where: Prisma.CategoryWhereInput = {};
+    if (query.isActive !== undefined) {
+      where.isActive = query.isActive;
+    }
     if (query.q) {
       where.OR = [
-      { id: { contains: query.q, mode: "insensitive" } },
-      { nameAr: { contains: query.q, mode: "insensitive" } },
-      { nameEn: { contains: query.q, mode: "insensitive" } },
-      { slug: { contains: query.q, mode: "insensitive" } },
-      { descriptionAr: { contains: query.q, mode: "insensitive" } },
-      { descriptionEn: { contains: query.q, mode: "insensitive" } },
-      { imageUrl: { contains: query.q, mode: "insensitive" } },
+        { id: { contains: query.q, mode: "insensitive" } },
+        { nameAr: { contains: query.q, mode: "insensitive" } },
+        { nameEn: { contains: query.q, mode: "insensitive" } },
+        { slug: { contains: query.q, mode: "insensitive" } },
+        { descriptionAr: { contains: query.q, mode: "insensitive" } },
+        { descriptionEn: { contains: query.q, mode: "insensitive" } },
+        { imageUrl: { contains: query.q, mode: "insensitive" } },
       ];
     }
 

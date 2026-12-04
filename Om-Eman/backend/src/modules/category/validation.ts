@@ -29,6 +29,7 @@ export const categoryIdParamSchema = z.object({
 
 export const listCategoryQuerySchema = z.object({
   q: z.string().trim().min(1).max(200).optional(),
+  isActive: z.enum(["true", "false"]).transform((value) => value === "true").optional(),
   page: z.coerce.number().int().positive().default(1),
   limit: z.coerce.number().int().positive().max(100).default(20),
   sortBy: z.enum(["id", "nameAr", "nameEn", "slug", "descriptionAr", "descriptionEn", "imageUrl", "sortOrder", "isActive", "createdAt", "updatedAt"]).default("createdAt"),

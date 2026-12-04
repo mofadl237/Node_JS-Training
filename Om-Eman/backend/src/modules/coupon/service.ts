@@ -36,10 +36,10 @@ export class CouponService {
     const where: Prisma.CouponWhereInput = {};
     if (query.q) {
       where.OR = [
-      { id: { contains: query.q, mode: "insensitive" } },
-      { promotionId: { contains: query.q, mode: "insensitive" } },
-      { code: { contains: query.q, mode: "insensitive" } },
-      { customerId: { contains: query.q, mode: "insensitive" } },
+        { id: { contains: query.q, mode: "insensitive" } },
+        { promotionId: { contains: query.q, mode: "insensitive" } },
+        { code: { contains: query.q, mode: "insensitive" } },
+        { customerId: { contains: query.q, mode: "insensitive" } },
       ];
     }
 

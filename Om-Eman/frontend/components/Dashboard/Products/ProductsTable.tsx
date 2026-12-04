@@ -1,6 +1,7 @@
 import { memo } from "react";
 import { Table, TBody, TH, THead, TR } from "@/components/ui/Table";
 import type { IProductRow } from "@/interface";
+import { DASHBOARD_TABLE_ACTION_HEAD_CLASS } from "@/lib/dashboardTableClasses";
 import type { TLocale } from "@/lib/locale";
 import ProductRow, { type IProductRowLabels } from "./ProductRow";
 
@@ -35,7 +36,7 @@ const ProductsTable = ({ products, locale, labels, canEdit }: IProps) => (
         <TH>{labels.columns.featured}</TH>
         <TH>{labels.columns.publishedAt}</TH>
         <TH>{labels.columns.updatedAt}</TH>
-        {canEdit ? <TH>{labels.columns.actions}</TH> : null}
+        {canEdit ? <TH className={DASHBOARD_TABLE_ACTION_HEAD_CLASS}>{labels.columns.actions}</TH> : null}
       </TR>
     </THead>
     <TBody>

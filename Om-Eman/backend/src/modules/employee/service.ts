@@ -41,10 +41,10 @@ export class EmployeeService {
     const where: Prisma.EmployeeWhereInput = {};
     if (query.q) {
       where.OR = [
-      { id: { contains: query.q, mode: "insensitive" } },
-      { fullName: { contains: query.q, mode: "insensitive" } },
-      { email: { contains: query.q, mode: "insensitive" } },
-      { phone: { contains: query.q, mode: "insensitive" } },
+        { id: { contains: query.q, mode: "insensitive" } },
+        { fullName: { contains: query.q, mode: "insensitive" } },
+        { email: { contains: query.q, mode: "insensitive" } },
+        { phone: { contains: query.q, mode: "insensitive" } },
       ];
     }
 

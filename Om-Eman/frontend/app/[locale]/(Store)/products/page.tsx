@@ -11,15 +11,19 @@ interface IProps {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
-export default async function ProductsPage({ params, searchParams }: IProps) {
+export default function ProductsPage({ params, searchParams }: IProps) {
+  return (
+    <Suspense fallback={<CatalogSkeleton />}>
+      <ProductsPageContent params={params} searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+const ProductsPageContent = async ({ params, searchParams }: IProps) => {
   const [{ locale }, rawSearchParams] = await Promise.all([params, searchParams]);
   setRequestLocale(locale);
   const query = normalizeCatalogSearchParams(rawSearchParams);
   const queryKey = `${query.category ?? "all"}-${query.subcategory ?? "all"}-${query.sort}-${query.page}`;
 
-  return (
-    <Suspense key={queryKey} fallback={<CatalogSkeleton />}>
-      <CatalogSection locale={locale} query={query} />
-    </Suspense>
-  );
-}
+  return <CatalogSection key={queryKey} locale={locale} query={query} />;
+};

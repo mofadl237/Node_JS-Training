@@ -1,4 +1,12 @@
 import { z } from "zod";
+import {
+  PRODUCT_BRAND_MAX,
+  PRODUCT_DESCRIPTION_MAX,
+  PRODUCT_ID_PATTERN,
+  PRODUCT_NAME_MAX,
+  PRODUCT_SEARCH_MAX,
+  PRODUCT_SLUG_MAX,
+} from "./adminProductForm";
 
 export const ADMIN_PRODUCT_SORT_BY_VALUES = [
   "id",
@@ -24,11 +32,19 @@ export const ADMIN_PRODUCT_SORT_BY_VALUES = [
 
 export type TAdminProductSortBy = (typeof ADMIN_PRODUCT_SORT_BY_VALUES)[number];
 
-export const adminProductIdSchema = z.string().trim().min(1);
+export const adminProductIdSchema = z
+  .string()
+  .trim()
+  .regex(PRODUCT_ID_PATTERN, "dashboard.validation.idFormat");
 
 export const adminProductQuerySchema = z
   .object({
-    q: z.string().trim().min(1).max(200).optional(),
+    q: z
+      .string()
+      .trim()
+      .min(1, "dashboard.validation.required")
+      .max(PRODUCT_NAME_MAX, "dashboard.validation.tooLong")
+      .optional(),
     page: z.coerce.number().int().positive().default(1),
     limit: z.coerce.number().int().positive().max(100).default(20),
     sortBy: z.enum(ADMIN_PRODUCT_SORT_BY_VALUES).default("createdAt"),
@@ -45,21 +61,39 @@ export const adminPaginationMetaSchema = z.object({
   hasPreviousPage: z.boolean(),
 });
 
+const nullableText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max, "dashboard.validation.tooLong")
+    .nullable();
+
 export const adminProductRowSchema = z.object({
-  id: z.string().trim().min(1),
-  primarySubcategoryId: z.string().trim().min(1),
-  nameAr: z.string().trim().min(1),
-  nameEn: z.string().nullable(),
-  slug: z.string().trim().min(1),
-  descriptionAr: z.string().nullable(),
-  descriptionEn: z.string().nullable(),
+  id: z.string().trim().regex(PRODUCT_ID_PATTERN, "dashboard.validation.idFormat"),
+  primarySubcategoryId: z
+    .string()
+    .trim()
+    .regex(PRODUCT_ID_PATTERN, "dashboard.validation.idFormat"),
+  nameAr: z
+    .string()
+    .trim()
+    .min(1, "dashboard.validation.required")
+    .max(PRODUCT_NAME_MAX, "dashboard.validation.tooLong"),
+  nameEn: nullableText(PRODUCT_NAME_MAX),
+  slug: z
+    .string()
+    .trim()
+    .min(1, "dashboard.validation.required")
+    .max(PRODUCT_SLUG_MAX, "dashboard.validation.tooLong"),
+  descriptionAr: nullableText(PRODUCT_DESCRIPTION_MAX),
+  descriptionEn: nullableText(PRODUCT_DESCRIPTION_MAX),
   productType: z.enum(["FINISHED", "PREDEFINED_BUNDLE"]),
   status: z.enum(["DRAFT", "ACTIVE", "INACTIVE", "ARCHIVED"]),
-  brand: z.string().nullable(),
-  searchNameArNormalized: z.string().nullable(),
-  searchNameEnNormalized: z.string().nullable(),
-  searchKeywords: z.string().nullable(),
-  searchText: z.string().nullable(),
+  brand: nullableText(PRODUCT_BRAND_MAX),
+  searchNameArNormalized: nullableText(PRODUCT_SEARCH_MAX),
+  searchNameEnNormalized: nullableText(PRODUCT_SEARCH_MAX),
+  searchKeywords: nullableText(PRODUCT_SEARCH_MAX),
+  searchText: nullableText(PRODUCT_SEARCH_MAX * 4),
   isFeatured: z.boolean(),
   publishedAt: z.string().datetime().nullable(),
   archivedAt: z.string().datetime().nullable(),

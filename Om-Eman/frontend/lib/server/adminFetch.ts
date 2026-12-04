@@ -22,6 +22,7 @@ export type TAdminResult<T> =
       status: number;
       code: TAdminFailureCode;
       unauthenticated: boolean;
+      message?: string;
     };
 
 export interface IAdminFetchOptions {
@@ -54,7 +55,13 @@ const parseResponse = async <T>(
   const unauthenticated = response.status === 401;
 
   if (isEnvelopeFailure(body)) {
-    return { ok: false, status: response.status, code: body.code, unauthenticated };
+    return {
+      ok: false,
+      status: response.status,
+      code: body.code,
+      unauthenticated,
+      message: body.message,
+    };
   }
 
   if (!response.ok || !isEnvelopeSuccess(body)) {

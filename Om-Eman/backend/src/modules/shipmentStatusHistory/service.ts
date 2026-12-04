@@ -33,10 +33,10 @@ export class ShipmentStatusHistoryService {
     const where: Prisma.ShipmentStatusHistoryWhereInput = {};
     if (query.q) {
       where.OR = [
-      { id: { contains: query.q, mode: "insensitive" } },
-      { shipmentId: { contains: query.q, mode: "insensitive" } },
-      { changedByEmployeeId: { contains: query.q, mode: "insensitive" } },
-      { notes: { contains: query.q, mode: "insensitive" } },
+        { id: { contains: query.q, mode: "insensitive" } },
+        { shipmentId: { contains: query.q, mode: "insensitive" } },
+        { changedByEmployeeId: { contains: query.q, mode: "insensitive" } },
+        { notes: { contains: query.q, mode: "insensitive" } },
       ];
     }
 

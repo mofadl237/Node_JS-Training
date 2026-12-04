@@ -3,7 +3,7 @@ import type { ZodIssue } from "zod";
 import { prisma } from "../../config/prisma.js";
 import { ValidationError } from "../../shared/errors.js";
 import { mapPrismaError } from "../../shared/errors/prisma-error.mapper.js";
-import { normalizeArabic } from "../../utils/arabic/normalize-arabic.js";
+import { deriveProductSearchFields } from "../../utils/product-search-fields.js";
 import { cleanProductImportRow, parseProductCsv } from "./csv.js";
 import {
   productImportRowSchema,
@@ -73,29 +73,15 @@ function hasPackageFields(data: IProductImportRow): boolean {
 function buildProductData(
   row: IProductImportRow,
 ): Prisma.ProductUncheckedCreateInput {
-  const searchNameArNormalized =
-    row.searchNameArNormalized ?? normalizeArabic(row.nameAr);
-  const searchNameEnNormalized =
-    row.searchNameEnNormalized ??
-    (row.nameEn ? normalizeArabic(row.nameEn) : null);
-  const searchText =
-    row.searchText ??
-    [
-      searchNameArNormalized,
-      searchNameEnNormalized,
-      row.searchKeywords,
-      row.brand,
-    ]
-      .filter((value): value is string => Boolean(value))
-      .join(" ");
+  const derived = deriveProductSearchFields(row, {
+    preserveExplicitDerived: true,
+  });
 
   return {
     primarySubcategoryId: row.primarySubcategoryId,
     nameAr: row.nameAr,
     slug: row.slug,
-    searchNameArNormalized,
-    searchNameEnNormalized,
-    searchText: searchText.length > 0 ? searchText : null,
+    ...derived,
     ...(row.nameEn !== undefined ? { nameEn: row.nameEn } : {}),
     ...(row.descriptionAr !== undefined
       ? { descriptionAr: row.descriptionAr }
@@ -217,18 +203,6 @@ export class ProductImportService {
         }
 
         const pkg = parsedPackage.data;
-        if (
-          pkg.compareAtPrice !== undefined &&
-          pkg.compareAtPrice !== null &&
-          Number(pkg.compareAtPrice) <= Number(pkg.sellingPrice)
-        ) {
-          errors.push({
-            row: rowNumber,
-            message: "compareAtPrice must be greater than sellingPrice",
-          });
-          continue;
-        }
-
         const firstSkuRow = seenSkus.get(pkg.sku);
         if (firstSkuRow !== undefined) {
           errors.push({

@@ -4,7 +4,7 @@ import { useCallback, useRef, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 import type { TPaymentStatus } from "@/interface";
 import { useOrderReceipt } from "@/hooks/useOrderReceipt";
-import { isApiError } from "@/lib/cartError";
+import { isApiError } from "@/lib/apiError";
 import { resolveCheckoutErrorKey } from "@/lib/checkoutError";
 import { uploadProofImage } from "@/lib/proofUpload";
 import { useSignProofMutation, useSubmitProofMutation } from "@/store/paymentApi";

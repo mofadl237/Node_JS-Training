@@ -1,4 +1,4 @@
-import { isApiError } from "./cartError";
+import { isApiError } from "./apiError";
 
 const ACCOUNT_ERROR_KEYS: Record<string, string> = {
   VALIDATION_ERROR: "account.errors.validation",

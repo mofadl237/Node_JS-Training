@@ -40,16 +40,16 @@ export class AuditLogService {
     const where: Prisma.AuditLogWhereInput = {};
     if (query.q) {
       where.OR = [
-      { id: { contains: query.q, mode: "insensitive" } },
-      { actorEmployeeId: { contains: query.q, mode: "insensitive" } },
-      { actorCustomerId: { contains: query.q, mode: "insensitive" } },
-      { action: { contains: query.q, mode: "insensitive" } },
-      { module: { contains: query.q, mode: "insensitive" } },
-      { entityType: { contains: query.q, mode: "insensitive" } },
-      { entityId: { contains: query.q, mode: "insensitive" } },
-      { reason: { contains: query.q, mode: "insensitive" } },
-      { ipAddress: { contains: query.q, mode: "insensitive" } },
-      { userAgent: { contains: query.q, mode: "insensitive" } },
+        { id: { contains: query.q, mode: "insensitive" } },
+        { actorEmployeeId: { contains: query.q, mode: "insensitive" } },
+        { actorCustomerId: { contains: query.q, mode: "insensitive" } },
+        { action: { contains: query.q, mode: "insensitive" } },
+        { module: { contains: query.q, mode: "insensitive" } },
+        { entityType: { contains: query.q, mode: "insensitive" } },
+        { entityId: { contains: query.q, mode: "insensitive" } },
+        { reason: { contains: query.q, mode: "insensitive" } },
+        { ipAddress: { contains: query.q, mode: "insensitive" } },
+        { userAgent: { contains: query.q, mode: "insensitive" } },
       ];
     }
 

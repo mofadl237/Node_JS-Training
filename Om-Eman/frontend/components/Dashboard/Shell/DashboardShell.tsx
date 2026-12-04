@@ -35,7 +35,7 @@ const DashboardShell = ({ employee, children }: IProps) => {
           employee={employee}
           isCollapsed={isCollapsed}
           onToggle={toggle}
-          className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] md:flex"
+          className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] lg:flex"
         />
         <main className="min-w-0 flex-1 px-4 py-8 sm:px-6">{children}</main>
       </div>

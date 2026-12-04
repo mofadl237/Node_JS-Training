@@ -1,4 +1,4 @@
-import type { IApiError } from "@/interface/api";
+import { isApiError } from "./apiError";
 
 const CART_ERROR_KEYS: Record<string, string> = {
   CART_NOT_FOUND: "cartNotFound",
@@ -18,14 +18,6 @@ const CART_MERGE_ERROR_KEYS: Record<string, string> = {
   RATE_LIMITED: "cart.merge.errors.rateLimited",
   REQUEST_FAILED: "cart.merge.errors.network",
 };
-
-export const isApiError = (error: unknown): error is IApiError =>
-  typeof error === "object" &&
-  error !== null &&
-  "code" in error &&
-  "status" in error &&
-  typeof error.code === "string" &&
-  typeof error.status === "number";
 
 const STALE_CART_ERROR_CODES = new Set(["CART_NOT_ACTIVE", "CART_NOT_FOUND"]);
 

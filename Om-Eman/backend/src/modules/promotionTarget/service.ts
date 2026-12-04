@@ -33,12 +33,12 @@ export class PromotionTargetService {
     const where: Prisma.PromotionTargetWhereInput = {};
     if (query.q) {
       where.OR = [
-      { id: { contains: query.q, mode: "insensitive" } },
-      { promotionId: { contains: query.q, mode: "insensitive" } },
-      { productId: { contains: query.q, mode: "insensitive" } },
-      { productPackageId: { contains: query.q, mode: "insensitive" } },
-      { categoryId: { contains: query.q, mode: "insensitive" } },
-      { subcategoryId: { contains: query.q, mode: "insensitive" } },
+        { id: { contains: query.q, mode: "insensitive" } },
+        { promotionId: { contains: query.q, mode: "insensitive" } },
+        { productId: { contains: query.q, mode: "insensitive" } },
+        { productPackageId: { contains: query.q, mode: "insensitive" } },
+        { categoryId: { contains: query.q, mode: "insensitive" } },
+        { subcategoryId: { contains: query.q, mode: "insensitive" } },
       ];
     }
 

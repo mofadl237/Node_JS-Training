@@ -37,8 +37,8 @@ const Sidebar = ({ employee, isCollapsed = false, onToggle, onNavigate, classNam
   return (
     <aside
       className={cn(
-        "flex h-full min-h-0 w-full flex-col gap-5 bg-surface p-4 shadow-rest motion-safe:transition-[width] motion-safe:duration-200 motion-safe:ease-out md:w-64",
-        isCollapsed && "w-20 md:w-20",
+        "flex h-full min-h-0 w-full flex-col gap-5 bg-surface p-4 shadow-rest motion-safe:transition-[width] motion-safe:duration-200 motion-safe:ease-out lg:w-64",
+        isCollapsed && "w-20 lg:w-20",
         className,
       )}
     >

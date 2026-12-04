@@ -33,10 +33,10 @@ export class OrderStatusHistoryService {
     const where: Prisma.OrderStatusHistoryWhereInput = {};
     if (query.q) {
       where.OR = [
-      { id: { contains: query.q, mode: "insensitive" } },
-      { orderId: { contains: query.q, mode: "insensitive" } },
-      { changedByEmployeeId: { contains: query.q, mode: "insensitive" } },
-      { notes: { contains: query.q, mode: "insensitive" } },
+        { id: { contains: query.q, mode: "insensitive" } },
+        { orderId: { contains: query.q, mode: "insensitive" } },
+        { changedByEmployeeId: { contains: query.q, mode: "insensitive" } },
+        { notes: { contains: query.q, mode: "insensitive" } },
       ];
     }
 

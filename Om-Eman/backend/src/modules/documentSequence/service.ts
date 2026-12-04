@@ -33,9 +33,9 @@ export class DocumentSequenceService {
     const where: Prisma.DocumentSequenceWhereInput = {};
     if (query.q) {
       where.OR = [
-      { id: { contains: query.q, mode: "insensitive" } },
-      { documentType: { contains: query.q, mode: "insensitive" } },
-      { prefix: { contains: query.q, mode: "insensitive" } },
+        { id: { contains: query.q, mode: "insensitive" } },
+        { documentType: { contains: query.q, mode: "insensitive" } },
+        { prefix: { contains: query.q, mode: "insensitive" } },
       ];
     }
 

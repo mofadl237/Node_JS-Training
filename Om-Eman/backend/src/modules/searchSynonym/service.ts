@@ -33,10 +33,10 @@ export class SearchSynonymService {
     const where: Prisma.SearchSynonymWhereInput = {};
     if (query.q) {
       where.OR = [
-      { id: { contains: query.q, mode: "insensitive" } },
-      { groupKey: { contains: query.q, mode: "insensitive" } },
-      { term: { contains: query.q, mode: "insensitive" } },
-      { normalizedTerm: { contains: query.q, mode: "insensitive" } },
+        { id: { contains: query.q, mode: "insensitive" } },
+        { groupKey: { contains: query.q, mode: "insensitive" } },
+        { term: { contains: query.q, mode: "insensitive" } },
+        { normalizedTerm: { contains: query.q, mode: "insensitive" } },
       ];
     }
 

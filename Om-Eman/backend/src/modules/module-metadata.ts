@@ -9,6 +9,11 @@ export interface IModuleFieldMetadata {
   enumValues?: string[];
 }
 
+export interface IModuleFilterMetadata {
+  name: string;
+  kind: "string" | "boolean";
+}
+
 export interface IModuleMetadata {
   modelName: string;
   folder: string;
@@ -20,6 +25,7 @@ export interface IModuleMetadata {
   passwordModel: boolean;
   defaultSort: string;
   sortFields: string[];
+  listFilters: IModuleFilterMetadata[];
   responseFields: IModuleFieldMetadata[];
   createFields: IModuleFieldMetadata[];
   updateFields: IModuleFieldMetadata[];
@@ -48,6 +54,7 @@ export const moduleMetadata: IModuleMetadata[] = [
       "createdAt",
       "updatedAt"
     ],
+    "listFilters": [],
     "responseFields": [
       {
         "name": "id",
@@ -319,6 +326,7 @@ export const moduleMetadata: IModuleMetadata[] = [
       "userAgent",
       "createdAt"
     ],
+    "listFilters": [],
     "responseFields": [
       {
         "name": "id",
@@ -676,6 +684,7 @@ export const moduleMetadata: IModuleMetadata[] = [
       "createdAt",
       "updatedAt"
     ],
+    "listFilters": [],
     "responseFields": [
       {
         "name": "id",
@@ -1152,6 +1161,7 @@ export const moduleMetadata: IModuleMetadata[] = [
       "createdAt",
       "updatedAt"
     ],
+    "listFilters": [],
     "responseFields": [
       {
         "name": "id",
@@ -1514,6 +1524,7 @@ export const moduleMetadata: IModuleMetadata[] = [
       "createdAt",
       "updatedAt"
     ],
+    "listFilters": [],
     "responseFields": [
       {
         "name": "id",
@@ -1678,6 +1689,7 @@ export const moduleMetadata: IModuleMetadata[] = [
       "createdAt",
       "updatedAt"
     ],
+    "listFilters": [],
     "responseFields": [
       {
         "name": "id",
@@ -1821,6 +1833,7 @@ export const moduleMetadata: IModuleMetadata[] = [
       "productPackageId",
       "createdAt"
     ],
+    "listFilters": [],
     "responseFields": [
       {
         "name": "id",
@@ -1911,6 +1924,7 @@ export const moduleMetadata: IModuleMetadata[] = [
       "createdAt",
       "updatedAt"
     ],
+    "listFilters": [],
     "responseFields": [
       {
         "name": "id",
@@ -2072,6 +2086,7 @@ export const moduleMetadata: IModuleMetadata[] = [
       "createdAt",
       "updatedAt"
     ],
+    "listFilters": [],
     "responseFields": [
       {
         "name": "id",
@@ -2291,6 +2306,7 @@ export const moduleMetadata: IModuleMetadata[] = [
       "createdAt",
       "updatedAt"
     ],
+    "listFilters": [],
     "responseFields": [
       {
         "name": "id",
@@ -2460,7 +2476,7 @@ export const moduleMetadata: IModuleMetadata[] = [
     "route": "categories",
     "tag": "Catalog",
     "description": "CRUD operations for Category.",
-    "publicRead": true,
+    "publicRead": false,
     "appendOnly": false,
     "passwordModel": false,
     "defaultSort": "createdAt",
@@ -2476,6 +2492,12 @@ export const moduleMetadata: IModuleMetadata[] = [
       "isActive",
       "createdAt",
       "updatedAt"
+    ],
+    "listFilters": [
+      {
+        "name": "isActive",
+        "kind": "boolean"
+      }
     ],
     "responseFields": [
       {
@@ -2706,7 +2728,7 @@ export const moduleMetadata: IModuleMetadata[] = [
     "route": "subcategories",
     "tag": "Catalog",
     "description": "CRUD operations for Subcategory.",
-    "publicRead": true,
+    "publicRead": false,
     "appendOnly": false,
     "passwordModel": false,
     "defaultSort": "createdAt",
@@ -2723,6 +2745,16 @@ export const moduleMetadata: IModuleMetadata[] = [
       "isActive",
       "createdAt",
       "updatedAt"
+    ],
+    "listFilters": [
+      {
+        "name": "categoryId",
+        "kind": "string"
+      },
+      {
+        "name": "isActive",
+        "kind": "boolean"
+      }
     ],
     "responseFields": [
       {
@@ -2977,7 +3009,7 @@ export const moduleMetadata: IModuleMetadata[] = [
     "route": "products",
     "tag": "Catalog",
     "description": "CRUD operations for Product.",
-    "publicRead": true,
+    "publicRead": false,
     "appendOnly": false,
     "passwordModel": false,
     "defaultSort": "createdAt",
@@ -3002,6 +3034,7 @@ export const moduleMetadata: IModuleMetadata[] = [
       "createdAt",
       "updatedAt"
     ],
+    "listFilters": [],
     "responseFields": [
       {
         "name": "id",
@@ -3453,7 +3486,7 @@ export const moduleMetadata: IModuleMetadata[] = [
     "route": "product-images",
     "tag": "Catalog",
     "description": "CRUD operations for ProductImage.",
-    "publicRead": true,
+    "publicRead": false,
     "appendOnly": false,
     "passwordModel": false,
     "defaultSort": "createdAt",
@@ -3467,6 +3500,12 @@ export const moduleMetadata: IModuleMetadata[] = [
       "isPrimary",
       "createdAt",
       "updatedAt"
+    ],
+    "listFilters": [
+      {
+        "name": "productId",
+        "kind": "string"
+      }
     ],
     "responseFields": [
       {
@@ -3664,6 +3703,7 @@ export const moduleMetadata: IModuleMetadata[] = [
       "createdAt",
       "updatedAt"
     ],
+    "listFilters": [],
     "responseFields": [
       {
         "name": "id",
@@ -3857,7 +3897,7 @@ export const moduleMetadata: IModuleMetadata[] = [
     "route": "product-packages",
     "tag": "Catalog",
     "description": "CRUD operations for ProductPackage.",
-    "publicRead": true,
+    "publicRead": false,
     "appendOnly": false,
     "passwordModel": false,
     "defaultSort": "createdAt",
@@ -3879,6 +3919,12 @@ export const moduleMetadata: IModuleMetadata[] = [
       "sortOrder",
       "createdAt",
       "updatedAt"
+    ],
+    "listFilters": [
+      {
+        "name": "productId",
+        "kind": "string"
+      }
     ],
     "responseFields": [
       {
@@ -4305,6 +4351,7 @@ export const moduleMetadata: IModuleMetadata[] = [
       "createdAt",
       "updatedAt"
     ],
+    "listFilters": [],
     "responseFields": [
       {
         "name": "id",
@@ -4452,6 +4499,7 @@ export const moduleMetadata: IModuleMetadata[] = [
       "createdAt",
       "updatedAt"
     ],
+    "listFilters": [],
     "responseFields": [
       {
         "name": "id",
@@ -4635,6 +4683,7 @@ export const moduleMetadata: IModuleMetadata[] = [
       "clickedProductId",
       "createdAt"
     ],
+    "listFilters": [],
     "responseFields": [
       {
         "name": "id",
@@ -4841,6 +4890,7 @@ export const moduleMetadata: IModuleMetadata[] = [
       "createdAt",
       "updatedAt"
     ],
+    "listFilters": [],
     "responseFields": [
       {
         "name": "id",
@@ -5525,6 +5575,7 @@ export const moduleMetadata: IModuleMetadata[] = [
       "createdAt",
       "updatedAt"
     ],
+    "listFilters": [],
     "responseFields": [
       {
         "name": "id",
@@ -5935,6 +5986,7 @@ export const moduleMetadata: IModuleMetadata[] = [
       "notes",
       "createdAt"
     ],
+    "listFilters": [],
     "responseFields": [
       {
         "name": "id",
@@ -6159,6 +6211,7 @@ export const moduleMetadata: IModuleMetadata[] = [
       "sourceAddressId",
       "createdAt"
     ],
+    "listFilters": [],
     "responseFields": [
       {
         "name": "id",
@@ -6530,6 +6583,7 @@ export const moduleMetadata: IModuleMetadata[] = [
       "createdAt",
       "updatedAt"
     ],
+    "listFilters": [],
     "responseFields": [
       {
         "name": "id",
@@ -7127,6 +7181,7 @@ export const moduleMetadata: IModuleMetadata[] = [
       "lineTotal",
       "createdAt"
     ],
+    "listFilters": [],
     "responseFields": [
       {
         "name": "id",
@@ -7464,6 +7519,7 @@ export const moduleMetadata: IModuleMetadata[] = [
       "createdAt",
       "updatedAt"
     ],
+    "listFilters": [],
     "responseFields": [
       {
         "name": "id",
@@ -7815,6 +7871,12 @@ export const moduleMetadata: IModuleMetadata[] = [
       "createdAt",
       "updatedAt"
     ],
+    "listFilters": [
+      {
+        "name": "isActive",
+        "kind": "boolean"
+      }
+    ],
     "responseFields": [
       {
         "name": "id",
@@ -8060,6 +8122,16 @@ export const moduleMetadata: IModuleMetadata[] = [
       "createdAt",
       "updatedAt"
     ],
+    "listFilters": [
+      {
+        "name": "carrierId",
+        "kind": "string"
+      },
+      {
+        "name": "isActive",
+        "kind": "boolean"
+      }
+    ],
     "responseFields": [
       {
         "name": "id",
@@ -8290,6 +8362,7 @@ export const moduleMetadata: IModuleMetadata[] = [
       "createdAt",
       "updatedAt"
     ],
+    "listFilters": [],
     "responseFields": [
       {
         "name": "id",
@@ -8754,6 +8827,7 @@ export const moduleMetadata: IModuleMetadata[] = [
       "notes",
       "createdAt"
     ],
+    "listFilters": [],
     "responseFields": [
       {
         "name": "id",
@@ -8988,6 +9062,7 @@ export const moduleMetadata: IModuleMetadata[] = [
       "createdAt",
       "updatedAt"
     ],
+    "listFilters": [],
     "responseFields": [
       {
         "name": "id",
@@ -9480,6 +9555,7 @@ export const moduleMetadata: IModuleMetadata[] = [
       "subcategoryId",
       "createdAt"
     ],
+    "listFilters": [],
     "responseFields": [
       {
         "name": "id",
@@ -9694,6 +9770,7 @@ export const moduleMetadata: IModuleMetadata[] = [
       "createdAt",
       "updatedAt"
     ],
+    "listFilters": [],
     "responseFields": [
       {
         "name": "id",
@@ -9938,6 +10015,7 @@ export const moduleMetadata: IModuleMetadata[] = [
       "redeemedAt",
       "createdAt"
     ],
+    "listFilters": [],
     "responseFields": [
       {
         "name": "id",
@@ -10186,6 +10264,7 @@ export const moduleMetadata: IModuleMetadata[] = [
       "occurredAt",
       "createdAt"
     ],
+    "listFilters": [],
     "responseFields": [
       {
         "name": "id",
@@ -10776,6 +10855,7 @@ export const moduleMetadata: IModuleMetadata[] = [
       "createdAt",
       "updatedAt"
     ],
+    "listFilters": [],
     "responseFields": [
       {
         "name": "id",
@@ -11050,6 +11130,7 @@ export const moduleMetadata: IModuleMetadata[] = [
       "createdAt",
       "updatedAt"
     ],
+    "listFilters": [],
     "responseFields": [
       {
         "name": "id",
@@ -11406,6 +11487,7 @@ export const moduleMetadata: IModuleMetadata[] = [
       "createdAt",
       "updatedAt"
     ],
+    "listFilters": [],
     "responseFields": [
       {
         "name": "id",
@@ -11631,6 +11713,7 @@ export const moduleMetadata: IModuleMetadata[] = [
       "createdAt",
       "updatedAt"
     ],
+    "listFilters": [],
     "responseFields": [
       {
         "name": "id",
@@ -12039,6 +12122,7 @@ export const moduleMetadata: IModuleMetadata[] = [
       "createdAt",
       "updatedAt"
     ],
+    "listFilters": [],
     "responseFields": [
       {
         "name": "id",
@@ -12162,6 +12246,7 @@ export const moduleMetadata: IModuleMetadata[] = [
       "createdAt",
       "updatedAt"
     ],
+    "listFilters": [],
     "responseFields": [
       {
         "name": "id",

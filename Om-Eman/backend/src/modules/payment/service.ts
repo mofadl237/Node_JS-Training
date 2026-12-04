@@ -39,12 +39,12 @@ export class PaymentService {
     const where: Prisma.PaymentWhereInput = {};
     if (query.q) {
       where.OR = [
-      { id: { contains: query.q, mode: "insensitive" } },
-      { orderId: { contains: query.q, mode: "insensitive" } },
-      { confirmedByEmployeeId: { contains: query.q, mode: "insensitive" } },
-      { rejectionReason: { contains: query.q, mode: "insensitive" } },
-      { transactionReference: { contains: query.q, mode: "insensitive" } },
-      { notes: { contains: query.q, mode: "insensitive" } },
+        { id: { contains: query.q, mode: "insensitive" } },
+        { orderId: { contains: query.q, mode: "insensitive" } },
+        { confirmedByEmployeeId: { contains: query.q, mode: "insensitive" } },
+        { rejectionReason: { contains: query.q, mode: "insensitive" } },
+        { transactionReference: { contains: query.q, mode: "insensitive" } },
+        { notes: { contains: query.q, mode: "insensitive" } },
       ];
     }
 

@@ -1,5 +1,5 @@
 import type { IApiError } from "@/interface/api";
-import { isApiError } from "./cartError";
+import { isApiError } from "./apiError";
 
 const CHECKOUT_ERROR_KEYS: Record<string, string> = {
   VALIDATION_ERROR: "checkout.errors.validation",

@@ -25,6 +25,7 @@ export const productImageIdParamSchema = z.object({
 
 export const listProductImageQuerySchema = z.object({
   q: z.string().trim().min(1).max(200).optional(),
+  productId: z.string().trim().min(1).optional(),
   page: z.coerce.number().int().positive().default(1),
   limit: z.coerce.number().int().positive().max(100).default(20),
   sortBy: z.enum(["id", "productId", "url", "altAr", "altEn", "sortOrder", "isPrimary", "createdAt", "updatedAt"]).default("createdAt"),

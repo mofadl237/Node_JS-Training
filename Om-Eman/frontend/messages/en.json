@@ -642,12 +642,28 @@
       "forbidden": "You do not have permission to perform this action.",
       "authRequired": "You need to sign in to continue.",
       "conflict": "This data already exists. Try a different value.",
+      "conflictSku": "This SKU already exists. Try a different value.",
+      "conflictBarcode": "This barcode already exists. Try a different value.",
+      "checkViolation": "The original price must be greater than the selling price. Check the prices and try again.",
       "notFound": "The requested item was not found.",
       "productNotFound": "The requested product was not found.",
+      "packageNotFound": "The requested package was not found.",
       "foreignKey": "This action is linked to another record that is missing or invalid.",
       "valueTooLong": "One of the fields is too long. Shorten it and try again.",
       "invalidResponse": "The server returned invalid data. Please try again.",
+      "bodyTooLarge": "The request is too large. Shorten the data and try again.",
       "unexpected": "Something unexpected happened. Please try again."
+    },
+    "validation": {
+      "required": "This field is required.",
+      "tooLong": "The value is too long.",
+      "idFormat": "The ID is invalid.",
+      "slugFormat": "Use lowercase letters, numbers, and hyphens only.",
+      "skuFormat": "Use uppercase letters, numbers, and hyphens only.",
+      "decimalFormat": "Enter a positive decimal number with at most 4 decimal places.",
+      "priceOrder": "The original price must be greater than the selling price.",
+      "dateTime": "The date is invalid.",
+      "mustBeNull": "This field must be empty."
     },
     "login": {
       "meta": {
@@ -698,7 +714,13 @@
         "newTitle": "New product | Dashboard | Om Eman",
         "newDescription": "Create a core product record from the Om Eman dashboard.",
         "editTitle": "Edit product | Dashboard | Om Eman",
-        "editDescription": "Update the core fields of an existing Om Eman product."
+        "editDescription": "Update the core fields of an existing Om Eman product.",
+        "packagesTitle": "Product packages | Dashboard | Om Eman",
+        "packagesDescription": "Review the packages attached to an Om Eman product.",
+        "packageNewTitle": "New package | Dashboard | Om Eman",
+        "packageNewDescription": "Create a sellable package for an Om Eman product.",
+        "packageEditTitle": "Edit package | Dashboard | Om Eman",
+        "packageEditDescription": "Update package identity, price, stock, and visibility."
       },
       "title": "Products",
       "subtitle": "Browse the available product data and search or sort as needed.",
@@ -767,6 +789,8 @@
         "notice": "A product without a published package will not appear in the storefront.",
         "selectSubcategory": "Choose a subcategory",
         "slugHint": "Use lowercase letters, numbers, and hyphens only.",
+        "slugChangeWarning": "Changing the slug will change the product URL in the storefront. Make sure this is intended.",
+        "readOnlyHint": "Status and type are managed from product actions, not here.",
         "slugConflict": "This slug is already used by another product.",
         "errorTitle": "Could not load the product form",
         "notFoundTitle": "Product not found",
@@ -795,7 +819,9 @@
         "activateBody": "This action moves the product to active and sets the publish date.",
         "confirm": "Confirm",
         "cancel": "Cancel",
-        "unavailable": "This action is not available for the current status",
+        "unavailableActivate": "Activation is not available for the current status",
+        "unavailableArchive": "Archiving is not available for the current status",
+        "unavailableRestore": "Restoring is not available for the current status",
         "invalidTransition": "This action is not available for the current status.",
         "errorUnexpected": "Something unexpected happened while changing the status. Please try again.",
         "successArchive": "Product archived successfully.",
@@ -811,6 +837,153 @@
       "backToList": "Back to product list",
       "outOfRangeTitle": "This page is not available",
       "outOfRangeBody": "Go back to the first page to see available products."
+    },
+    "workspace": {
+      "navLabel": "Product workspace sections",
+      "details": "Details",
+      "packages": "Packages"
+    },
+    "packages": {
+      "notFoundTitle": "Product not found",
+      "notFoundBody": "The product may have been removed or the link is wrong.",
+      "errorTitle": "Could not load product packages",
+      "emptyTitle": "No packages yet",
+      "emptyBody": "This product cannot be sold until it has a published package.",
+      "truncated": "Showing the first 100 matching packages. Some packages may be missing.",
+      "bundleNote": "This product is a predefined bundle, so it normally has exactly one package. Bundle components are not shown here.",
+      "tableCaption": "Product packages table",
+      "backToList": "Back to packages",
+      "actions": {
+        "edit": "Edit",
+        "show": "Show",
+        "hide": "Hide",
+        "markInStock": "Mark in stock",
+        "markOutOfStock": "Mark out of stock",
+        "confirmHideTitle": "Hide this package?",
+        "confirmHideBody": "Hidden packages stop appearing in the store. You can show the package again later.",
+        "confirm": "Hide package",
+        "cancel": "Cancel",
+        "readOnly": "Read only",
+        "addPackage": "Add package",
+        "bundleLimit": "A predefined bundle can have only one package.",
+        "stockUpdated": "Stock status updated.",
+        "visibilityShown": "Package is now visible in the store.",
+        "visibilityHidden": "Package is hidden from the store.",
+        "errorUnexpected": "The package could not be updated. Please try again."
+      },
+      "form": {
+        "newTitle": "Add package",
+        "newSubtitle": "Enter the size, price, and storefront visibility for this package.",
+        "editTitle": "Edit package",
+        "editSubtitle": "Update the package details and save your changes.",
+        "create": "Create package",
+        "save": "Save package",
+        "cancel": "Cancel",
+        "sections": {
+          "identity": "Basic details",
+          "pricing": "Size and price",
+          "visibility": "Visibility and order"
+        },
+        "created": "Package created successfully.",
+        "updated": "Package updated successfully.",
+        "skuConflict": "This SKU is already used by another package.",
+        "barcodeConflict": "This barcode is already used by another package.",
+        "packageNotFoundBody": "The package may have been removed or the link is wrong.",
+        "fields": {
+          "sku": "SKU",
+          "barcode": "Barcode",
+          "nameAr": "Arabic name",
+          "nameEn": "English name",
+          "sizeValue": "Size value",
+          "sizeUnit": "Size unit",
+          "sellingPrice": "Selling price",
+          "compareAtPrice": "Original price",
+          "saleEndsAt": "Sale ends at",
+          "stockStatus": "Stock status",
+          "visibleInStore": "Visible in store",
+          "sortOrder": "Sort order"
+        },
+        "hints": {
+          "sku": "Uppercase letters, numbers, and hyphens only.",
+          "barcode": "Optional. Numbers and letters are accepted.",
+          "compareAtPrice": "Optional. Must be greater than the selling price.",
+          "visibility": "This single switch controls both active status and storefront publishing."
+        }
+      },
+      "columns": {
+        "sku": "SKU",
+        "name": "Name",
+        "size": "Size",
+        "price": "Price",
+        "visibility": "Visibility",
+        "stock": "Stock",
+        "updatedAt": "Updated",
+        "actions": "Actions"
+      },
+      "states": {
+        "active": "Active",
+        "inactive": "Inactive",
+        "published": "Published",
+        "unpublished": "Unpublished",
+        "inStock": "In stock",
+        "outOfStock": "Out of stock"
+      },
+      "sizeUnits": {
+        "G": "g",
+        "KG": "kg",
+        "ML": "ml",
+        "L": "L",
+        "PIECE": "piece",
+        "PACK": "pack",
+        "OTHER": "other"
+      }
+    },
+    "readiness": {
+      "title": "Storefront readiness",
+      "visible": "Ready to show in the store",
+      "notVisible": "Not ready to show in the store",
+      "issueCount": "{count, plural, =0 {No issues} one {# issue} other {# issues}}",
+      "pass": "Ready",
+      "fail": "Needs attention",
+      "advisory": "Advisory",
+      "open": "Open",
+      "checks": {
+        "status": {
+          "title": "Product status",
+          "bodyPass": "The product is active and visible in the store.",
+          "bodyFail": "The product is not active, so it will not appear in the store."
+        },
+        "publishWindow": {
+          "title": "Publish window",
+          "bodyPass": "No future publish date is blocking visibility.",
+          "bodyFail": "The publish date is in the future, so the store will not show it yet."
+        },
+        "package": {
+          "title": "Published package",
+          "bodyPass": "An active, published package exists.",
+          "bodyFail": "There is no active, published package yet."
+        },
+        "sellingPrice": {
+          "title": "Package price",
+          "bodyPass": "The published package has a selling price.",
+          "bodyFail": "The published package has no selling price."
+        },
+        "subcategory": {
+          "title": "Subcategory",
+          "bodyPass": "The primary subcategory is active.",
+          "bodyFail": "The primary subcategory is missing or inactive."
+        },
+        "category": {
+          "title": "Category",
+          "bodyPass": "The parent category is active.",
+          "bodyFail": "The parent category is inactive."
+        },
+        "image": {
+          "title": "Product image",
+          "bodyPass": "The product has an image.",
+          "bodyAdvisory": "The product has no image yet — adding one is recommended."
+        }
+      }
     },
     "nav": {
       "overview": "Overview",
@@ -832,6 +1005,15 @@
       "breadcrumbLabel": "Dashboard breadcrumb",
       "breadcrumbHome": "Dashboard",
       "breadcrumbPage": "Page",
+      "breadcrumbNew": "New product",
+      "breadcrumbEdit": "Edit product",
+      "breadcrumbProducts": "Products",
+      "breadcrumbPackages": "Packages",
+      "breadcrumbCategories": "Categories",
+      "breadcrumbSettings": "Settings",
+      "breadcrumbImages": "Images",
+      "breadcrumbNewPackage": "New package",
+      "breadcrumbEditPackage": "Edit package",
       "openNavigation": "Open navigation",
       "closeNavigation": "Close navigation",
       "collapseSidebar": "Collapse sidebar",

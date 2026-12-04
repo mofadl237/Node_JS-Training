@@ -9,7 +9,7 @@ import CheckoutSkeleton from "@/components/Skelton/CheckoutSkeleton";
 import { Button, buttonVariants } from "@/components/ui/Button";
 import { useCartToken } from "@/hooks/useCartToken";
 import { useStaleCartRecovery } from "@/hooks/useStaleCartRecovery";
-import { isApiError } from "@/lib/cartError";
+import { isApiError } from "@/lib/apiError";
 import { resolveCheckoutErrorKey } from "@/lib/checkoutError";
 import { useGetCartByTokenQuery } from "@/store/cartApi";
 

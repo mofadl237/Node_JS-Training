@@ -1,6 +1,7 @@
 import { memo } from "react";
 import { TD, TR } from "@/components/ui/Table";
 import type { IProductRow, TProductStatus, TProductType } from "@/interface";
+import { DASHBOARD_TABLE_ACTION_CELL_CLASS } from "@/lib/dashboardTableClasses";
 import type { TLocale } from "@/lib/locale";
 import { pickLocalized } from "@/lib/localized";
 import { formatTrackDate } from "@/lib/trackFormat";
@@ -56,10 +57,11 @@ const ProductRow = ({ product, rowIndex, locale, labels, canEdit }: IProps) => {
       <TD className="whitespace-nowrap text-ink-soft">{publishedAt}</TD>
       <TD className="whitespace-nowrap text-ink-soft">{updatedAt}</TD>
       {canEdit ? (
-        <TD>
+        <TD className={DASHBOARD_TABLE_ACTION_CELL_CLASS}>
           <ProductRowActions
             id={product.id}
             status={product.status}
+            publishedAt={product.publishedAt}
             editLabel={labels.edit}
             statusLabels={labels.statusActions}
           />

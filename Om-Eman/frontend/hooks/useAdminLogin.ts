@@ -7,7 +7,7 @@ import { usePathname, useRouter } from "@/i18n/navigation";
 import { useAppDispatch } from "@/hooks/useAppDispatch";
 import { useAdminLogout } from "@/hooks/useAdminLogout";
 import { resolveAdminErrorKey } from "@/lib/adminError";
-import { isApiError } from "@/lib/cartError";
+import { isApiError } from "@/lib/apiError";
 import {
   dashboardApi,
   useGetEmployeeSessionQuery,

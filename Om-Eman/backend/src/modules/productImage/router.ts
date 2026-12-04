@@ -20,12 +20,12 @@ const controller = new ProductImageController();
 
 router.get(
   "/",
-  validateQuery(listProductImageQuerySchema),
+  authenticate, validateQuery(listProductImageQuerySchema),
   controller.list,
 );
 router.get(
   "/:id",
-  validateParams(productImageIdParamSchema),
+  authenticate, validateParams(productImageIdParamSchema),
   controller.getById,
 );
 
@@ -33,6 +33,11 @@ router.post(
   "/",
   authenticate, authorize(EEmployeeRole.OWNER, EEmployeeRole.ADMIN), validateBody(createProductImageSchema),
   controller.create,
+);
+router.post(
+  "/:id/set-primary",
+  authenticate, authorize(EEmployeeRole.OWNER, EEmployeeRole.ADMIN), validateParams(productImageIdParamSchema),
+  controller.setPrimary,
 );
 router.patch(
   "/:id",

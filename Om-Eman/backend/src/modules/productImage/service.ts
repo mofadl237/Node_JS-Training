@@ -1,6 +1,6 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "../../config/prisma.js";
-import { NotFoundError } from "../../shared/errors.js";
+import { ConflictError, NotFoundError } from "../../shared/errors.js";
 import { resolvePagination, toPaginatedResult } from "../../shared/pagination.js";
 import type {
   ICreateProductImageInput,
@@ -22,6 +22,99 @@ const selectProductImage = {
 } as const;
 
 export class ProductImageService {
+  private isRetryablePrimaryConflict(error: unknown): boolean {
+    return (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      (error.code === "P2002" || error.code === "P2034")
+    );
+  }
+
+  async setPrimary(
+    id: string,
+    actorEmployeeId: string,
+  ): Promise<IProductImageResponse> {
+    const maxAttempts = 3;
+
+    for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+      try {
+        return await prisma.$transaction(
+          async (tx) => {
+            const target = await tx.productImage.findUnique({
+              where: { id },
+              select: selectProductImage,
+            });
+            if (!target) {
+              throw new NotFoundError(
+                "ProductImage not found",
+                "PRODUCTIMAGE_NOT_FOUND",
+              );
+            }
+
+            if (target.isPrimary) {
+              return target as unknown as IProductImageResponse;
+            }
+
+            const currentPrimary = await tx.productImage.findFirst({
+              where: { productId: target.productId, isPrimary: true },
+              select: { id: true },
+            });
+
+            if (currentPrimary) {
+              await tx.productImage.update({
+                where: { id: currentPrimary.id },
+                data: { isPrimary: false },
+                select: { id: true },
+              });
+            }
+
+            const updated = await tx.productImage.update({
+              where: { id },
+              data: { isPrimary: true },
+              select: selectProductImage,
+            });
+
+            await tx.auditLog.create({
+              data: {
+                actorEmployeeId,
+                action: "PRODUCT_IMAGE_SET_PRIMARY",
+                module: "productImage",
+                entityType: "ProductImage",
+                entityId: target.id,
+                result: "SUCCESS",
+                oldValues: {
+                  productId: target.productId,
+                  primaryImageId: currentPrimary?.id ?? null,
+                },
+                newValues: {
+                  productId: target.productId,
+                  primaryImageId: target.id,
+                },
+              },
+            });
+
+            return updated as unknown as IProductImageResponse;
+          },
+          { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+        );
+      } catch (error) {
+        if (!this.isRetryablePrimaryConflict(error)) {
+          throw error;
+        }
+        if (attempt === maxAttempts - 1) {
+          throw new ConflictError(
+            "Product image primary change conflicted with another request",
+            "PRODUCT_IMAGE_PRIMARY_CONFLICT",
+          );
+        }
+      }
+    }
+
+    throw new ConflictError(
+      "Product image primary change conflicted with another request",
+      "PRODUCT_IMAGE_PRIMARY_CONFLICT",
+    );
+  }
+
   async create(dto: ICreateProductImageInput): Promise<IProductImageResponse> {
     const created = await prisma.productImage.create({
       data: dto as Prisma.ProductImageUncheckedCreateInput,
@@ -32,13 +125,16 @@ export class ProductImageService {
 
   async list(query: IListProductImageQuery = {} as IListProductImageQuery) {
     const where: Prisma.ProductImageWhereInput = {};
+    if (query.productId) {
+      where.productId = query.productId;
+    }
     if (query.q) {
       where.OR = [
-      { id: { contains: query.q, mode: "insensitive" } },
-      { productId: { contains: query.q, mode: "insensitive" } },
-      { url: { contains: query.q, mode: "insensitive" } },
-      { altAr: { contains: query.q, mode: "insensitive" } },
-      { altEn: { contains: query.q, mode: "insensitive" } },
+        { id: { contains: query.q, mode: "insensitive" } },
+        { productId: { contains: query.q, mode: "insensitive" } },
+        { url: { contains: query.q, mode: "insensitive" } },
+        { altAr: { contains: query.q, mode: "insensitive" } },
+        { altEn: { contains: query.q, mode: "insensitive" } },
       ];
     }
 

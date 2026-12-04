@@ -5,11 +5,14 @@ import { buttonVariants } from "@/components/ui/Button";
 import { Link } from "@/i18n/navigation";
 import { resolveAdminErrorKey } from "@/lib/adminError";
 import type { TLocale } from "@/lib/locale";
-import { getAdminProduct, getAdminSubcategories } from "@/lib/server/adminQueries";
 import { EMPTY_PRODUCT_FORM, productToFormValues } from "@/lib/productFormValues";
+import { buildProductReadiness } from "@/lib/productReadiness";
+import { getAdminSubcategories } from "@/lib/server/adminQueries";
+import { loadProductWorkspace } from "@/lib/server/productWorkspaceQueries";
 import type { TProductForm } from "@/validation/adminProductForm";
+import ProductWorkspaceFrame from "../Workspace/ProductWorkspaceFrame";
 import ProductForm from "./ProductForm";
-import type { IProductFormLabels } from "./productFormLabels";
+import { buildProductFormLabels } from "./productFormLabels";
 
 interface IProps {
   locale: TLocale;
@@ -19,23 +22,61 @@ interface IProps {
 const PRODUCTS_PATH = "/dashboard/products";
 
 const isMissingProduct = (code: string): boolean =>
-  code === "PRODUCT_NOT_FOUND" || code === "NOT_FOUND";
+  code === "PRODUCT_NOT_FOUND" || code === "NOT_FOUND" || code === "VALIDATION_ERROR";
 
 const ProductFormSection = async ({ locale, productId }: IProps) => {
-  const productRequest = productId ? getAdminProduct(productId) : Promise.resolve(null);
-  const [subcategories, product, t] = await Promise.all([
-    getAdminSubcategories(),
-    productRequest,
-    getTranslations({ locale }),
-  ]);
+  const t = await getTranslations({ locale });
+  const labels = buildProductFormLabels((key) => t(key), Boolean(productId));
   const backAction = (
     <Link href={PRODUCTS_PATH} className={buttonVariants({ variant: "soft" })}>
       {t("dashboard.products.backToList")}
     </Link>
   );
 
-  if (!subcategories.ok) {
-    const error = { status: subcategories.status, code: subcategories.code, message: "" };
+  if (!productId) {
+    const subcategories = await getAdminSubcategories();
+    if (!subcategories.ok) {
+      const error = { status: subcategories.status, code: subcategories.code, message: "" };
+      return (
+        <ErrorState
+          title={t("dashboard.products.form.errorTitle")}
+          body={t(resolveAdminErrorKey(error, "dashboard.products.errorUnexpected"))}
+          action={backAction}
+        />
+      );
+    }
+    if (subcategories.data.length === 0) {
+      return (
+        <EmptyState
+          title={t("dashboard.products.form.noSubcategoriesTitle")}
+          body={t("dashboard.products.form.noSubcategoriesBody")}
+          action={backAction}
+        />
+      );
+    }
+    return (
+      <ProductForm
+        productId={undefined}
+        defaultValues={EMPTY_PRODUCT_FORM}
+        subcategories={subcategories.data}
+        locale={locale}
+        labels={labels}
+      />
+    );
+  }
+
+  const workspace = await loadProductWorkspace(productId);
+  if (!workspace.ok) {
+    if (isMissingProduct(workspace.code)) {
+      return (
+        <EmptyState
+          title={t("dashboard.products.form.notFoundTitle")}
+          body={t("dashboard.products.form.notFoundBody")}
+          action={backAction}
+        />
+      );
+    }
+    const error = { status: workspace.status, code: workspace.code, message: "" };
     return (
       <ErrorState
         title={t("dashboard.products.form.errorTitle")}
@@ -45,7 +86,8 @@ const ProductFormSection = async ({ locale, productId }: IProps) => {
     );
   }
 
-  if (subcategories.data.length === 0) {
+  const { data } = workspace;
+  if (data.subcategories.length === 0) {
     return (
       <EmptyState
         title={t("dashboard.products.form.noSubcategoriesTitle")}
@@ -55,81 +97,31 @@ const ProductFormSection = async ({ locale, productId }: IProps) => {
     );
   }
 
-  let defaultValues: TProductForm = EMPTY_PRODUCT_FORM;
-  if (productId && product) {
-    if (!product.ok) {
-      if (isMissingProduct(product.code)) {
-        return (
-          <EmptyState
-            title={t("dashboard.products.form.notFoundTitle")}
-            body={t("dashboard.products.form.notFoundBody")}
-            action={backAction}
-          />
-        );
-      }
-      const error = { status: product.status, code: product.code, message: "" };
-      return (
-        <ErrorState
-          title={t("dashboard.products.form.errorTitle")}
-          body={t(resolveAdminErrorKey(error, "dashboard.products.errorUnexpected"))}
-          action={backAction}
-        />
-      );
-    }
-    defaultValues = productToFormValues(product.data);
-  }
-
-  const labels: IProductFormLabels = {
-    title: t(
-      productId
-        ? "dashboard.products.form.editTitle"
-        : "dashboard.products.form.createTitle",
-    ),
-    subtitle: t(
-      productId
-        ? "dashboard.products.form.editSubtitle"
-        : "dashboard.products.form.createSubtitle",
-    ),
-    submit: t(
-      productId ? "dashboard.products.form.submitEdit" : "dashboard.products.form.submitCreate",
-    ),
-    cancel: t("dashboard.products.form.cancel"),
-    notice: t("dashboard.products.form.notice"),
-    selectSubcategory: t("dashboard.products.form.selectSubcategory"),
-    slugHint: t("dashboard.products.form.slugHint"),
-    slugConflict: t("dashboard.products.form.slugConflict"),
-    fields: {
-      nameAr: t("dashboard.products.fields.nameAr"),
-      nameEn: t("dashboard.products.fields.nameEn"),
-      slug: t("dashboard.products.fields.slug"),
-      descriptionAr: t("dashboard.products.fields.descriptionAr"),
-      descriptionEn: t("dashboard.products.fields.descriptionEn"),
-      primarySubcategoryId: t("dashboard.products.fields.primarySubcategoryId"),
-      productType: t("dashboard.products.fields.productType"),
-      status: t("dashboard.products.fields.status"),
-      brand: t("dashboard.products.fields.brand"),
-      isFeatured: t("dashboard.products.fields.isFeatured"),
-    },
-    status: {
-      DRAFT: t("dashboard.products.status.DRAFT"),
-      ACTIVE: t("dashboard.products.status.ACTIVE"),
-      INACTIVE: t("dashboard.products.status.INACTIVE"),
-      ARCHIVED: t("dashboard.products.status.ARCHIVED"),
-    },
-    productType: {
-      FINISHED: t("dashboard.products.productType.FINISHED"),
-      PREDEFINED_BUNDLE: t("dashboard.products.productType.PREDEFINED_BUNDLE"),
-    },
-  };
+  const readiness = buildProductReadiness({
+    product: data.product,
+    packages: data.packages,
+    subcategories: data.subcategories,
+    categories: data.categories,
+    hasImage: data.hasImage,
+    now: new Date(),
+  });
+  const defaultValues: TProductForm = productToFormValues(data.product);
 
   return (
-    <ProductForm
-      productId={productId}
-      defaultValues={defaultValues}
-      subcategories={subcategories.data}
+    <ProductWorkspaceFrame
+      product={data.product}
       locale={locale}
-      labels={labels}
-    />
+      active="details"
+      readiness={readiness}
+    >
+      <ProductForm
+        productId={productId}
+        defaultValues={defaultValues}
+        subcategories={data.subcategories}
+        locale={locale}
+        labels={labels}
+      />
+    </ProductWorkspaceFrame>
   );
 };
 

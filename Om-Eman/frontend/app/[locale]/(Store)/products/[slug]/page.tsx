@@ -11,14 +11,18 @@ interface IProps {
   params: Promise<{ locale: string; slug: string }>;
 }
 
-export default async function ProductPage({ params }: IProps) {
+export default function ProductPage({ params }: IProps) {
+  return (
+    <Suspense fallback={<ProductDetailsSkeleton />}>
+      <ProductPageContent params={params} />
+    </Suspense>
+  );
+}
+
+const ProductPageContent = async ({ params }: IProps) => {
   const { locale, slug } = await params;
   setRequestLocale(locale);
   if (!isStoreProductSlug(slug)) notFound();
 
-  return (
-    <Suspense fallback={<ProductDetailsSkeleton />}>
-      <ProductDetails locale={locale} slug={slug} />
-    </Suspense>
-  );
-}
+  return <ProductDetails locale={locale} slug={slug} />;
+};

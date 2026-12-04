@@ -34,15 +34,18 @@ export class ShippingCarrierService {
 
   async list(query: IListShippingCarrierQuery = {} as IListShippingCarrierQuery) {
     const where: Prisma.ShippingCarrierWhereInput = {};
+    if (query.isActive !== undefined) {
+      where.isActive = query.isActive;
+    }
     if (query.q) {
       where.OR = [
-      { id: { contains: query.q, mode: "insensitive" } },
-      { name: { contains: query.q, mode: "insensitive" } },
-      { code: { contains: query.q, mode: "insensitive" } },
-      { contactPerson: { contains: query.q, mode: "insensitive" } },
-      { phone: { contains: query.q, mode: "insensitive" } },
-      { email: { contains: query.q, mode: "insensitive" } },
-      { notes: { contains: query.q, mode: "insensitive" } },
+        { id: { contains: query.q, mode: "insensitive" } },
+        { name: { contains: query.q, mode: "insensitive" } },
+        { code: { contains: query.q, mode: "insensitive" } },
+        { contactPerson: { contains: query.q, mode: "insensitive" } },
+        { phone: { contains: query.q, mode: "insensitive" } },
+        { email: { contains: query.q, mode: "insensitive" } },
+        { notes: { contains: query.q, mode: "insensitive" } },
       ];
     }
 

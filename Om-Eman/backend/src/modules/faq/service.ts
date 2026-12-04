@@ -35,12 +35,12 @@ export class FaqService {
     const where: Prisma.FaqWhereInput = {};
     if (query.q) {
       where.OR = [
-      { id: { contains: query.q, mode: "insensitive" } },
-      { questionAr: { contains: query.q, mode: "insensitive" } },
-      { questionEn: { contains: query.q, mode: "insensitive" } },
-      { answerAr: { contains: query.q, mode: "insensitive" } },
-      { answerEn: { contains: query.q, mode: "insensitive" } },
-      { category: { contains: query.q, mode: "insensitive" } },
+        { id: { contains: query.q, mode: "insensitive" } },
+        { questionAr: { contains: query.q, mode: "insensitive" } },
+        { questionEn: { contains: query.q, mode: "insensitive" } },
+        { answerAr: { contains: query.q, mode: "insensitive" } },
+        { answerEn: { contains: query.q, mode: "insensitive" } },
+        { category: { contains: query.q, mode: "insensitive" } },
       ];
     }
 

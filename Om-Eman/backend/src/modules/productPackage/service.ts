@@ -1,7 +1,11 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "../../config/prisma.js";
-import { NotFoundError } from "../../shared/errors.js";
+import { NotFoundError, ValidationError } from "../../shared/errors.js";
 import { resolvePagination, toPaginatedResult } from "../../shared/pagination.js";
+import {
+  refineProductPackageValues,
+  updateProductPackageBaseSchema,
+} from "./validation.js";
 import type {
   ICreateProductPackageInput,
   IProductPackageResponse,
@@ -40,14 +44,17 @@ export class ProductPackageService {
 
   async list(query: IListProductPackageQuery = {} as IListProductPackageQuery) {
     const where: Prisma.ProductPackageWhereInput = {};
+    if (query.productId) {
+      where.productId = query.productId;
+    }
     if (query.q) {
       where.OR = [
-      { id: { contains: query.q, mode: "insensitive" } },
-      { productId: { contains: query.q, mode: "insensitive" } },
-      { sku: { contains: query.q, mode: "insensitive" } },
-      { barcode: { contains: query.q, mode: "insensitive" } },
-      { nameAr: { contains: query.q, mode: "insensitive" } },
-      { nameEn: { contains: query.q, mode: "insensitive" } },
+        { id: { contains: query.q, mode: "insensitive" } },
+        { productId: { contains: query.q, mode: "insensitive" } },
+        { sku: { contains: query.q, mode: "insensitive" } },
+        { barcode: { contains: query.q, mode: "insensitive" } },
+        { nameAr: { contains: query.q, mode: "insensitive" } },
+        { nameEn: { contains: query.q, mode: "insensitive" } },
       ];
     }
 
@@ -88,6 +95,22 @@ export class ProductPackageService {
   }
 
   async update(id: string, dto: IUpdateProductPackageInput): Promise<IProductPackageResponse> {
+    const existing = await prisma.productPackage.findUnique({
+      where: { id },
+      select: selectProductPackage,
+    });
+    if (!existing) {
+      throw new NotFoundError("ProductPackage not found", "PRODUCTPACKAGE_NOT_FOUND");
+    }
+
+    const merged = { ...existing, ...dto } as IUpdateProductPackageInput;
+    const validation = updateProductPackageBaseSchema.superRefine((value, ctx) => {
+      refineProductPackageValues(merged, ctx);
+    }).safeParse(dto);
+    if (!validation.success) {
+      throw new ValidationError("Validation failed", "VALIDATION_ERROR", validation.error.flatten());
+    }
+
     const updated = await prisma.productPackage.update({
       where: { id },
       data: dto as Prisma.ProductPackageUncheckedUpdateInput,

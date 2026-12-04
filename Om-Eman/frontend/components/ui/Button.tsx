@@ -56,7 +56,7 @@ export const Button = ({
     {isLoading ? (
       <>
         <span className="opacity-0">{children}</span>
-        <Loader2 aria-hidden className="absolute size-4 animate-spin" />
+        <Loader2 aria-hidden className="absolute size-4 animate-spin motion-reduce:animate-none" />
       </>
     ) : (
       children

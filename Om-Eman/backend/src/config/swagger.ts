@@ -205,6 +205,20 @@ function writeErrors(includeNotFound: boolean): TOpenApiResponses {
 }
 
 function buildListOperation(meta: IModuleMetadata): TOpenApiSchema {
+  const filterParameters = meta.listFilters.map((filter) => ({
+    name: filter.name,
+    in: "query",
+    required: false,
+    schema:
+      filter.kind === "boolean"
+        ? { type: "string", enum: ["true", "false"] }
+        : { type: "string" },
+    description:
+      filter.kind === "boolean"
+        ? `Filter by ${filter.name}.`
+        : `Filter by exact ${filter.name}.`,
+  }));
+
   return {
     tags: [meta.tag],
     summary: `List ${meta.modelName} records`,
@@ -221,6 +235,7 @@ function buildListOperation(meta: IModuleMetadata): TOpenApiSchema {
         schema: { type: "string" },
         description: "Case-insensitive search across string fields.",
       },
+      ...filterParameters,
       {
         name: "sortBy",
         in: "query",
@@ -414,6 +429,26 @@ function buildPaths(): Record<string, TOpenApiSchema> {
           "401": responseRef("Unauthorized"),
           "403": responseRef("Forbidden"),
           "500": responseRef("InternalError"),
+        },
+      },
+    },
+    "/product-images/{id}/set-primary": {
+      post: {
+        tags: ["Catalog"],
+        summary: "Set a product image as primary",
+        description:
+          "Atomically switches the primary image for the product and records " +
+          "an audit entry. If the image is already primary, returns success " +
+          "without creating a new audit entry.",
+        operationId: "setProductImagePrimary",
+        security: [{ bearerAuth: [] }],
+        parameters: [parameterRef("IdPath")],
+        responses: {
+          "200": jsonResponse(
+            "ProductImage primary status updated successfully.",
+            successEnvelope(ref("ProductImageResponse"), false),
+          ),
+          ...writeErrors(true),
         },
       },
     },

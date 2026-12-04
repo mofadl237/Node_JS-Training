@@ -19,7 +19,7 @@ interface IProps {
   locale: TLocale;
   labels: IProductFormLabels;
   errorKey: string | null;
-  slugErrorKey: string | null;
+  isEdit: boolean;
 }
 
 const ProductFields = ({
@@ -29,7 +29,7 @@ const ProductFields = ({
   locale,
   labels,
   errorKey,
-  slugErrorKey,
+  isEdit,
 }: IProps) => {
   const tRoot = useTranslations();
 
@@ -46,7 +46,8 @@ const ProductFields = ({
         isBusy={isBusy}
         labels={labels.fields}
         slugHint={labels.slugHint}
-        slugErrorKey={slugErrorKey}
+        slugChangeWarning={labels.slugChangeWarning}
+        isEdit={isEdit}
       />
       <ProductSettingsFields
         form={form}
@@ -54,6 +55,7 @@ const ProductFields = ({
         subcategories={subcategories}
         locale={locale}
         labels={labels}
+        isEdit={isEdit}
       />
     </div>
   );

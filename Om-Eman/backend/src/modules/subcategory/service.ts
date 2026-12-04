@@ -35,16 +35,22 @@ export class SubcategoryService {
 
   async list(query: IListSubcategoryQuery = {} as IListSubcategoryQuery) {
     const where: Prisma.SubcategoryWhereInput = {};
+    if (query.categoryId) {
+      where.categoryId = query.categoryId;
+    }
+    if (query.isActive !== undefined) {
+      where.isActive = query.isActive;
+    }
     if (query.q) {
       where.OR = [
-      { id: { contains: query.q, mode: "insensitive" } },
-      { categoryId: { contains: query.q, mode: "insensitive" } },
-      { nameAr: { contains: query.q, mode: "insensitive" } },
-      { nameEn: { contains: query.q, mode: "insensitive" } },
-      { slug: { contains: query.q, mode: "insensitive" } },
-      { descriptionAr: { contains: query.q, mode: "insensitive" } },
-      { descriptionEn: { contains: query.q, mode: "insensitive" } },
-      { imageUrl: { contains: query.q, mode: "insensitive" } },
+        { id: { contains: query.q, mode: "insensitive" } },
+        { categoryId: { contains: query.q, mode: "insensitive" } },
+        { nameAr: { contains: query.q, mode: "insensitive" } },
+        { nameEn: { contains: query.q, mode: "insensitive" } },
+        { slug: { contains: query.q, mode: "insensitive" } },
+        { descriptionAr: { contains: query.q, mode: "insensitive" } },
+        { descriptionEn: { contains: query.q, mode: "insensitive" } },
+        { imageUrl: { contains: query.q, mode: "insensitive" } },
       ];
     }
 

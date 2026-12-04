@@ -2,6 +2,7 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "../../config/prisma.js";
 import { NotFoundError } from "../../shared/errors.js";
 import { resolvePagination, toPaginatedResult } from "../../shared/pagination.js";
+import { deriveProductSearchFields } from "../../utils/product-search-fields.js";
 import type {
   ICreateProductInput,
   IProductResponse,
@@ -34,7 +35,10 @@ const selectProduct = {
 export class ProductService {
   async create(dto: ICreateProductInput): Promise<IProductResponse> {
     const created = await prisma.product.create({
-      data: dto as Prisma.ProductUncheckedCreateInput,
+      data: {
+        ...dto,
+        ...deriveProductSearchFields(dto),
+      } as Prisma.ProductUncheckedCreateInput,
       select: selectProduct,
     });
     return created as unknown as IProductResponse;
@@ -44,18 +48,18 @@ export class ProductService {
     const where: Prisma.ProductWhereInput = {};
     if (query.q) {
       where.OR = [
-      { id: { contains: query.q, mode: "insensitive" } },
-      { primarySubcategoryId: { contains: query.q, mode: "insensitive" } },
-      { nameAr: { contains: query.q, mode: "insensitive" } },
-      { nameEn: { contains: query.q, mode: "insensitive" } },
-      { slug: { contains: query.q, mode: "insensitive" } },
-      { descriptionAr: { contains: query.q, mode: "insensitive" } },
-      { descriptionEn: { contains: query.q, mode: "insensitive" } },
-      { brand: { contains: query.q, mode: "insensitive" } },
-      { searchNameArNormalized: { contains: query.q, mode: "insensitive" } },
-      { searchNameEnNormalized: { contains: query.q, mode: "insensitive" } },
-      { searchKeywords: { contains: query.q, mode: "insensitive" } },
-      { searchText: { contains: query.q, mode: "insensitive" } },
+        { id: { contains: query.q, mode: "insensitive" } },
+        { primarySubcategoryId: { contains: query.q, mode: "insensitive" } },
+        { nameAr: { contains: query.q, mode: "insensitive" } },
+        { nameEn: { contains: query.q, mode: "insensitive" } },
+        { slug: { contains: query.q, mode: "insensitive" } },
+        { descriptionAr: { contains: query.q, mode: "insensitive" } },
+        { descriptionEn: { contains: query.q, mode: "insensitive" } },
+        { brand: { contains: query.q, mode: "insensitive" } },
+        { searchNameArNormalized: { contains: query.q, mode: "insensitive" } },
+        { searchNameEnNormalized: { contains: query.q, mode: "insensitive" } },
+        { searchKeywords: { contains: query.q, mode: "insensitive" } },
+        { searchText: { contains: query.q, mode: "insensitive" } },
       ];
     }
 
@@ -96,9 +100,24 @@ export class ProductService {
   }
 
   async update(id: string, dto: IUpdateProductInput): Promise<IProductResponse> {
+    const existing = await prisma.product.findUnique({
+      where: { id },
+      select: {
+        nameAr: true,
+        nameEn: true,
+        brand: true,
+        searchKeywords: true,
+      },
+    });
+    if (!existing) {
+      throw new NotFoundError("Product not found", "PRODUCT_NOT_FOUND");
+    }
     const updated = await prisma.product.update({
       where: { id },
-      data: dto as Prisma.ProductUncheckedUpdateInput,
+      data: {
+        ...dto,
+        ...deriveProductSearchFields({ ...existing, ...dto }),
+      } as Prisma.ProductUncheckedUpdateInput,
       select: selectProduct,
     });
     return updated as unknown as IProductResponse;

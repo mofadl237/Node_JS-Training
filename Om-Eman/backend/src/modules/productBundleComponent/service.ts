@@ -32,9 +32,9 @@ export class ProductBundleComponentService {
     const where: Prisma.ProductBundleComponentWhereInput = {};
     if (query.q) {
       where.OR = [
-      { id: { contains: query.q, mode: "insensitive" } },
-      { bundleProductId: { contains: query.q, mode: "insensitive" } },
-      { componentPackageId: { contains: query.q, mode: "insensitive" } },
+        { id: { contains: query.q, mode: "insensitive" } },
+        { bundleProductId: { contains: query.q, mode: "insensitive" } },
+        { componentPackageId: { contains: query.q, mode: "insensitive" } },
       ];
     }
 

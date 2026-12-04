@@ -93,7 +93,7 @@ const ProductsToolbar = ({ query, labels }: IProps) => {
   return (
     <form
       onSubmit={handleSubmit}
-      className="grid gap-3 rounded-md border border-ink/10 bg-surface p-4 sm:grid-cols-[minmax(0,1fr)_minmax(12rem,0.5fr)_minmax(9rem,0.3fr)_auto] sm:items-end"
+      className="grid grid-cols-1 gap-3 rounded-md border border-ink/10 bg-surface p-4 xl:grid-cols-[minmax(0,1fr)_minmax(12rem,0.5fr)_minmax(9rem,0.3fr)_auto] xl:items-end"
     >
       <div className="space-y-1">
         <label htmlFor={`${id}-search`} className="block text-sm font-semibold text-ink">
@@ -137,7 +137,7 @@ const ProductsToolbar = ({ query, labels }: IProps) => {
           <option value="desc">{labels.sortDesc}</option>
         </select>
       </div>
-      <Button type="submit" size="sm" isLoading={isPending}>
+      <Button type="submit" size="sm" isLoading={isPending} className="w-full xl:w-auto">
         {labels.search}
       </Button>
     </form>

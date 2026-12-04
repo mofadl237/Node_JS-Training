@@ -59,12 +59,7 @@ const appendOnlyModels = new Set([
   "OrderAddressSnapshot",
 ]);
 const publicReadModels = new Set([
-  "Category",
-  "Subcategory",
-  "Product",
-  "ProductImage",
   "ProductAlias",
-  "ProductPackage",
   "ProductBundleComponent",
   "SearchSynonym",
   "Banner",
@@ -73,6 +68,34 @@ const publicReadModels = new Set([
 ]);
 const restrictedReadModels = new Set(["Payment"]);
 const searchExcludedFields = new Set(["Payment.proofImageUrl"]);
+
+type TModuleFilterKind = "string" | "boolean";
+
+interface IModuleFilter {
+  name: string;
+  kind: TModuleFilterKind;
+}
+
+const moduleFilters: Record<string, IModuleFilter[]> = {
+  ProductPackage: [{ name: "productId", kind: "string" }],
+  ProductImage: [{ name: "productId", kind: "string" }],
+  Subcategory: [
+    { name: "categoryId", kind: "string" },
+    { name: "isActive", kind: "boolean" },
+  ],
+  Category: [{ name: "isActive", kind: "boolean" }],
+  ShippingCarrier: [{ name: "isActive", kind: "boolean" }],
+  ShippingTariff: [
+    { name: "carrierId", kind: "string" },
+    { name: "isActive", kind: "boolean" },
+  ],
+};
+
+function getModuleFilters(model: IModel): IModuleFilter[] {
+  const configured = moduleFilters[model.name] ?? [];
+  const responseFieldNames = new Set(responseFields(model).map((field) => field.name));
+  return configured.filter((filter) => responseFieldNames.has(filter.name));
+}
 
 const modelTags: Record<string, string> = {
   Employee: "Employees",
@@ -343,6 +366,114 @@ function zodEnumValues(enumValues: string[]): string {
   return enumValues.map((value) => JSON.stringify(value)).join(", ");
 }
 
+function generateModelRefinements(model: IModel): string {
+  if (model.name === "ProductPackage") {
+    return `
+const decimalToNumber = (value: unknown): number | null => {
+  if (value === null || value === undefined) return null;
+  if (typeof value === "number") return Number.isFinite(value) ? value : null;
+  if (typeof value === "string" && value.trim() !== "") {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+  if (typeof value === "object" && value !== null && "toString" in value) {
+    const parsed = Number((value as { toString: () => string }).toString());
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+  return null;
+};
+
+export const refineProductPackageValues = <T extends {
+  sellingPrice?: unknown;
+  sizeValue?: unknown;
+  compareAtPrice?: unknown;
+}>(value: T, ctx: z.RefinementCtx): void => {
+  const sellingPrice = decimalToNumber(value.sellingPrice);
+  const sizeValue = decimalToNumber(value.sizeValue);
+  const compareAtPrice = decimalToNumber(value.compareAtPrice);
+
+  if (sellingPrice !== null && sellingPrice < 0) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["sellingPrice"],
+      message: "sellingPrice must be greater than or equal to 0",
+    });
+  }
+
+  if (sizeValue !== null && sizeValue <= 0) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["sizeValue"],
+      message: "sizeValue must be greater than 0",
+    });
+  }
+
+  if (
+    compareAtPrice !== null &&
+    sellingPrice !== null &&
+    compareAtPrice <= sellingPrice
+  ) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["compareAtPrice"],
+      message: "compareAtPrice must be greater than sellingPrice",
+    });
+  }
+};
+`;
+  }
+
+  if (model.name === "ShippingTariff") {
+    return `
+const decimalToNumber = (value: unknown): number | null => {
+  if (value === null || value === undefined) return null;
+  if (typeof value === "number") return Number.isFinite(value) ? value : null;
+  if (typeof value === "string" && value.trim() !== "") {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+  if (typeof value === "object" && value !== null && "toString" in value) {
+    const parsed = Number((value as { toString: () => string }).toString());
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+  return null;
+};
+
+export const refineShippingTariffValues = <T extends {
+  baseCost?: unknown;
+  etaMinDays?: unknown;
+  etaMaxDays?: unknown;
+}>(value: T, ctx: z.RefinementCtx): void => {
+  const baseCost = decimalToNumber(value.baseCost);
+  const etaMinDays = decimalToNumber(value.etaMinDays);
+  const etaMaxDays = decimalToNumber(value.etaMaxDays);
+
+  if (baseCost !== null && baseCost < 0) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["baseCost"],
+      message: "baseCost must be greater than or equal to 0",
+    });
+  }
+
+  if (
+    etaMinDays !== null &&
+    etaMaxDays !== null &&
+    etaMaxDays < etaMinDays
+  ) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["etaMaxDays"],
+      message: "etaMaxDays must be greater than or equal to etaMinDays",
+    });
+  }
+};
+`;
+  }
+
+  return "";
+}
+
 function generateValidation(model: IModel, enums: IEnum[]): string {
   const enumMap = new Map(enums.map((item) => [item.name, item.values]));
   const createParts = createFields(model).map((field) => {
@@ -373,20 +504,48 @@ function generateValidation(model: IModel, enums: IEnum[]): string {
   const sortDefault = JSON.stringify(defaultSortField(model));
   const hasCreatedAt = sortFields.some((field) => field.name === "createdAt");
   const sortOrderDefault = hasCreatedAt ? '"desc"' : '"asc"';
+  const filters = getModuleFilters(model);
+  const filterParts = filters.map((filter) => {
+    if (filter.kind === "boolean") {
+      return `  ${filter.name}: z.enum(["true", "false"]).transform((value) => value === "true").optional(),`;
+    }
+    return `  ${filter.name}: z.string().trim().min(1).optional(),`;
+  });
 
   const modelName = model.name;
   const baseName = modelName;
+  const refinements = generateModelRefinements(model);
+  const createSchemaExpr =
+    modelName === "ProductPackage"
+      ? `create${baseName}BaseSchema.superRefine(refineProductPackageValues)`
+      : modelName === "ShippingTariff"
+        ? `create${baseName}BaseSchema.superRefine(refineShippingTariffValues)`
+        : `create${baseName}BaseSchema`;
+  const baseExports =
+    modelName === "ProductPackage" || modelName === "ShippingTariff"
+      ? `export const create${baseName}BaseSchema = z.object({
+${createParts.join("\n")}
+});
 
-  return `import { z } from "zod";
-import { cloudinaryUrlSchemaOptional } from "../../shared/cloudinary-url.js";
+export const update${baseName}BaseSchema = z.object({
+${updateParts.join("\n")}
+});
+${refinements}
+export const create${baseName}Schema = ${createSchemaExpr};
 
-export const create${baseName}Schema = z.object({
+export const update${baseName}Schema = update${baseName}BaseSchema;`
+      : `export const create${baseName}Schema = z.object({
 ${createParts.join("\n")}
 });
 
 export const update${baseName}Schema = z.object({
 ${updateParts.join("\n")}
-});
+});`;
+
+  return `import { z } from "zod";
+import { cloudinaryUrlSchemaOptional } from "../../shared/cloudinary-url.js";
+
+${baseExports}
 
 export const ${lowerFirst(modelName)}IdParamSchema = z.object({
   id: z.string("id is required").trim().min(1, "id is required"),
@@ -394,7 +553,7 @@ export const ${lowerFirst(modelName)}IdParamSchema = z.object({
 
 export const list${baseName}QuerySchema = z.object({
   q: z.string().trim().min(1).max(200).optional(),
-  page: z.coerce.number().int().positive().default(1),
+${filterParts.length > 0 ? `${filterParts.join("\n")}\n` : ""}  page: z.coerce.number().int().positive().default(1),
   limit: z.coerce.number().int().positive().max(100).default(20),
   sortBy: z.enum([${sortValues}]).default(${sortDefault}),
   sortOrder: z.enum(["asc", "desc"]).default(${sortOrderDefault}),
@@ -470,21 +629,36 @@ function generateListWhere(model: IModel): string {
   const fields = stringFields(model).filter(
     (field) => !searchExcludedFields.has(`${model.name}.${field.name}`),
   );
-  if (fields.length === 0) return "";
+  const filters = getModuleFilters(model);
+  const lines: string[] = [];
 
-  const ors = fields
-    .map(
-      (field) =>
-        `      { ${field.name}: { contains: query.q, mode: "insensitive" } },`,
-    )
-    .join("\n");
-
-  return `    if (query.q) {
-      where.OR = [
-${ors}
-      ];
+  for (const filter of filters) {
+    if (filter.kind === "boolean") {
+      lines.push(`    if (query.${filter.name} !== undefined) {`);
+      lines.push(`      where.${filter.name} = query.${filter.name};`);
+      lines.push("    }");
+    } else {
+      lines.push(`    if (query.${filter.name}) {`);
+      lines.push(`      where.${filter.name} = query.${filter.name};`);
+      lines.push("    }");
     }
-`;
+  }
+
+  if (fields.length > 0) {
+    const ors = fields
+      .map(
+        (field) =>
+          `        { ${field.name}: { contains: query.q, mode: "insensitive" } },`,
+      )
+      .join("\n");
+    lines.push("    if (query.q) {");
+    lines.push("      where.OR = [");
+    lines.push(ors);
+    lines.push("      ];");
+    lines.push("    }");
+  }
+
+  return lines.length > 0 ? `${lines.join("\n")}\n` : "";
 }
 
 function generateService(model: IModel): string {
@@ -493,6 +667,7 @@ function generateService(model: IModel): string {
   const select = `select${modelName}`;
   const isAppendOnly = appendOnlyModels.has(modelName);
   const isPasswordModel = passwordModels.has(modelName);
+  const hasDerivedSearchFields = modelName === "Product";
   const where = generateListWhere(model);
   const defaultSort = JSON.stringify(defaultSortField(model));
   const hasCreatedAt = sortableFields(model).some((field) => field.name === "createdAt");
@@ -503,8 +678,39 @@ function generateService(model: IModel): string {
   const appendImport = isAppendOnly
     ? 'import { BadRequestError } from "../../shared/errors.js";\n'
     : "";
+  const derivedSearchImport = hasDerivedSearchFields
+    ? 'import { deriveProductSearchFields } from "../../utils/product-search-fields.js";\n'
+    : "";
+  const serviceErrorImports = [
+    ...(modelName === "ShippingTariff" || modelName === "ProductImage"
+      ? ["ConflictError"]
+      : []),
+    "NotFoundError",
+    ...(modelName === "ProductPackage" || modelName === "ShippingTariff"
+      ? ["ValidationError"]
+      : []),
+  ].join(", ");
 
-  const createBody = isPasswordModel
+  const createBody = hasDerivedSearchFields
+    ? `    const created = await prisma.${delegate}.create({
+      data: {
+        ...dto,
+        ...deriveProductSearchFields(dto),
+      } as Prisma.${modelName}UncheckedCreateInput,
+      select: ${select},
+    });`
+    : modelName === "ProductPackage"
+    ? `    const created = await prisma.${delegate}.create({
+      data: dto as Prisma.${modelName}UncheckedCreateInput,
+      select: ${select},
+    });`
+    : modelName === "ShippingTariff"
+    ? `    await this.assertNoDuplicateTariff(dto);
+    const created = await prisma.${delegate}.create({
+      data: dto as Prisma.${modelName}UncheckedCreateInput,
+      select: ${select},
+    });`
+    : isPasswordModel
     ? `    const { password, ...rest } = dto;
     const data = { ...rest } as Prisma.${modelName}UncheckedCreateInput;
     if (password) {
@@ -519,10 +725,80 @@ function generateService(model: IModel): string {
       select: ${select},
     });`;
 
-  const updateBody = isAppendOnly
-    ? `    throw new BadRequestError("${modelName} is append-only", "APPEND_ONLY");`
-    : isPasswordModel
-      ? `    const { password, ...rest } = dto;
+  const updateBody = hasDerivedSearchFields
+    ? `    const existing = await prisma.${delegate}.findUnique({
+      where: { id },
+      select: {
+        nameAr: true,
+        nameEn: true,
+        brand: true,
+        searchKeywords: true,
+      },
+    });
+    if (!existing) {
+      throw new NotFoundError("${modelName} not found", "${modelName.toUpperCase()}_NOT_FOUND");
+    }
+    const updated = await prisma.${delegate}.update({
+      where: { id },
+      data: {
+        ...dto,
+        ...deriveProductSearchFields({ ...existing, ...dto }),
+      } as Prisma.${modelName}UncheckedUpdateInput,
+      select: ${select},
+    });
+    return updated as unknown as I${modelName}Response;`
+    : modelName === "ProductPackage"
+    ? `    const existing = await prisma.${delegate}.findUnique({
+      where: { id },
+      select: ${select},
+    });
+    if (!existing) {
+      throw new NotFoundError("${modelName} not found", "${modelName.toUpperCase()}_NOT_FOUND");
+    }
+
+    const merged = { ...existing, ...dto } as IUpdate${modelName}Input;
+    const validation = update${modelName}BaseSchema.superRefine((value, ctx) => {
+      refineProductPackageValues(merged, ctx);
+    }).safeParse(dto);
+    if (!validation.success) {
+      throw new ValidationError("Validation failed", "VALIDATION_ERROR", validation.error.flatten());
+    }
+
+    const updated = await prisma.${delegate}.update({
+      where: { id },
+      data: dto as Prisma.${modelName}UncheckedUpdateInput,
+      select: ${select},
+    });
+    return updated as unknown as I${modelName}Response;`
+    : modelName === "ShippingTariff"
+    ? `    const existing = await prisma.${delegate}.findUnique({
+      where: { id },
+      select: ${select},
+    });
+    if (!existing) {
+      throw new NotFoundError("${modelName} not found", "${modelName.toUpperCase()}_NOT_FOUND");
+    }
+
+    const merged = { ...existing, ...dto } as IUpdate${modelName}Input;
+    const validation = update${modelName}BaseSchema.superRefine((value, ctx) => {
+      refineShippingTariffValues(merged, ctx);
+    }).safeParse(dto);
+    if (!validation.success) {
+      throw new ValidationError("Validation failed", "VALIDATION_ERROR", validation.error.flatten());
+    }
+
+    await this.assertNoDuplicateTariff(merged, id);
+
+    const updated = await prisma.${delegate}.update({
+      where: { id },
+      data: dto as Prisma.${modelName}UncheckedUpdateInput,
+      select: ${select},
+    });
+    return updated as unknown as I${modelName}Response;`
+    : isAppendOnly
+      ? `    throw new BadRequestError("${modelName} is append-only", "APPEND_ONLY");`
+      : isPasswordModel
+        ? `    const { password, ...rest } = dto;
     const data = { ...rest } as Prisma.${modelName}UncheckedUpdateInput;
     if (password) {
       data.passwordHash = await hashPassword(password);
@@ -533,7 +809,7 @@ function generateService(model: IModel): string {
       select: ${select},
     });
     return updated as unknown as I${modelName}Response;`
-      : `    const updated = await prisma.${delegate}.update({
+        : `    const updated = await prisma.${delegate}.update({
       where: { id },
       data: dto as Prisma.${modelName}UncheckedUpdateInput,
       select: ${select},
@@ -544,11 +820,163 @@ function generateService(model: IModel): string {
     ? `    throw new BadRequestError("${modelName} is append-only", "APPEND_ONLY");`
     : `    await prisma.${delegate}.delete({ where: { id } });`;
 
+  const validationImport =
+    modelName === "ProductPackage" || modelName === "ShippingTariff"
+      ? `import {
+  refine${modelName}Values,
+  update${modelName}BaseSchema,
+} from "./validation.js";
+`
+      : "";
+  const extraHelpers =
+    modelName === "ShippingTariff"
+      ? `
+  private normalizeTariffValue(value: string | null | undefined): string | null {
+    if (value === null || value === undefined) return null;
+    const trimmed = value.trim().replace(/\\s+/g, " ").toLowerCase();
+    return trimmed.length === 0 ? null : trimmed;
+  }
+
+  private async assertNoDuplicateTariff(
+    dto: {
+      carrierId?: string | undefined;
+      governorate?: string | undefined;
+      city?: string | null | undefined;
+    },
+    excludeId?: string,
+  ): Promise<void> {
+    const normalizedGovernorate = this.normalizeTariffValue(dto.governorate);
+    const normalizedCity = this.normalizeTariffValue(dto.city);
+    if (!dto.carrierId || !normalizedGovernorate) return;
+
+    const candidates = await prisma.shippingTariff.findMany({
+      where: {
+        carrierId: dto.carrierId,
+        ...(excludeId ? { id: { not: excludeId } } : {}),
+      },
+      select: { id: true, governorate: true, city: true },
+    });
+
+    const duplicate = candidates.some((item) => {
+      const governorate = this.normalizeTariffValue(item.governorate);
+      const city = this.normalizeTariffValue(item.city);
+      return governorate === normalizedGovernorate && city === normalizedCity;
+    });
+
+    // NOTE: this is a service-level precheck; concurrent requests can still race
+    // without a DB uniqueness guarantee. Do not claim atomic uniqueness here.
+    if (duplicate) {
+      throw new ConflictError(
+        "Shipping tariff already exists for carrier/governorate/city",
+        "SHIPPING_TARIFF_DUPLICATE",
+      );
+    }
+  }
+`
+      : "";
+  const productImageHelpers =
+    modelName === "ProductImage"
+      ? `
+  private isRetryablePrimaryConflict(error: unknown): boolean {
+    return (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      (error.code === "P2002" || error.code === "P2034")
+    );
+  }
+
+  async setPrimary(
+    id: string,
+    actorEmployeeId: string,
+  ): Promise<IProductImageResponse> {
+    const maxAttempts = 3;
+
+    for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+      try {
+        return await prisma.$transaction(
+          async (tx) => {
+            const target = await tx.productImage.findUnique({
+              where: { id },
+              select: selectProductImage,
+            });
+            if (!target) {
+              throw new NotFoundError(
+                "ProductImage not found",
+                "PRODUCTIMAGE_NOT_FOUND",
+              );
+            }
+
+            if (target.isPrimary) {
+              return target as unknown as IProductImageResponse;
+            }
+
+            const currentPrimary = await tx.productImage.findFirst({
+              where: { productId: target.productId, isPrimary: true },
+              select: { id: true },
+            });
+
+            if (currentPrimary) {
+              await tx.productImage.update({
+                where: { id: currentPrimary.id },
+                data: { isPrimary: false },
+                select: { id: true },
+              });
+            }
+
+            const updated = await tx.productImage.update({
+              where: { id },
+              data: { isPrimary: true },
+              select: selectProductImage,
+            });
+
+            await tx.auditLog.create({
+              data: {
+                actorEmployeeId,
+                action: "PRODUCT_IMAGE_SET_PRIMARY",
+                module: "productImage",
+                entityType: "ProductImage",
+                entityId: target.id,
+                result: "SUCCESS",
+                oldValues: {
+                  productId: target.productId,
+                  primaryImageId: currentPrimary?.id ?? null,
+                },
+                newValues: {
+                  productId: target.productId,
+                  primaryImageId: target.id,
+                },
+              },
+            });
+
+            return updated as unknown as IProductImageResponse;
+          },
+          { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+        );
+      } catch (error) {
+        if (!this.isRetryablePrimaryConflict(error)) {
+          throw error;
+        }
+        if (attempt === maxAttempts - 1) {
+          throw new ConflictError(
+            "Product image primary change conflicted with another request",
+            "PRODUCT_IMAGE_PRIMARY_CONFLICT",
+          );
+        }
+      }
+    }
+
+    throw new ConflictError(
+      "Product image primary change conflicted with another request",
+      "PRODUCT_IMAGE_PRIMARY_CONFLICT",
+    );
+  }
+`
+      : "";
+
   return `import { Prisma } from "@prisma/client";
 import { prisma } from "../../config/prisma.js";
-import { NotFoundError } from "../../shared/errors.js";
+import { ${serviceErrorImports} } from "../../shared/errors.js";
 import { resolvePagination, toPaginatedResult } from "../../shared/pagination.js";
-${passwordImport}${appendImport}import type {
+${passwordImport}${appendImport}${derivedSearchImport}${validationImport}import type {
   ICreate${modelName}Input,
   I${modelName}Response,
   IList${modelName}Query,
@@ -557,7 +985,7 @@ ${passwordImport}${appendImport}import type {
 
 ${generateSelect(model)}
 
-export class ${modelName}Service {
+export class ${modelName}Service {${extraHelpers}${productImageHelpers}
   async create(dto: ICreate${modelName}Input): Promise<I${modelName}Response> {
 ${createBody}
     return created as unknown as I${modelName}Response;
@@ -617,9 +1045,36 @@ function generateController(model: IModel): string {
   const modelName = model.name;
   const service = `${modelName}Service`;
   const controller = `${modelName}Controller`;
+  const authRequestImport =
+    modelName === "ProductImage"
+      ? 'import type { IAuthRequest } from "../../middlewares/auth.middleware.js";\n'
+      : "";
+  const setPrimaryMethod =
+    modelName === "ProductImage"
+      ? `
+  setPrimary = async (
+    req: IAuthRequest,
+    res: Response,
+    next: NextFunction,
+  ): Promise<Response | void> => {
+    try {
+      const rawId = req.params["id"];
+      const id = Array.isArray(rawId) ? (rawId[0] ?? "") : (rawId ?? "");
+      const result = await this.service.setPrimary(id, req.employee!.id);
+      return ApiResponse.ok(
+        res,
+        "ProductImage primary status updated successfully",
+        result,
+      );
+    } catch (error) {
+      next(error);
+    }
+  };
+`
+      : "";
 
   return `import type { NextFunction, Request, Response } from "express";
-import { ApiResponse } from "../../shared/response.js";
+${authRequestImport}import { ApiResponse } from "../../shared/response.js";
 import { ${service} } from "./service.js";
 import type { IList${modelName}Query } from "./types.js";
 
@@ -707,7 +1162,7 @@ export class ${controller} {
       next(error);
     }
   };
-}
+${setPrimaryMethod}}
 `;
 }
 
@@ -726,6 +1181,15 @@ function generateRouter(model: IModel): string {
       : "authenticate, ";
   const writeAuth =
     "authenticate, authorize(EEmployeeRole.OWNER, EEmployeeRole.ADMIN), ";
+  const setPrimaryRoute =
+    modelName === "ProductImage"
+      ? `router.post(
+  "/:id/set-primary",
+  ${writeAuth}validateParams(${lower}IdParamSchema),
+  controller.setPrimary,
+);
+`
+      : "";
 
   return `import { Router } from "express";
 import { EEmployeeRole } from "@prisma/client";
@@ -762,7 +1226,7 @@ router.post(
   ${writeAuth}validateBody(create${modelName}Schema),
   controller.create,
 );
-${
+${setPrimaryRoute}${
   appendOnly
     ? ""
     : `router.patch(
@@ -793,6 +1257,11 @@ interface IModuleFieldMetadata {
   enumValues?: string[];
 }
 
+interface IModuleFilterMetadata {
+  name: string;
+  kind: "string" | "boolean";
+}
+
 interface IModuleMetadata {
   modelName: string;
   folder: string;
@@ -804,6 +1273,7 @@ interface IModuleMetadata {
   passwordModel: boolean;
   defaultSort: string;
   sortFields: string[];
+  listFilters: IModuleFilterMetadata[];
   responseFields: IModuleFieldMetadata[];
   createFields: IModuleFieldMetadata[];
   updateFields: IModuleFieldMetadata[];
@@ -847,6 +1317,7 @@ function generateModuleMetadata(models: IModel[], enums: IEnum[]): string {
     passwordModel: passwordModels.has(model.name),
     defaultSort: defaultSortField(model),
     sortFields: sortableFields(model).map((field) => field.name),
+    listFilters: getModuleFilters(model),
     responseFields: responseFields(model).map((field) =>
       metadataField(field, model, enumMap),
     ),
@@ -869,6 +1340,11 @@ function generateModuleMetadata(models: IModel[], enums: IEnum[]): string {
   enumValues?: string[];
 }
 
+export interface IModuleFilterMetadata {
+  name: string;
+  kind: "string" | "boolean";
+}
+
 export interface IModuleMetadata {
   modelName: string;
   folder: string;
@@ -880,6 +1356,7 @@ export interface IModuleMetadata {
   passwordModel: boolean;
   defaultSort: string;
   sortFields: string[];
+  listFilters: IModuleFilterMetadata[];
   responseFields: IModuleFieldMetadata[];
   createFields: IModuleFieldMetadata[];
   updateFields: IModuleFieldMetadata[];

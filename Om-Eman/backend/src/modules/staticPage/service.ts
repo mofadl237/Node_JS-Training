@@ -40,17 +40,17 @@ export class StaticPageService {
     const where: Prisma.StaticPageWhereInput = {};
     if (query.q) {
       where.OR = [
-      { id: { contains: query.q, mode: "insensitive" } },
-      { slug: { contains: query.q, mode: "insensitive" } },
-      { titleAr: { contains: query.q, mode: "insensitive" } },
-      { titleEn: { contains: query.q, mode: "insensitive" } },
-      { bodyAr: { contains: query.q, mode: "insensitive" } },
-      { bodyEn: { contains: query.q, mode: "insensitive" } },
-      { seoTitleAr: { contains: query.q, mode: "insensitive" } },
-      { seoTitleEn: { contains: query.q, mode: "insensitive" } },
-      { seoDescriptionAr: { contains: query.q, mode: "insensitive" } },
-      { seoDescriptionEn: { contains: query.q, mode: "insensitive" } },
-      { canonicalUrl: { contains: query.q, mode: "insensitive" } },
+        { id: { contains: query.q, mode: "insensitive" } },
+        { slug: { contains: query.q, mode: "insensitive" } },
+        { titleAr: { contains: query.q, mode: "insensitive" } },
+        { titleEn: { contains: query.q, mode: "insensitive" } },
+        { bodyAr: { contains: query.q, mode: "insensitive" } },
+        { bodyEn: { contains: query.q, mode: "insensitive" } },
+        { seoTitleAr: { contains: query.q, mode: "insensitive" } },
+        { seoTitleEn: { contains: query.q, mode: "insensitive" } },
+        { seoDescriptionAr: { contains: query.q, mode: "insensitive" } },
+        { seoDescriptionEn: { contains: query.q, mode: "insensitive" } },
+        { canonicalUrl: { contains: query.q, mode: "insensitive" } },
       ];
     }
 

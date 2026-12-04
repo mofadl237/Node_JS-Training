@@ -1,5 +1,8 @@
 import { z } from "zod";
-import { createProductPackageSchema } from "../productPackage/validation.js";
+import {
+  createProductPackageBaseSchema,
+  refineProductPackageValues,
+} from "../productPackage/validation.js";
 import { createProductSchema } from "../product/validation.js";
 
 const csvBoolean = z.preprocess((value) => {
@@ -12,28 +15,31 @@ const csvBoolean = z.preprocess((value) => {
   return value;
 }, z.boolean());
 
-const packageShape = createProductPackageSchema.omit({ productId: true }).shape;
+const productPackageImportBaseSchema =
+  createProductPackageBaseSchema.omit({ productId: true });
+const packageShape = productPackageImportBaseSchema.shape;
 
-export const productImportRowSchema = createProductSchema.extend({
-  isFeatured: csvBoolean.optional(),
-  sku: packageShape.sku.optional(),
-  barcode: packageShape.barcode,
-  packageNameAr: packageShape.nameAr,
-  packageNameEn: packageShape.nameEn,
-  sizeValue: packageShape.sizeValue.optional(),
-  sizeUnit: packageShape.sizeUnit.optional(),
-  sellingPrice: packageShape.sellingPrice.optional(),
-  compareAtPrice: packageShape.compareAtPrice,
-  saleEndsAt: packageShape.saleEndsAt,
-  stockStatus: packageShape.stockStatus,
-  isActive: csvBoolean.optional(),
-  isPublished: csvBoolean.optional(),
-  sortOrder: packageShape.sortOrder,
-});
+export const productImportRowSchema = createProductSchema
+  .extend({
+    isFeatured: csvBoolean.optional(),
+    sku: packageShape.sku.optional(),
+    barcode: packageShape.barcode,
+    packageNameAr: packageShape.nameAr,
+    packageNameEn: packageShape.nameEn,
+    sizeValue: packageShape.sizeValue.optional(),
+    sizeUnit: packageShape.sizeUnit.optional(),
+    sellingPrice: packageShape.sellingPrice.optional(),
+    compareAtPrice: packageShape.compareAtPrice,
+    saleEndsAt: packageShape.saleEndsAt,
+    stockStatus: packageShape.stockStatus,
+    isActive: csvBoolean.optional(),
+    isPublished: csvBoolean.optional(),
+    sortOrder: packageShape.sortOrder,
+  })
+  .superRefine(refineProductPackageValues);
 
-export const productPackageImportSchema = createProductPackageSchema.omit({
-  productId: true,
-});
+export const productPackageImportSchema =
+  productPackageImportBaseSchema.superRefine(refineProductPackageValues);
 
 export type IProductImportRow = z.infer<typeof productImportRowSchema>;
 export type IProductPackageImportInput = z.infer<

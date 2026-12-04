@@ -20,12 +20,12 @@ const controller = new SubcategoryController();
 
 router.get(
   "/",
-  validateQuery(listSubcategoryQuerySchema),
+  authenticate, validateQuery(listSubcategoryQuerySchema),
   controller.list,
 );
 router.get(
   "/:id",
-  validateParams(subcategoryIdParamSchema),
+  authenticate, validateParams(subcategoryIdParamSchema),
   controller.getById,
 );
 

@@ -38,6 +38,37 @@ export type {
   TProductType,
 } from "./dashboard";
 export type {
+  IAdminCategory,
+  IAdminCategoryListArgs,
+  IAdminPackageListArgs,
+  IAdminPackageRow,
+  IAdminProductPackagesResult,
+  ICreatePackagePayload,
+  ICreatePackageRequest,
+  IPackageByIdArgs,
+  IPackageQuickActionRequest,
+  IUpdatePackagePayload,
+  IUpdatePackageRequest,
+  TPackageQuickActionBody,
+  TPackageSizeUnit,
+  TPackageSortOrder,
+  TPackageStockStatus,
+} from "./dashboardPackage";
+export type { IAdminProductImage } from "./dashboardImage";
+export type {
+  IReadinessCheck,
+  IReadinessInput,
+  IReadinessSummary,
+  TReadinessCheckId,
+  TReadinessCheckState,
+  TReadinessSeverity,
+} from "./productReadiness";
+export type {
+  IProductWorkspaceData,
+  IProductWorkspaceFailure,
+  TProductWorkspaceResult,
+} from "./productWorkspace";
+export type {
   ICheckoutAddress,
   ICheckoutCartLine,
   ICheckoutItem,

@@ -13,7 +13,9 @@ export interface IProductStatusActionLabels {
   activateBody: string;
   confirm: string;
   cancel: string;
-  unavailable: string;
+  unavailableActivate: string;
+  unavailableArchive: string;
+  unavailableRestore: string;
 }
 
 export const buildProductStatusActionLabels = (t: TTranslator): IProductStatusActionLabels => ({
@@ -29,5 +31,7 @@ export const buildProductStatusActionLabels = (t: TTranslator): IProductStatusAc
   activateBody: t("dashboard.products.actions.activateBody"),
   confirm: t("dashboard.products.actions.confirm"),
   cancel: t("dashboard.products.actions.cancel"),
-  unavailable: t("dashboard.products.actions.unavailable"),
+  unavailableActivate: t("dashboard.products.actions.unavailableActivate"),
+  unavailableArchive: t("dashboard.products.actions.unavailableArchive"),
+  unavailableRestore: t("dashboard.products.actions.unavailableRestore"),
 });

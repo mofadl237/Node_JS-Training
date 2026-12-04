@@ -1,14 +1,19 @@
 import type { IProductStatusChangeBody, TProductStatus, TProductStatusAction } from "@/interface";
 
+export interface IProductStatusBodyContext {
+  now: string;
+  publishedAt?: string | null;
+}
+
 interface IStatusActionRule {
   sources: readonly TProductStatus[];
-  body: (now: string) => IProductStatusChangeBody;
+  body: (context: IProductStatusBodyContext) => IProductStatusChangeBody;
 }
 
 const RULES: Record<TProductStatusAction, IStatusActionRule> = {
   archive: {
     sources: ["DRAFT", "ACTIVE", "INACTIVE"],
-    body: (now) => ({ status: "ARCHIVED", archivedAt: now }),
+    body: ({ now }) => ({ status: "ARCHIVED", archivedAt: now }),
   },
   restore: {
     sources: ["ARCHIVED"],
@@ -16,7 +21,11 @@ const RULES: Record<TProductStatusAction, IStatusActionRule> = {
   },
   activate: {
     sources: ["DRAFT", "INACTIVE"],
-    body: (now) => ({ status: "ACTIVE", publishedAt: now, archivedAt: null }),
+    body: ({ now, publishedAt }) => ({
+      status: "ACTIVE",
+      publishedAt: publishedAt ?? now,
+      archivedAt: null,
+    }),
   },
 };
 
@@ -27,5 +36,9 @@ export const canRunProductStatusAction = (
 
 export const buildProductStatusChangeBody = (
   action: TProductStatusAction,
-  now = new Date().toISOString(),
-): IProductStatusChangeBody => RULES[action].body(now);
+  context: Partial<IProductStatusBodyContext> = {},
+): IProductStatusChangeBody =>
+  RULES[action].body({
+    now: context.now ?? new Date().toISOString(),
+    publishedAt: context.publishedAt,
+  });

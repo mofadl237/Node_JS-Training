@@ -44,13 +44,13 @@ export class ShipmentService {
     const where: Prisma.ShipmentWhereInput = {};
     if (query.q) {
       where.OR = [
-      { id: { contains: query.q, mode: "insensitive" } },
-      { shipmentNumber: { contains: query.q, mode: "insensitive" } },
-      { orderId: { contains: query.q, mode: "insensitive" } },
-      { carrierId: { contains: query.q, mode: "insensitive" } },
-      { trackingNumber: { contains: query.q, mode: "insensitive" } },
-      { codSettlementReference: { contains: query.q, mode: "insensitive" } },
-      { notes: { contains: query.q, mode: "insensitive" } },
+        { id: { contains: query.q, mode: "insensitive" } },
+        { shipmentNumber: { contains: query.q, mode: "insensitive" } },
+        { orderId: { contains: query.q, mode: "insensitive" } },
+        { carrierId: { contains: query.q, mode: "insensitive" } },
+        { trackingNumber: { contains: query.q, mode: "insensitive" } },
+        { codSettlementReference: { contains: query.q, mode: "insensitive" } },
+        { notes: { contains: query.q, mode: "insensitive" } },
       ];
     }
 

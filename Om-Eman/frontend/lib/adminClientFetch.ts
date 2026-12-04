@@ -1,6 +1,14 @@
 import type { z } from "zod";
-import type { IPaginationMeta, IApiError, IUnwrapped } from "@/interface";
+import type {
+  IAdminCategoryListArgs,
+  IAdminPackageListArgs,
+  IPaginationMeta,
+  IApiError,
+  IUnwrapped,
+} from "@/interface";
 import { isEnvelopeFailure, isEnvelopeSuccess } from "@/lib/envelope";
+import { adminCategoryQuerySchema } from "@/validation/adminCategory";
+import { adminPackageQuerySchema } from "@/validation/adminPackage";
 import { adminProductQuerySchema, type TAdminProductQueryForm } from "@/validation/adminProduct";
 
 export interface IAdminClientRequest<T> {
@@ -38,7 +46,14 @@ export const requestAdmin = async <T>(
 
     const payload: unknown = await response.json().catch(() => null);
     if (isEnvelopeFailure(payload)) {
-      return { error: { status: response.status, message: payload.message, code: payload.code } };
+      return {
+        error: {
+          status: response.status,
+          message: payload.message,
+          code: payload.code,
+          ...(payload.field ? { field: payload.field } : {}),
+        },
+      };
     }
     if (!response.ok || !isEnvelopeSuccess(payload)) {
       return {
@@ -85,3 +100,30 @@ export const adminProductListUrl = (args: IAdminProductListArgs): string => {
 
 export const adminProductUrl = (id: string): string =>
   `/api/admin/products/${encodeURIComponent(id)}`;
+
+export const adminPackageListUrl = (args: IAdminPackageListArgs): string => {
+  const parsed = adminPackageQuerySchema.safeParse(args);
+  const params = new URLSearchParams();
+  if (parsed.success) {
+    for (const [key, value] of Object.entries(parsed.data)) {
+      if (value !== undefined) params.set(key, String(value));
+    }
+  }
+  const suffix = params.toString();
+  return `/api/admin/product-packages${suffix ? `?${suffix}` : ""}`;
+};
+
+export const adminPackageUrl = (id: string): string =>
+  `/api/admin/product-packages/${encodeURIComponent(id)}`;
+
+export const adminCategoriesUrl = (args: IAdminCategoryListArgs): string => {
+  const parsed = adminCategoryQuerySchema.safeParse(args);
+  const params = new URLSearchParams();
+  if (parsed.success) {
+    for (const [key, value] of Object.entries(parsed.data)) {
+      if (value !== undefined) params.set(key, String(value));
+    }
+  }
+  const suffix = params.toString();
+  return `/api/admin/categories${suffix ? `?${suffix}` : ""}`;
+};

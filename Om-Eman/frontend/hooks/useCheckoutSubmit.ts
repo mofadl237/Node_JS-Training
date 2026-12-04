@@ -6,7 +6,7 @@ import type { UseFormReturn } from "react-hook-form";
 import type { ICheckoutResult } from "@/interface";
 import { useAppDispatch } from "@/hooks/useAppDispatch";
 import { cartApi, type IStoreCart } from "@/store/cartApi";
-import { isApiError } from "@/lib/cartError";
+import { isApiError } from "@/lib/apiError";
 import { clearCartToken, readCartToken } from "@/lib/cartToken";
 import { resolveCheckoutSubmitErrorKey } from "@/lib/checkoutError";
 import { cartLinesToCheckoutItems, toCheckoutPayload } from "@/lib/checkoutForm";

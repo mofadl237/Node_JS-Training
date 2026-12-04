@@ -7,14 +7,147 @@ import {
   ValidationError,
 } from "../errors.js";
 
+const CHECK_VIOLATION_SQLSTATE = "23514";
+const CHECK_VIOLATION_MESSAGE = /check constraint/i;
+
+export interface IPrismaErrorMappingContext {
+  readonly isDelete?: boolean;
+}
+
+type TUnknownRecord = Record<string, unknown>;
+
+function isRecord(value: unknown): value is TUnknownRecord {
+  return typeof value === "object" && value !== null;
+}
+
+function hasSqlState(
+  value: unknown,
+  sqlState: string,
+  depth = 0,
+  seen: Set<unknown> = new Set(),
+): boolean {
+  if (depth > 6 || value === null || value === undefined) {
+    return false;
+  }
+
+  if (typeof value === "string") {
+    return value.includes(sqlState);
+  }
+
+  if (!isRecord(value) || seen.has(value)) {
+    return false;
+  }
+
+  seen.add(value);
+
+  if (
+    value["originalCode"] === sqlState ||
+    value["sqlState"] === sqlState ||
+    value["code"] === sqlState
+  ) {
+    return true;
+  }
+
+  const message = value["message"];
+  if (typeof message === "string" && message.includes(sqlState)) {
+    return true;
+  }
+
+  for (const key of [
+    "cause",
+    "meta",
+    "driverAdapterError",
+    "originalError",
+    "error",
+  ]) {
+    if (key in value && hasSqlState(value[key], sqlState, depth + 1, seen)) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+function hasCheckConstraintMessage(
+  value: unknown,
+  depth = 0,
+  seen: Set<unknown> = new Set(),
+): boolean {
+  if (depth > 6 || !isRecord(value) || seen.has(value)) {
+    return false;
+  }
+
+  seen.add(value);
+
+  const message = value["message"];
+  if (typeof message === "string" && CHECK_VIOLATION_MESSAGE.test(message)) {
+    return true;
+  }
+
+  const originalMessage = value["originalMessage"];
+  if (
+    typeof originalMessage === "string" &&
+    CHECK_VIOLATION_MESSAGE.test(originalMessage)
+  ) {
+    return true;
+  }
+
+  for (const key of [
+    "cause",
+    "meta",
+    "driverAdapterError",
+    "originalError",
+    "error",
+  ]) {
+    if (
+      key in value &&
+      hasCheckConstraintMessage(value[key], depth + 1, seen)
+    ) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+function isDriverAdapterError(value: unknown): boolean {
+  return (
+    isRecord(value) &&
+    value["name"] === "DriverAdapterError" &&
+    isRecord(value["cause"])
+  );
+}
+
+function isCheckViolationError(err: unknown): boolean {
+  if (hasSqlState(err, CHECK_VIOLATION_SQLSTATE)) {
+    return true;
+  }
+
+  if (!isPrismaError(err) && !isDriverAdapterError(err)) {
+    return false;
+  }
+
+  return hasCheckConstraintMessage(err);
+}
+
 /**
  * Translate Prisma known errors into application errors.
  *
  * Services must not depend on Prisma error codes or HTTP statuses. This mapper
  * is the single translation layer used by the central error middleware.
  */
-export function mapPrismaError(err: unknown): AppError | null {
-  if (!(err instanceof Prisma.PrismaClientKnownRequestError)) {
+export function mapPrismaError(
+  err: unknown,
+  context: IPrismaErrorMappingContext = {},
+): AppError | null {
+  if (isCheckViolationError(err)) {
+    return new ValidationError(
+      "Database check constraint violation",
+      "CHECK_VIOLATION",
+    );
+  }
+
+  if (!isPrismaError(err)) {
     return null;
   }
 
@@ -29,6 +162,13 @@ export function mapPrismaError(err: unknown): AppError | null {
       );
     }
     case "P2003": {
+      if (context.isDelete) {
+        return new ConflictError(
+          "Record is referenced by other records",
+          "REFERENCED_BY_OTHER_RECORDS",
+        );
+      }
+
       const field = err.meta?.field_name as string | undefined;
       return new BadRequestError(
         field

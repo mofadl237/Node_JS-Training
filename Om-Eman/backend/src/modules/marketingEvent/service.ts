@@ -48,20 +48,20 @@ export class MarketingEventService {
     const where: Prisma.MarketingEventWhereInput = {};
     if (query.q) {
       where.OR = [
-      { id: { contains: query.q, mode: "insensitive" } },
-      { eventId: { contains: query.q, mode: "insensitive" } },
-      { customerId: { contains: query.q, mode: "insensitive" } },
-      { sessionId: { contains: query.q, mode: "insensitive" } },
-      { orderId: { contains: query.q, mode: "insensitive" } },
-      { productId: { contains: query.q, mode: "insensitive" } },
-      { productPackageId: { contains: query.q, mode: "insensitive" } },
-      { searchString: { contains: query.q, mode: "insensitive" } },
-      { fbp: { contains: query.q, mode: "insensitive" } },
-      { fbc: { contains: query.q, mode: "insensitive" } },
-      { clientIp: { contains: query.q, mode: "insensitive" } },
-      { clientUserAgent: { contains: query.q, mode: "insensitive" } },
-      { eventSourceUrl: { contains: query.q, mode: "insensitive" } },
-      { lastError: { contains: query.q, mode: "insensitive" } },
+        { id: { contains: query.q, mode: "insensitive" } },
+        { eventId: { contains: query.q, mode: "insensitive" } },
+        { customerId: { contains: query.q, mode: "insensitive" } },
+        { sessionId: { contains: query.q, mode: "insensitive" } },
+        { orderId: { contains: query.q, mode: "insensitive" } },
+        { productId: { contains: query.q, mode: "insensitive" } },
+        { productPackageId: { contains: query.q, mode: "insensitive" } },
+        { searchString: { contains: query.q, mode: "insensitive" } },
+        { fbp: { contains: query.q, mode: "insensitive" } },
+        { fbc: { contains: query.q, mode: "insensitive" } },
+        { clientIp: { contains: query.q, mode: "insensitive" } },
+        { clientUserAgent: { contains: query.q, mode: "insensitive" } },
+        { eventSourceUrl: { contains: query.q, mode: "insensitive" } },
+        { lastError: { contains: query.q, mode: "insensitive" } },
       ];
     }
 

@@ -1,4 +1,5 @@
 import type { NextFunction, Request, Response } from "express";
+import type { IAuthRequest } from "../../middlewares/auth.middleware.js";
 import { ApiResponse } from "../../shared/response.js";
 import { ProductImageService } from "./service.js";
 import type { IListProductImageQuery } from "./types.js";
@@ -83,6 +84,25 @@ export class ProductImageController {
       const id = Array.isArray(rawId) ? (rawId[0] ?? "") : (rawId ?? "");
       await this.service.remove(id);
       return ApiResponse.ok(res, "ProductImage deleted successfully");
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  setPrimary = async (
+    req: IAuthRequest,
+    res: Response,
+    next: NextFunction,
+  ): Promise<Response | void> => {
+    try {
+      const rawId = req.params["id"];
+      const id = Array.isArray(rawId) ? (rawId[0] ?? "") : (rawId ?? "");
+      const result = await this.service.setPrimary(id, req.employee!.id);
+      return ApiResponse.ok(
+        res,
+        "ProductImage primary status updated successfully",
+        result,
+      );
     } catch (error) {
       next(error);
     }

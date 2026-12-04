@@ -38,7 +38,7 @@ export const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
     return;
   }
 
-  const mapped = mapPrismaError(err);
+  const mapped = mapPrismaError(err, { isDelete: req.method === "DELETE" });
   if (mapped) {
     res.status(mapped.statusCode).json({
       success: false,

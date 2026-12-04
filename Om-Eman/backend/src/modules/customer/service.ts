@@ -50,12 +50,12 @@ export class CustomerService {
     const where: Prisma.CustomerWhereInput = {};
     if (query.q) {
       where.OR = [
-      { id: { contains: query.q, mode: "insensitive" } },
-      { phone: { contains: query.q, mode: "insensitive" } },
-      { email: { contains: query.q, mode: "insensitive" } },
-      { firstName: { contains: query.q, mode: "insensitive" } },
-      { lastName: { contains: query.q, mode: "insensitive" } },
-      { mergedIntoCustomerId: { contains: query.q, mode: "insensitive" } },
+        { id: { contains: query.q, mode: "insensitive" } },
+        { phone: { contains: query.q, mode: "insensitive" } },
+        { email: { contains: query.q, mode: "insensitive" } },
+        { firstName: { contains: query.q, mode: "insensitive" } },
+        { lastName: { contains: query.q, mode: "insensitive" } },
+        { mergedIntoCustomerId: { contains: query.q, mode: "insensitive" } },
       ];
     }
 

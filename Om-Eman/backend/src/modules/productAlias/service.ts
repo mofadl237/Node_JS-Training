@@ -34,10 +34,10 @@ export class ProductAliasService {
     const where: Prisma.ProductAliasWhereInput = {};
     if (query.q) {
       where.OR = [
-      { id: { contains: query.q, mode: "insensitive" } },
-      { productId: { contains: query.q, mode: "insensitive" } },
-      { alias: { contains: query.q, mode: "insensitive" } },
-      { normalizedAlias: { contains: query.q, mode: "insensitive" } },
+        { id: { contains: query.q, mode: "insensitive" } },
+        { productId: { contains: query.q, mode: "insensitive" } },
+        { alias: { contains: query.q, mode: "insensitive" } },
+        { normalizedAlias: { contains: query.q, mode: "insensitive" } },
       ];
     }
 

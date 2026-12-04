@@ -18,6 +18,7 @@ export interface IEnvelopeFailure {
   success: false;
   message: string;
   code: string;
+  field?: string;
 }
 
 export type IApiResponse<T> = IApiSuccess<T> | IEnvelopeFailure;
@@ -26,6 +27,7 @@ export interface IApiError {
   status: number;
   message: string;
   code: string;
+  field?: string;
 }
 
 export interface IUnwrapped<T> {

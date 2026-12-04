@@ -16,11 +16,12 @@ import type { IProductStatusActionLabels } from "./productStatusActionLabels";
 interface IProps {
   id: string;
   status: TProductStatus;
+  publishedAt?: string | null;
   editLabel: string;
   statusLabels: IProductStatusActionLabels;
 }
 
-const ProductRowActions = ({ id, status, editLabel, statusLabels }: IProps) => (
+const ProductRowActions = ({ id, status, publishedAt, editLabel, statusLabels }: IProps) => (
   <div className={PRODUCT_ACTION_SCROLLER_CLASS}>
     <div className={PRODUCT_ACTION_GROUP_CLASS}>
       <Link
@@ -31,7 +32,7 @@ const ProductRowActions = ({ id, status, editLabel, statusLabels }: IProps) => (
       >
         <ProductActionContent icon={Pencil} label={editLabel} />
       </Link>
-      <ProductStatusAction id={id} status={status} labels={statusLabels} />
+      <ProductStatusAction id={id} status={status} publishedAt={publishedAt} labels={statusLabels} />
     </div>
   </div>
 );
