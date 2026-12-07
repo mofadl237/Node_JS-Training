@@ -101,3 +101,17 @@ export const generatePackageEditMetadata = async ({
     isNoIndex: true,
   });
 };
+
+export const generateProductImagesMetadata = async ({ params }: IEditProps): Promise<Metadata> => {
+  const { locale, id } = await params;
+  const safeLocale = isLocale(locale) ? locale : routing.defaultLocale;
+  const t = await getTranslations({ locale: safeLocale, namespace: "dashboard.products.meta" });
+
+  return buildMetadata({
+    title: t("imagesTitle"),
+    description: t("imagesDescription"),
+    path: `/dashboard/products/${encodeURIComponent(id)}/images`,
+    locale: safeLocale,
+    isNoIndex: true,
+  });
+};

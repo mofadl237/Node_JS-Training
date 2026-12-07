@@ -78,8 +78,8 @@ describe("buildProductReadiness", () => {
       package: "/dashboard/products/prod-123/packages",
       sellingPrice: "/dashboard/products/prod-123/packages",
       subcategory: "/dashboard/products/prod-123/edit",
-      category: null,
-      image: null,
+      category: "/dashboard/categories",
+      image: "/dashboard/products/prod-123/images",
     });
   });
 });

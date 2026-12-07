@@ -1,7 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import type { Ref } from "react";
 
-export type TAdminProxyMethod = "GET" | "POST" | "PATCH";
+export type TAdminProxyMethod = "GET" | "POST" | "PATCH" | "DELETE";
 export type TEmployeeRole = "OWNER" | "ADMIN" | "STAFF";
 export type TProductStatus = "DRAFT" | "ACTIVE" | "INACTIVE" | "ARCHIVED";
 export type TProductType = "FINISHED" | "PREDEFINED_BUNDLE";

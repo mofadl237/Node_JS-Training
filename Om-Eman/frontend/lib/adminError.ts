@@ -30,6 +30,14 @@ const ADMIN_ERROR_KEYS: Record<string, string> = {
   VALUE_TOO_LONG: "dashboard.errors.valueTooLong",
   INVALID_RESPONSE: "dashboard.errors.invalidResponse",
   BODY_TOO_LARGE: "dashboard.errors.bodyTooLarge",
+  UPLOAD_NOT_CONFIGURED: "dashboard.errors.uploadNotConfigured",
+  UPLOADS_NOT_CONFIGURED: "dashboard.errors.uploadNotConfigured",
+  REFERENCED_BY_OTHER_RECORDS: "dashboard.errors.referencedByOtherRecords",
+  IMAGE_PRIMARY_CONFLICT: "dashboard.errors.imagePrimaryConflict",
+  PRODUCT_IMAGE_PRIMARY_CONFLICT: "dashboard.errors.imagePrimaryConflict",
+  IMAGE_NOT_FOUND: "dashboard.errors.imageNotFound",
+  PRODUCT_IMAGE_NOT_FOUND: "dashboard.errors.imageNotFound",
+  PRODUCTIMAGE_NOT_FOUND: "dashboard.errors.imageNotFound",
 };
 
 export const resolveAdminErrorKey = (

@@ -44,6 +44,7 @@ const ProductWorkspaceFrame = async ({ product, locale, active, readiness, child
     navLabel: t("dashboard.workspace.navLabel"),
     details: t("dashboard.workspace.details"),
     packages: t("dashboard.workspace.packages"),
+    images: t("dashboard.workspace.images"),
   };
   const checkTitles: Record<TReadinessCheckId, string> = {
     status: t("dashboard.readiness.checks.status.title"),

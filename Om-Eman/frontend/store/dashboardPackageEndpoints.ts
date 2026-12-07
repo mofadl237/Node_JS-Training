@@ -1,6 +1,4 @@
 import type {
-  IAdminCategory,
-  IAdminCategoryListArgs,
   IAdminPackageListArgs,
   IAdminPackageRow,
   IApiError,
@@ -11,13 +9,11 @@ import type {
   IUpdatePackageRequest,
 } from "@/interface";
 import {
-  adminCategoriesUrl,
   adminPackageListUrl,
   adminPackageUrl,
   requestAdmin,
 } from "@/lib/adminClientFetch";
 import {
-  adminCategoryListSchema,
   adminPackageIdSchema,
   adminPackageListSchema,
   adminPackageRowSchema,
@@ -52,15 +48,6 @@ const dashboardPackageApi = dashboardApi.injectEndpoints({
         });
       },
       providesTags: (_result, _error, args) => [{ type: "AdminPackages", id: args.id }],
-    }),
-    getAdminCategories: build.query<IUnwrapped<IAdminCategory[]>, IAdminCategoryListArgs>({
-      queryFn: (args) =>
-        requestAdmin({
-          url: adminCategoriesUrl(args),
-          method: "GET",
-          schema: adminCategoryListSchema,
-        }),
-      providesTags: ["AdminPackages"],
     }),
     createPackage: build.mutation<IUnwrapped<IAdminPackageRow>, ICreatePackageRequest>({
       queryFn: ({ body }) => {
@@ -111,7 +98,6 @@ const dashboardPackageApi = dashboardApi.injectEndpoints({
 
 export const {
   useCreatePackageMutation,
-  useGetAdminCategoriesQuery,
   useGetAdminPackageByIdQuery,
   useGetAdminProductPackagesQuery,
   useUpdatePackageMutation,

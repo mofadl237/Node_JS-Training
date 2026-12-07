@@ -7,7 +7,7 @@ import { resolveAdminErrorKey } from "@/lib/adminError";
 import type { TLocale } from "@/lib/locale";
 import { EMPTY_PRODUCT_FORM, productToFormValues } from "@/lib/productFormValues";
 import { buildProductReadiness } from "@/lib/productReadiness";
-import { getAdminSubcategories } from "@/lib/server/adminQueries";
+import { getAdminCategories, getAdminSubcategories } from "@/lib/server/adminQueries";
 import { loadProductWorkspace } from "@/lib/server/productWorkspaceQueries";
 import type { TProductForm } from "@/validation/adminProductForm";
 import ProductWorkspaceFrame from "../Workspace/ProductWorkspaceFrame";
@@ -34,9 +34,19 @@ const ProductFormSection = async ({ locale, productId }: IProps) => {
   );
 
   if (!productId) {
-    const subcategories = await getAdminSubcategories();
+    const [subcategories, categories] = await Promise.all([getAdminSubcategories(), getAdminCategories()]);
     if (!subcategories.ok) {
       const error = { status: subcategories.status, code: subcategories.code, message: "" };
+      return (
+        <ErrorState
+          title={t("dashboard.products.form.errorTitle")}
+          body={t(resolveAdminErrorKey(error, "dashboard.products.errorUnexpected"))}
+          action={backAction}
+        />
+      );
+    }
+    if (!categories.ok) {
+      const error = { status: categories.status, code: categories.code, message: "" };
       return (
         <ErrorState
           title={t("dashboard.products.form.errorTitle")}
@@ -59,6 +69,7 @@ const ProductFormSection = async ({ locale, productId }: IProps) => {
         productId={undefined}
         defaultValues={EMPTY_PRODUCT_FORM}
         subcategories={subcategories.data}
+        categories={categories.data}
         locale={locale}
         labels={labels}
       />
@@ -118,6 +129,7 @@ const ProductFormSection = async ({ locale, productId }: IProps) => {
         productId={productId}
         defaultValues={defaultValues}
         subcategories={data.subcategories}
+        categories={data.categories}
         locale={locale}
         labels={labels}
       />

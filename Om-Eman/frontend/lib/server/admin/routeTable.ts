@@ -1,12 +1,16 @@
 import { authRoutes } from "./routes/authRoutes";
-import { categoryRoutes } from "./routes/categoryRoutes";
+import { catalogRoutes } from "./routes/catalogRoutes";
+import { imageRoutes } from "./routes/imageRoutes";
 import { packageRoutes } from "./routes/packageRoutes";
 import { productRoutes } from "./routes/productRoutes";
+import { uploadRoutes } from "./routes/uploadRoutes";
 import type { IAdminProxyRoute } from "./routeTypes";
 
 export const adminRoutes: readonly IAdminProxyRoute[] = [
   ...authRoutes,
   ...productRoutes,
   ...packageRoutes,
-  ...categoryRoutes,
+  ...catalogRoutes,
+  ...imageRoutes,
+  ...uploadRoutes,
 ];

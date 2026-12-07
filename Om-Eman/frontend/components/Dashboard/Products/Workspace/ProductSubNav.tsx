@@ -6,9 +6,10 @@ export interface IProductSubNavLabels {
   navLabel: string;
   details: string;
   packages: string;
+  images: string;
 }
 
-export type TProductWorkspaceSection = "details" | "packages";
+export type TProductWorkspaceSection = "details" | "packages" | "images";
 
 interface IProps {
   productId: string;
@@ -21,6 +22,7 @@ const ProductSubNav = ({ productId, active, labels }: IProps) => {
   const items = [
     { key: "details" as const, href: `${productPath}/edit`, label: labels.details },
     { key: "packages" as const, href: `${productPath}/packages`, label: labels.packages },
+    { key: "images" as const, href: `${productPath}/images`, label: labels.images },
   ];
 
   return (

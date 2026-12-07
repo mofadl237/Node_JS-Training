@@ -1,12 +1,12 @@
 import "server-only";
 import type {
   IAdminCategory,
-  IAdminProductImage,
   IAdminProductPackagesResult,
   IAdminSubcategory,
   IProductRow,
 } from "@/interface";
 import { buildAdminProductsPath, type TAdminProductsQuery } from "@/lib/adminProductsQuery";
+import { getAdminProductImages } from "@/lib/server/adminImageQueries";
 import { adminFetch, type TAdminResult } from "@/lib/server/adminFetch";
 import {
   adminPaginationMetaSchema,
@@ -16,7 +16,6 @@ import {
 } from "@/validation/adminProduct";
 import { adminCategoryListSchema } from "@/validation/adminCategory";
 import { adminPackageListSchema } from "@/validation/adminPackage";
-import { adminProductImageListSchema } from "@/validation/adminProductImage";
 import { adminSubcategoryListSchema } from "@/validation/adminSubcategory";
 
 export const getAdminProducts = (
@@ -87,41 +86,9 @@ export const getAdminProductPackages = async (
 export const getAdminProductHasImage = async (
   productId: string,
 ): Promise<TAdminResult<boolean>> => {
-  const parsed = adminProductIdSchema.safeParse(productId);
-  if (!parsed.success) {
-    return {
-      ok: false,
-      status: 400,
-      code: "VALIDATION_ERROR",
-      unauthenticated: false,
-    };
-  }
-
-  const baseQuery = new URLSearchParams({
-    q: parsed.data,
-    limit: "100",
-    sortBy: "createdAt",
-    sortOrder: "desc",
-  });
-  let page = 1;
-  let hasImage = false;
-
-  while (!hasImage) {
-    const query = new URLSearchParams(baseQuery.toString());
-    query.set("page", String(page));
-    const result = await adminFetch<IAdminProductImage[]>(
-      `product-images?${query.toString()}`,
-      adminProductImageListSchema,
-      adminPaginationMetaSchema,
-    );
-    if (!result.ok) return result;
-
-    hasImage = result.data.some((item) => item.productId === parsed.data);
-    if (hasImage || page >= (result.meta?.totalPages ?? 1)) break;
-    page += 1;
-  }
-
-  return { ok: true, data: hasImage };
+  const result = await getAdminProductImages(productId);
+  if (!result.ok) return result;
+  return { ok: true, data: result.data.items.length > 0 };
 };
 
 export const getAdminCategories = (): Promise<TAdminResult<IAdminCategory[]>> =>

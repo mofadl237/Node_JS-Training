@@ -452,6 +452,44 @@ function buildPaths(): Record<string, TOpenApiSchema> {
         },
       },
     },
+    "/product-images/reorder": {
+      post: {
+        tags: ["Catalog"],
+        summary: "Swap the display order of two images of the same product",
+        description:
+          "Atomically swaps sortOrder between two product images in a single " +
+          "transaction and records an audit entry. Both images must exist and " +
+          "belong to the same product; unknown body fields are rejected.",
+        operationId: "reorderProductImages",
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["imageIdA", "imageIdB"],
+                additionalProperties: false,
+                properties: {
+                  imageIdA: { type: "string", minLength: 1 },
+                  imageIdB: { type: "string", minLength: 1 },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          "200": jsonResponse(
+            "ProductImage order updated successfully.",
+            successEnvelope(
+              { type: "array", items: ref("ProductImageResponse") },
+              false,
+            ),
+          ),
+          ...writeErrors(true),
+        },
+      },
+    },
   };
 
   for (const meta of exposedMetadata) {

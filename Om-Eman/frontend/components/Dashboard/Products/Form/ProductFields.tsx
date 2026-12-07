@@ -3,7 +3,7 @@
 import { memo } from "react";
 import { useTranslations } from "next-intl";
 import type { UseFormReturn } from "react-hook-form";
-import type { IAdminSubcategory } from "@/interface";
+import type { IAdminCategory, IAdminSubcategory } from "@/interface";
 import type { TLocale } from "@/lib/locale";
 import type { TProductForm } from "@/validation/adminProductForm";
 import { FORM_ERROR_ALERT_CLASS } from "./formControlClass";
@@ -16,6 +16,7 @@ interface IProps {
   form: UseFormReturn<TProductForm>;
   isBusy: boolean;
   subcategories: readonly IAdminSubcategory[];
+  categories?: readonly IAdminCategory[];
   locale: TLocale;
   labels: IProductFormLabels;
   errorKey: string | null;
@@ -26,6 +27,7 @@ const ProductFields = ({
   form,
   isBusy,
   subcategories,
+  categories = [],
   locale,
   labels,
   errorKey,
@@ -53,6 +55,7 @@ const ProductFields = ({
         form={form}
         isBusy={isBusy}
         subcategories={subcategories}
+        categories={categories}
         locale={locale}
         labels={labels}
         isEdit={isEdit}

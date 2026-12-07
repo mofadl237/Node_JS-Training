@@ -71,8 +71,8 @@ export const buildProductReadiness = (input: IReadinessInput): IReadinessSummary
     createCheck("package", hasPublishedPackage ? "pass" : "fail", packagesHref),
     createCheck("sellingPrice", sellablePackage ? "pass" : "fail", packagesHref),
     createCheck("subcategory", subcategory?.isActive === true ? "pass" : "fail", editHref),
-    createCheck("category", category?.isActive === true ? "pass" : "fail", null),
-    createCheck("image", input.hasImage ? "pass" : "advisory", null),
+    createCheck("category", category?.isActive === true ? "pass" : "fail", "/dashboard/categories"),
+    createCheck("image", input.hasImage ? "pass" : "advisory", `${productPath}/images`),
   ];
 
   const blockingCount = checks.filter(

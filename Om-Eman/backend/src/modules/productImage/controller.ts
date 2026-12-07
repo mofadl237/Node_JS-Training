@@ -107,4 +107,21 @@ export class ProductImageController {
       next(error);
     }
   };
+
+  reorder = async (
+    req: IAuthRequest,
+    res: Response,
+    next: NextFunction,
+  ): Promise<Response | void> => {
+    try {
+      const result = await this.service.reorder(
+        req.body.imageIdA,
+        req.body.imageIdB,
+        req.employee!.id,
+      );
+      return ApiResponse.ok(res, "ProductImage order updated successfully", result);
+    } catch (error) {
+      next(error);
+    }
+  };
 }

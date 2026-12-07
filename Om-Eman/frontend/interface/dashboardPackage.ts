@@ -51,8 +51,11 @@ export interface IAdminPackageListArgs {
 
 export interface IAdminCategoryListArgs {
   q?: string;
+  isActive?: boolean;
   page?: number;
   limit?: number;
+  sortBy?: string;
+  sortOrder?: TPackageSortOrder;
 }
 
 export interface IPackageByIdArgs {

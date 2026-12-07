@@ -652,7 +652,20 @@
       "valueTooLong": "One of the fields is too long. Shorten it and try again.",
       "invalidResponse": "The server returned invalid data. Please try again.",
       "bodyTooLarge": "The request is too large. Shorten the data and try again.",
-      "unexpected": "Something unexpected happened. Please try again."
+      "uploadNotConfigured": "Image uploads are not configured. Contact an administrator.",
+      "referencedByOtherRecords": "This item is still used by another record. Remove those links first.",
+      "imagePrimaryConflict": "Another image is already set as primary. Refresh the list and try again.",
+      "imageNotFound": "The requested image was not found.",
+      "unexpected": "Something unexpected happened. Please try again.",
+      "PRODUCT_IMAGE_REORDER_PRODUCT_MISMATCH": "Images must belong to the same product.",
+      "PRODUCT_IMAGE_REORDER_CONFLICT": "Image order changed by another request. Please refresh and try again.",
+      "PRODUCT_IMAGE_REORDER_INVALID": "Invalid image reorder request."
+    },
+    "upload": {
+      "invalidType": "Choose a JPG, PNG or WebP image.",
+      "fileTooLarge": "The image is larger than 5 MB.",
+      "config": "Image uploads are not configured. Contact an administrator.",
+      "failed": "The image upload failed. Try again."
     },
     "validation": {
       "required": "This field is required.",
@@ -720,7 +733,9 @@
         "packageNewTitle": "New package | Dashboard | Om Eman",
         "packageNewDescription": "Create a sellable package for an Om Eman product.",
         "packageEditTitle": "Edit package | Dashboard | Om Eman",
-        "packageEditDescription": "Update package identity, price, stock, and visibility."
+        "packageEditDescription": "Update package identity, price, stock, and visibility.",
+        "imagesTitle": "Product images",
+        "imagesDescription": "Manage product images."
       },
       "title": "Products",
       "subtitle": "Browse the available product data and search or sort as needed.",
@@ -798,7 +813,10 @@
         "noSubcategoriesTitle": "No subcategories available",
         "noSubcategoriesBody": "Add a subcategory before creating a product.",
         "statusCreated": "Product created successfully.",
-        "statusUpdated": "Product updated successfully."
+        "statusUpdated": "Product updated successfully.",
+        "selectCategory": "Select a category",
+        "inactiveCategory": " (disabled)",
+        "inactiveSubcategory": " (disabled)"
       },
       "pagination": {
         "label": "Product pages",
@@ -836,12 +854,14 @@
       "noResultsBody": "Try changing the search words or sorting.",
       "backToList": "Back to product list",
       "outOfRangeTitle": "This page is not available",
-      "outOfRangeBody": "Go back to the first page to see available products."
+      "outOfRangeBody": "Go back to the first page to see available products.",
+      "readOnlyHint": "Type and status are read-only after creation."
     },
     "workspace": {
       "navLabel": "Product workspace sections",
       "details": "Details",
-      "packages": "Packages"
+      "packages": "Packages",
+      "images": "Images"
     },
     "packages": {
       "notFoundTitle": "Product not found",
@@ -991,7 +1011,8 @@
       "orders": "Orders",
       "customers": "Customers",
       "reports": "Reports",
-      "payments": "Payments"
+      "payments": "Payments",
+      "categories": "Categories"
     },
     "roles": {
       "OWNER": "Owner",
@@ -1021,6 +1042,100 @@
       "employeeMenu": "Employee menu",
       "signOut": "Sign out",
       "roleHint": "Signed in as {role}"
+    },
+    "images": {
+      "title": "Product images",
+      "add": "Add images",
+      "emptyTitle": "No images yet",
+      "emptyBody": "This product has no images yet — customers will not see it clearly.",
+      "errorTitle": "Could not load images",
+      "primary": "Primary",
+      "demo": "Demo image",
+      "makePrimary": "Make primary",
+      "edit": "Edit alt text",
+      "delete": "Delete",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "replace": "Replace demo image",
+      "retry": "Retry save",
+      "dropHint": "Drag images here, or choose files",
+      "dropHintFormats": "JPG, PNG, WEBP up to 5 MB",
+      "uploading": "Uploading…",
+      "saving": "Saving…",
+      "saved": "Saved",
+      "failed": "Failed",
+      "altAr": "Arabic alt text",
+      "altEn": "English alt text",
+      "altHelp": "Describe the image for accessibility.",
+      "save": "Save",
+      "cancel": "Cancel",
+      "deleteTitle": "Delete image",
+      "deleteBody": "This removes the image record. The Cloudinary file may remain and needs manual cleanup.",
+      "deleteConfirm": "Delete image",
+      "readOnly": "You do not have permission to manage images.",
+      "truncated": "Showing the first images only. Some images may be hidden.",
+      "progressLabel": "Upload progress",
+      "status": {
+        "queued": "Queued",
+        "signing": "Signing",
+        "uploading": "Uploading",
+        "saving": "Saving metadata",
+        "done": "Done",
+        "error": "Error"
+      },
+      "replaceDeleteFailed": "New image was saved, but removing the old demo image failed. Refresh and delete the old image manually."
+    },
+    "categories": {
+      "title": "Categories",
+      "subtitle": "Manage store categories and subcategories. Disable instead of deleting to keep history safe.",
+      "addCategory": "Add category",
+      "addSubcategory": "Add subcategory",
+      "edit": "Edit",
+      "disable": "Disable",
+      "enable": "Enable",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "active": "Active",
+      "inactive": "Disabled",
+      "subCount": "{count, plural, =0 {No subcategories} one {# subcategory} other {# subcategories}}",
+      "noSubcategories": "No subcategories yet.",
+      "sortOrder": "Sort order",
+      "emptyTitle": "No categories yet",
+      "emptyBody": "Create the first category to organize products.",
+      "readOnly": "Read only for your role.",
+      "errorTitle": "Categories could not be loaded",
+      "saved": "Saved.",
+      "disableCategoryConfirm": "Disable this category? Products under it will disappear from the storefront until it is enabled again.",
+      "enableCategoryConfirm": "Enable this category again?",
+      "disableSubConfirm": "Disable this subcategory? Products under it will disappear from the storefront until it is enabled again.",
+      "enableSubConfirm": "Enable this subcategory again?",
+      "dialogCreateCategory": "Create category",
+      "dialogEditCategory": "Edit category",
+      "dialogCreateSubcategory": "Create subcategory",
+      "dialogEditSubcategory": "Edit subcategory",
+      "nameAr": "Arabic name",
+      "nameEn": "English name",
+      "slug": "Slug",
+      "slugHint": "Use lowercase letters, numbers, and hyphens.",
+      "slugWarning": "Changing the slug can break public links. Only change it when needed.",
+      "descriptionAr": "Arabic description",
+      "descriptionEn": "English description",
+      "imageUrl": "Image URL",
+      "imageUpload": "Upload image",
+      "imageReplace": "Replace image",
+      "imageRemove": "Remove image",
+      "parentCategory": "Parent category",
+      "isActive": "Active",
+      "sortOrderField": "Sort order",
+      "save": "Save",
+      "cancel": "Cancel",
+      "uploading": "Uploading...",
+      "uploadReady": "Image ready to save.",
+      "noImage": "No image."
+    },
+    "meta": {
+      "categoriesTitle": "Categories",
+      "categoriesDescription": "Manage dashboard categories and subcategories."
     }
   },
   "errors": {

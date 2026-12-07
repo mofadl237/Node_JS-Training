@@ -38,6 +38,7 @@ export const BackToTop = ({ className }: IProps) => {
 
   return createPortal(
     <AnimatePresence>
+    
       {isVisible ? (
         <m.button
           type="button"

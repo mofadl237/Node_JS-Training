@@ -46,6 +46,25 @@ RUN npm ci --omit=dev \
     && npm cache clean --force
 
 
+#For Prisma 7, we need to copy the generated Prisma Client to the production image
+
+# ==========================================
+# Stage: MIGRATOR (runs prisma migrate deploy)
+# ==========================================
+FROM node:22-alpine AS migrator
+
+WORKDIR /app
+RUN apk add --no-cache libc6-compat
+
+COPY --from=builder /app/node_modules ./node_modules
+COPY --from=builder /app/package.json ./package.json
+COPY --from=builder /app/prisma ./prisma
+COPY --from=builder /app/prisma7.config.ts ./prisma7.config.ts
+
+USER node
+CMD ["npx", "prisma", "migrate", "deploy", "--config", "prisma7.config.ts"]
+
+
 # ==========================================
 # Stage 3: PRODUCTION
 # Minimal runtime image

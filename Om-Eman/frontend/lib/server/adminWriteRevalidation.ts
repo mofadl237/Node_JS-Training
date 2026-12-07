@@ -1,30 +1,41 @@
 import "server-only";
+import { z } from "zod";
 import { adminFetch, type TAdminResult } from "@/lib/server/adminFetch";
-import { revalidateStorefrontProduct } from "@/lib/server/storefrontRevalidate";
+import {
+  revalidateCatalogTags,
+  revalidateProductTags,
+} from "@/lib/server/storefrontTags";
 import { adminProductIdSchema, adminProductRowSchema } from "@/validation/adminProduct";
 import { adminPackageRowSchema } from "@/validation/adminPackage";
+import { adminProductImageRowSchema } from "@/validation/adminProductImage";
 
 export interface IAdminWriteRevalidationState {
   previousSlug?: string;
   previousProductId?: string;
 }
 
-const readProductSlug = async (path: string): Promise<string | undefined> => {
-  const result = await adminFetch(path, adminProductRowSchema);
+const readProductSlug = async (productId: string): Promise<string | undefined> => {
+  const result = await adminFetch(
+    `products/${encodeURIComponent(productId)}`,
+    adminProductRowSchema,
+  );
   return result.ok ? result.data.slug : undefined;
 };
 
-const readPackageProductId = async (path: string): Promise<string | undefined> => {
-  const result = await adminFetch(path, adminPackageRowSchema);
-  return result.ok ? result.data.productId : undefined;
+const readRowProductId = async (
+  path: string,
+  readProductId: (data: unknown) => string | undefined,
+): Promise<string | undefined> => {
+  const result = await adminFetch(path, z.unknown());
+  return result.ok ? readProductId(result.data) : undefined;
 };
 
-const slugFromWriteResult = (data: unknown): string | undefined => {
+const slugFromProductResult = (data: unknown): string | undefined => {
   const parsed = adminProductRowSchema.safeParse(data);
   return parsed.success ? parsed.data.slug : undefined;
 };
 
-const productIdFromWriteResult = (data: unknown): string | undefined => {
+const productIdFromPackageResult = (data: unknown): string | undefined => {
   const parsed = adminPackageRowSchema.safeParse(data);
   if (!parsed.success) return undefined;
   return adminProductIdSchema.safeParse(parsed.data.productId).success
@@ -32,35 +43,59 @@ const productIdFromWriteResult = (data: unknown): string | undefined => {
     : undefined;
 };
 
+const productIdFromImageResult = (data: unknown): string | undefined => {
+  const parsed = adminProductImageRowSchema.safeParse(data);
+  if (!parsed.success) return undefined;
+  return adminProductIdSchema.safeParse(parsed.data.productId).success
+    ? parsed.data.productId
+    : undefined;
+};
+
+const isCatalogPath = (path: string): boolean =>
+  path.startsWith("/categories") || path.startsWith("/subcategories");
+
 export const captureAdminWriteRevalidationState = async (
   method: string,
   path: string,
 ): Promise<IAdminWriteRevalidationState> => {
-  if (method !== "PATCH") return {};
-  if (path.startsWith("/products/")) {
-    return { previousSlug: await readProductSlug(path) };
+  if (path.startsWith("/products/") && method === "PATCH") {
+    const result = await adminFetch(path, adminProductRowSchema);
+    return { previousSlug: result.ok ? result.data.slug : undefined };
   }
-  if (path.startsWith("/product-packages/")) {
-    return { previousProductId: await readPackageProductId(path) };
+  if (path.startsWith("/product-packages/") && method === "PATCH") {
+    return {
+      previousProductId: await readRowProductId(path, productIdFromPackageResult),
+    };
+  }
+  if (path.startsWith("/product-images/") && (method === "PATCH" || method === "DELETE")) {
+    return {
+      previousProductId: await readRowProductId(path, productIdFromImageResult),
+    };
   }
   return {};
 };
 
 export const revalidateAdminWrite = async (
   result: TAdminResult<unknown>,
-  shouldRevalidate: boolean,
+  path: string,
   state: IAdminWriteRevalidationState,
 ): Promise<void> => {
-  if (!result.ok || !shouldRevalidate) return;
+  if (!result.ok || path.startsWith("/uploads/sign")) return;
 
-  const slugs = [state.previousSlug, slugFromWriteResult(result.data)];
+  if (isCatalogPath(path)) {
+    revalidateCatalogTags();
+    return;
+  }
+
+  const slugs = [state.previousSlug, slugFromProductResult(result.data)];
   const productIds = [
     state.previousProductId,
-    productIdFromWriteResult(result.data),
+    productIdFromPackageResult(result.data),
+    productIdFromImageResult(result.data),
   ].filter((id): id is string => typeof id === "string" && id.length > 0);
 
   for (const productId of [...new Set(productIds)]) {
-    slugs.push(await readProductSlug(`products/${productId}`));
+    slugs.push(await readProductSlug(productId));
   }
-  revalidateStorefrontProduct(slugs);
+  revalidateProductTags(slugs);
 };

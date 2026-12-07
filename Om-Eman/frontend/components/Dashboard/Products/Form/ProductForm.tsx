@@ -2,7 +2,7 @@
 
 import { memo } from "react";
 import { Shake } from "@/components/Animation/Shake";
-import type { IAdminSubcategory } from "@/interface";
+import type { IAdminCategory, IAdminSubcategory } from "@/interface";
 import { useProductForm } from "@/hooks/useProductForm";
 import type { TLocale } from "@/lib/locale";
 import type { TProductForm } from "@/validation/adminProductForm";
@@ -15,11 +15,12 @@ interface IProps {
   productId?: string;
   defaultValues: TProductForm;
   subcategories: readonly IAdminSubcategory[];
+  categories?: readonly IAdminCategory[];
   locale: TLocale;
   labels: IProductFormLabels;
 }
 
-const ProductForm = ({ productId, defaultValues, subcategories, locale, labels }: IProps) => {
+const ProductForm = ({ productId, defaultValues, subcategories, categories = [], locale, labels }: IProps) => {
   const { form, errorKey, isBusy, isShaking, submit } = useProductForm({
     productId,
     defaultValues,
@@ -40,6 +41,7 @@ const ProductForm = ({ productId, defaultValues, subcategories, locale, labels }
           form={form}
           isBusy={isBusy}
           subcategories={subcategories}
+          categories={categories}
           locale={locale}
           labels={labels}
           errorKey={errorKey}

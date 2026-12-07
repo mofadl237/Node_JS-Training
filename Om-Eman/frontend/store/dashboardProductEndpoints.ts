@@ -26,7 +26,13 @@ import {
 } from "@/validation/adminProductForm";
 import { adminProductStatusSchema } from "@/validation/adminProductStatus";
 
-export const ADMIN_API_TAG_TYPES = ["AdminSession", "AdminProducts", "AdminPackages"] as const;
+export const ADMIN_API_TAG_TYPES = [
+  "AdminSession",
+  "AdminProducts",
+  "AdminPackages",
+  "AdminImages",
+  "AdminCategories",
+] as const;
 
 export type TAdminApiTag = (typeof ADMIN_API_TAG_TYPES)[number];
 

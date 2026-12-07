@@ -2,10 +2,9 @@
 
 > Read this file before writing or modifying any code.
 > These are my conventions, not suggestions. Follow them unless I explicitly ask otherwise.
-> Last synced with the real project state: 2026-12-02 (`G8 — DAY 11 FINAL REVIEW & HANDOFF`; documentation sync only).
-> Project docs to read next: `docs/PROGRESS.md` (current `§§90–93`: G6/G7/G7.1/G8),
-> `docs/DAY11_TASKS.md` (G8 handoff), `docs/DESIGN_SYSTEM.md` (colors, themes, motion),
-> `docs/FRONTEND_TASKS_10_DAYS.md` (original plan).
+> Last synced with the real project state: 2026-12-06 (`G8 — DAY 12 FINAL REVIEW & HANDOFF`; documentation sync only, no code fixes).
+> Project docs to read next: `docs/PROGRESS.md` (current `§§99.6–99.8`: Day 12 G5/G6/G7/G8),
+> `docs/DAY12_TASKS.md` (Day 12 source of truth), `docs/DAY11_TASKS.md` (G8 handoff), `docs/DESIGN_SYSTEM.md` (colors, themes, motion).
 
 I build **React + TypeScript** applications (mostly **Next.js App Router**) with a strong focus on:
 clean architecture, **small files**, domain-based organization, strict typing, explicit validation,
@@ -77,6 +76,7 @@ This repository is the reference implementation. Versions are the real installed
 | Utilities | `clsx` + `tailwind-merge` via `cn` in `lib/utils.ts` | installed |
 | Charts | `recharts` | NOT installed (add on the reports day) |
 | Email/server | Route Handlers + `resend` | Route Handlers exist (`app/api/*`); `resend` NOT installed in frontend |
+| Tests | Vitest (`npm run test` / `npx vitest run`) | installed (Day 12); unit tests in `frontend/tests/*` |
 | Smooth scroll | `lenis` | NOT installed (undecided, see `docs/DESIGN_SYSTEM.md`) |
 
 Rules:
@@ -161,7 +161,9 @@ Casing rules:
 | API base + errors | `baseApi`, `unwrapEnvelope` from `@/store/baseApi` (storefront only); types in `@/interface/api` |
 | Dashboard server data | `lib/server/adminFetch.ts` (RSC, cookie → Bearer, Zod-enforced, never `baseApi`) |
 | Dashboard client data | `store/dashboardApi.ts` + `lib/adminClientFetch.ts` (same-origin `app/api/admin/[...path]`, no customer token) |
-| Dashboard packages/workspace | `components/Dashboard/Packages/*` + `components/Dashboard/Products/{Packages,Workspace}/*`; server reads `lib/server/adminPackageQueries.ts`, `lib/server/productWorkspaceQueries.ts`, `lib/server/admin/*` |
+| Dashboard admin proxy registry | `app/api/admin/[...path]/route.ts` + `lib/server/admin/routeTable.ts` + `lib/server/admin/routes/*` (closed allowlist; DELETE allowed only for product-images) |
+| Dashboard products/packages/images/categories | `components/Dashboard/Products/{Form,Packages,Workspace,Images}/*`, `components/Dashboard/Categories/*`, `components/Dashboard/Model/Category/*`; server reads in `lib/server/admin{Product,Package,Image,Catalog}Queries.ts` |
+| Dashboard upload/sign | `lib/cloudinaryUpload.ts` + `hooks/useImageUpload.ts` (product images) + `hooks/useCategoryImageUpload.ts` (`kind=category`); sign via admin proxy `/uploads/sign`; no live uploads in evidence by default |
 | Animation wrappers | `FadeIn`, `Stagger` + `StaggerItem`, `ScaleOnHover`, `Shake`, `CountUp` (has `decimals`), `ScrollProgressBar`, `BackToTop`, `MotionProvider`, `Spotlight`, `BorderBeam` (+ `useRotatingIndex`), `PulseRing`, `Marquee`, `useFlyToCart` + `CartBounce`, `useConfetti` in `components/Animation/` / `hooks/` |
 | SSR-visible entrances | Above the fold = CSS only: `animate-fade-up` / `animate-page-in` (keyframes in `styles/animations.css`, tokens in `styles/tokens.css`) — they run without JS. `FadeIn`/`Stagger` (whileInView) stay below the fold only. |
 | Shared recipes | `PriceTag`, `SectionHeading`, `TrustStrip`, `EmptyState`/`ErrorState` (+ their SVG illustrations), `GlowCard`, `StoreImage`, `BrandLoader`, `SocialIcon` in `components/shared/`; `Toaster` in `components/ui/` |

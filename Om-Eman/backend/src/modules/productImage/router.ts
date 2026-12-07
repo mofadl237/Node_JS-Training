@@ -12,6 +12,7 @@ import {
   createProductImageSchema,
   listProductImageQuerySchema,
   productImageIdParamSchema,
+  reorderProductImagesSchema,
   updateProductImageSchema,
 } from "./validation.js";
 
@@ -38,6 +39,11 @@ router.post(
   "/:id/set-primary",
   authenticate, authorize(EEmployeeRole.OWNER, EEmployeeRole.ADMIN), validateParams(productImageIdParamSchema),
   controller.setPrimary,
+);
+router.post(
+  "/reorder",
+  authenticate, authorize(EEmployeeRole.OWNER, EEmployeeRole.ADMIN), validateBody(reorderProductImagesSchema),
+  controller.reorder,
 );
 router.patch(
   "/:id",

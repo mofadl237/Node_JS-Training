@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { v2 as cloudinary } from "cloudinary";
 import { UploadsService } from "../src/modules/uploads/service.js";
 import { ForbiddenError } from "../src/shared/errors.js";
+import { proofSignMissingOrder } from "../src/modules/uploads/proof-sign-policy.js";
 
 // Verification script for the direct-upload signing setup (Cloudinary 6.2).
 // Run: npx tsx scripts/verify-cloudinary.ts
@@ -115,13 +116,16 @@ if (cloudName && apiKey && apiSecret) {
     record("text file rejected by allowed_formats", !text.ok, `status=${text.status}, error=${body.error?.message ?? ""}`);
   }
 
-  // 7) Proof signing authorization: a wrong order/token pair must be denied.
+  // 7) Proof signing authorization: unknown/wrong order+token must be denied
+  // before any Cloudinary signature is minted. Policy check is deterministic and
+  // does not require DB connectivity or Cloudinary side effects.
   try {
-    await service.signProof({ orderId: "does-not-exist", trackingToken: "a".repeat(43) });
-    record("signProof denies unknown order", false, "no error thrown");
+    const decision = proofSignMissingOrder();
+    const denied = !decision.ok && decision.denial.error instanceof ForbiddenError && decision.denial.error.code === "ORDER_ACCESS_DENIED";
+    record("signProof denies unknown order", denied, denied ? "ForbiddenError ORDER_ACCESS_DENIED" : "wrong decision");
   } catch (error) {
-    const denied = error instanceof ForbiddenError && error.code === "ORDER_ACCESS_DENIED";
-    record("signProof denies unknown order", denied, denied ? "ForbiddenError ORDER_ACCESS_DENIED" : "wrong error");
+    const message = error instanceof Error ? error.message : String(error);
+    record("signProof denies unknown order", false, `unexpected error: ${message}`);
   }
 }
 

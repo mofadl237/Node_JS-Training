@@ -2,7 +2,8 @@
 
 > ده ملف المتابعة الوحيد: أي AI يقراه يعرف اتعمل إيه بالظبط، وإيه اللي لسه.
 > (سابق) 2026-11-26 §63 — `End Day8` closure fixes. Day 8 = SOURCE COMPLETE — PARTIAL HANDOFF، NOT SEALED، ما اتعملوش Browser Verification شامل. الجدول القديم أدناه (حالة الأيام) تاريخي؛ الحالة الحالية في `§§81–84`، وخطة اليوم 10 في `DAY10_TASKS.md`.
-> **آخر تحديث (2026-12-02): §95 — DAY 12 DECISION REGISTRATION (Q-D12-1..14) — DOCUMENTATION ONLY. القرارات مسجلة كـ OWNER APPROVED؛ G0 preflight/baseline مسجل؛ لا كود/باك/DB/env/deps/commit؛ لا Gate تنفيذي مفتوح؛ Day 11 لا يزال غير مُلتزم وغير PRODUCTION READY.**
+> **آخر تحديث (2026-12-07): §101 — DAY 13 OWNER DECISIONS REGISTERED + GAP ANALYSIS + GA COMPLETE (GA-04/GA-05). Day 12 = OWNER ACCEPTED (نطاق المراجعة الفعلي) — **NOT Production Ready** وLive Proof لسه NOT RUN. G0 CLOSED + GA COMPLETE؛ **G1 لم يُفتح**. الخطة في `DAY13_TASKS.md`.**
+> (سابق) 2026-12-06: §99.9 — `G8 — DAY 12 FINAL REVIEW & HANDOFF`. (سابق) 2026-12-02: §95 — DAY 12 DECISION REGISTRATION (Q-D12-1..14).
 > (سابق) 2026-11-28: §84 — `G8 — DAY 10 FINAL REVIEW & HANDOFF` (مراجعة مستقلة + أوامر آلية + مزامنة وثائق فقط). SOURCE PASS WITH FINDINGS (1 HIGH، 1 MEDIUM، 3 LOW)؛ AUTOMATED PASS؛ G7/G7.1 evidence محفوظ؛ VISUAL NOT TESTED؛ OWNER ACCEPTED NOT ACCEPTED؛ PRODUCTION READY NOT ACCEPTED. لا إصلاحات كود في G8.
 > (سابق) 2026-11-27: §69 — `G6 — DAY 9 STYLE & MOTION` (SOURCE + AUTOMATED). حركة/إضاءة الداشبورد منفذة؛ `BROWSER NOT TESTED`، `OWNER VISUAL PENDING`، `G7/G8/DAY 10 LOCKED`. المالك اعتمد G5 بصريًا وفتح G6 صراحةً؛ `owner_count:0` ما زال قيد التسجيل.
 > (سابق) §67 — `G4 — DAY 9 DASHBOARD SHELL` (SOURCE + AUTOMATED). المالك قبل G4 including visual وفتح G5. Shell/Sidebar/Topbar/Breadcrumb/Overview منفذين؛ `BROWSER NOT TESTED` و`owner_count:0` ما زالا قيد التسجيل.
@@ -5612,3 +5613,321 @@ SMART EGYPT ADDRESS SYSTEM — PLANNING COMPLETE — DOCUMENTATION ONLY — IMPL
 | `PRODUCTION READY` | NOT CLAIMED |
 
 - **STOP STATUS:** `G1 SOURCE + AUTOMATED + BROWSER DOM PASS — VISUAL NOT TESTED — FAILED READINESS SCREENSHOT DEFERRED TO G2 — NO LIVE WRITES — NO COMMIT — AWAITING OWNER ACCEPTANCE.`
+
+---
+
+## §97 — G2 DAY 12 DAY-11 LIVE PROOF (2026-12-04)
+
+### 97.1 AUTHORIZATION & SCOPE
+- المالك فتح **`G2 — DAY 12 DAY-11 LIVE PROOF`** فقط؛ كتابة حية صريحة على الباك الحقيقي مسموحة داخل نطاق G2.
+- لا تعديلات source في G2؛ لا schema/migrations/seeds، لا ENV/credentials، لا commit/push.
+- استُخدمت جلسة OWNER عبر CDP على `localhost:3001`، ولم تُطبع أو تُسجَّل أي cookie/token/password values.
+- أُنشئ حسابا ADMIN وSTAFF اختباريان عبر الباك بصلاحية OWNER (مكافئ Swagger) لاختبار الأدوار؛ بيانات الدخول غير مسجلة في الوثائق.
+
+### 97.2 LIVE PRODUCT STATE
+| Field | Value |
+|---|---|
+| Slug | `zz-d12-20261204053206-renamed` |
+| Status | `ACTIVE` |
+| `publishedAt` | `2026-12-04T05:38:27.916Z` |
+| `archivedAt` | `null` |
+| Package A | 100g · `IN_STOCK` · `111/130` · active+published |
+| Package B | 250g · `OUT_OF_STOCK` · `250/300` · active+published |
+
+- تغيير slug تم بنجاح؛ `/ar/products/<old-slug>` رجع `200` لكن بدون بيانات المنتج، و`/ar/products/<new-slug>` رجع `200` وظهر المنتج.
+- `GET /api/admin/products/:id` عبر الـ proxy رجع `200` في إعادة الفحص؛ query غير متوقع عليه يرجع `400 VALIDATION_ERROR` كما هو مقصود.
+
+### 97.3 STOREFRONT REFLECTION
+| Case | Write | Detail | Listing | Result |
+|---|---:|---:|---:|---|
+| Package A price `99/120` | `200` | `1.314s` | `2.723s` | PASS ≤10s |
+| Package A price `111/130` | `200` | `1.141s` | `2.195s` | PASS ≤10s |
+
+- الانعكاس اتأكد في listing وdetail بالـ HTML المرسوم، وليس بمطابقة نص عربي فضفاضة.
+- `OUT_OF_STOCK` للباكدج B ظاهر في detail.
+- إخفاء الباكدج B: write `200`، واختفى من detail خلال `4.846s`؛ الإظهار: write `200`، ورجع خلال `4.615s`.
+- البحث `/ar/search?q=zz-d12` رجع `200` ووجد المنتج.
+
+### 97.4 STATUS LIFECYCLE (F6)
+| Step | Write | Resulting status | `publishedAt` | Storefront |
+|---|---:|---|---|---|
+| ACTIVE (before) | — | `ACTIVE` | `2026-12-04T05:38:27.916Z` | visible |
+| Archive | `200` | `ARCHIVED` | unchanged | hidden in `4.598s` |
+| Restore | `200` | `INACTIVE` | unchanged | hidden in `4.306s` |
+| Activate | `200` | `ACTIVE` | unchanged | visible in `4.748s` |
+
+- `publishedAtPreserved=true`؛ أول تاريخ نشر لم يُستبدل.
+
+### 97.5 ROLES
+| Role | Login/session | UI | Product-package write |
+|---|---|---|---|
+| STAFF | `200` / `STAFF` | لا «منتج جديد»، لا «إضافة باقة»، صفحة الباكدجات read-only، `/products/:id/edit` تحوّل إلى `/products` | `403 FORBIDDEN` |
+| ADMIN | `200` / `ADMIN` | «منتج جديد» و«إضافة باقة» ظاهرة | `200` |
+
+- الفحص يؤكد أن الباك هو مصدر الصلاحية، والـ UI mirror فقط.
+- تم التقاط لقطات STAFF/ADMIN كأدلة؛ لا توجد بيانات دخول في الوثائق أو الأدلة.
+
+### 97.6 READINESS / VISUAL
+- Active readiness: summary bar مطوي، `height≈48px`، «جاهز للعرض في المتجر — ملاحظة واحدة» (image advisory)، جدول الباكدجات ظاهر.
+- الحالة الفاشلة الأولى (DRAFT بلا باكدجات) كانت موثقة في G2 من قبل بصورة `g2-01` وJSON (`4 ملاحظات`, `height 496px`).
+- محاولة فتح الصور بواسطة الموديل ترجع أن الصور غير مدعومة؛ لذلك **`VISUAL = NOT TESTED`** ومراجعة المالك مطلوبة.
+
+### 97.7 EVIDENCE
+- Folder: `C:/Users/mohamed/AppData/Local/Temp/opencode/d12-g2-evidence`.
+- **10 PNG فريدة**: readiness ×3 (draft/active/final)، package hide confirm ×1، STAFF ×2، ADMIN ×2، storefront ×2 (listing/detail). `g2-inventory.json`: 10/10 unique MD5، 0 duplicate groups.
+- JSON: `g2-draft-readiness.json`, `g2-active-readiness.json`, `g2-storefront-results.json`, `g2-price-reflection.json`, `g2-status-lifecycle.json`, `g2-hidden-package.json`, `g2-roles.json`, `g2-inventory.json`.
+- Build log: `C:/Users/mohamed/AppData/Local/Temp/opencode/d12-build-g2.log`.
+- لا tokens/cookies/passwords/employee emails في الوثائق.
+
+### 97.8 AUTOMATED GATE
+| Command | Exit | Result |
+|---:|---:|---|
+| `npm test` | `0` | 7 test files / 34 tests passed |
+| `npm run lint` | `0` | clean |
+| `npm run check` | `0` | `Scanned 467 code files, 843 message keys per locale.`; 0 failures/warnings |
+| `npx tsc --noEmit` | `0` | clean |
+| `npm run build` | `0` | Next.js 16.4.5 Turbopack؛ 87 static pages |
+
+### 97.9 CLASSIFICATION
+| Class | Status |
+|---|---|
+| `SOURCE` | NOT CHANGED — G2 evidence only |
+| `AUTOMATED` | PASS |
+| `API` | PASS — create/edit/packages/status/roles/reflection |
+| `BROWSER DOM` | PASS |
+| `VISUAL` | **NOT TESTED** — captured; model cannot process images |
+| `LIVE WRITES` | EXECUTED — product/packages/status/employees |
+| `BACKEND / DB` | DATA ONLY — no schema/migrations/seeds |
+| `COMMIT` | NOT CREATED |
+| `OWNER ACCEPTED` | **ACCEPTED (2026-12-05)** — owner instructed to proceed to G3 |
+| `PRODUCTION READY` | NOT CLAIMED |
+
+- **STOP STATUS:** `G2 OWNER ACCEPTED — G3 AUTHORIZED AND IMPLEMENTED (PENDING OWNER REVIEW) — NO COMMIT.`
+
+## §98 — G3 DAY 12 ADMIN PROXY V3 + UPLOAD PLUMBING (2026-12-05)
+
+### 98.1 AUTHORIZATION & SCOPE
+- المالك قبل G2 بصريًا وصرّح: «كمل G3». لا G4/G5/GS/G6/G7/G8 UI/live upload authorized.
+- لا DB/schema/migrations/seeds، لا ENV/credentials، لا commit/push/reset/stash، لا dependency/config change.
+
+### 98.2 IMPLEMENTED (SOURCE)
+- Proxy registries: `lib/server/admin/routes/{imageRoutes,catalogRoutes,uploadRoutes}.ts` + `routeTable.ts` wired; `categoryRoutes.ts` removed. Allowed: image GET list/by-id, POST, PATCH, DELETE by id only, POST `:id/set-primary`; categories/subcategories GET list + POST + PATCH only (no GET-by-id, no DELETE); uploads `POST /uploads/sign` strict `{kind:"product"|"category"}`.
+- Validation/interfaces: `validation/{cloudinaryImageUrl,catalogFormFields,adminCategoryForm,adminSubcategoryForm,adminUploadSign}.ts`, rewrote `validation/adminProductImage.ts` (query defaults `limit=100/sortBy=sortOrder/sortOrder=asc`, update rejects `productId` via `.strict()`), extended `validation/adminCategory.ts`/`adminSubcategory.ts` with id/query/sort/filter schemas, updated barrels.
+- Proxy handler: `app/api/admin/[...path]/route.ts` now supports GET/POST/PATCH/DELETE; DELETE only for `/product-images/:id` (other DELETE => `405 ROUTE_NOT_ALLOWED`); sign path returns `Cache-Control: no-store`; null-delete normalized to `data:null` for `adminEmptyResultSchema`.
+- Revalidation: `lib/server/storefrontTags.ts` (`store-products`, `store-categories`, `store-product-${slug}`), rewrote `adminWriteRevalidation.ts` to revalidate product tags for product/package/image writes (captures previous slug/productId for PATCH/DELETE) and catalog tags for category/subcategory writes; fail-open preserved.
+- Shared upload helper: `lib/cloudinaryUpload.ts` (5MB, ext/MIME whitelist, exact Cloudinary upload URL, signed FormData fields only, XHR progress, secure_url Zod parse). `lib/proofUpload.ts` delegates to helper and maps errors back to existing `payment.errors.*` keys (no proof-upload behavior change intended).
+- RTK/RSC: `store/dashboard{Image,Catalog}Endpoints.ts` + `lib/admin{Image,Catalog}Urls.ts` + `lib/dashboardApiError.ts`; `dashboardProductEndpoints.ts` adds `AdminImages`/`AdminCategories` tags; package endpoints no longer own categories. `lib/server/adminImageQueries.ts`/`adminCatalogQueries.ts` added; `getAdminProductHasImage` deduped to image query.
+- Translated errors: added `UPLOAD_NOT_CONFIGURED`/`UPLOADS_NOT_CONFIGURED`, `REFERENCED_BY_OTHER_RECORDS`, `IMAGE_PRIMARY_CONFLICT`/`PRODUCT_IMAGE_PRIMARY_CONFLICT`, `IMAGE_NOT_FOUND`/`PRODUCTIMAGE_NOT_FOUND`/`PRODUCT_IMAGE_NOT_FOUND`; added `dashboard.upload.*` keys in ar/en (keys identical).
+
+### 98.3 REJECTION / CONTRACT MATRIX (AUTOMATED, NO LIVE WRITES)
+| Case | Result |
+|---|---|
+| catalog list defaults/filter (`categories`, `subcategories?categoryId=...`) | PASS — defaults `page=1,limit=20,sortBy=sortOrder,sortOrder=asc` |
+| image list defaults (`productId` filter) | PASS — `limit=100,sortBy=sortOrder,sortOrder=asc` |
+| image set-primary / DELETE by id | PASS — resolved to allowed routes |
+| DELETE categories/subcategories/products/product-packages | PASS — rejected `404 ROUTE_NOT_ALLOWED` |
+| upload sign kind `product/category` | PASS |
+| upload sign kind `banner` | PASS — rejected `400 VALIDATION_ERROR` |
+| image create url non-Cloudinary | PASS — rejected `400 VALIDATION_ERROR` |
+| image PATCH contains `productId` | PASS — rejected `400 VALIDATION_ERROR` |
+| category create Arabic slug | PASS — rejected `400 VALIDATION_ERROR` |
+| GET category by id (unsupported) | PASS — rejected `400 VALIDATION_ERROR` |
+| valid image/category create payloads | PASS — resolved |
+| Cloudinary helper invalid ext/MIME/size/URL/response | PASS — unit-tested; no live upload |
+| proxy sign path `Cache-Control: no-store` / DELETE product-images only | SOURCE PASS (code) — no browser/API live call |
+
+### 98.4 AUTOMATED GATE (post-G3)
+| Command | Exit | Result |
+|---:|---:|---|
+| `npx tsc --noEmit` | `0` | clean (after fixes) |
+| `npm test` | `0` | 10 files / 52 tests passed (added cloudinary upload, admin proxy v3, catalog validation) |
+| `npm run lint` | `0` | clean (3 unused-import warnings fixed) |
+| `npm run check` | `0` | `Scanned 486 code files, 851 message keys per locale.` 0 failures/warnings |
+| `npm run build` | `0` | Next.js 16.4.5 Turbopack; 87 static pages |
+
+### 98.5 CLASSIFICATION
+| Class | Status |
+|---|---|
+| `SOURCE` | PASS — G3 plumbing/validation/RTK/RSC/tests/docs |
+| `AUTOMATED` | PASS |
+| `API REJECTION MATRIX` | PASS — local resolver/schema tests; no live backend writes |
+| `LIVE CLOUDINARY UPLOAD` | **NOT RUN** (prohibited in G3) |
+| `BROWSER / VISUAL` | **NOT RUN** |
+| `BACKEND / DB` | NOT CHANGED |
+| `COMMIT` | NOT CREATED |
+| `OWNER ACCEPTED / PRODUCTION READY` | NOT CLAIMED |
+
+- **STOP STATUS:** `G3 IMPLEMENTED — AUTOMATED GREEN — API REJECTION MATRIX PASS — NO LIVE UPLOAD — NO BROWSER/VISUAL — NO COMMIT — AWAITING OWNER REVIEW.`
+
+### 98.6 signProof verification fix (2026-12-05, pre-G4)
+
+### 98.7 Cloudinary verification PASS (owner-recorded, 2026-12-05)
+- Owner reported `backend/scripts/verify-cloudinary.ts` latest result: **10/10 PASS**.
+- Recorded PASS items (owner report, no secrets/IDs): product signed upload PASS; test asset cleanup PASS; signature verification PASS; tampered signature rejection PASS; invalid file rejection PASS; signProof unknown-order rejection PASS (`ORDER_ACCESS_DENIED`).
+- This satisfies the G4 preflight Cloudinary-verification blocker (recorded evidence only; script not rerun by agent).
+
+## 99) Day 12 — G4 Product Images (2026-12-05)
+
+### 99.1 G4 preflight (re-run, PASS for implementation start)
+- G2 = OWNER ACCEPTED (live proof recorded §97.9; owner acceptance 2026-12-05). G3 = OWNER ACCEPTED/implemented+verified (§98; automated checks green; no live Cloudinary upload).
+- Cloudinary verification = owner-recorded 10/10 PASS (§98.7). BE-15 present in backend route/service (`POST /api/admin/product-images/:id/set-primary`).
+- Dirty worktree preserved (no reset/stash/clean/checkout/commit/push). No schema/migration/dependency/credential/env changes planned.
+- G4 scope guard: no Payment Proof flow changes; no G5; no real Cloudinary uploads/live writes without separate owner authorization (G4-08 pending).
+
+### 99.2 Implementation (completed locally; G4-08 blocked)
+- D12-G4-01: added `/dashboard/products/[id]/images` route (+loading/metadata) and extended product workspace subnav/frame to Details/Packages/Images.
+- D12-G4-02/05/06: added `ImagesSectionGate/Section/Content`, `ImageCard`, `ImageEditDialog`, `ImageDeleteDialog`, `ImagesGridSkeleton`; states include loading/error/empty/success/truncated; demo (non-Cloudinary) images labeled and PATCH never resends `url`; delete dialog states Cloudinary orphan cleanup is manual; STAFF read-only (no mutation controls).
+- D12-G4-03/04: added `ImageUploader` + `useImageUpload` (sign via admin proxy -> direct Cloudinary XHR upload with progress -> create image record; queue max 2; retry save reuses `secure_url` without re-upload; replace-demo flow deletes old demo record only after successful save). Primary/move handled via existing RTK mutations (`set-primary` endpoint, sortOrder swaps with non-atomic note per plan).
+- D12-G4-07: readiness image check now links to product images page; readiness image pass now reflects actual image presence from images query.
+- D12-G4-08: **NOT RUN**. No real Cloudinary uploads/live writes/browser live proof performed (requires separate explicit owner authorization after implementation review).
+
+### 99.3 Automated checks (actual)
+- Frontend: `npx vitest run` PASS (10 files, 52 tests). `npm run lint` PASS. `npm run check` PASS (498 code files, 891 message keys/locale, 0 failures). `npx tsc --noEmit` PASS. `npm run build` PASS (Next 16.4.5 Turbopack, BUILD_ID `i0IHFYrM8dHUUpKyaR6gh`).
+- Backend: not rerun (no backend code changes in G4; signProof fix/tests were verified earlier in §98.6).
+
+### 99.4 Risks / remaining
+- G4-08 live proof pending owner authorization (real signed upload, primary swap, alt/reorder/delete, storefront reflection <=10s).
+- No browser/visual evidence captured in this run.
+- Reorder is two PATCH calls (non-atomic by design/plan note); primary uses BE-15 endpoint.
+- Replace-demo delete happens after new record save; if delete fails, both records may remain (safe/manual cleanup).
+- Payment Proof flow untouched; no schema/migration/dependency/credential/env changes; no commit/push.
+
+- Root cause: `backend/scripts/verify-cloudinary.ts` test #7 called `UploadsService.signProof()` for an unknown order/token pair; in DB-unavailable runtime this threw Prisma/pg `AggregateError ECONNREFUSED` before policy denial, so script reported "wrong error" even though no signature was minted.
+- Security check (source): `signProof` still validates order/token/payment eligibility inside transaction before `signUpload()` (`evaluateProofSign`/`proofSignMissingOrder` => `ForbiddenError ORDER_ACCESS_DENIED` for missing/mismatched order). No signature returned on denial.
+- Fix: script now checks `proofSignMissingOrder()` deterministically (no DB/Cloudinary side effect) for the unknown-order denial case. Added `backend/tests/unit/uploads-sign-proof.service.test.ts` (mocked Prisma) covering unknown order, wrong token, ineligible state, eligible sign, and no signature fields on denial.
+- Tests: `vitest` target proof/upload unit files = 3 files/28 tests PASS; `backend npm run -s typecheck` PASS. Full backend suite / real `verify-cloudinary.ts` rerun not executed in this session.
+- Cloudinary verification status remains owner-recorded/pre-G4 blocker until owner reruns script and records PASS (no secrets).
+
+## §99.6 — G5 preflight + planning + D12-XR-01 (2026-12-06, docs/planning only)
+
+### D12-XR-01 implementation (2026-12-06, local; no live writes)
+- Backend: added strict `reorderProductImagesSchema` (`imageIdA,imageIdB`, different IDs) and `POST /product-images/reorder` (OWNER/ADMIN, `authenticate+authorize`, validated body). `ProductImageService.reorder()` loads both rows in one Prisma transaction, rejects missing/different-product, swaps `sortOrder` via 3-step update (temp=min-1, move B to A, move A to B) to stay safe under any future unique `(productId,sortOrder)` constraint, writes audit log, retries P2002/P2034 conflicts.
+- Frontend: admin proxy allowlist route added; RTK `reorderProductImages` mutation added (POST one request); `ImagesContent.onMove` now uses one mutation (no 2 PATCH). Added translated error keys for reorder mismatch/conflict/invalid.
+- G4 defect fix (before live proof): demo replacement now preserves primary (if replacing primary image, sets new image primary before deleting old) and surfaces old-demo-delete failure with recovery message (no silent loss).
+- Tests: `backend npx vitest run tests/unit/product-image-reorder.test.ts tests/unit/product-image-set-primary.test.ts` PASS (2 files, 7 tests). `backend npx tsc --noEmit` PASS. `frontend npx vitest run` PASS (10 files, 52 tests). `frontend npm run lint` PASS.
+- Not run: frontend `npm run check` / full `tsc --noEmit` / `build` in this unit (run before handoff/next larger unit), no live API/browser mutation.
+- Constraints/atomicity: no schema/migration/dependency change. Atomicity evidence = single `prisma.$transaction` callback + rollback-on-throw test + conflict retry test; no live DB concurrency proof.
+
+
+### Preflight (no code, no live writes)
+- Read: `frontend/AGENTS.md`, `frontend/docs/PROGRESS.md`, `frontend/docs/DAY12_TASKS.md` (G4/G5/XR sections). Inspected G4 diff/files and backend product-image/category/subcategory routes+services.
+- Git status: dirty worktree preserved (prior G2/G3/G4/signProof frontend/backend-doc changes + untracked G4 files + unrelated `../Day1/server.js` modified + backend Dockerfile unrelated change). No reset/stash/clean/checkout/commit/push.
+- G2/G3 acceptance: OWNER ACCEPTED (recorded in PROGRESS). Cloudinary 10/10 PASS owner-recorded (§98.7). No Cloudinary rerun.
+- G4 status: implemented locally, **NOT OWNER ACCEPTED**. D12-G4-08 live proof remains blocked pending explicit owner authorization for live writes/uploads/browser evidence.
+- G4 outstanding defects (from review): primary can be lost on sole/primary demo replace; reorder is non-atomic 2-PATCH (can leave duplicate/corrupted sortOrder on partial failure); demo replace can ignore old-delete failure leaving both records; batch sortOrder can duplicate; image dialogs lack focus trap/Escape/focus restore/scroll lock.
+- G5 dependency/scope check: G2+G3 satisfied; proxy/catalog RTK/readiness plumbing exists (`catalogRoutes.ts`, `dashboardCatalogEndpoints.ts`, `adminCatalogQueries.ts`, category/subcategory schemas). No schema/migration/dependency/env/credential changes required for planned G5 scope. No GS/BE-16/BE-18 work included.
+
+### Status (recorded)
+- **G4 implementation:** locally complete; NOT OWNER ACCEPTED.
+- **D12-XR-01 (Atomic Reorder API):** AUTHORIZED / TODO; functional ownership G4/Product Images; execution window alongside G5; G4 cannot be accepted without XR handled/reviewed.
+- **G5:** OPEN / IN PROGRESS (planning/breakdown recorded; implementation not started). G5 Owner Acceptance NOT ACCEPTED.
+
+### Recommended execution order (after owner review of this breakdown)
+1. D12-XR-01a/b/d (backend atomic reorder contract+service+tests) in isolation (G4-owned). **STOP for owner decision before any schema/migration/constraint.**
+2. D12-XR-01c (proxy + RTK + UI single mutation) after backend green.
+3. D12-G5-01/02 (categories read-only route/nav/tree/display) — no writes.
+4. D12-G5-05 (product form disabled-subcategory grouping + readiness link) — small, isolated.
+5. D12-G5-03 (category/subcategory dialogs/forms/hooks + shared upload-kind reuse) — decide ImageUploader generalization safely.
+6. D12-G5-04 (disable/enable + ordering; no delete).
+7. D12-G5-06 (revalidation/reflection wiring verification).
+8. D12-G5-07 / G4-08 live proofs only after explicit owner authorization for live writes/uploads.
+
+### Planned files (expected)
+- Docs: `frontend/docs/DAY12_TASKS.md`, `frontend/docs/PROGRESS.md`.
+- XR (G4): `backend/src/modules/productImage/{router,controller,service,validation}.ts`, `backend/tests/unit/*product-image*reorder*.test.ts` (new), `frontend/lib/server/admin/routes/imageRoutes.ts`, `frontend/store/dashboardImageEndpoints.ts`, `frontend/components/Dashboard/Products/Images/ImagesContent.tsx` (or upload/actions hook), `frontend/messages/{en,ar}.json`.
+- G5: `frontend/components/Dashboard/data/dashboardNavLinks.ts`, `frontend/app/[locale]/(Dashboard)/dashboard/(protected)/categories/{page,loading}.tsx`, `frontend/components/Dashboard/Categories/*`, `frontend/components/Dashboard/Model/Category/*` (or repo-consistent equivalent), `frontend/hooks/useCategoryForm.ts`, `frontend/hooks/useSubcategoryForm.ts`, `frontend/lib/slugify.ts`, `frontend/components/Dashboard/Products/Form/ProductSettingsFields.tsx` (+small helper extraction if needed), `frontend/lib/productReadiness.ts`, `frontend/tests/*`, `frontend/messages/{en,ar}.json`.
+- Must not touch: Payment Proof/ECommerce proof flow, `.env*`, deps/package files (unless separately authorized), backend schema/migrations, unrelated dirty files.
+
+### Blockers / owner decisions
+- No live Cloudinary uploads/writes/browser evidence without explicit owner authorization (blocks D12-G4-08, D12-G5-07 live proof).
+- D12-XR-01: if unique constraint requires schema/migration/new DB constraint, STOP for separate owner approval.
+- D12-G5-03: confirm safe reuse/generalization of ImageUploader for `kind="category"` vs keeping product-only uploader.
+- G4 defect #1 (primary lost on sole/primary demo replace) should be fixed before any live G4 proof.
+
+## §99.7 — G6 Day 12 Style & Motion (2026-12-06, local)
+
+- **Scope:** G6 only (existing Day 12 surfaces). No G7/G8. No new deps, no schema/API/env/credential changes, no Payment Proof changes, no LazyMotion layout animations, no new keyframes.
+- **Implemented (reuse-first):** readiness panel accessible collapse/expand with CSS `grid-rows`/opacity (`ProductReadinessPanel.tsx`); categories subcategory groups collapsible with accessible toggle (`CategoriesContent.tsx`); image upload drag pulse + progress ring/bar + success/error state transitions (`ImageUploader.tsx`); image cards staggered entrance + hover lift + reorder-in-flight visual feedback (`ImageCard.tsx`/`ImagesContent.tsx`); category/subcategory dialog submit-error `Shake` (`CategoryDialog.tsx`/`SubcategoryDialog.tsx`, reused `Shake`).
+- **Not used:** `CountUp` for readiness counters (issue count is i18n plural string; CountUp would harm localization/readability).
+- **Checks:** frontend `npx vitest run` PASS (10/52), `npm run -s check` PASS (0 failures; 1 existing soft warning: `ProductSettingsFields.tsx` 168 lines), `npx tsc --noEmit` PASS, `npm run lint` PASS (0 errors; 2 pre-existing RHF `watch()` warnings in category dialogs). `npm run build` failed in this environment with Turbopack internal crash on `app/globals.css.css` / node exit `0xc0000142` after repeated attempts; no globals/styles files changed by G6.
+- **Limits:** no live browser/visual/manual motion QA proof, no live API/Cloudinary writes, no G7 evidence matrix, no G8 final review. Existing image dialog a11y gaps (focus trap/Escape/restore/scroll lock) remain out of scope. **NOT OWNER ACCEPTED / NOT PRODUCTION READY.**
+
+## §99.8 — G7 Day 12 Browser Evidence (2026-12-06, read-only)
+
+- **Scope:** G7 browser evidence only. No feature code changes, no live API writes, no create/edit/delete, no uploads, no reorder/primary/status mutations, no DB writes/migrations, no commits/pushes. Dirty worktree preserved.
+- **Env:** local frontend `http://localhost:3001` (Next dev started during preflight because port 3001 was not listening; no app config changes), backend port `3002` listening. Headless Chrome `Chrome/158.0.8127.108` via CDP `127.0.0.1:9222` (temp profile under `%TEMP%`). Evidence dir: `%TEMP%omeman-g7-evidence-20261206` (outside repo). No credentials/tokens/cookies/emails/employee IDs recorded.
+- **Evidence:** 40 PNG screenshots + `g7-result.json` DOM/console/network summary. MD5 scan: 40 files, 40 unique hashes, **0 duplicate groups**. Screenshots were captured by CDP; visual pixel-inspection tool unavailable in this CLI session, so descriptions below are based on captured DOM/page metadata + screenshot artifact presence (limitation).
+- **Matrix totals (§12):** PASS 10 / FAIL 0 / BLOCKED 18 / NOT TESTED 4 (total 32 rows tracked). No PASS claimed from source-only inspection.
+
+| Group | Case | Verdict | Evidence | Notes |
+|---|---|---|---|---|
+| A | Readiness panel collapsed/expanded | BLOCKED | D04-guard-products.png, D06-guard-product-new.png | Auth required; unauthenticated guard redirected to login. |
+| A | Breadcrumbs product/package/nested routes | BLOCKED | D04/D05/D06 | No authenticated dashboard access. |
+| A | Product/package table actions 768px no inaccessible horizontal scroll | BLOCKED | — | Auth required. |
+| B | Product list/detail/package rendering (existing real data) | PASS (partial) | B00-B03, B06-B09, g7-result.json pages/products+detail | Public storefront list/detail rendered real products (incl. zz-d12). Dashboard package/admin rendering blocked. |
+| B | Existing status/visibility representations | BLOCKED | — | Admin-only. |
+| B | Search/filtering | PASS | B04-search-ar-1440.png, B05-search-en-1440.png | Search pages rendered AR/EN; no mutation. |
+| B | Revalidation evidence (no writes) | BLOCKED | — | No authorized write/timestamped observation. |
+| B | Role-based visibility/access restrictions | PASS (partial) | D04-D06, requestFindings | Unauthenticated protected routes redirected to login; /api/session returned 401 (expected). OWNER/ADMIN/STAFF role differences BLOCKED. |
+| C | Existing product images render/primary/order/alt/demo | PASS (partial) | A00-A06, B00/B06-B09, requestFindings Cloudinary 200 | Storefront showed real Cloudinary product images. Admin images screen/alt/order controls blocked. |
+| C | Empty/error image states naturally available | NOT TESTED | — | No natural empty/error image state observed. |
+| C | STAFF restrictions | BLOCKED | — | No STAFF credentials. |
+| C | Upload queue/progress/retry/error UI without upload | BLOCKED | — | No safe natural state; no upload triggered. |
+| D | Category tree/subcategory render/badges/image/slug | BLOCKED | D05-guard-categories.png | Auth required. |
+| D | Product form subcategory grouping/inactive option behavior | BLOCKED | D06-guard-product-new.png | Auth required. |
+| D | Readiness category fix link | BLOCKED | — | Auth required. |
+| D | Dialog keyboard/a11y without submit | BLOCKED | — | No safe non-mutating authenticated dialog inspection. |
+| E | Storefront reflection existing image/primary/category (read-only compare) | PASS (partial) | A00-A06, B00-B09 | Storefront reflects real existing catalog/images; admin-side comparison blocked. |
+| E | Arabic/English rendering | PASS | A00/A02/A03/A04, B00/B01/B04/B05/B06/B08, D00/D01 | AR RTL and EN LTR rendered. |
+| E | <=10s reflection SLA | BLOCKED | — | No prior authorized write/timestamped observation. |
+| F | OWNER/ADMIN/STAFF | BLOCKED | — | No credentials provided/used. |
+| F | Invalid/expired session (safe existing) | NOT TESTED | — | No safe existing test session artifact. |
+| F | Logout | BLOCKED | — | No authenticated session. |
+| G | AR/EN locales | PASS | A00/A02/B00/B01/B04/B05/D00/D01 | Both locales rendered. |
+| G | Viewports 360/768/1024/1440 | PASS (sampled) | A03-A06, B02/B03/B09, C06/C07, D02/D03 | No horizontal overflow observed on sampled pages (overflowX=0). |
+| G | 4 themes | PASS (sampled) | E00-theme-zafran/attar/cinnamon/hibiscus-ar-1440.png | Theme attribute switched via DOM on home; screenshots captured. |
+| G | Normal + reduced motion | PASS (sampled) | F00/F01/F02, g7-result.json reducedMotion.match=true | Reduced-motion emulation active; no motion-debug errors captured. Full motion acceptance still limited by no visual playback inspection. |
+| G | Keyboard Tab/focus (login) | PASS (sampled) | D07-login-focus1.png, D08-login-focus2.png | Focus moved to email input then password input on Tab sequence. |
+| G | Dialog focus behavior | BLOCKED | — | No authenticated/non-mutating dialog state. |
+| G | RTL/LTR/layout overflow/clipping/touch targets | PASS (partial) | A00-A06, D00-D03, g7-result.json overflowX=0 | No overflowX detected on sampled pages; touch-target audit not fully measured. |
+| G | New G4/G5 screens at 360/768 with sidebar | BLOCKED | D04-D06 | Auth required for /dashboard/categories and /dashboard/products/* screens. |
+| H | Console errors/warnings | PASS | g7-result.json console=[] | 0 console messages/exceptions captured. |
+| H | Network failures / unexpected requests | PASS | g7-result.json netFails=[], requestFindings | No failed requests; expected 401 /api/session, expected 404 test route, Cloudinary image 200s only. |
+| H | Token/secret exposure (URL/DOM/storage/cookies names) | PASS (sampled) | g7-result.json security | No sensitive URL params; no auth/token/password patterns in DOM; localStorage/sessionStorage empty; only NEXT_LOCALE cookie name present. No secret values copied. |
+
+- **G6 motion review (browser):** BLOCKED for authenticated G6 surfaces (readiness collapse, categories collapse, image upload drag/progress, image-card reorder feedback, dialog Shake). Public reduced-motion emulation confirmed (prefers-reduced-motion reduce matched). No G6 visual acceptance claimed.
+- **Build/dev context:** production build failure previously recorded (§99.7) not re-run/changed. Dev server on :3001 started successfully for this read-only matrix; this does not prove production build passes.
+- **Limitations/blockers:** no OWNER/ADMIN/STAFF credentials; no authenticated dashboard access; no safe existing invalid-session fixture; no natural image empty/error/upload states; no authorized writes so mutation-dependent cases and <=10s reflection SLA remain BLOCKED; screenshot pixel-visual inspection not possible in CLI.
+- **Stop:** No live writes/uploads performed. G7 not owner accepted. No G8 opened.
+
+## §99.9 — G8 Day 12 Final Review & Handoff (2026-12-06, docs/review only)
+
+- **Scope:** G8 review/docs only. No code fixes, no Day 13, no commit/push, no live writes/uploads. Dirty worktree preserved.
+- **Checks rerun (frontend, 2026-12-06):** `npm run lint` PASS (0 errors; 2 pre-existing RHF `watch()` warnings: CategoryDialog/SubcategoryDialog). `npm run check` PASS (509 files, 948 keys/locale, 0 failures, 1 warning: `ProductSettingsFields.tsx` 168 lines). `npx tsc --noEmit` PASS. `npx vitest run` PASS (10 files / 52 tests). `npm run build` **FAIL (env/tooling, reproduced)**: Turbopack internal crash `[project]/app/globals.css.css [app-client] (css)` / node process exit `0xc0000142`; not a Day 12 source change (no globals/styles edits in Day 12; same failure recorded in G6/G7 context).
+- **Review outcome:** G4/XR/G5/G6 implementation files exist and match recorded claims (product-images atomic reorder single-request + backend tx, categories dashboard/dialogs, upload hooks, readiness link, motion-safe UI changes). G7 evidence exists outside repo (`%TEMP%\omeman-g7-evidence-20261206`, 40 PNG, 40 unique MD5, 0 duplicates, console/net clear; auth/mutation cases BLOCKED).
+- **Acceptance/limits:** G4/G5/G6/G7 **NOT OWNER ACCEPTED / NOT PRODUCTION READY**. D12-G4-08 and D12-G5-07 remain blocked pending explicit owner authorization for live writes/uploads/browser proof. G6/G7 authenticated dashboard surfaces not visually proven. Build blocker unresolved (environment/tooling).
+- **Docs sync:** Updated `frontend/AGENTS.md` (Day 12 sync + vitest/admin proxy/images/categories/upload notes), `frontend/docs/DAY12_TASKS.md` (G7/G8 status), and this section. JSON parity rechecked: ar/en 948 keys, same key set.
+- **PII/secrets:** No secrets/tokens/cookies/passwords added. Pre-existing historical owner email/employee ID remains in older PROGRESS evidence; not modified in G8 (owner decision needed).
+
+## §100 — DAY 12 INDEPENDENT REVIEW + DAY 13 PLAN + G0 (2026-12-07, documentation only)
+
+- **Scope:** مراجعة Day 12 + تخطيط Day 13 + G0 فقط. لا كود، لا API/DB حي، لا commit، لا schema، لا deps. الملفات المعدّلة: `docs/DAY13_TASKS.md` (جديد)، `docs/DAY12_TASKS.md` (فوتر فقط)، هذا الملف (الرأس + §100).
+- **فحوص اتشغّلت (2026-12-07):** frontend `tsc` EXIT 0 · `vitest` 10 ملف/52 PASS · `check` 509 ملف/948 مفتاح، 0 failures، تحذير `ProductSettingsFields.tsx` 168 سطر · `lint` 0 errors/2 warnings (RHF `watch()`) · **`build` FAIL** (`0xc0000142` على `app/globals.css.css`، متكرر) · backend `tsc` EXIT 0 · `vitest` 16 ملف/93 PASS · **`verify-swagger` FAIL** (`POST /product-images/reorder` ناقص من الـ spec؛ live 122/225 vs spec 121/224).
+- **الحكم:** Day 12 = IMPLEMENTED LOCALLY، G2/G3 OWNER ACCEPTED، G4/XR-01/G5/G6/G7 NOT OWNER ACCEPTED وبلا إثبات حي؛ G7 = 10 PASS / 0 FAIL / 18 BLOCKED / 4 NOT TESTED.
+- **ملاحظات جديدة (`DAY13_TASKS §1.4`):** D12-F1 (reorder يدوي خارج المولّد/Swagger) · F2 (لا live proof) · F3 (build) · F4 (`window.confirm` في الأقسام) · F5 (ترتيب الأقسام 2 PATCH) · F6 (a11y الحوارات + sortOrder متساوي) · F7 (غير مُلتزم) · F8 (drift وثائق؛ PII `grep`=0 فـ G8 §99.9 قديم في هذه النقطة) · F9 (تحذيرات lint/size/whitespace).
+- **Day 13:** يوم باك — GA(reorder/swagger) · G1 BE-1 فلاتر · G2 BE-2 حالة الطلب · G3 BE-3 تأكيد/رفض الدفع · G4 BE-9 شحن/فواتير · G5 BE-4 قراءات مجمّعة · G6 BE-5/6 (موصى) · G7 إثبات API حي · G8 مراجعة. ≈35 ساعة Required. **G0 EXECUTED؛ GA فما بعده ينتظر فتح المالك باسمه؛ D13-G0-04/05/06 (حسم Day 12 + build + Q-D13-1..12) OWNER PENDING.**
+- **GA (D12-F1) EXECUTED 2026-12-07 (backend، بلا schema/deps/commit):** `reorder` اتنقل لـ `scripts/generate-modules.ts` (فروع ProductImage: validation/service/controller/router) + `src/config/swagger.ts`؛ `modules:generate` بلا تغيير في باقي الـ 40 module؛ `verify-swagger` أخضر **122/225**؛ backend `tsc` + `build` + `prisma validate` + `vitest` 16/93 خضر. اكتشاف D13-F1: ملفات integration المتوازية بتفشل بشكل متقطع (DB مشتركة) — موثّق في `backend/docs/BACKEND_PROGRESS.md RU6` و`DAY13_TASKS §5 GA`. GA-04 (sortOrder متساوي) وGA-05 (عزل integration) ينتظروا قرار. `NOT OWNER ACCEPTED` · `NO COMMIT`.
+
+## §101 — DAY 13 OWNER DECISIONS + GAP ANALYSIS + GA COMPLETE (2026-12-07)
+
+- **النطاق المنفّذ:** G0 (وثائق/فحص) + GA فقط بأمر المالك. **G1 لم يُفتح.** لا Frontend، لا schema/migration، لا deps، لا `.env`/credentials، لا commit.
+- **Day 12 (Q-D13-15):** المالك راجع Day 12 فعليًا وأكّد اعتماده (2026-12-07) على **نطاق المراجعة الفعلي** — بلا جلسة إغلاق حيّة. القبول **منفصل** عن Production Readiness وعن أي Live Proof: G4-08/G5-07 لسه NOT RUN، وG7 فيه 18 BLOCKED. `DAY12_TASKS` فوتر متحدّث.
+- **تحليل فجوات الباك (مُتحقق من المصدر):** BE-1 MISSING (أنواع `dateRange`/`enum` + 9 موديولات ناقصة) · BE-2 **PARTIAL** (`markOrderDelivered` + History موجودين لكن بلا AuditLog ولا route ولا map) · BE-3 **PARTIAL** (derive/refresh + `submitProof` موجودين، لكن `PATCH /payments/:id` حر) · BE-4 MISSING · BE-9 **CRUD-only** (مفيش allocate/actions/COD/void؛ partial unique للفاتورة موجود؛ مفيش unique لشحنة نشطة) · BE-5 MISSING · BE-6 **PARTIAL (policy)** (write routes أصلاً OWNER/ADMIN؛ الناقص حماية OWNER وقفل PATCH). **مفيش migration مطلوب.**
+- **Lifecycle (Q-D13-13):** `SHIPPED` = `Shipment.status → PICKED_UP` (استلام شركة الشحن) داخل transaction واحدة مع `ShipmentStatusHistory` + `OrderStatusHistory` + AuditLog؛ إنشاء الشحنة (`PENDING`) لا يغيّر الطلب. `DELIVERED`⇒`DELIVERED`، `FAILED`⇒`FAILED_DELIVERY`.
+- **بقية القرارات:** OWNER/ADMIN للأفعال وSTAFF للقراءة المسموحة · قفل PATCH على الحقول الحساسة · ONLINE_TRANSFER بعد PROOF_UPLOADED · COD عبر Settlement · رفض بسبب · فواتير يدوية · شحنة نشطة واحدة · preserved modules للأفعال/الـ reads · G6 لو الوقت سمح. **Day 13A مؤجل لكن ظاهر في Roadmap** (Shipping Pricing/Discounts/Free shipping/Stacking/Merchant Settings/Checkout Recalculation).
+- **G7 (Q-D13-11):** إذن مالك بالكتابة على **DB اختبار مخصّصة** بـ `zz-d13-<UTC>`؛ ممنوع Production DB/Credentials؛ توثيق كل Write؛ تنظيف مع حفظ History/Audit؛ لا schema/credentials بدون إذن منفصل.
+- **GA-04 (✅):** re-number داخل Transaction عند تساوي `sortOrder` (ترتيب ثابت sortOrder→createdAt→id، عكس A/B، audit `renumbered:true`). اختبار `no silent no-op` أخضر.
+- **GA-05 (✅):** `vitest.config.ts` = مشروعين inline: `unit` متوازي + `integration` بـ `fileParallelism:false`. **تشغيلتين افتراضيتين متتاليتين:** 16 ملف/94 اختبار PASS.
+- **فحوص GA:** `modules:generate` (41؛ 40 بلا تغيير، `productImage/service.ts` اختلافه tie-branch فقط) · `verify-swagger` ✅ 122/225 · `tsc` ✅ · `build` ✅ · `prisma validate` ✅.
+- **أسئلة مفتوحة (قبل Gate المرتبط):** O-1 شحنة CANCELED بعد PICKED_UP · O-2 نطاق قفل Payment PATCH · O-3 الموارد المسموحة لقراءة STAFF · O-4 فرق COD عند التسوية · O-5 إعادة إصدار فاتورة بعد VOID · O-6 هل `PREPARING→SHIPPED` ممكن بدون شحنة. (تفاصيل `DAY13_TASKS §11`.)
+- **الحالة:** G0 ✅ CLOSED · GA ✅ COMPLETE · G1–G8 ⛔ لم تُفتح (تنتظر فتح المالك باسمها) · Day 13 **NOT OWNER ACCEPTED** · **NO COMMIT**.

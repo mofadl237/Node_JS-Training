@@ -54,7 +54,31 @@ export type {
   TPackageSortOrder,
   TPackageStockStatus,
 } from "./dashboardPackage";
-export type { IAdminProductImage } from "./dashboardImage";
+export type {
+  IAdminProductImage,
+  IAdminProductImageCreatePayload,
+  IAdminProductImageListArgs,
+  IAdminProductImageUpdatePayload,
+  IAdminProductImagesResult,
+  ICreateProductImageRequest,
+  IProductImageByIdArgs,
+  IUpdateProductImageRequest,
+  TAdminImageSortBy,
+  TAdminImageSortOrder,
+} from "./dashboardImage";
+export type {
+  IAdminCatalogTree,
+  IAdminCategoryCreatePayload,
+  IAdminCategoryUpdatePayload,
+  IAdminSubcategoryCreatePayload,
+  IAdminSubcategoryListArgs,
+  IAdminSubcategoryUpdatePayload,
+  ICreateCategoryRequest,
+  ICreateSubcategoryRequest,
+  IUpdateCategoryRequest,
+  IUpdateSubcategoryRequest,
+  TAdminCatalogSortOrder,
+} from "./dashboardCatalog";
 export type {
   IReadinessCheck,
   IReadinessInput,

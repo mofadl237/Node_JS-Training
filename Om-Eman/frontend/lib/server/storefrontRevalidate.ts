@@ -18,12 +18,3 @@ export const revalidateStorefrontTags = (tags: readonly string[]): void => {
     }
   }
 };
-
-export const revalidateStorefrontProduct = (
-  slugs: readonly (string | null | undefined)[],
-): void => {
-  const productTags = slugs
-    .filter((slug): slug is string => typeof slug === "string" && slug.length > 0)
-    .map((slug) => `store-product-${slug}`);
-  revalidateStorefrontTags(["store-products", ...productTags]);
-};

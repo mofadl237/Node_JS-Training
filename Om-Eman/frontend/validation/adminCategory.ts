@@ -6,6 +6,11 @@ const CATEGORY_SLUG_MAX = 200;
 const CATEGORY_DESCRIPTION_MAX = 4000;
 const CATEGORY_IMAGE_URL_MAX = 2000;
 
+export const adminCategoryIdSchema = z
+  .string()
+  .trim()
+  .regex(PRODUCT_ID_PATTERN, "dashboard.validation.idFormat");
+
 export const adminCategoryQuerySchema = z
   .object({
     q: z
@@ -14,8 +19,28 @@ export const adminCategoryQuerySchema = z
       .min(1, "dashboard.validation.required")
       .max(200, "dashboard.validation.tooLong")
       .optional(),
+    isActive: z
+      .enum(["true", "false"])
+      .transform((value) => value === "true")
+      .optional(),
     page: z.coerce.number().int().positive().default(1),
     limit: z.coerce.number().int().positive().max(100).default(20),
+    sortBy: z
+      .enum([
+        "id",
+        "nameAr",
+        "nameEn",
+        "slug",
+        "descriptionAr",
+        "descriptionEn",
+        "imageUrl",
+        "sortOrder",
+        "isActive",
+        "createdAt",
+        "updatedAt",
+      ])
+      .default("sortOrder"),
+    sortOrder: z.enum(["asc", "desc"]).default("asc"),
   })
   .strict();
 

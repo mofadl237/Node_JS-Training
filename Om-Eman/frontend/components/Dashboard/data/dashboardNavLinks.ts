@@ -19,6 +19,14 @@ export const dashboardNavLinks: readonly IDashboardNavLink[] = [
     isAvailable: true,
   },
   {
+    id: "categories",
+    href: "/dashboard/categories",
+    labelKey: "dashboard.nav.categories",
+    icon: Package,
+    roles: ["OWNER", "ADMIN"],
+    isAvailable: true,
+  },
+  {
     id: "orders",
     href: "/dashboard/orders",
     labelKey: "dashboard.nav.orders",

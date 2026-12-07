@@ -1,7 +1,7 @@
 # اليوم 12 — إثبات Day 11 حيًّا، ثم إكمال الكتالوج (صور + أقسام) — تاسكات التخطيط
 
 > كُتب: 2026-12-02 بواسطة Claude (مراجع/مخطّط مستقل بتكليف المالك). المسارات نسبية لـ `Om-Eman/frontend/` إلا لو ذُكر `backend/`.
-> **حالة المستند: G0 PREFLIGHT COMPLETE + Q-D12-1..14 OWNER APPROVED (2026-12-02) — NO IMPLEMENTATION GATE OPENED — NO CODE AUTHORIZED.**
+> **حالة المستند: G0 PREFLIGHT COMPLETE + Q-D12-1..14 OWNER APPROVED (2026-12-02) — G4 implemented locally / NOT OWNER ACCEPTED (D12-G4-08 live proof blocked pending explicit owner auth) — G5 OPEN / IN PROGRESS (planning recorded 2026-12-06; implementation not started) — D12-XR-01 AUTHORIZED (planning only, cross-gate).**
 > تسجيل القرارات لا يفتح `GB`/`G1` ولا يعني implementation-ready، ولا يسمح بكود/باك/DB/env/deps/commit، ولا يعلّم Day 11 مقبولًا ولا Production Ready.
 > **سلسلة القراءة:** `AGENTS.md` → `FRONTEND_TASKS_10_DAYS.md` (خريطة المحتوى الأصلية) → `PROGRESS.md §§85–93` → `DAY11_TASKS.md` → **هذا الملف**.
 > **فئات الأدلة (ثابتة، لا تُخلط):** `SOURCE` · `AUTOMATED` · `API` · `BROWSER (DOM)` · `VISUAL (لقطات فُتحت فعلًا ووُصفت)` · `OWNER ACCEPTED` · `PRODUCTION READY`.
@@ -224,6 +224,8 @@ Out of scope: أي ميزة جديدة. DoD: before/after مفتوح، `lint/che
 5. مراجعة بصرية للمالك على الجدول المرقّم (§13) بعد G1.
 DoD: **كل صف PASS/FAIL/BLOCKED بملف**؛ صفر BLOCKED إلا بتنازل مالك مكتوب؛ create success مُثبت. `⛔ STOP — G2`
 
+> **G2 STATUS (2026-12-04, owner accepted 2026-12-05):** `OWNER ACCEPTED` for G2 live proof; owner instructed to proceed with G3. LIVE PROOF PASS — كل صفوف الكتابة/الانعكاس/الأدوار نُفِّذت على الباك الحقيقي؛ **صفر BLOCKED وظيفي**. المنتج النهائي `zz-d12-20261204053206-renamed` بحالة `ACTIVE` و`publishedAt` الأصلي `2026-12-04T05:38:27.916Z` محفوظ. انعكاس السعر ≤10s (`1.141s/2.195s`, extra `1.314s/2.723s`). دورة `ACTIVE ⇒ ARCHIVED ⇒ INACTIVE ⇒ ACTIVE` محفوظة `publishedAt`؛ إخفاء/إظهار باكدج منعكس؛ slug قديم لا يعرض المنتج والجديد يعرضه؛ البحث وجد المنتج. الأدوار: STAFF read-only + `/products/:id/edit` redirect + package write `403 FORBIDDEN`؛ ADMIN parity (`200`). الأدلة: `C:/Users/mohamed/AppData/Local/Temp/opencode/d12-g2-evidence` (10 PNG فريدة + JSON inventory 10/10 unique). الفحص الآلي قبل G3: `test` 7/34، `lint/check/tsc/build` EXIT 0. **`VISUAL = NOT TESTED`**. لا commit/push، ولا schema/migrations/seeds.
+
 ### G3 — `G3 — DAY 12 ADMIN PROXY V3 + UPLOAD PLUMBING` (بلا UI) · ~6h
 | Task | ما يتعمل |
 |---|---|
@@ -237,7 +239,10 @@ DoD: **كل صف PASS/FAIL/BLOCKED بملف**؛ صفر BLOCKED إلا بتناز
 | D12-G3-08 | اختبارات vitest للـ registry الجديد + schemas + `cloudinaryUpload` (ملفات ممنوعة، حجم، امتداد/mime، Zod الرد) |
 Verification: lint/check/tsc/build/test؛ **API rejection matrix** (§9.3) بما فيها `DELETE` على كل resource ما عدا الصور، `kind` غير مسموح، `productId` في PATCH صورة، `url` غير Cloudinary، `slug` عربي؛ لا write صالح هنا. `⛔ STOP — G3`
 
+> **G3 STATUS (2026-12-05):** IMPLEMENTED (source+tests). Proxy v3 registries/validation/handler/revalidation/upload-helper/RTK/RSC/error-map added. Automated: `tsc` exit 0, `vitest` 10 files/52 tests exit 0, `lint` exit 0, `check` 486 files/851 keys exit 0, `build` exit 0 (87 pages). API rejection matrix PASS by local resolver/schema tests (no live writes, no live Cloudinary upload, no browser/visual). Evidence in `frontend/docs/PROGRESS.md §98`. **NO COMMIT — AWAITING OWNER REVIEW.**
+
 ### G4 — `G4 — DAY 12 PRODUCT IMAGES` (UI + كتابة) · ~9h — **يتطلب: G2 PASS + Cloudinary verified + BE-15**
+> **G4 STATUS (2026-12-05): OPEN / IN PROGRESS (owner authorized after Cloudinary 10/10 PASS). Implementation only; no real Cloudinary uploads/live writes executed; G4-08 live proof pending separate owner authorization. No G5.**
 | Task | ما يتعمل |
 |---|---|
 | D12-G4-01 | route `products/[id]/images/page.tsx` (رقيقة) + `ProductSubNav` يزيد «الصور» (التفاصيل · الباكدجات · الصور)؛ `ProductWorkspaceFrame` يعيد استخدام الإطار |
@@ -250,7 +255,8 @@ Verification: lint/check/tsc/build/test؛ **API rejection matrix** (§9.3) بم�
 | D12-G4-08 | live test (إذن صريح): رفع صورتين لمنتج `zz-d12-`، primary swap، تعديل alt، ترتيب، حذف؛ انعكاس المتجر ≤10 ثواني (listing card + gallery) |
 Out of scope: crop/edit في المتصفح، ضغط تلقائي، رفع من URL، banners. `⛔ STOP — G4`
 
-### G5 — `G5 — DAY 12 CATEGORIES & SUBCATEGORIES` (UI + كتابة) · ~7h — **يتطلب: G2 PASS + G3** (ويستعمل `ImageUploader` من G4 — لو G4 لم يُقفل يُستخرج الـ uploader في G3)
+### G5 — `G5 — DAY 12 CATEGORIES & SUBCATEGORIES` (UI + كتابة) · ~7h — **OPEN / IN PROGRESS (planning recorded 2026-12-06; implementation not started) — يتطلب: G2 PASS + G3 PASS**
+> **Preflight (2026-12-06):** G2/G3 OWNER ACCEPTED recorded in PROGRESS; Cloudinary 10/10 PASS owner-recorded. G4 implemented locally but NOT OWNER ACCEPTED (D12-G4-08 blocked; known defects recorded). G5 deps satisfied (G2+G3). No backend/schema/migration/dependency/env/credential changes required for planned G5 scope; proxy/catalog RTK/readiness plumbing already present. Dirty worktree preserved (includes unrelated `../Day1/server.js`, unrelated backend Dockerfile, and prior G2/G3/G4/signProof work). **No G5 implementation started before this breakdown is recorded.**
 | Task | ما يتعمل |
 |---|---|
 | D12-G5-01 | nav «الأقسام» (`/dashboard/categories`، OWNER/ADMIN، `isAvailable:true`) + page رقيقة + `CategoriesSection` (RSC) ⇒ `CategoryTree` (كارت قسم + subcategories بتفتح/تقفل بسلاسة) |
@@ -260,6 +266,20 @@ Out of scope: crop/edit في المتصفح، ضغط تلقائي، رفع من 
 | D12-G5-05 | فورم المنتج: select القسم الفرعي مجمّع بالقسم، **المعطّل disabled** بسبب مكتوب؛ readiness بند القسم fixHref ⇒ `/dashboard/categories` |
 | D12-G5-06 | revalidation `store-categories` + `store-products`؛ تحقق إن الهوم/الكتالوج يعكس التغيير ≤10 ثواني |
 | D12-G5-07 | live test (إذن صريح): قسم + فرعي `zz-d12-` بصورة، تعطيل/تفعيل، انعكاس المتجر، ثم تعطيل نهائي للتنظيف |
+
+**G5 status split:** G4 implementation locally complete but **NOT OWNER ACCEPTED** (live proof/owner review pending; D12-XR-01 addresses reorder defect). G5 implemented locally (2026-12-06) but **NOT OWNER ACCEPTED / NO LIVE PROOF** (D12-G5-07 blocked pending explicit owner authorization for live writes). G5 Owner Acceptance **NOT ACCEPTED**.
+
+| Task | Status | Objective | Files/modules (expected) | Depends on | Implementation steps | Acceptance criteria | Automated tests | Browser verification | Owner decision/authorization |
+|---|---|---|---|---|---|---|---|---|---|
+| D12-G5-00 | DONE (planning) | Record preflight + G5 open + breakdown | `frontend/docs/DAY12_TASKS.md`, `frontend/docs/PROGRESS.md` | Owner auth to open G5 | Confirm G2/G3 accepted + Cloudinary PASS + G4 status; record G5 OPEN/IN PROGRESS; list review units; no code | Docs show G5 OPEN/IN PROGRESS, G4 not accepted, XR tracked; no implementation started | N/A (docs) | N/A | Owner auth received (this message) |
+| D12-G5-01 | TODO | Categories dashboard route + nav + read surface | `components/Dashboard/data/dashboardNavLinks.ts`, `app/[locale]/(Dashboard)/dashboard/(protected)/categories/{page,loading}.tsx`, `components/Dashboard/Categories/*`, `components/Skelton/*` (if needed), `messages/{ar,en}.json` | G0/G3, D12-G5-00 | Add nav item Categories (/dashboard/categories, OWNER/ADMIN, isAvailable:true); thin page + gate (requireEmployee+role) + RSC section using getAdminCategoryTree/admin catalog queries; render CategoryTree (category cards with expandable subcategories) with loading/error/empty/success/truncated states | OWNER/ADMIN can open categories page; STAFF blocked by existing guard; AR/EN/RTL/LTR render; no live writes | lint/check/tsc/build; add component/render test only if low-risk existing harness fits | Desktop/mobile AR+EN: nav visible, page loads, empty/error/success states | None (reads only) |
+| D12-G5-02 | TODO | Category/subcategory display fields | `components/Dashboard/Categories/*`, `lib/adminCatalogUrls.ts` (reuse), `interface/dashboardCatalog.ts` (reuse) | D12-G5-01 | Show image, nameAr/En, slug, sortOrder, active/disabled badge, subcategory count (computed client-side from same read payload); keep slugs/ids LTR | All required fields visible; counts match loaded subcategories; disabled state visually clear; no fake data | lint/check/tsc/build | Verify counts/badges against real loaded categories/subcategories | None |
+| D12-G5-03 | TODO | Category/subcategory create-edit dialogs + forms/hooks | `components/Dashboard/Model/Category/*` (or existing model convention), `components/Dashboard/Categories/*`, `hooks/useCategoryForm.ts`, `hooks/useSubcategoryForm.ts` (or one shared hook split), `lib/slugify.ts`, `validation/adminCategoryForm.ts`, `validation/adminSubcategoryForm.ts`, `messages/*` | D12-G5-01/02, G3 catalog/upload plumbing | Use Dialog (not new routes) per Q-D12-7; build Category/Subcategory dialog shell + fields + hooks; slug auto-generate from nameEn, editable; show explicit slug-change warning (public URL impact); image via existing ImageUploader/upload flow adapted for kind=category (reuse shared uploader/hook safely; no proof-flow changes) | Create/edit works for category and subcategory with validation errors translated; slug editable with warning; image URL comes from signed Cloudinary flow only; no DELETE action | vitest for slugify/slug normalization + form schema behavior; lint/check/tsc/build | Create/edit dialog keyboard/focus/RTL/mobile; slug warning visible; image field works with upload component (no live upload unless authorized) | Owner decision if ImageUploader cannot be safely generalized without risking product/proof behavior |
+| D12-G5-04 | TODO | Disable/enable (no delete) + ordering controls | `components/Dashboard/Categories/*`, `store/dashboardCatalogEndpoints.ts` (reuse), `messages/*` | D12-G5-03 | Add explicit disable/enable confirmation: disabling hides products under it from storefront; do not show Delete; show explanation; ordering by arrows/numeric sortOrder via PATCH (smallest safe); handle inactive badge/filter in UI | No delete button anywhere for categories/subcategories; disable/enable requires confirmation and updates; order changes persist; disabled items clearly marked | lint/check/tsc/build; schema/handler unit tests if logic extracted | Toggle active/inactive, confirm dialog, reorder controls, refresh persistence (with explicit auth for live writes) | Owner authorization required before live mutation evidence |
+| D12-G5-05 | TODO | Product form subcategory select + readiness link | `components/Dashboard/Products/Form/ProductSettingsFields.tsx` (or split), `components/Dashboard/Products/Form/*`, `lib/productReadiness.ts`, `messages/*` | D12-G5-01 data shape available | Group subcategories by category; render disabled subcategories as disabled options with visible reason; keep selected value semantics; readiness category issue fixHref points to /dashboard/categories (and subcategory remains product edit) | Disabled categories/subcategories cannot be selected; grouping readable AR/EN; readiness category fix link opens categories page | update/add vitest for readiness/link + any pure grouping helper; lint/check/tsc/build | Product edit shows grouped disabled options and readiness link routes correctly | None |
+| D12-G5-06 | TODO | Revalidation + storefront reflection wiring check | `lib/server/adminWriteRevalidation.ts`, `lib/server/storefrontTags.ts` (only if missing), category/subcategory mutation call sites | D12-G5-03/04 | Ensure category/subcategory mutations trigger store-categories/store-products revalidation as needed; keep fail-open behavior | Category/subcategory write paths revalidate intended tags; no Payment Proof/product image regressions | lint/check/tsc/build; targeted unit test only if helper exists | After authorized live mutation, home/catalog reflects within <=10s AR+EN | Owner authorization for live mutation |
+| D12-G5-07 | TODO | G5 live verification pack (execution later) | docs/evidence only | D12-G5-01..06, owner auth | Run only after owner authorizes live writes: create zz-d12- category+subcategory with image, disable/enable, storefront reflection, then disable for cleanup | Evidence matrix complete; no non-zz records; no secrets | N/A (manual evidence) | required live browser/API/storefront proof | **Explicit owner authorization required before any live write** |
+
 `⛔ STOP — G5`
 
 ### GS — `GS — DAY 12 STORE SETTINGS & SHIPPING` (اختياري — يتأجل Day 13A لو BE-16/Q-D12-9 غير جاهزين) · ~9h
@@ -270,14 +290,56 @@ Out of scope: crop/edit في المتصفح، ضغط تلقائي، رفع من 
 - revalidation `store-settings`؛ live test بإذن صريح على قيم اختبار تُسترجع بعد الاختبار.
 `⛔ STOP — GS`
 
+### D12-XR-01 — Product Images Atomic Reorder API (cross-gate, authorized planning)
+
+- **Functional ownership:** G4 / Product Images.
+- **Execution window:** alongside G5 (after this planning breakdown is approved).
+- **Status:** AUTHORIZED / TODO (planning recorded; implementation NOT started).
+- **G4 acceptance impact:** G4 remains NOT OWNER ACCEPTED until D12-XR-01 (and other G4 review items) are reviewed/accepted.
+
+| Task | Status | Objective | Files/modules (expected) | Depends on | Implementation steps | Acceptance criteria | Automated tests | Browser verification | Owner decision/authorization |
+|---|---|---|---|---|---|---|---|---|---|
+| D12-XR-01 | DONE (local, unverified live) | Replace 2-PATCH image reorder with one atomic backend swap | `backend/prisma/schema.prisma` (inspect only), `backend/src/modules/productImage/{router,controller,service,validation}.ts`, `backend/src/app.ts` wiring untouched unless needed, `frontend/lib/server/admin/routes/imageRoutes.ts`, `frontend/store/dashboardImageEndpoints.ts`, `frontend/components/Dashboard/Products/Images/ImagesContent.tsx` (or hook), `frontend/messages/*` | G4 review finding; owner auth received | Inspect schema/constraints and existing PATCH/set-primary patterns; design smallest safe swap endpoint (single request, two IDs); validate IDs + same product + OWNER/ADMIN; perform swap in one DB transaction with unique-(productId,sortOrder) safety (no unsafe direct two-update assumption); handle concurrency/conflicts; expose through admin proxy allowlist; add one RTK mutation; replace frontend two-PATCH swap with one mutation; translate errors; add regression tests | One request swaps order atomically; failure leaves DB unchanged; no partial reorder; frontend uses one call; stale/conflict handled safely | backend unit/integration-style service tests (mock Prisma tx) + frontend lint/check/tsc/build + any affected vitest | After separate owner auth for live writes: reorder two zz-d12 images once and confirm order persists/refreshes; verify no duplicate sortOrder on failure path via captured responses | **STOP and ask owner before any schema change/migration/dependency/new DB constraint** |
+| D12-XR-01a | DONE | Backend contract/validation | `backend/src/modules/productImage/validation.ts`, router/controller/service types | D12-XR-01 design | Add strict body schema (e.g. imageIdA/imageIdB or ordered ids) with unknown-key rejection; reject same-id/no-op as validation or safe no-op (documented) | Invalid payload rejected 400; unknown keys rejected | validation/service tests | N/A | none |
+| D12-XR-01b | DONE | Atomic service transaction | `backend/src/modules/productImage/service.ts` | D12-XR-01a | Load both rows in tx; verify both exist and same productId; swap sortOrder safely under unique constraint; return updated rows/order; map tx failure to conflict/validation | both updated or neither; same-product enforced; unique constraint safe | service tests: success, missing, different products, tx failure rollback, concurrent conflict | N/A | schema change requires owner approval |
+| D12-XR-01c | DONE | Route + proxy + RTK + UI swap | router/controller/proxy/routes/imageRoutes + dashboardImageEndpoints + ImagesContent | D12-XR-01b | Add endpoint (method/path smallest safe), allowlist in admin proxy, add one RTK mutation/invalidation, replace onMove two-PATCH sequence with single mutation + busy guard + translated error | UI issues one reorder request per move; success refreshes; error shows translated message and preserves state | frontend checks + tests | manual reorder check after auth | none |
+| D12-XR-01d | DONE | Regression tests | backend tests + frontend tests as applicable | D12-XR-01c | Cover success/missing/different-product/unauthorized/tx-failure/concurrent/conflict-no-partial-update | all required cases pass | required | N/A | none |
+
 ### G6 — `G6 — DAY 12 STYLE & MOTION` (owner-led) · ~2.5h
-مرشّحين للحركة (تتقرر مع المالك لحظيًا، بالـ tokens والـ wrappers الموجودة و`motion-safe/motion-reduce`): طي/فتح شريط الجاهزية بسلاسة، حلقة تقدّم الرفع + نبضة الـ dropzone، دخول كروت الصور بـ stagger، تبادل أماكن عند الترتيب (CSS transitions — `LazyMotion` بلا layout animations)، فتح/غلق الـ subcategories، `Shake` للـ slug/duplicate، `CountUp` لعدّادات الجاهزية (لو يليق). لا keyframes جديدة بلا سبب؛ لا حركة تخفي محتوى فوق الـ fold. `⛔ STOP — G6`
+**Status:** IMPLEMENTED LOCALLY (2026-12-06) — NOT OWNER ACCEPTED / NOT PRODUCTION READY. No live browser/visual proof; no G7/G8.
+
+Implemented (reused existing tokens/wrappers only; no new deps; no new keyframes; no LazyMotion layout animations):
+- Readiness panel: controlled accessible expand/collapse (`aria-expanded`/`aria-controls`), default open when blocking fail, CSS `grid-rows`/opacity transition, `motion-reduce` guarded (`frontend/components/Dashboard/Products/Workspace/ProductReadinessPanel.tsx`).
+- Categories: collapsible subcategory groups per category with accessible toggle/Chevron rotation + CSS `grid-rows`/opacity transition (`frontend/components/Dashboard/Categories/CategoriesContent.tsx`).
+- Image upload: drag pulse/border/background transition, per-item progress ring + progress bar color transitions, clear success/error states (`CheckCircle2`/`XCircle`, `aria-live` status), motion-reduce guarded (`frontend/components/Dashboard/Products/Images/ImageUploader.tsx`).
+- Image cards: subtle staggered entrance (`motion-safe:animate-fade-up`, capped delay), hover lift, reorder-in-flight visual feedback (`moving` ring/border/opacity) without layout animation (`frontend/components/Dashboard/Products/Images/{ImageCard.tsx,ImagesContent.tsx}`).
+- Category/subcategory dialogs: `Shake` on submit/API error only (includes duplicate/slug conflicts), auto-reset; no repeated/keystroke shaking (`frontend/components/Dashboard/Model/Category/{CategoryDialog.tsx,SubcategoryDialog.tsx}`).
+
+Not used (by design): `CountUp` for readiness counters — issueCount is an i18n/plural string (`t("issueCount",{count})`), so CountUp would break localization/readability.
+
+Checks (2026-12-06): `npx vitest run` PASS (10 files/52). `npm run -s check` PASS (0 failures, 1 existing warning: `ProductSettingsFields.tsx` 168 lines). `npx tsc --noEmit` PASS. `npm run lint` PASS (0 errors, 2 pre-existing RHF `watch()` warnings in category dialogs). `npm run build` **FAILED in this environment** with Turbopack internal crash `app/globals.css.css` / node exit `0xc0000142` (reproduced repeatedly; no `globals.css`/styles changes in G6) — treat as env/tooling blocker, not a G6 code change.
+
+Limitations: no live browser/visual proof, no live API/Cloudinary writes, no screenshot evidence, no G7 matrix, no G8 final review. Existing a11y gaps remain out-of-scope (image dialogs still lack focus trap/Escape/restore/scroll lock). `⛔ STOP — G6`
 
 ### G7 — `G7 — DAY 12 BROWSER EVIDENCE` · ~4.5h
-Matrix §12. قواعد: **حالات بيانات حقيقية**، كل لقطة تُفتح وتُوصف، md5 scan، الأدلة خارج الريبو، بلا إيميل/توكن/id في الوثائق. `⛔ STOP — G7`
+**Status:** EXECUTED (read-only) 2026-12-06 — **NOT OWNER ACCEPTED**. No live writes/uploads/mutations.
+
+- Env: local Next dev `http://localhost:3001` (started for evidence; no config changes) + backend `:3002` listening. Headless Chrome `158.0.8127.108` via CDP `127.0.0.1:9222` (temp profile). Evidence outside repo: `%TEMP%\omeman-g7-evidence-20261206` (`g7-result.json` + 40 PNGs). No credentials/tokens/cookies/emails/employee IDs recorded.
+- Matrix totals (§12 tracked rows): **PASS 10 / FAIL 0 / BLOCKED 18 / NOT TESTED 4**. PASSes are sampled public/read-only checks only; no source-only PASS.
+- MD5: 40 PNGs, 40 unique hashes, 0 duplicate groups.
+- Covered (read-only): storefront home/products/detail/search/cart/checkout/faq/wishlist/track/404 AR+EN; viewport samples 360/768/1024/1440; 4 themes on home; reduced-motion emulation; login focus Tab sequence; unauthenticated dashboard guard redirects to login; console/network/security scan.
+- Blocked: all authenticated dashboard/G4/G5/G6 surfaces (no OWNER/ADMIN/STAFF credentials), mutation-dependent Day11 B cases, image upload/empty-error natural states, dialog keyboard/role-specific checks, <=10s reflection SLA (no authorized timestamped write), logout/invalid-session fixture.
+- Limitation: screenshots captured but not pixel-visually inspected in CLI; DOM/page metadata used for descriptions. Dev server run does not prove production build (G6 build crash still recorded).
+`⛔ STOP — G7`
 
 ### G8 — `G8 — DAY 12 FINAL REVIEW & HANDOFF` (مراجعة/وثائق فقط) · ~2h
-مراجعة مستقلة بنفس منهج هذا المستند: إعادة `lint/check/tsc/build/test`، `git status/diff --stat`، مسح الأحجام و dead-code، التحقق من كل ادعاء Day 12 بالملفات والبيانات واللقطات **المفتوحة**، إعادة عدّ JSON، فحص أسرار/PII، مزامنة `AGENTS.md` (registry، images/categories، vitest) و`PROGRESS.md` وهذا الملف. **ممنوع داخل G8:** إصلاحات، فتح Day 13، وسم OWNER ACCEPTED/PRODUCTION READY بدل المالك، commit. `⛔ STOP — G8`
+**Status:** EXECUTED (docs/review only) 2026-12-06 — **NOT OWNER ACCEPTED / NOT PRODUCTION READY**. No fixes, no Day 13, no commit.
+
+- Checks rerun: `npm run lint` PASS (0 errors, 2 pre-existing RHF `watch()` warnings in category dialogs), `npm run check` PASS (509 files, 948 keys/locale, 0 failures, 1 warning: `ProductSettingsFields.tsx` 168 lines), `npx tsc --noEmit` PASS, `npx vitest run` PASS (10 files / 52 tests), `npm run build` **FAIL (env/tooling)**: Turbopack internal crash `[project]/app/globals.css.css [app-client] (css)` / node exit `0xc0000142` (no globals/styles changes in Day12; also recorded in G6/G7).
+- Review: G4/G5/G6 source claims match files; G7 evidence recorded outside repo (`%TEMP%\omeman-g7-evidence-20261206`, 40 PNGs, 40 unique MD5, 0 duplicates) with BLOCKED auth/mutation limits. G4/G5 remain not owner accepted; D12-G4-08 and D12-G5-07 live-write proof blocked pending explicit owner authorization.
+- Docs sync: updated `frontend/AGENTS.md` (Day 12 sync, vitest + admin proxy/images/categories/upload notes), `frontend/docs/PROGRESS.md` (§99.8 G7, §99.9 G8), and this file. JSON parity rechecked: ar/en = 948 keys, same key set.
+- Risks/PII: no secrets/tokens/cookies/passwords added to docs. Historical owner email/employee ID remain in old PROGRESS evidence (pre-existing; not edited in G8). Unrelated dirty files preserved.
+`⛔ STOP — G8`
 
 ---
 
@@ -464,4 +526,9 @@ G0 ─► G1 ─► G2 (live proof, المالك حاضر) ─► G4 ─► G5 �
 | حذف المنتج/الصور من Cloudinary (destroy) | غير مخطط | لا API؛ تنظيف يدوي موثّق |
 | DELETE لأي كيان غير `product-images` | غير مخطط | الأرشفة/التعطيل هي السياسة (`backend/AGENTS.md §5.13`) |
 
-📌 **G0 PREFLIGHT COMPLETE + Q-D12-1..14 OWNER APPROVED — NO IMPLEMENTATION GATE OPENED — NO CODE AUTHORIZED — AWAITING OWNER REVIEW.**
+📌 **(تحديث 2026-12-07) — Day 12 = OWNER ACCEPTED (نطاق المراجعة الفعلي).** المالك راجع Day 12 وأكّد اعتماده (Q-D13-15) — **بلا جلسة إغلاق حيّة**. القبول ده **منفصل** عن:
+- **PRODUCTION READY:** ❌ لسه (BE-5/6/7/8، CSP/نشر، D15، Day 13A مفتوحة).
+- **Live/Browser Proof:** ❌ لسه NOT RUN — D12-G4-08/G5-07 لم يُنفَّذوا، G7 فيه **18 BLOCKED**، وداشبورد G4/G5/G6 ما اتفتحش بصريًا.
+- **Build:** ❌ `npm run build` الفرونت لسه فاشل (`0xc0000142`) — مؤجّل Day 14 (D13-G0-05)، مش مانع لباك Day 13.
+
+G2/G3 OWNER ACCEPTED من قبل. **D12-F1 ✅ اتحلّ في GA** (`reorder` دخل المولّد + Swagger أخضر 122/225). حالة جدول G5 أعلاه (`TODO`) تاريخية. المراجعة المستقلة والخطة: `DAY13_TASKS.md §1–§2`.

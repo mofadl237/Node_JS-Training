@@ -458,3 +458,44 @@ RU4 IMPLEMENTATION COMPLETE — BE-12 DELIVERED — AUTOMATED + DB INTEGRATION P
 - RU5: awaiting Owner’s full GB review. No RU5 or GB acceptance written by the model.
 
 RU5 IMPLEMENTATION COMPLETE — BE-15 DELIVERED — AUTOMATED + DB INTEGRATION PASSED — SWAGGER EXACT — NO COMMIT — STOP — AWAITING OWNER FULL GB REVIEW.
+
+## RU6 — D12-F1 Reorder Moved Into Generator + Swagger (2026-12-07)
+
+### SOURCE
+
+- `POST /product-images/reorder` (atomic swap, XR-01) had been hand-added to the generated `productImage` module, absent from `scripts/generate-modules.ts` and `src/config/swagger.ts`. `npm run modules:generate` would have erased it and `verify-swagger.ts` failed (`MISSING FROM SPEC: POST /product-images/reorder`).
+- `scripts/generate-modules.ts`: new `ProductImage` branches emit `reorderProductImagesSchema` + `IReorderProductImagesInput` (validation), `reorder()` + retry helper (service), `reorder` handler (controller), and `POST /reorder` + schema import (router), same pattern as `set-primary`. Behavior is identical to the XR-01 code (only the explanatory comment was dropped).
+- `src/config/swagger.ts`: added `/product-images/reorder` (strict body `imageIdA/imageIdB`, 200 array of `ProductImageResponse`, 400/401/403/404/409/500).
+- No schema/migration/dependency/env change.
+
+### AUTOMATED
+
+- `npm run modules:generate`: 41 modules; compared with a pre-generation snapshot of `src/modules`: validation/controller/router for `productImage` byte-identical, other 40 modules unchanged, `productImage/service.ts` differs only by method order and one removed comment.
+- `npx tsx scripts/verify-swagger.ts`: `122 paths / 225 operations`, exact match with live routes.
+- `npx tsc --noEmit` EXIT 0; `npm run build` EXIT 0; `prisma validate` OK.
+- `npx vitest run`: 16 files / 93 tests PASS with `--no-file-parallelism` and in one further default run. **Finding (pre-existing, not caused by RU6):** two default parallel runs each failed one different DB-integration file (`checkout-claim`, `module-filters`) while the same file passes alone; the shared test DB is not isolated across parallel integration files.
+
+### API / OWNER
+
+- `NOT RUN / NOT AUTHORIZED`: no live HTTP write. Owner acceptance: not written by the model. NO COMMIT.
+- Open (needs decision): equal `sortOrder` between the two images is a silent no-op (D12-F6; see `DAY13_TASKS §5 D13-GA-04`).
+
+## RU7 — Day 13 GA-04 / GA-05 (2026-12-07)
+
+### SOURCE
+
+- **GA-04 (owner decision):** `ProductImageService.reorder` in the generator now treats equal `sortOrder` as a **renumber**, not a silent no-op. Inside the same transaction it loads the product's images ordered by `sortOrder, createdAt, id`, swaps the A/B positions, writes temporary negative values then final `0..n-1`, and writes one `AuditLog` with `renumbered:true`. The distinct-order path is unchanged (3-step temp swap).
+- **GA-05 (owner decision):** `vitest.config.ts` now defines two inline projects — `unit` (files run in parallel) and `integration` (`fileParallelism:false`). Unit tests keep their parallelism; integration files share the PostgreSQL pool one at a time.
+- No schema, migration, dependency, `.env` or credential change.
+
+### AUTOMATED
+
+- `tests/unit/product-image-reorder.test.ts`: **7/7 PASS**, including the new "renumbers the product and swaps positions when sortOrders tie (no silent no-op)" case (asserts final `sortOrder` values and `renumbered:true` audit).
+- `npm run modules:generate`: 41 modules; compared with the pre-GA snapshot, only `productImage/service.ts` differs (the tie branch). Other 40 modules unchanged.
+- `npx vitest run` twice in a row: **16 files / 94 tests PASS** each run (unit parallel + integration serial).
+- `npx tsc --noEmit` EXIT 0 · `npm run build` EXIT 0 · `prisma validate` OK · `npx tsx scripts/verify-swagger.ts`: `122 paths / 225 operations`, exact match.
+
+### API / OWNER
+
+- `NOT RUN / NOT AUTHORIZED` under RU7: no live HTTP write. Owner acceptance: not written by the model. NO COMMIT.
+- Resolves RU6 open item (equal `sortOrder` no-op). Open business rules tracked in `frontend/docs/DAY13_TASKS.md §11` (O-1..O-6) before the matching Day 13 gates.

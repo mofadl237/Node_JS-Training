@@ -38,6 +38,17 @@ const EXCLUDED_MODELS = new Set([
   "AuthVerificationToken",
 ]);
 
+const PRODUCT_IMAGE_REORDER_SCHEMA = `export const reorderProductImagesSchema = z.object({
+  imageIdA: z.string().trim().min(1, "imageIdA is required"),
+  imageIdB: z.string().trim().min(1, "imageIdB is required"),
+}).strict().refine((v) => v.imageIdA !== v.imageIdB, {
+  message: "imageIdA and imageIdB must be different",
+  path: ["imageIdB"],
+});
+`;
+const PRODUCT_IMAGE_REORDER_TYPE =
+  "export type IReorderProductImagesInput = z.infer<typeof reorderProductImagesSchema>;\n";
+
 const passwordModels = new Set(["Employee", "Customer"]);
 
 // Models/fields whose String URL columns hold Cloudinary delivery URLs.
@@ -551,7 +562,7 @@ export const ${lowerFirst(modelName)}IdParamSchema = z.object({
   id: z.string("id is required").trim().min(1, "id is required"),
 });
 
-export const list${baseName}QuerySchema = z.object({
+${modelName === "ProductImage" ? `${PRODUCT_IMAGE_REORDER_SCHEMA}\n` : ""}export const list${baseName}QuerySchema = z.object({
   q: z.string().trim().min(1).max(200).optional(),
 ${filterParts.length > 0 ? `${filterParts.join("\n")}\n` : ""}  page: z.coerce.number().int().positive().default(1),
   limit: z.coerce.number().int().positive().max(100).default(20),
@@ -563,7 +574,7 @@ export type ICreate${baseName}Input = z.infer<typeof create${baseName}Schema>;
 export type IUpdate${baseName}Input = z.infer<typeof update${baseName}Schema>;
 export type I${baseName}IdParam = z.infer<typeof ${lowerFirst(modelName)}IdParamSchema>;
 export type IList${baseName}Query = z.infer<typeof list${baseName}QuerySchema>;
-`;
+${modelName === "ProductImage" ? PRODUCT_IMAGE_REORDER_TYPE : ""}`;
 }
 
 function tsType(field: IField, imports: Set<string>): string {
@@ -969,6 +980,124 @@ function generateService(model: IModel): string {
       "PRODUCT_IMAGE_PRIMARY_CONFLICT",
     );
   }
+
+  private isRetryableReorderConflict(error: unknown): boolean {
+    return (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      (error.code === "P2002" || error.code === "P2034")
+    );
+  }
+
+  async reorder(
+    imageIdA: string,
+    imageIdB: string,
+    actorEmployeeId: string,
+  ): Promise<IProductImageResponse[]> {
+    if (imageIdA === imageIdB) {
+      throw new ConflictError("Image ids must be different", "PRODUCT_IMAGE_REORDER_INVALID");
+    }
+    const maxAttempts = 3;
+    for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+      try {
+        return await prisma.$transaction(async (tx) => {
+          const images = await tx.productImage.findMany({
+            where: { id: { in: [imageIdA, imageIdB] } },
+            select: selectProductImage,
+          });
+          if (images.length !== 2) {
+            throw new NotFoundError("ProductImage not found", "PRODUCTIMAGE_NOT_FOUND");
+          }
+          const a = images.find((img) => img.id === imageIdA);
+          const b = images.find((img) => img.id === imageIdB);
+          if (!a || !b) {
+            throw new NotFoundError("ProductImage not found", "PRODUCTIMAGE_NOT_FOUND");
+          }
+          if (a.productId !== b.productId) {
+            throw new ConflictError(
+              "Images must belong to the same product",
+              "PRODUCT_IMAGE_REORDER_PRODUCT_MISMATCH",
+            );
+          }
+          if (a.sortOrder === b.sortOrder) {
+            const siblings = await tx.productImage.findMany({
+              where: { productId: a.productId },
+              select: { id: true },
+              orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }, { id: "asc" }],
+            });
+            const order = siblings.map((sibling) => sibling.id);
+            const indexA = order.indexOf(a.id);
+            const indexB = order.indexOf(b.id);
+            const idAtA = order[indexA];
+            const idAtB = order[indexB];
+            if (indexA < 0 || indexB < 0 || idAtA === undefined || idAtB === undefined) {
+              throw new NotFoundError("ProductImage not found", "PRODUCTIMAGE_NOT_FOUND");
+            }
+            order[indexA] = idAtB;
+            order[indexB] = idAtA;
+            const nextOrder = new Map(order.map((id, index) => [id, index]));
+            const tempBase = -(order.length + 1);
+            for (const sibling of siblings) {
+              await tx.productImage.update({
+                where: { id: sibling.id },
+                data: { sortOrder: tempBase - (nextOrder.get(sibling.id) ?? 0) },
+                select: { id: true },
+              });
+            }
+            for (const sibling of siblings) {
+              await tx.productImage.update({
+                where: { id: sibling.id },
+                data: { sortOrder: nextOrder.get(sibling.id) ?? 0 },
+                select: { id: true },
+              });
+            }
+            await tx.auditLog.create({
+              data: {
+                actorEmployeeId,
+                action: "PRODUCT_IMAGE_REORDER",
+                module: "productImage",
+                entityType: "ProductImage",
+                entityId: a.productId,
+                result: "SUCCESS",
+                oldValues: { imageIdA: a.id, sortOrderA: a.sortOrder, imageIdB: b.id, sortOrderB: b.sortOrder, renumbered: true },
+                newValues: { imageIdA: a.id, sortOrderA: nextOrder.get(a.id) ?? 0, imageIdB: b.id, sortOrderB: nextOrder.get(b.id) ?? 0, renumbered: true },
+              },
+            });
+            const updatedA = await tx.productImage.findUniqueOrThrow({ where: { id: a.id }, select: selectProductImage });
+            const updatedB = await tx.productImage.findUniqueOrThrow({ where: { id: b.id }, select: selectProductImage });
+            return [updatedA, updatedB] as unknown as IProductImageResponse[];
+          }
+          const temp = Math.min(a.sortOrder, b.sortOrder) - 1;
+          await tx.productImage.update({ where: { id: a.id }, data: { sortOrder: temp }, select: { id: true } });
+          await tx.productImage.update({ where: { id: b.id }, data: { sortOrder: a.sortOrder }, select: { id: true } });
+          const updatedA = await tx.productImage.update({
+            where: { id: a.id },
+            data: { sortOrder: b.sortOrder },
+            select: selectProductImage,
+          });
+          await tx.auditLog.create({
+            data: {
+              actorEmployeeId,
+              action: "PRODUCT_IMAGE_REORDER",
+              module: "productImage",
+              entityType: "ProductImage",
+              entityId: a.productId,
+              result: "SUCCESS",
+              oldValues: { imageIdA: a.id, sortOrderA: a.sortOrder, imageIdB: b.id, sortOrderB: b.sortOrder },
+              newValues: { imageIdA: a.id, sortOrderA: b.sortOrder, imageIdB: b.id, sortOrderB: a.sortOrder },
+            },
+          });
+          const updatedB = await tx.productImage.findUniqueOrThrow({ where: { id: b.id }, select: selectProductImage });
+          return [updatedA, updatedB] as unknown as IProductImageResponse[];
+        });
+      } catch (error) {
+        if (!this.isRetryableReorderConflict(error)) throw error;
+        if (attempt === maxAttempts - 1) {
+          throw new ConflictError("Product image reorder conflicted with another request", "PRODUCT_IMAGE_REORDER_CONFLICT");
+        }
+      }
+    }
+    throw new ConflictError("Product image reorder conflicted with another request", "PRODUCT_IMAGE_REORDER_CONFLICT");
+  }
 `
       : "";
 
@@ -1066,6 +1195,23 @@ function generateController(model: IModel): string {
         "ProductImage primary status updated successfully",
         result,
       );
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  reorder = async (
+    req: IAuthRequest,
+    res: Response,
+    next: NextFunction,
+  ): Promise<Response | void> => {
+    try {
+      const result = await this.service.reorder(
+        req.body.imageIdA,
+        req.body.imageIdB,
+        req.employee!.id,
+      );
+      return ApiResponse.ok(res, "ProductImage order updated successfully", result);
     } catch (error) {
       next(error);
     }
@@ -1188,8 +1334,15 @@ function generateRouter(model: IModel): string {
   ${writeAuth}validateParams(${lower}IdParamSchema),
   controller.setPrimary,
 );
+router.post(
+  "/reorder",
+  ${writeAuth}validateBody(reorderProductImagesSchema),
+  controller.reorder,
+);
 `
       : "";
+  const reorderImport =
+    modelName === "ProductImage" ? "  reorderProductImagesSchema,\n" : "";
 
   return `import { Router } from "express";
 import { EEmployeeRole } from "@prisma/client";
@@ -1204,7 +1357,7 @@ import {
   create${modelName}Schema,
   list${modelName}QuerySchema,
   ${lower}IdParamSchema,
-  update${modelName}Schema,
+${reorderImport}  update${modelName}Schema,
 } from "./validation.js";
 
 const router = Router();

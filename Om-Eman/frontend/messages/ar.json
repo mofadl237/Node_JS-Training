@@ -652,7 +652,20 @@
       "valueTooLong": "أحد الحقول طويل جدًا. قصّره وجرّب تاني.",
       "invalidResponse": "الخادم رجّع بيانات غير صحيحة. حاول تاني.",
       "bodyTooLarge": "الطلب أكبر من الحجم المسموح. قصّر البيانات وجرّب تاني.",
-      "unexpected": "حصلت مشكلة غير متوقعة. حاول تاني."
+      "uploadNotConfigured": "رفع الصور غير مُفعّل. راجع الإدارة.",
+      "referencedByOtherRecords": "العنصر ده لسه مستخدم في سجل تاني. شيل الربط الأول.",
+      "imagePrimaryConflict": "فيه صورة تانية متحددة كأساسية بالفعل. حدّث القائمة وجرّب تاني.",
+      "imageNotFound": "الصورة المطلوبة غير موجودة.",
+      "unexpected": "حصلت مشكلة غير متوقعة. حاول تاني.",
+      "PRODUCT_IMAGE_REORDER_PRODUCT_MISMATCH": "لازم الصورتين يكونوا لنفس المنتج.",
+      "PRODUCT_IMAGE_REORDER_CONFLICT": "ترتيب الصور اتغير بطلب تاني. حدّث الصفحة وجرب تاني.",
+      "PRODUCT_IMAGE_REORDER_INVALID": "طلب ترتيب الصور غير صالح."
+    },
+    "upload": {
+      "invalidType": "اختر صورة JPG أو PNG أو WebP.",
+      "fileTooLarge": "حجم الصورة أكبر من 5 ميجابايت.",
+      "config": "رفع الصور غير مُفعّل. راجع الإدارة.",
+      "failed": "فشل رفع الصورة. جرّب تاني."
     },
     "validation": {
       "required": "هذا الحقل مطلوب.",
@@ -720,7 +733,9 @@
         "packageNewTitle": "باقة جديدة | لوحة التحكم | أم إيمان",
         "packageNewDescription": "إنشاء باقة قابلة للبيع لأحد منتجات أم إيمان.",
         "packageEditTitle": "تعديل باقة | لوحة التحكم | أم إيمان",
-        "packageEditDescription": "تعديل هوية الباقة والسعر والمخزون والظهور."
+        "packageEditDescription": "تعديل هوية الباقة والسعر والمخزون والظهور.",
+        "imagesTitle": "صور المنتج",
+        "imagesDescription": "إدارة صور المنتج."
       },
       "title": "المنتجات",
       "subtitle": "تصفّح بيانات المنتجات المتاحة وابحث أو رتّب حسب الحاجة.",
@@ -798,7 +813,10 @@
         "noSubcategoriesTitle": "مفيش أقسام فرعية متاحة",
         "noSubcategoriesBody": "أضف قسمًا فرعيًا قبل إنشاء منتج.",
         "statusCreated": "تم إنشاء المنتج بنجاح.",
-        "statusUpdated": "تم تعديل المنتج بنجاح."
+        "statusUpdated": "تم تعديل المنتج بنجاح.",
+        "selectCategory": "اختر قسمًا",
+        "inactiveCategory": " (معطّل)",
+        "inactiveSubcategory": " (معطّل)"
       },
       "pagination": {
         "label": "صفحات المنتجات",
@@ -836,12 +854,14 @@
       "noResultsBody": "جرّب تغيير كلمة البحث أو الترتيب.",
       "backToList": "ارجع لقائمة المنتجات",
       "outOfRangeTitle": "الصفحة دي مش متاحة",
-      "outOfRangeBody": "ارجع لأول صفحة علشان تشوف المنتجات المتاحة."
+      "outOfRangeBody": "ارجع لأول صفحة علشان تشوف المنتجات المتاحة.",
+      "readOnlyHint": "النوع والحالة للقراءة فقط بعد الإنشاء."
     },
     "workspace": {
       "navLabel": "أقسام مساحة المنتج",
       "details": "التفاصيل",
-      "packages": "الباقات"
+      "packages": "الباقات",
+      "images": "الصور"
     },
     "packages": {
       "notFoundTitle": "المنتج غير موجود",
@@ -991,7 +1011,8 @@
       "orders": "الطلبات",
       "customers": "العملاء",
       "reports": "التقارير",
-      "payments": "المدفوعات"
+      "payments": "المدفوعات",
+      "categories": "الأقسام"
     },
     "roles": {
       "OWNER": "مالك",
@@ -1021,6 +1042,100 @@
       "employeeMenu": "قائمة الموظف",
       "signOut": "تسجيل الخروج",
       "roleHint": "تم تسجيل الدخول بصفة {role}"
+    },
+    "images": {
+      "title": "صور المنتج",
+      "add": "إضافة صور",
+      "emptyTitle": "مفيش صور لسه",
+      "emptyBody": "المنتج ده من غير صور — العميل مش هيشوفه كويس.",
+      "errorTitle": "تعذر تحميل الصور",
+      "primary": "أساسية",
+      "demo": "صورة تجريبية",
+      "makePrimary": "اجعلها أساسية",
+      "edit": "تعديل النص البديل",
+      "delete": "حذف",
+      "moveUp": "تحريك لأعلى",
+      "moveDown": "تحريك لأسفل",
+      "replace": "استبدال الصورة التجريبية",
+      "retry": "إعادة محاولة الحفظ",
+      "dropHint": "اسحب الصور هنا أو اختر ملفات",
+      "dropHintFormats": "JPG أو PNG أو WEBP بحد أقصى 5 ميجابايت",
+      "uploading": "جارٍ الرفع…",
+      "saving": "جارٍ الحفظ…",
+      "saved": "تم الحفظ",
+      "failed": "فشل",
+      "altAr": "النص البديل بالعربية",
+      "altEn": "النص البديل بالإنجليزية",
+      "altHelp": "اوصف الصورة لتكون مناسبة لذوي الإعاقة البصرية.",
+      "save": "حفظ",
+      "cancel": "إلغاء",
+      "deleteTitle": "حذف الصورة",
+      "deleteBody": "ده هيشيل سجل الصورة. ملف Cloudinary ممكن يفضل موجود ويحتاج تنظيف يدوي.",
+      "deleteConfirm": "حذف الصورة",
+      "readOnly": "ليس لديك صلاحية لإدارة الصور.",
+      "truncated": "بنعرِض أول مجموعة صور فقط. ممكن يكون فيه صور تانية مش ظاهرة.",
+      "progressLabel": "تقدّم الرفع",
+      "status": {
+        "queued": "في الانتظار",
+        "signing": "جارٍ التوقيع",
+        "uploading": "جارٍ الرفع",
+        "saving": "جارٍ حفظ البيانات",
+        "done": "تم",
+        "error": "خطأ"
+      },
+      "replaceDeleteFailed": "الصورة الجديدة اتحفظت، لكن حذف الصورة التجريبية القديمة فشل. حدّث الصفحة واحذف القديمة يدويًا."
+    },
+    "categories": {
+      "title": "الأقسام",
+      "subtitle": "إدارة الأقسام والأقسام الفرعية. عطّل بدل الحذف للحفاظ على السجل.",
+      "addCategory": "إضافة قسم",
+      "addSubcategory": "إضافة قسم فرعي",
+      "edit": "تعديل",
+      "disable": "تعطيل",
+      "enable": "تفعيل",
+      "moveUp": "لأعلى",
+      "moveDown": "لأسفل",
+      "active": "مفعّل",
+      "inactive": "معطّل",
+      "subCount": "{count, plural, =0 {لا أقسام فرعية} one {# قسم فرعي} two {# قسمان فرعيان} few {# أقسام فرعية} many {# قسمًا فرعيًا} other {# قسم فرعي}}",
+      "noSubcategories": "لا توجد أقسام فرعية بعد.",
+      "sortOrder": "ترتيب العرض",
+      "emptyTitle": "لا توجد أقسام بعد",
+      "emptyBody": "أنشئ أول قسم لتنظيم المنتجات.",
+      "readOnly": "عرض فقط لهذا الدور.",
+      "errorTitle": "تعذّر تحميل الأقسام",
+      "saved": "تم الحفظ.",
+      "disableCategoryConfirm": "تعطيل هذا القسم؟ المنتجات التابعة له ستختفي من المتجر حتى يتم تفعيله مرة أخرى.",
+      "enableCategoryConfirm": "تفعيل هذا القسم مرة أخرى؟",
+      "disableSubConfirm": "تعطيل هذا القسم الفرعي؟ المنتجات التابعة له ستختفي من المتجر حتى يتم تفعيله مرة أخرى.",
+      "enableSubConfirm": "تفعيل هذا القسم الفرعي مرة أخرى؟",
+      "dialogCreateCategory": "إنشاء قسم",
+      "dialogEditCategory": "تعديل القسم",
+      "dialogCreateSubcategory": "إنشاء قسم فرعي",
+      "dialogEditSubcategory": "تعديل القسم الفرعي",
+      "nameAr": "الاسم بالعربية",
+      "nameEn": "الاسم بالإنجليزية",
+      "slug": "المعرّف (slug)",
+      "slugHint": "استخدم أحرفًا لاتينية صغيرة وأرقامًا وشرطات.",
+      "slugWarning": "تغيير المعرّف قد يكسر الروابط العامة. غيّره فقط عند الحاجة.",
+      "descriptionAr": "الوصف بالعربية",
+      "descriptionEn": "الوصف بالإنجليزية",
+      "imageUrl": "رابط الصورة",
+      "imageUpload": "رفع صورة",
+      "imageReplace": "استبدال الصورة",
+      "imageRemove": "إزالة الصورة",
+      "parentCategory": "القسم الرئيسي",
+      "isActive": "مفعّل",
+      "sortOrderField": "ترتيب العرض",
+      "save": "حفظ",
+      "cancel": "إلغاء",
+      "uploading": "جارٍ الرفع...",
+      "uploadReady": "الصورة جاهزة للحفظ.",
+      "noImage": "لا توجد صورة."
+    },
+    "meta": {
+      "categoriesTitle": "الأقسام",
+      "categoriesDescription": "إدارة أقسام المتجر والأقسام الفرعية من لوحة التحكم."
     }
   },
   "errors": {
