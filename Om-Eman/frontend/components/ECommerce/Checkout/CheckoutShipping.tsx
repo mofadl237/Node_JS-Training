@@ -5,13 +5,13 @@ import { useTranslations } from "next-intl";
 import CheckoutFocusSection from "@/components/ECommerce/Checkout/CheckoutFocusSection";
 import { PriceTag } from "@/components/shared/PriceTag";
 import { Skeleton } from "@/components/ui/Skeleton";
-import type { IShippingQuote } from "@/interface";
+import type { ICheckoutQuote } from "@/interface";
 
 interface IProps {
   governorate: string;
   city: string;
   isLoading: boolean;
-  quote: IShippingQuote | null;
+  quote: ICheckoutQuote | null;
   errorKey?: string;
 }
 
@@ -44,13 +44,12 @@ const CheckoutShipping = ({
   } else if (quote) {
     content = (
       <div className="space-y-2">
-        <PriceTag price={quote.cost} />
-        <p className="text-sm text-ink-soft">
-          {t("checkout.eta", {
-            min: quote.etaMinDays,
-            max: quote.etaMaxDays,
-          })}
-        </p>
+        <PriceTag price={quote.effectiveShipping} />
+        {quote.freeShippingApplied ? (
+          <p className="text-sm text-success">
+            {t("checkout.freeShippingApplied")}
+          </p>
+        ) : null}
       </div>
     );
   } else {

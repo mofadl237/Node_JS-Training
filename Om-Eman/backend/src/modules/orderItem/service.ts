@@ -41,6 +41,12 @@ export class OrderItemService {
 
   async list(query: IListOrderItemQuery = {} as IListOrderItemQuery) {
     const where: Prisma.OrderItemWhereInput = {};
+    if (query.orderId) {
+      where.orderId = query.orderId;
+    }
+    if (query.productId) {
+      where.productId = query.productId;
+    }
     if (query.q) {
       where.OR = [
         { id: { contains: query.q, mode: "insensitive" } },

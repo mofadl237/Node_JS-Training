@@ -31,6 +31,9 @@ export class OrderStatusHistoryService {
 
   async list(query: IListOrderStatusHistoryQuery = {} as IListOrderStatusHistoryQuery) {
     const where: Prisma.OrderStatusHistoryWhereInput = {};
+    if (query.orderId) {
+      where.orderId = query.orderId;
+    }
     if (query.q) {
       where.OR = [
         { id: { contains: query.q, mode: "insensitive" } },

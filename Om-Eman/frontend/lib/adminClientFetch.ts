@@ -13,7 +13,7 @@ import { adminProductQuerySchema, type TAdminProductQueryForm } from "@/validati
 
 export interface IAdminClientRequest<T> {
   url: string;
-  method: "GET" | "POST" | "PATCH" | "DELETE";
+  method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   schema: z.ZodType<T>;
   metaSchema?: z.ZodType<IPaginationMeta>;
   body?: unknown;

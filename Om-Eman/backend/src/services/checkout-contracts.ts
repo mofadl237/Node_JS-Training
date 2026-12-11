@@ -12,6 +12,53 @@ export type IGuestAddressInput = IAddressSnapshotInput;
 
 export type TCheckoutPaymentMethod = "COD" | "ONLINE_TRANSFER";
 
+export interface ICheckoutQuoteAddressInput {
+  governorate: string;
+  city: string;
+}
+
+export interface ICheckoutQuoteInput {
+  address: ICheckoutQuoteAddressInput;
+  items: ICheckoutItemInput[];
+  couponCode?: string;
+  paymentMethod: TCheckoutPaymentMethod;
+}
+
+export interface IAppliedCheckoutIncentive {
+  kind: "ONLINE_PRODUCT" | "ONLINE_SHIPPING" | "FREE_SHIPPING" | "COUPON";
+  applied: boolean;
+  reasonCode: string;
+  discountType: string | null;
+  configuredValue: string | null;
+  appliedAmount: string;
+}
+
+export interface ICheckoutQuoteResult {
+  quoteId: string;
+  quoteExpiresAt: string;
+  currency: string;
+  paymentMethod: TCheckoutPaymentMethod;
+  configVersion: string | null;
+  subtotal: string;
+  eligibleProductSubtotal: string;
+  onlinePaymentProductDiscount: string;
+  couponDiscount: string;
+  discountTotal: string;
+  originalShipping: string;
+  onlinePaymentShippingDiscount: string;
+  freeShippingDiscount: string;
+  shippingDiscountTotal: string;
+  effectiveShipping: string;
+  freeShippingApplied: boolean;
+  freeShippingReason: string | null;
+  taxableSubtotal: string;
+  taxRateSnapshot: string;
+  taxTotal: string;
+  grandTotal: string;
+  totalSavings: string;
+  appliedIncentives: IAppliedCheckoutIncentive[];
+}
+
 export interface IGuestCheckoutInput {
   phone: string;
   firstName?: string;
@@ -22,6 +69,9 @@ export interface IGuestCheckoutInput {
   items: ICheckoutItemInput[];
   couponCode?: string;
   customerNotes?: string;
+  // Signed quote returned by the public quote endpoint. Optional so older
+  // clients can still check out; when supplied it is strictly revalidated.
+  quoteId?: string;
   // How the customer intends to pay. COD creates a pending Payment row that
   // an employee settles; ONLINE_TRANSFER creates the pending row the customer
   // then attaches a transfer-proof image to.

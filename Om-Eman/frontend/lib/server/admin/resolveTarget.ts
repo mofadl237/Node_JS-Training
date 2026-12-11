@@ -29,7 +29,7 @@ export const resolveAdminProxyTarget = (
 
   let parsedBody: unknown;
   if (route.parseBody) {
-    const result = route.parseBody(body);
+    const result = route.parseBody(body, segments);
     if (result === null) return validationFailure;
     parsedBody = result;
   }

@@ -28,7 +28,19 @@ interface IEnum {
 const ROOT = process.cwd();
 const SCHEMA_PATH = path.join(ROOT, "prisma", "schema.prisma");
 const MODULES_PATH = path.join(ROOT, "src", "modules");
-const PRESERVED_MODULE_FOLDERS = new Set(["auth", "productImport", "store", "reports", "uploads"]);
+const PRESERVED_MODULE_FOLDERS = new Set([
+  "auth",
+  "productImport",
+  "store",
+  "reports",
+  "uploads",
+  "orderActions",
+  "paymentActions",
+  "shipmentActions",
+  "invoiceActions",
+  "adminViews",
+  "merchantSettings",
+]);
 // Internal auth infrastructure. Never expose these tables as employee CRUD:
 // Session and AuthVerificationToken rows hold token hashes, and AuthAccount
 // rows are managed exclusively by the identity services in src/services/.
@@ -69,6 +81,11 @@ const appendOnlyModels = new Set([
   "PromotionRedemption",
   "OrderAddressSnapshot",
 ]);
+// Creating these rows is an audited action, never a raw CRUD write. Their
+// preserved action routers own POST (shipments) or POST /invoices.
+const noCreateModels = new Set(["Shipment", "Invoice"]);
+// Invoices are financial documents: void them, never delete them.
+const noDeleteModels = new Set(["Invoice"]);
 const publicReadModels = new Set([
   "ProductAlias",
   "ProductBundleComponent",
@@ -80,11 +97,17 @@ const publicReadModels = new Set([
 const restrictedReadModels = new Set(["Payment"]);
 const searchExcludedFields = new Set(["Payment.proofImageUrl"]);
 
-type TModuleFilterKind = "string" | "boolean";
+type TModuleFilterKind = "string" | "boolean" | "enum" | "dateRange";
 
 interface IModuleFilter {
   name: string;
   kind: TModuleFilterKind;
+  enumType?: string;
+}
+
+function dateRangeNames(name: string): { from: string; to: string } {
+  const base = name.replace(/At$/, "") || name;
+  return { from: `${base}From`, to: `${base}To` };
 }
 
 const moduleFilters: Record<string, IModuleFilter[]> = {
@@ -100,6 +123,37 @@ const moduleFilters: Record<string, IModuleFilter[]> = {
     { name: "carrierId", kind: "string" },
     { name: "isActive", kind: "boolean" },
   ],
+  Order: [
+    { name: "status", kind: "enum", enumType: "EOrderStatus" },
+    { name: "paymentStatus", kind: "enum", enumType: "EPaymentStatus" },
+    { name: "customerId", kind: "string" },
+    { name: "createdAt", kind: "dateRange" },
+  ],
+  Payment: [
+    { name: "status", kind: "enum", enumType: "EPaymentStatus" },
+    { name: "method", kind: "enum", enumType: "EPaymentMethod" },
+    { name: "orderId", kind: "string" },
+  ],
+  Shipment: [
+    { name: "status", kind: "enum", enumType: "EShipmentStatus" },
+    { name: "orderId", kind: "string" },
+  ],
+  Invoice: [
+    { name: "status", kind: "enum", enumType: "EInvoiceStatus" },
+    { name: "orderId", kind: "string" },
+  ],
+  Product: [
+    { name: "status", kind: "enum", enumType: "EProductStatus" },
+    { name: "productType", kind: "enum", enumType: "EProductType" },
+    { name: "primarySubcategoryId", kind: "string" },
+    { name: "isFeatured", kind: "boolean" },
+  ],
+  OrderItem: [
+    { name: "orderId", kind: "string" },
+    { name: "productId", kind: "string" },
+  ],
+  InvoiceLine: [{ name: "invoiceId", kind: "string" }],
+  OrderStatusHistory: [{ name: "orderId", kind: "string" }],
 };
 
 function getModuleFilters(model: IModel): IModuleFilter[] {
@@ -151,6 +205,10 @@ const modelTags: Record<string, string> = {
 
 function lowerFirst(value: string): string {
   return value.charAt(0).toLowerCase() + value.slice(1);
+}
+
+function indent(text: string): string {
+  return text.replace(/^(?=.)/gm, "  ");
 }
 
 function kebab(value: string): string {
@@ -293,6 +351,77 @@ function createFields(model: IModel): IField[] {
 
 function updateFields(model: IModel): IField[] {
   return createFields(model).filter((field) => field.name !== "id");
+}
+
+// Lifecycle fields are written only by dedicated services, never by the
+// generated PATCH endpoint. Order status changes go through the audited
+// POST /orders/:id/status action (G2); paymentStatus is owned by the payment
+// flow and timestamps are derived from the transition that caused them.
+const updateLockedFields: Record<string, string[]> = {
+  Order: [
+    "status",
+    "paymentStatus",
+    "placedAt",
+    "confirmedAt",
+    "preparedAt",
+    "shippedAt",
+    "deliveredAt",
+    "canceledAt",
+    "cancelReason",
+    "originalShippingTotal",
+    "couponDiscount",
+    "onlinePaymentProductDiscount",
+    "onlinePaymentShippingDiscount",
+    "freeShippingDiscount",
+    "taxableSubtotal",
+    "totalSavings",
+    "pricingConfigVersion",
+    "pricingSnapshotAt",
+    "incentiveSnapshot",
+  ],
+  Payment: [
+    "status",
+    "confirmedAt",
+    "confirmedByEmployeeId",
+    "rejectionReason",
+  ],
+  Shipment: [
+    "shipmentNumber",
+    "orderId",
+    "status",
+    "codAmount",
+    "codCollected",
+    "codSettledAt",
+    "codSettlementReference",
+    "shippedAt",
+    "deliveredAt",
+  ],
+  Invoice: [
+    "invoiceNumber",
+    "orderId",
+    "status",
+    "issuedAt",
+    "issuedByEmployeeId",
+    "sellerName",
+    "sellerTaxNumber",
+    "customerName",
+    "customerPhone",
+    "customerEmail",
+    "addressSnapshot",
+    "subtotal",
+    "discountTotal",
+    "shippingTotal",
+    "taxTotal",
+    "grandTotal",
+    "taxRateSnapshot",
+    "voidedAt",
+    "voidReason",
+  ],
+};
+
+function allowedUpdateFields(model: IModel): IField[] {
+  const locked = new Set(updateLockedFields[model.name] ?? []);
+  return updateFields(model).filter((field) => !locked.has(field.name));
 }
 
 function defaultSortField(model: IModel): string {
@@ -499,7 +628,7 @@ function generateValidation(model: IModel, enums: IEnum[]): string {
     return `  ${fieldName}: ${fieldType},`;
   });
 
-  const updateParts = updateFields(model).map((field) => {
+  const updateParts = allowedUpdateFields(model).map((field) => {
     const fieldName = field.name === "passwordHash" ? "password" : field.name;
     let fieldType = zodType(field, model, "update");
     if (field.kind === "enum") {
@@ -516,12 +645,46 @@ function generateValidation(model: IModel, enums: IEnum[]): string {
   const hasCreatedAt = sortFields.some((field) => field.name === "createdAt");
   const sortOrderDefault = hasCreatedAt ? '"desc"' : '"asc"';
   const filters = getModuleFilters(model);
-  const filterParts = filters.map((filter) => {
+  const filterParts = filters.flatMap((filter) => {
     if (filter.kind === "boolean") {
-      return `  ${filter.name}: z.enum(["true", "false"]).transform((value) => value === "true").optional(),`;
+      return [
+        `  ${filter.name}: z.enum(["true", "false"]).transform((value) => value === "true").optional(),`,
+      ];
     }
-    return `  ${filter.name}: z.string().trim().min(1).optional(),`;
+    if (filter.kind === "enum") {
+      const values = enumMap.get(filter.enumType ?? "") ?? [];
+      return [
+        `  ${filter.name}: z.enum([${zodEnumValues(values)}]).optional(),`,
+      ];
+    }
+    if (filter.kind === "dateRange") {
+      const names = dateRangeNames(filter.name);
+      return [
+        `  ${names.from}: z.iso.datetime({ offset: true }).optional(),`,
+        `  ${names.to}: z.iso.datetime({ offset: true }).optional(),`,
+      ];
+    }
+    return [`  ${filter.name}: z.string().trim().min(1).optional(),`];
   });
+  const dateRangeFilters = filters.filter((filter) => filter.kind === "dateRange");
+  const dateRangeRefinements = dateRangeFilters.map((filter) => {
+    const names = dateRangeNames(filter.name);
+    return `  if (
+    value.${names.from} &&
+    value.${names.to} &&
+    new Date(value.${names.from}) > new Date(value.${names.to})
+  ) {
+    ctx.addIssue({
+      code: "custom",
+      message: "${names.from} must be before or equal to ${names.to}",
+      path: ["${names.from}"],
+    });
+  }`;
+  });
+  const listRefinement =
+    dateRangeRefinements.length > 0
+      ? `.superRefine((value, ctx) => {\n${dateRangeRefinements.join("\n")}\n})`
+      : "";
 
   const modelName = model.name;
   const baseName = modelName;
@@ -532,6 +695,13 @@ function generateValidation(model: IModel, enums: IEnum[]): string {
       : modelName === "ShippingTariff"
         ? `create${baseName}BaseSchema.superRefine(refineShippingTariffValues)`
         : `create${baseName}BaseSchema`;
+  const updateStrict =
+    modelName === "Order" ||
+    modelName === "Payment" ||
+    modelName === "Shipment" ||
+    modelName === "Invoice"
+      ? ".strict()"
+      : "";
   const baseExports =
     modelName === "ProductPackage" || modelName === "ShippingTariff"
       ? `export const create${baseName}BaseSchema = z.object({
@@ -551,7 +721,7 @@ ${createParts.join("\n")}
 
 export const update${baseName}Schema = z.object({
 ${updateParts.join("\n")}
-});`;
+})${updateStrict};`;
 
   return `import { z } from "zod";
 import { cloudinaryUrlSchemaOptional } from "../../shared/cloudinary-url.js";
@@ -568,7 +738,7 @@ ${filterParts.length > 0 ? `${filterParts.join("\n")}\n` : ""}  page: z.coerce.n
   limit: z.coerce.number().int().positive().max(100).default(20),
   sortBy: z.enum([${sortValues}]).default(${sortDefault}),
   sortOrder: z.enum(["asc", "desc"]).default(${sortOrderDefault}),
-});
+})${listRefinement};
 
 export type ICreate${baseName}Input = z.infer<typeof create${baseName}Schema>;
 export type IUpdate${baseName}Input = z.infer<typeof update${baseName}Schema>;
@@ -648,6 +818,22 @@ function generateListWhere(model: IModel): string {
       lines.push(`    if (query.${filter.name} !== undefined) {`);
       lines.push(`      where.${filter.name} = query.${filter.name};`);
       lines.push("    }");
+    } else if (filter.kind === "dateRange") {
+      const names = dateRangeNames(filter.name);
+      lines.push(`    if (query.${names.from} || query.${names.to}) {`);
+      lines.push(`      const ${filter.name}Filter: Prisma.DateTimeFilter = {};`);
+      lines.push(`      if (query.${names.from}) {`);
+      lines.push(
+        `        ${filter.name}Filter.gte = new Date(query.${names.from});`,
+      );
+      lines.push("      }");
+      lines.push(`      if (query.${names.to}) {`);
+      lines.push(
+        `        ${filter.name}Filter.lte = new Date(query.${names.to});`,
+      );
+      lines.push("      }");
+      lines.push(`      where.${filter.name} = ${filter.name}Filter;`);
+      lines.push("    }");
     } else {
       lines.push(`    if (query.${filter.name}) {`);
       lines.push(`      where.${filter.name} = query.${filter.name};`);
@@ -692,8 +878,26 @@ function generateService(model: IModel): string {
   const derivedSearchImport = hasDerivedSearchFields
     ? 'import { deriveProductSearchFields } from "../../utils/product-search-fields.js";\n'
     : "";
+  // Managed financial settings are reachable only through /merchant-settings,
+  // and the audit trail rows that carry their values are hidden from STAFF.
+  const isSystemSetting = modelName === "SystemSetting";
+  const isAuditLog = modelName === "AuditLog";
+  const managedImport = isSystemSetting
+    ? 'import {\n  MANAGED_SETTING_ERROR_CODE,\n  MANAGED_SETTING_KEYS,\n  isManagedSettingKey,\n} from "../../shared/managed-settings.js";\n'
+    : isAuditLog
+      ? 'import { MERCHANT_SETTINGS_AUDIT_MODULE } from "../../shared/managed-settings.js";\n'
+      : "";
+  const managedKeyAssert = `    if (isManagedSettingKey(KEY)) {
+      throw new ConflictError(
+        "This setting is managed through /merchant-settings",
+        MANAGED_SETTING_ERROR_CODE,
+      );
+    }
+`;
   const serviceErrorImports = [
-    ...(modelName === "ShippingTariff" || modelName === "ProductImage"
+    ...(modelName === "ShippingTariff" ||
+    modelName === "ProductImage" ||
+    isSystemSetting
       ? ["ConflictError"]
       : []),
     "NotFoundError",
@@ -718,6 +922,11 @@ function generateService(model: IModel): string {
     : modelName === "ShippingTariff"
     ? `    await this.assertNoDuplicateTariff(dto);
     const created = await prisma.${delegate}.create({
+      data: dto as Prisma.${modelName}UncheckedCreateInput,
+      select: ${select},
+    });`
+    : isSystemSetting
+    ? `${managedKeyAssert.replace("KEY", "dto.key")}    const created = await prisma.${delegate}.create({
       data: dto as Prisma.${modelName}UncheckedCreateInput,
       select: ${select},
     });`
@@ -808,6 +1017,21 @@ function generateService(model: IModel): string {
     return updated as unknown as I${modelName}Response;`
     : isAppendOnly
       ? `    throw new BadRequestError("${modelName} is append-only", "APPEND_ONLY");`
+      : isSystemSetting
+        ? `    if (dto.key !== undefined) {
+${indent(managedKeyAssert.replace("KEY", "dto.key"))}    }
+    const current = await prisma.${delegate}.findUnique({
+      where: { id },
+      select: { key: true },
+    });
+    if (current) {
+${indent(managedKeyAssert.replace("KEY", "current.key"))}    }
+    const updated = await prisma.${delegate}.update({
+      where: { id },
+      data: dto as Prisma.${modelName}UncheckedUpdateInput,
+      select: ${select},
+    });
+    return updated as unknown as I${modelName}Response;`
       : isPasswordModel
         ? `    const { password, ...rest } = dto;
     const data = { ...rest } as Prisma.${modelName}UncheckedUpdateInput;
@@ -829,7 +1053,15 @@ function generateService(model: IModel): string {
 
   const removeBody = isAppendOnly
     ? `    throw new BadRequestError("${modelName} is append-only", "APPEND_ONLY");`
-    : `    await prisma.${delegate}.delete({ where: { id } });`;
+    : isSystemSetting
+      ? `    const current = await prisma.${delegate}.findUnique({
+      where: { id },
+      select: { key: true },
+    });
+    if (current) {
+${indent(managedKeyAssert.replace("KEY", "current.key"))}    }
+    await prisma.${delegate}.delete({ where: { id } });`
+      : `    await prisma.${delegate}.delete({ where: { id } });`;
 
   const validationImport =
     modelName === "ProductPackage" || modelName === "ShippingTariff"
@@ -1101,11 +1333,47 @@ function generateService(model: IModel): string {
 `
       : "";
 
-  return `import { Prisma } from "@prisma/client";
+  const listWhereGuard = isSystemSetting
+    ? "    where.key = { notIn: [...MANAGED_SETTING_KEYS] };\n"
+    : isAuditLog
+      ? "    if (!canViewManagedSettingsAudit(viewerRole)) {\n      where.module = { not: MERCHANT_SETTINGS_AUDIT_MODULE };\n    }\n"
+      : "";
+  const viewerParam = isAuditLog ? ", viewerRole?: EEmployeeRole" : "";
+  const viewerHelper = isAuditLog
+    ? `
+function canViewManagedSettingsAudit(role: EEmployeeRole | undefined): boolean {
+  return role === EEmployeeRole.OWNER || role === EEmployeeRole.ADMIN;
+}
+`
+    : "";
+  const getByIdGuard = isSystemSetting
+    ? `
+    if (isManagedSettingKey(item.key)) {
+      throw new ConflictError(
+        "This setting is managed through /merchant-settings",
+        MANAGED_SETTING_ERROR_CODE,
+      );
+    }
+`
+    : isAuditLog
+      ? `
+    if (
+      item.module === MERCHANT_SETTINGS_AUDIT_MODULE &&
+      !canViewManagedSettingsAudit(viewerRole)
+    ) {
+      throw new NotFoundError("AuditLog not found", "AUDITLOG_NOT_FOUND");
+    }
+`
+      : "";
+  const prismaImport = isAuditLog
+    ? 'import { EEmployeeRole, Prisma } from "@prisma/client";'
+    : 'import { Prisma } from "@prisma/client";';
+
+  return `${prismaImport}
 import { prisma } from "../../config/prisma.js";
 import { ${serviceErrorImports} } from "../../shared/errors.js";
 import { resolvePagination, toPaginatedResult } from "../../shared/pagination.js";
-${passwordImport}${appendImport}${derivedSearchImport}${validationImport}import type {
+${managedImport}${passwordImport}${appendImport}${derivedSearchImport}${validationImport}import type {
   ICreate${modelName}Input,
   I${modelName}Response,
   IList${modelName}Query,
@@ -1113,16 +1381,16 @@ ${passwordImport}${appendImport}${derivedSearchImport}${validationImport}import 
 } from "./types.js";
 
 ${generateSelect(model)}
-
+${viewerHelper}
 export class ${modelName}Service {${extraHelpers}${productImageHelpers}
   async create(dto: ICreate${modelName}Input): Promise<I${modelName}Response> {
 ${createBody}
     return created as unknown as I${modelName}Response;
   }
 
-  async list(query: IList${modelName}Query = {} as IList${modelName}Query) {
+  async list(query: IList${modelName}Query = {} as IList${modelName}Query${viewerParam}) {
     const where: Prisma.${modelName}WhereInput = {};
-${where}
+${where}${listWhereGuard}
     const pagination = resolvePagination(query.page, query.limit);
     const sortBy = query.sortBy ?? ${defaultSort};
     const sortOrder = query.sortOrder ?? ${defaultOrder};
@@ -1146,7 +1414,7 @@ ${where}
     );
   }
 
-  async getById(id: string): Promise<I${modelName}Response> {
+  async getById(id: string${viewerParam}): Promise<I${modelName}Response> {
     const item = await prisma.${delegate}.findUnique({
       where: { id },
       select: ${select},
@@ -1155,7 +1423,7 @@ ${where}
     if (!item) {
       throw new NotFoundError("${modelName} not found", "${modelName.toUpperCase()}_NOT_FOUND");
     }
-
+${getByIdGuard}
     return item as unknown as I${modelName}Response;
   }
 
@@ -1175,9 +1443,13 @@ function generateController(model: IModel): string {
   const service = `${modelName}Service`;
   const controller = `${modelName}Controller`;
   const authRequestImport =
-    modelName === "ProductImage"
+    modelName === "ProductImage" || modelName === "AuditLog"
       ? 'import type { IAuthRequest } from "../../middlewares/auth.middleware.js";\n'
       : "";
+  const viewerRoleExpr = "(req as IAuthRequest).employee?.role";
+  const getByIdViewerArg = modelName === "AuditLog" ? `, ${viewerRoleExpr}` : "";
+  const listViewerArg =
+    modelName === "AuditLog" ? `        ${viewerRoleExpr},\n` : "";
   const setPrimaryMethod =
     modelName === "ProductImage"
       ? `
@@ -1252,7 +1524,7 @@ export class ${controller} {
     try {
       const result = await this.service.list(
         req.query as unknown as IList${modelName}Query,
-      );
+${listViewerArg}      );
       return ApiResponse.paginated(
         res,
         "${modelName} records fetched successfully",
@@ -1272,7 +1544,7 @@ export class ${controller} {
     try {
       const rawId = req.params["id"];
       const id = Array.isArray(rawId) ? (rawId[0] ?? "") : (rawId ?? "");
-      const result = await this.service.getById(id);
+      const result = await this.service.getById(id${getByIdViewerArg});
       return ApiResponse.ok(res, "${modelName} fetched successfully", result);
     } catch (error) {
       next(error);
@@ -1343,6 +1615,30 @@ router.post(
       : "";
   const reorderImport =
     modelName === "ProductImage" ? "  reorderProductImagesSchema,\n" : "";
+  const noCreate = noCreateModels.has(modelName);
+  const noDelete = noDeleteModels.has(modelName);
+  const createRoute = noCreate
+    ? ""
+    : `router.post(
+  "/",
+  ${writeAuth}validateBody(create${modelName}Schema),
+  controller.create,
+);
+`;
+  const itemWriteRoutes = appendOnly
+    ? ""
+    : `router.patch(
+  "/:id",
+  ${writeAuth}validateParams(${lower}IdParamSchema),
+  validateBody(update${modelName}Schema),
+  controller.update,
+);
+${noDelete ? "" : `router.delete(
+  "/:id",
+  ${writeAuth}validateParams(${lower}IdParamSchema),
+  controller.remove,
+);
+`}`;
 
   return `import { Router } from "express";
 import { EEmployeeRole } from "@prisma/client";
@@ -1374,27 +1670,7 @@ router.get(
   controller.getById,
 );
 
-router.post(
-  "/",
-  ${writeAuth}validateBody(create${modelName}Schema),
-  controller.create,
-);
-${setPrimaryRoute}${
-  appendOnly
-    ? ""
-    : `router.patch(
-  "/:id",
-  ${writeAuth}validateParams(${lower}IdParamSchema),
-  validateBody(update${modelName}Schema),
-  controller.update,
-);
-router.delete(
-  "/:id",
-  ${writeAuth}validateParams(${lower}IdParamSchema),
-  controller.remove,
-);
-`
-}
+${createRoute}${setPrimaryRoute}${itemWriteRoutes}
 export default router;
 `;
 }
@@ -1412,7 +1688,33 @@ interface IModuleFieldMetadata {
 
 interface IModuleFilterMetadata {
   name: string;
-  kind: "string" | "boolean";
+  kind: TModuleFilterKind;
+  enumValues?: string[];
+  fromName?: string;
+  toName?: string;
+}
+
+function filterMetadata(
+  filter: IModuleFilter,
+  enumMap: Map<string, string[]>,
+): IModuleFilterMetadata {
+  if (filter.kind === "enum") {
+    return {
+      name: filter.name,
+      kind: "enum",
+      enumValues: enumMap.get(filter.enumType ?? "") ?? [],
+    };
+  }
+  if (filter.kind === "dateRange") {
+    const names = dateRangeNames(filter.name);
+    return {
+      name: filter.name,
+      kind: "dateRange",
+      fromName: names.from,
+      toName: names.to,
+    };
+  }
+  return { name: filter.name, kind: filter.kind };
 }
 
 interface IModuleMetadata {
@@ -1470,14 +1772,16 @@ function generateModuleMetadata(models: IModel[], enums: IEnum[]): string {
     passwordModel: passwordModels.has(model.name),
     defaultSort: defaultSortField(model),
     sortFields: sortableFields(model).map((field) => field.name),
-    listFilters: getModuleFilters(model),
+    listFilters: getModuleFilters(model).map((filter) =>
+      filterMetadata(filter, enumMap),
+    ),
     responseFields: responseFields(model).map((field) =>
       metadataField(field, model, enumMap),
     ),
     createFields: createFields(model).map((field) =>
       metadataField(field, model, enumMap),
     ),
-    updateFields: updateFields(model).map((field) =>
+    updateFields: allowedUpdateFields(model).map((field) =>
       metadataField(field, model, enumMap),
     ),
   }));
@@ -1495,7 +1799,10 @@ function generateModuleMetadata(models: IModel[], enums: IEnum[]): string {
 
 export interface IModuleFilterMetadata {
   name: string;
-  kind: "string" | "boolean";
+  kind: "string" | "boolean" | "enum" | "dateRange";
+  enumValues?: string[];
+  fromName?: string;
+  toName?: string;
 }
 
 export interface IModuleMetadata {
@@ -1541,6 +1848,12 @@ async function main(): Promise<void> {
     'import storeRouter from "./store/routes.js";',
     'import reportsRouter from "./reports/routes.js";',
     'import uploadsRouter from "./uploads/routes.js";',
+    'import orderActionsRouter from "./orderActions/router.js";',
+    'import paymentActionsRouter from "./paymentActions/router.js";',
+    'import shipmentActionsRouter from "./shipmentActions/router.js";',
+    'import invoiceActionsRouter from "./invoiceActions/router.js";',
+    'import adminViewsRouter from "./adminViews/router.js";',
+    'import merchantSettingsRouter from "./merchantSettings/router.js";',
   ];
   const mountLines: string[] = [
     'router.use("/auth", authRouter);',
@@ -1548,6 +1861,12 @@ async function main(): Promise<void> {
     'router.use("/store", storeRouter);',
     'router.use("/reports", reportsRouter);',
     'router.use("/uploads", uploadsRouter);',
+    'router.use("/orders", orderActionsRouter);',
+    'router.use("/payments", paymentActionsRouter);',
+    'router.use("/shipments", shipmentActionsRouter);',
+    'router.use("/invoices", invoiceActionsRouter);',
+    'router.use("/admin-views", adminViewsRouter);',
+    'router.use("/merchant-settings", merchantSettingsRouter);',
   ];
 
   for (const model of models) {

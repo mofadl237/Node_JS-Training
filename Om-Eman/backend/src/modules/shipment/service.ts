@@ -42,6 +42,12 @@ export class ShipmentService {
 
   async list(query: IListShipmentQuery = {} as IListShipmentQuery) {
     const where: Prisma.ShipmentWhereInput = {};
+    if (query.status) {
+      where.status = query.status;
+    }
+    if (query.orderId) {
+      where.orderId = query.orderId;
+    }
     if (query.q) {
       where.OR = [
         { id: { contains: query.q, mode: "insensitive" } },

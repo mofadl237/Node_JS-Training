@@ -24,6 +24,16 @@ export interface IOrderResponse {
   shippingTotal: Prisma.Decimal;
   taxTotal: Prisma.Decimal;
   grandTotal: Prisma.Decimal;
+  originalShippingTotal: Prisma.Decimal;
+  couponDiscount: Prisma.Decimal;
+  onlinePaymentProductDiscount: Prisma.Decimal;
+  onlinePaymentShippingDiscount: Prisma.Decimal;
+  freeShippingDiscount: Prisma.Decimal;
+  taxableSubtotal: Prisma.Decimal;
+  totalSavings: Prisma.Decimal;
+  pricingConfigVersion: string | null;
+  pricingSnapshotAt: Date | null;
+  incentiveSnapshot: Prisma.JsonValue | null;
   customerNotes: string | null;
   internalNotes: string | null;
   fbp: string | null;

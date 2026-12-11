@@ -22,7 +22,7 @@ interface IContext {
   params: Promise<{ path: string[] }>;
 }
 
-type TWriteMethod = "POST" | "PATCH";
+type TWriteMethod = "POST" | "PUT" | "PATCH";
 
 export const GET = async (request: NextRequest, context: IContext): Promise<Response> => {
   const { path } = await context.params;
@@ -72,6 +72,9 @@ const handleWrite = async (
 
 export const POST = (request: NextRequest, context: IContext): Promise<Response> =>
   handleWrite(request, context, "POST");
+
+export const PUT = (request: NextRequest, context: IContext): Promise<Response> =>
+  handleWrite(request, context, "PUT");
 
 export const PATCH = (request: NextRequest, context: IContext): Promise<Response> =>
   handleWrite(request, context, "PATCH");

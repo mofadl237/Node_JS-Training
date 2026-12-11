@@ -1,5 +1,6 @@
 import { prisma } from "../../../config/prisma.js";
 import { env } from "../../../config/env.js";
+import { parseShippingPricingConfig } from "../../../services/shipping-pricing-config.service.js";
 
 // Public store settings (B5). SystemSetting rows are internal, so this endpoint
 // exposes a hard-coded whitelist only - the customer never sees anything else
@@ -49,11 +50,16 @@ function readNumber(value: unknown, field: string): number | null {
   return typeof rate === "number" ? rate : null;
 }
 
-function readAmount(value: unknown, field: string): string | null {
-  if (value === null || typeof value !== "object") return null;
-  const amount = (value as Record<string, unknown>)[field];
-  if (typeof amount !== "number") return null;
-  return amount.toFixed(4);
+// Uses the checkout engine's own parser so the storefront can only announce a
+// threshold the checkout actually applies (disabled/invalid => null).
+function readFreeShippingThreshold(value: unknown): string | null {
+  const parsed = parseShippingPricingConfig({
+    threshold: value,
+    productFreeShipping: undefined,
+  });
+  return parsed.thresholdAmount === null
+    ? null
+    : parsed.thresholdAmount.toFixed(4);
 }
 
 function readStringMap(
@@ -104,9 +110,8 @@ export class StoreSettingsService {
     return {
       currency: env.DEFAULT_CURRENCY,
       taxRate,
-      freeShippingThreshold: readAmount(
+      freeShippingThreshold: readFreeShippingThreshold(
         byKey.get("FREE_SHIPPING_THRESHOLD"),
-        "amount",
       ),
       contact: {
         whatsapp: contact.whatsapp ?? null,

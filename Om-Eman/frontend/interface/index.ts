@@ -93,9 +93,13 @@ export type {
   TProductWorkspaceResult,
 } from "./productWorkspace";
 export type {
+  IAppliedCheckoutIncentive,
   ICheckoutAddress,
   ICheckoutCartLine,
   ICheckoutItem,
+  ICheckoutQuote,
+  ICheckoutQuoteAddress,
+  ICheckoutQuotePayload,
   ICheckoutResult,
   ICouponPreview,
   ICouponPreviewPayload,
@@ -140,3 +144,21 @@ export type {
   ITrackedOrderItem,
   TOrderStatus,
 } from "./track";
+export type {
+  IFreeShippingThresholdPayload,
+  IMerchantIncentivePayload,
+  IMerchantSelectors,
+  IMerchantSettingParts,
+  IMerchantSettingPutBody,
+  IMerchantSettingPutRequest,
+  IMerchantSettingState,
+  IMerchantSettingWriteResult,
+  IOnlinePaymentIncentivesPayload,
+  IProductFreeShippingPayload,
+  TIncentiveKind,
+  TIncentiveType,
+  TMerchantSettingKey,
+  TMerchantSettingPayload,
+  TMerchantSettingStatus,
+  TSelectorKind,
+} from "./adminMerchantSettings";

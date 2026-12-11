@@ -15,9 +15,15 @@ export interface IResolvedCoupon {
   promotionId: string;
   couponId: string;
   discountType: EDiscountType;
+  configuredValue: Prisma.Decimal;
   discount: Prisma.Decimal;
   subtotal: Prisma.Decimal;
+  discountBase: Prisma.Decimal;
   discountedSubtotal: Prisma.Decimal;
+}
+
+export interface IResolveCouponOptions {
+  discountBase?: Prisma.Decimal;
 }
 
 export async function resolveCoupon(
@@ -25,6 +31,7 @@ export async function resolveCoupon(
   couponCode: string | undefined,
   customerId: string,
   subtotal: Prisma.Decimal,
+  options: IResolveCouponOptions = {},
 ): Promise<IResolvedCoupon | null> {
   if (!couponCode) return null;
 
@@ -126,9 +133,16 @@ export async function resolveCoupon(
     }
   }
 
+  const requestedBase = options.discountBase ?? subtotal;
+  const discountBase = requestedBase.isNegative()
+    ? new Prisma.Decimal(0)
+    : requestedBase.greaterThan(subtotal)
+      ? subtotal
+      : requestedBase;
+
   let discount: Prisma.Decimal =
     coupon.promotion.discountType === "PERCENTAGE"
-      ? subtotal.mul(coupon.promotion.value).div(100)
+      ? discountBase.mul(coupon.promotion.value).div(100)
       : coupon.promotion.value;
   if (
     coupon.promotion.maxDiscountAmount &&
@@ -136,16 +150,19 @@ export async function resolveCoupon(
   ) {
     discount = coupon.promotion.maxDiscountAmount;
   }
-  if (discount > subtotal) {
-    discount = subtotal;
+  if (discount > discountBase) {
+    discount = discountBase;
   }
+  discount = discount.toDecimalPlaces(4, Prisma.Decimal.ROUND_HALF_UP);
 
   return {
     promotionId: coupon.promotionId,
     couponId: coupon.id,
     discountType: coupon.promotion.discountType,
+    configuredValue: coupon.promotion.value,
     discount,
     subtotal,
+    discountBase,
     discountedSubtotal: subtotal.minus(discount),
   };
 }

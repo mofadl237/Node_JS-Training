@@ -28,6 +28,16 @@ const selectOrder = {
   shippingTotal: true,
   taxTotal: true,
   grandTotal: true,
+  originalShippingTotal: true,
+  couponDiscount: true,
+  onlinePaymentProductDiscount: true,
+  onlinePaymentShippingDiscount: true,
+  freeShippingDiscount: true,
+  taxableSubtotal: true,
+  totalSavings: true,
+  pricingConfigVersion: true,
+  pricingSnapshotAt: true,
+  incentiveSnapshot: true,
   customerNotes: true,
   internalNotes: true,
   fbp: true,
@@ -50,6 +60,25 @@ export class OrderService {
 
   async list(query: IListOrderQuery = {} as IListOrderQuery) {
     const where: Prisma.OrderWhereInput = {};
+    if (query.status) {
+      where.status = query.status;
+    }
+    if (query.paymentStatus) {
+      where.paymentStatus = query.paymentStatus;
+    }
+    if (query.customerId) {
+      where.customerId = query.customerId;
+    }
+    if (query.createdFrom || query.createdTo) {
+      const createdAtFilter: Prisma.DateTimeFilter = {};
+      if (query.createdFrom) {
+        createdAtFilter.gte = new Date(query.createdFrom);
+      }
+      if (query.createdTo) {
+        createdAtFilter.lte = new Date(query.createdTo);
+      }
+      where.createdAt = createdAtFilter;
+    }
     if (query.q) {
       where.OR = [
         { id: { contains: query.q, mode: "insensitive" } },
@@ -57,6 +86,7 @@ export class OrderService {
         { trackingToken: { contains: query.q, mode: "insensitive" } },
         { customerId: { contains: query.q, mode: "insensitive" } },
         { cancelReason: { contains: query.q, mode: "insensitive" } },
+        { pricingConfigVersion: { contains: query.q, mode: "insensitive" } },
         { customerNotes: { contains: query.q, mode: "insensitive" } },
         { internalNotes: { contains: query.q, mode: "insensitive" } },
         { fbp: { contains: query.q, mode: "insensitive" } },

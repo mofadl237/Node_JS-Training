@@ -27,29 +27,10 @@ export const createInvoiceSchema = z.object({
 });
 
 export const updateInvoiceSchema = z.object({
-  invoiceNumber: z.string().trim().min(1, "must not be empty").optional(),
-  orderId: z.string().trim().min(1, "must not be empty").optional(),
-  status: z.enum(["ISSUED", "VOID"]).optional(),
-  issuedAt: z.coerce.date().optional(),
-  issuedByEmployeeId: z.string().trim().min(1, "must not be empty").optional().nullable(),
-  sellerName: z.string().trim().min(1, "must not be empty").optional(),
-  sellerTaxNumber: z.string().trim().min(1, "must not be empty").optional().nullable(),
-  customerName: z.string().trim().min(1, "must not be empty").optional(),
-  customerPhone: z.string().trim().min(1, "must not be empty").optional(),
-  customerEmail: z.string().trim().email("must be a valid email address").toLowerCase().optional().nullable(),
-  addressSnapshot: z.unknown().optional().nullable(),
-  subtotal: z.union([z.string().trim().regex(/^-?\d+(?:\.\d+)?$/, "must be a decimal number"), z.number().finite()]).optional(),
-  discountTotal: z.union([z.string().trim().regex(/^-?\d+(?:\.\d+)?$/, "must be a decimal number"), z.number().finite()]).optional(),
-  shippingTotal: z.union([z.string().trim().regex(/^-?\d+(?:\.\d+)?$/, "must be a decimal number"), z.number().finite()]).optional(),
-  taxTotal: z.union([z.string().trim().regex(/^-?\d+(?:\.\d+)?$/, "must be a decimal number"), z.number().finite()]).optional(),
-  grandTotal: z.union([z.string().trim().regex(/^-?\d+(?:\.\d+)?$/, "must be a decimal number"), z.number().finite()]).optional(),
-  taxRateSnapshot: z.union([z.string().trim().regex(/^-?\d+(?:\.\d+)?$/, "must be a decimal number"), z.number().finite()]).optional().nullable(),
   notes: z.string().trim().min(1, "must not be empty").optional().nullable(),
-  voidedAt: z.coerce.date().optional().nullable(),
-  voidReason: z.string().trim().min(1, "must not be empty").optional().nullable(),
   pdfUrl: z.string().trim().url("must be a valid URL").optional().nullable(),
   pdfGeneratedAt: z.coerce.date().optional().nullable(),
-});
+}).strict();
 
 export const invoiceIdParamSchema = z.object({
   id: z.string("id is required").trim().min(1, "id is required"),
@@ -57,6 +38,8 @@ export const invoiceIdParamSchema = z.object({
 
 export const listInvoiceQuerySchema = z.object({
   q: z.string().trim().min(1).max(200).optional(),
+  status: z.enum(["ISSUED", "VOID"]).optional(),
+  orderId: z.string().trim().min(1).optional(),
   page: z.coerce.number().int().positive().default(1),
   limit: z.coerce.number().int().positive().max(100).default(20),
   sortBy: z.enum(["id", "invoiceNumber", "orderId", "status", "issuedAt", "issuedByEmployeeId", "sellerName", "sellerTaxNumber", "customerName", "customerPhone", "customerEmail", "subtotal", "discountTotal", "shippingTotal", "taxTotal", "grandTotal", "taxRateSnapshot", "notes", "voidedAt", "voidReason", "pdfUrl", "pdfGeneratedAt", "createdAt", "updatedAt"]).default("createdAt"),

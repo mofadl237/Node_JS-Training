@@ -18,6 +18,9 @@ interface IProps {
   form: UseFormReturn<TCheckoutForm>;
   cart: IStoreCart;
   couponCode?: string;
+  quoteId?: string;
+  quoteExpiresAt?: string;
+  quoteIsLoading: boolean;
   hasInvalidItems: boolean;
   onSuccess: (result: ICheckoutResult) => void;
 }
@@ -26,6 +29,9 @@ export const useCheckoutSubmit = ({
   form,
   cart,
   couponCode,
+  quoteId,
+  quoteExpiresAt,
+  quoteIsLoading,
   hasInvalidItems,
   onSuccess,
 }: IProps) => {
@@ -62,12 +68,28 @@ export const useCheckoutSubmit = ({
             release();
             return;
           }
+          if (quoteIsLoading) {
+            setErrorKey("checkout.errors.quotePending");
+            release();
+            return;
+          }
+          if (!quoteId) {
+            setErrorKey("checkout.errors.quoteMissing");
+            release();
+            return;
+          }
+          if (quoteExpiresAt && Date.parse(quoteExpiresAt) <= Date.now()) {
+            setErrorKey("checkout.errors.quoteExpired");
+            release();
+            return;
+          }
 
           try {
             const items = cartLinesToCheckoutItems(cart.lines);
             const payload = toCheckoutPayload(
               { ...values, couponCode, items },
               readCartToken(),
+              quoteId,
             );
             const checkoutResult = await placeOrder(payload).unwrap();
             clearCartToken();
@@ -97,7 +119,19 @@ export const useCheckoutSubmit = ({
         },
       )(event);
     },
-    [cart, couponCode, dispatch, form, hasInvalidItems, onSuccess, placeOrder, release],
+    [
+      cart,
+      couponCode,
+      dispatch,
+      form,
+      hasInvalidItems,
+      onSuccess,
+      placeOrder,
+      quoteExpiresAt,
+      quoteId,
+      quoteIsLoading,
+      release,
+    ],
   );
 
   return {

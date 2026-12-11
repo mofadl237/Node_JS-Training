@@ -1,7 +1,8 @@
-import { Prisma } from "@prisma/client";
+import { EEmployeeRole, Prisma } from "@prisma/client";
 import { prisma } from "../../config/prisma.js";
 import { NotFoundError } from "../../shared/errors.js";
 import { resolvePagination, toPaginatedResult } from "../../shared/pagination.js";
+import { MERCHANT_SETTINGS_AUDIT_MODULE } from "../../shared/managed-settings.js";
 import { BadRequestError } from "../../shared/errors.js";
 import type {
   ICreateAuditLogInput,
@@ -27,6 +28,10 @@ const selectAuditLog = {
   createdAt: true,
 } as const;
 
+function canViewManagedSettingsAudit(role: EEmployeeRole | undefined): boolean {
+  return role === EEmployeeRole.OWNER || role === EEmployeeRole.ADMIN;
+}
+
 export class AuditLogService {
   async create(dto: ICreateAuditLogInput): Promise<IAuditLogResponse> {
     const created = await prisma.auditLog.create({
@@ -36,7 +41,7 @@ export class AuditLogService {
     return created as unknown as IAuditLogResponse;
   }
 
-  async list(query: IListAuditLogQuery = {} as IListAuditLogQuery) {
+  async list(query: IListAuditLogQuery = {} as IListAuditLogQuery, viewerRole?: EEmployeeRole) {
     const where: Prisma.AuditLogWhereInput = {};
     if (query.q) {
       where.OR = [
@@ -51,6 +56,9 @@ export class AuditLogService {
         { ipAddress: { contains: query.q, mode: "insensitive" } },
         { userAgent: { contains: query.q, mode: "insensitive" } },
       ];
+    }
+    if (!canViewManagedSettingsAudit(viewerRole)) {
+      where.module = { not: MERCHANT_SETTINGS_AUDIT_MODULE };
     }
 
     const pagination = resolvePagination(query.page, query.limit);
@@ -76,13 +84,20 @@ export class AuditLogService {
     );
   }
 
-  async getById(id: string): Promise<IAuditLogResponse> {
+  async getById(id: string, viewerRole?: EEmployeeRole): Promise<IAuditLogResponse> {
     const item = await prisma.auditLog.findUnique({
       where: { id },
       select: selectAuditLog,
     });
 
     if (!item) {
+      throw new NotFoundError("AuditLog not found", "AUDITLOG_NOT_FOUND");
+    }
+
+    if (
+      item.module === MERCHANT_SETTINGS_AUDIT_MODULE &&
+      !canViewManagedSettingsAudit(viewerRole)
+    ) {
       throw new NotFoundError("AuditLog not found", "AUDITLOG_NOT_FOUND");
     }
 

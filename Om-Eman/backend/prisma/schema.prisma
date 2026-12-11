@@ -708,10 +708,28 @@ model Order {
   cancelReason String?
 
   subtotal      Decimal @default(0) @db.Decimal(18, 4)
+  // Legacy aggregate discount total (coupon + online product discount). Kept for
+  // backward compatibility; split fields below are the Day 13A source of detail.
   discountTotal Decimal @default(0) @db.Decimal(18, 4)
+  // Legacy/effective shipping total charged to the customer after any shipping
+  // discount or free-shipping waiver.
   shippingTotal Decimal @default(0) @db.Decimal(18, 4)
   taxTotal      Decimal @default(0) @db.Decimal(18, 4)
   grandTotal    Decimal @default(0) @db.Decimal(18, 4)
+
+  // Day 13A G2: explicit checkout/pricing split snapshot (Q-D13A-02/10=A).
+  // All money fields use Decimal(18,4); no float. Null/zero-safe defaults keep
+  // existing rows valid. incentiveSnapshot stores reason/rule/config details.
+  originalShippingTotal         Decimal   @default(0) @db.Decimal(18, 4)
+  couponDiscount                Decimal   @default(0) @db.Decimal(18, 4)
+  onlinePaymentProductDiscount  Decimal   @default(0) @db.Decimal(18, 4)
+  onlinePaymentShippingDiscount Decimal   @default(0) @db.Decimal(18, 4)
+  freeShippingDiscount          Decimal   @default(0) @db.Decimal(18, 4)
+  taxableSubtotal               Decimal   @default(0) @db.Decimal(18, 4)
+  totalSavings                  Decimal   @default(0) @db.Decimal(18, 4)
+  pricingConfigVersion          String?
+  pricingSnapshotAt             DateTime?
+  incentiveSnapshot             Json?
 
   customerNotes String?
   internalNotes String?

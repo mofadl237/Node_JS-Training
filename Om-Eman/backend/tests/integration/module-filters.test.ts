@@ -1,6 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { isDatabaseUp, prisma } from "../helpers/db.js";
 import { CategoryService } from "../../src/modules/category/service.js";
+import { OrderService } from "../../src/modules/order/service.js";
+import { ProductService } from "../../src/modules/product/service.js";
 import { ProductImageService } from "../../src/modules/productImage/service.js";
 import { ProductPackageService } from "../../src/modules/productPackage/service.js";
 import { ShippingCarrierService } from "../../src/modules/shippingCarrier/service.js";
@@ -25,6 +27,9 @@ let carrierAId = "";
 let carrierBId = "";
 let tariffAId = "";
 let tariffBId = "";
+let customerId = "";
+let orderAId = "";
+let orderBId = "";
 
 describe.skipIf(!isDbUp)("RU2 module equality filters (integration)", () => {
   beforeAll(async () => {
@@ -161,9 +166,44 @@ describe.skipIf(!isDbUp)("RU2 module equality filters (integration)", () => {
       },
     });
     tariffBId = tariffB.id;
+
+    const customer = await prisma.customer.create({
+      data: {
+        firstName: "RU2",
+        lastName: `G1 ${runId}`,
+        phone: `+2099${runId}`,
+      },
+    });
+    customerId = customer.id;
+
+    const orderA = await prisma.order.create({
+      data: {
+        orderNumber: `ZZ-RU2-OA-${runId}`,
+        trackingToken: `zz-ru2-ta-${runId}`,
+        customerId,
+        status: "RECEIVED",
+        paymentStatus: "PENDING",
+        createdAt: new Date("2025-01-01T00:00:00.000Z"),
+      },
+    });
+    orderAId = orderA.id;
+
+    const orderB = await prisma.order.create({
+      data: {
+        orderNumber: `ZZ-RU2-OB-${runId}`,
+        trackingToken: `zz-ru2-tb-${runId}`,
+        customerId,
+        status: "CONFIRMED",
+        paymentStatus: "CONFIRMED",
+        createdAt: new Date("2025-06-01T00:00:00.000Z"),
+      },
+    });
+    orderBId = orderB.id;
   });
 
   afterAll(async () => {
+    await prisma.order.deleteMany({ where: { id: { in: [orderAId, orderBId].filter(Boolean) } } });
+    await prisma.customer.deleteMany({ where: { id: { in: [customerId].filter(Boolean) } } });
     await prisma.shippingTariff.deleteMany({ where: { id: { in: [tariffAId, tariffBId].filter(Boolean) } } });
     await prisma.shippingCarrier.deleteMany({ where: { id: { in: [carrierAId, carrierBId].filter(Boolean) } } });
     await prisma.productImage.deleteMany({ where: { id: { in: [imageAId, imageBId].filter(Boolean) } } });
@@ -195,5 +235,46 @@ describe.skipIf(!isDbUp)("RU2 module equality filters (integration)", () => {
 
     const tariffs = await new ShippingTariffService().list({ carrierId: carrierBId, isActive: false } as any);
     expect(tariffs.items.map((item) => item.id)).toEqual([tariffBId]);
+  });
+
+  it("filters orders by enum status, customerId and createdAt range", async () => {
+    const service = new OrderService();
+
+    const confirmed = await service.list({ status: "CONFIRMED", customerId } as any);
+    expect(confirmed.items.map((item) => item.id)).toEqual([orderBId]);
+
+    const received = await service.list({ status: "RECEIVED", customerId } as any);
+    expect(received.items.map((item) => item.id)).toEqual([orderAId]);
+
+    const ranged = await service.list({
+      customerId,
+      createdFrom: "2025-05-01T00:00:00.000Z",
+      createdTo: "2025-12-31T23:59:59.000Z",
+    } as any);
+    expect(ranged.items.map((item) => item.id)).toEqual([orderBId]);
+  });
+
+  it("filters products by enum status, primary subcategory and isFeatured", async () => {
+    const service = new ProductService();
+
+    const bySubcategory = await service.list({ primarySubcategoryId: subcategoryAId } as any);
+    expect(new Set(bySubcategory.items.map((item) => item.id))).toEqual(
+      new Set([productAId, productBId]),
+    );
+
+    const drafts = await service.list({
+      primarySubcategoryId: subcategoryAId,
+      status: "DRAFT",
+      productType: "FINISHED",
+    } as any);
+    expect(new Set(drafts.items.map((item) => item.id))).toEqual(
+      new Set([productAId, productBId]),
+    );
+
+    const featured = await service.list({
+      primarySubcategoryId: subcategoryAId,
+      isFeatured: true,
+    } as any);
+    expect(featured.items).toEqual([]);
   });
 });

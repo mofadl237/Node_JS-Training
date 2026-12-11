@@ -29,11 +29,6 @@ router.get(
   controller.getById,
 );
 
-router.post(
-  "/",
-  authenticate, authorize(EEmployeeRole.OWNER, EEmployeeRole.ADMIN), validateBody(createShipmentSchema),
-  controller.create,
-);
 router.patch(
   "/:id",
   authenticate, authorize(EEmployeeRole.OWNER, EEmployeeRole.ADMIN), validateParams(shipmentIdParamSchema),

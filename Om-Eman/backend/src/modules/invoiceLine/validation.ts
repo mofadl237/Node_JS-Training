@@ -37,6 +37,7 @@ export const invoiceLineIdParamSchema = z.object({
 
 export const listInvoiceLineQuerySchema = z.object({
   q: z.string().trim().min(1).max(200).optional(),
+  invoiceId: z.string().trim().min(1).optional(),
   page: z.coerce.number().int().positive().default(1),
   limit: z.coerce.number().int().positive().max(100).default(20),
   sortBy: z.enum(["id", "invoiceId", "orderItemId", "productPackageId", "descriptionAr", "descriptionEn", "sku", "quantity", "unitPrice", "discountAmount", "taxRate", "taxAmount", "lineTotal", "createdAt"]).default("createdAt"),

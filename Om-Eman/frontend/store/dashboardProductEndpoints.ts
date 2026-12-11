@@ -32,6 +32,7 @@ export const ADMIN_API_TAG_TYPES = [
   "AdminPackages",
   "AdminImages",
   "AdminCategories",
+  "AdminMerchantSettings",
 ] as const;
 
 export type TAdminApiTag = (typeof ADMIN_API_TAG_TYPES)[number];

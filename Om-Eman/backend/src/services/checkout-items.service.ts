@@ -1,5 +1,6 @@
 import { Prisma, EProductType, EStockStatus } from "@prisma/client";
 import { BadRequestError, NotFoundError } from "../shared/errors.js";
+import type { ITransactionClient } from "./document-number.service.js";
 
 // Package validation and order-item snapshot preparation for checkout.
 // Extracted from guest-checkout.service.ts so each file stays under the
@@ -20,7 +21,12 @@ export interface ICheckoutPackageRow {
   isPublished: boolean;
   stockStatus: EStockStatus;
   productId: string | null;
-  product: { nameAr: string; nameEn: string | null; productType: EProductType };
+  product: {
+    nameAr: string;
+    nameEn: string | null;
+    productType: EProductType;
+    primarySubcategory: { id: string; categoryId: string };
+  };
   bundleComponents: {
     quantity: Prisma.Decimal;
     componentPackage: { sku: string; nameAr: string | null; sellingPrice: Prisma.Decimal };
@@ -30,6 +36,8 @@ export interface ICheckoutPackageRow {
 export interface IPreparedItem {
   productPackageId: string;
   productId: string | null;
+  categoryId: string;
+  subcategoryId: string;
   productNameArSnapshot: string;
   productNameEnSnapshot: string | null;
   packageNameArSnapshot: string | null;
@@ -43,6 +51,50 @@ export interface IPreparedItem {
 
 function toDecimal(value: number): Prisma.Decimal {
   return new Prisma.Decimal(value.toFixed(4));
+}
+
+// Quote and checkout must load the exact same package context; otherwise the
+// same cart could be priced differently by the two paths.
+export async function loadCheckoutPackages(
+  tx: ITransactionClient,
+  items: readonly ICheckoutItemInput[],
+): Promise<ICheckoutPackageRow[]> {
+  return tx.productPackage.findMany({
+    where: {
+      id: { in: items.map((item) => item.productPackageId) },
+    },
+    select: {
+      id: true,
+      sku: true,
+      nameAr: true,
+      nameEn: true,
+      sellingPrice: true,
+      isActive: true,
+      isPublished: true,
+      stockStatus: true,
+      productId: true,
+      product: {
+        select: {
+          nameAr: true,
+          nameEn: true,
+          productType: true,
+          primarySubcategory: { select: { id: true, categoryId: true } },
+        },
+      },
+      bundleComponents: {
+        select: {
+          quantity: true,
+          componentPackage: {
+            select: {
+              sku: true,
+              nameAr: true,
+              sellingPrice: true,
+            },
+          },
+        },
+      },
+    },
+  });
 }
 
 // Validates every requested package (saleable AND in stock) and builds the
@@ -108,6 +160,8 @@ export function prepareCheckoutItems(
     return {
       productPackageId: pkg.id,
       productId: pkg.productId,
+      categoryId: pkg.product.primarySubcategory.categoryId,
+      subcategoryId: pkg.product.primarySubcategory.id,
       productNameArSnapshot: pkg.product.nameAr,
       productNameEnSnapshot: pkg.product.nameEn,
       packageNameArSnapshot: pkg.nameAr,

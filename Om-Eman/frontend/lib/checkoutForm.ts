@@ -25,6 +25,7 @@ export const cartLinesToCheckoutItems = (
 export const toCheckoutPayload = (
   values: TCheckoutForm,
   guestToken?: string,
+  quoteId?: string,
 ): IGuestCheckoutPayload => {
   const form = checkoutFormSchema.parse(values);
   const firstName = optionalText(form.firstName);
@@ -63,6 +64,7 @@ export const toCheckoutPayload = (
     ...(couponCode ? { couponCode } : {}),
     ...(customerNotes ? { customerNotes } : {}),
     ...(resolvedGuestToken ? { guestToken: resolvedGuestToken } : {}),
+    ...(quoteId ? { quoteId } : {}),
     paymentMethod: form.paymentMethod,
   };
 };

@@ -24,6 +24,10 @@ const CHECKOUT_ERROR_KEYS: Record<string, string> = {
   PAYMENT_ALREADY_CONFIRMED: "payment.errors.alreadyConfirmed",
   PAYMENT_UNDER_REVIEW: "payment.errors.underReview",
   PAYMENT_METHOD_NOT_ONLINE: "payment.errors.methodNotOnline",
+  QUOTE_INVALID: "checkout.errors.quoteInvalid",
+  QUOTE_EXPIRED: "checkout.errors.quoteExpired",
+  QUOTE_PAYMENT_METHOD_MISMATCH: "checkout.errors.quotePaymentMethodMismatch",
+  QUOTE_STALE: "checkout.errors.quoteStale",
 };
 
 export const resolveCheckoutErrorKey = (

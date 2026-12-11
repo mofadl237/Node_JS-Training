@@ -38,6 +38,9 @@ export class InvoiceLineService {
 
   async list(query: IListInvoiceLineQuery = {} as IListInvoiceLineQuery) {
     const where: Prisma.InvoiceLineWhereInput = {};
+    if (query.invoiceId) {
+      where.invoiceId = query.invoiceId;
+    }
     if (query.q) {
       where.OR = [
         { id: { contains: query.q, mode: "insensitive" } },

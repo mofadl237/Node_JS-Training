@@ -1,8 +1,37 @@
 import type { NextFunction, Request, Response } from "express";
 import { ApiResponse } from "../../../shared/response.js";
+import { InternalServerError } from "../../../shared/errors.js";
+import type { ICustomerAuthRequest } from "../../../middlewares/customer-auth.middleware.js";
 import { createGuestOrder } from "../../../services/guest-checkout.service.js";
+import { getCheckoutQuote } from "../../../services/checkout-quote.service.js";
+import { checkoutQuoteResponseSchema } from "./validation.js";
 
 export class StoreCheckoutController {
+  quote = async (
+    req: ICustomerAuthRequest,
+    res: Response,
+    next: NextFunction,
+  ): Promise<Response | void> => {
+    try {
+      const result = await getCheckoutQuote(req.body, {
+        customerId: req.customer?.id ?? "",
+      });
+      const parsed = checkoutQuoteResponseSchema.safeParse(result);
+      if (!parsed.success) {
+        throw new InternalServerError(
+          "Checkout quote response violated its public contract",
+        );
+      }
+      return ApiResponse.ok(
+        res,
+        "Checkout quote calculated successfully",
+        parsed.data,
+      );
+    } catch (error) {
+      next(error);
+    }
+  };
+
   checkout = async (
     req: Request,
     res: Response,

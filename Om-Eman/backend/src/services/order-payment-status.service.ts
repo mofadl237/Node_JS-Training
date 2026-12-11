@@ -3,14 +3,12 @@ import {
   EPaymentStatus,
   Prisma,
 } from "@prisma/client";
-import {
-  ConflictError,
-  NotFoundError,
-} from "../shared/errors.js";
+import { NotFoundError } from "../shared/errors.js";
 import {
   allocateDocumentNumber,
 } from "./document-number.service.js";
 import type { ITransactionClient } from "./document-number.service.js";
+import { changeOrderStatus } from "./order-status.service.js";
 import { prisma } from "../config/prisma.js";
 import { generateOpaqueToken } from "../utils/secure-token.js";
 
@@ -85,13 +83,9 @@ export interface IMarkOrderDeliveredInput {
   notes?: string;
 }
 
-const DELIVERED_ALLOWED_FROM: EOrderStatus[] = [
-  EOrderStatus.SHIPPED,
-  EOrderStatus.FAILED_DELIVERY,
-];
-
-// Marks an order DELIVERED and updates the cached customer statistics in the
-// SAME transaction, so a crash between the two writes is impossible.
+// Marks an order DELIVERED through the shared order-status service so the
+// status change, history, audit entry and customer statistics all commit in
+// the SAME transaction. Re-marking a delivered order is an idempotent no-op.
 //
 // Edge cases:
 //   - Order canceled after DELIVERED: cancellations never happen from DELIVERED
@@ -101,63 +95,15 @@ const DELIVERED_ALLOWED_FROM: EOrderStatus[] = [
 export async function markOrderDelivered(
   input: IMarkOrderDeliveredInput,
 ): Promise<void> {
-  await prisma.$transaction(async (tx) => {
-    const order = await tx.order.findUnique({
-      where: { id: input.orderId },
-      select: {
-        id: true,
-        status: true,
-        customerId: true,
-        grandTotal: true,
-      },
-    });
-
-    if (!order) {
-      throw new NotFoundError("Order not found", "ORDER_NOT_FOUND");
-    }
-    if (order.status === EOrderStatus.DELIVERED) {
-      // Idempotent: re-marking a delivered order is a no-op.
-      return;
-    }
-    if (!DELIVERED_ALLOWED_FROM.includes(order.status)) {
-      throw new ConflictError(
-        `Order in status ${order.status} cannot be marked DELIVERED`,
-        "ORDER_INVALID_STATUS_TRANSITION",
-      );
-    }
-
-    const now = new Date();
-
-    await tx.order.update({
-      where: { id: order.id },
-      data: { status: EOrderStatus.DELIVERED, deliveredAt: now },
-    });
-
-    await tx.orderStatusHistory.create({
-      data: {
-        orderId: order.id,
-        fromStatus: order.status,
-        toStatus: EOrderStatus.DELIVERED,
-        changedByEmployeeId: input.changedByEmployeeId ?? null,
-        notes: input.notes ?? null,
-      },
-    });
-
-    const customer = await tx.customer.findUnique({
-      where: { id: order.customerId },
-      select: { firstOrderAt: true },
-    });
-
-    await tx.customer.update({
-      where: { id: order.customerId },
-      data: {
-        completedOrdersCount: { increment: 1 },
-        totalSpent: { increment: order.grandTotal },
-        firstOrderAt: customer?.firstOrderAt ?? now,
-        lastOrderAt: now,
-      },
-    });
-  });
+  await changeOrderStatus(
+    {
+      orderId: input.orderId,
+      nextStatus: EOrderStatus.DELIVERED,
+      changedByEmployeeId: input.changedByEmployeeId ?? null,
+      note: input.notes ?? null,
+    },
+    { allowSameStatusNoop: true },
+  );
 }
 
 // ---------------------------------------------------------------------------

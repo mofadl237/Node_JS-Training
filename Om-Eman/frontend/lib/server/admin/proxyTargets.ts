@@ -3,6 +3,11 @@ import { z as zod } from "zod";
 import type { IPaginationMeta } from "@/interface";
 import { adminCategoryListSchema, adminCategoryRowSchema } from "@/validation/adminCategory";
 import { adminEmployeeSchema } from "@/validation/adminLogin";
+import {
+  adminMerchantSettingListSchema,
+  adminMerchantSettingStateSchema,
+  adminMerchantSettingWriteResultSchema,
+} from "@/validation/adminMerchantSettings";
 import { adminPackageListSchema, adminPackageRowSchema } from "@/validation/adminPackage";
 import {
   adminPaginationMetaSchema,
@@ -27,6 +32,8 @@ export interface IAdminTargetSchema {
 export const adminDeleteResponseSchema = zod.undefined();
 
 export const adminReadTarget = (path: string): IAdminTargetSchema => {
+  if (path === "/merchant-settings") return { schema: adminMerchantSettingListSchema };
+  if (path.startsWith("/merchant-settings/")) return { schema: adminMerchantSettingStateSchema };
   if (path.startsWith("/product-images/")) return { schema: adminProductImageRowSchema };
   if (path.startsWith("/product-images")) {
     return { schema: adminProductImageListSchema, metaSchema: adminPaginationMetaSchema };
@@ -49,6 +56,9 @@ export const adminReadTarget = (path: string): IAdminTargetSchema => {
 };
 
 export const adminWriteTarget = (path: string): IAdminTargetSchema => {
+  if (path.startsWith("/merchant-settings")) {
+    return { schema: adminMerchantSettingWriteResultSchema };
+  }
   if (path.startsWith("/product-images")) return { schema: adminProductImageRowSchema };
   if (path.startsWith("/categories")) return { schema: adminCategoryRowSchema };
   if (path.startsWith("/subcategories")) return { schema: adminSubcategorySchema };

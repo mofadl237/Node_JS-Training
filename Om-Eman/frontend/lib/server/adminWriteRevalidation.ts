@@ -81,6 +81,7 @@ export const revalidateAdminWrite = async (
   state: IAdminWriteRevalidationState,
 ): Promise<void> => {
   if (!result.ok || path.startsWith("/uploads/sign")) return;
+  if (path.startsWith("/merchant-settings")) return;
 
   if (isCatalogPath(path)) {
     revalidateCatalogTags();

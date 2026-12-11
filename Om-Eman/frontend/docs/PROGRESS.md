@@ -2,7 +2,7 @@
 
 > ده ملف المتابعة الوحيد: أي AI يقراه يعرف اتعمل إيه بالظبط، وإيه اللي لسه.
 > (سابق) 2026-11-26 §63 — `End Day8` closure fixes. Day 8 = SOURCE COMPLETE — PARTIAL HANDOFF، NOT SEALED، ما اتعملوش Browser Verification شامل. الجدول القديم أدناه (حالة الأيام) تاريخي؛ الحالة الحالية في `§§81–84`، وخطة اليوم 10 في `DAY10_TASKS.md`.
-> **آخر تحديث (2026-12-07): §101 — DAY 13 OWNER DECISIONS REGISTERED + GAP ANALYSIS + GA COMPLETE (GA-04/GA-05). Day 12 = OWNER ACCEPTED (نطاق المراجعة الفعلي) — **NOT Production Ready** وLive Proof لسه NOT RUN. G0 CLOSED + GA COMPLETE؛ **G1 لم يُفتح**. الخطة في `DAY13_TASKS.md`.**
+> **آخر تحديث (2026-12-11): §112 — DAY 13A G9 FINAL REVIEW & HANDOFF. G8 = OWNER ACCEPTED بالنطاق والقيود المقبولة صراحةً؛ G9 = REVIEW COMPLETE — OWNER REVIEW PENDING. Day13A handoff موثق، وليس Production Ready. أدلة G8 ونتائج مراجعة diff في `docs/DAY13A_G9_FINAL_REVIEW.md` و`docs/G8_BROWSER_EVIDENCE.md`; عقد Day 14 في `backend/docs/DAY14_HANDOFF.md`.**
 > (سابق) 2026-12-06: §99.9 — `G8 — DAY 12 FINAL REVIEW & HANDOFF`. (سابق) 2026-12-02: §95 — DAY 12 DECISION REGISTRATION (Q-D12-1..14).
 > (سابق) 2026-11-28: §84 — `G8 — DAY 10 FINAL REVIEW & HANDOFF` (مراجعة مستقلة + أوامر آلية + مزامنة وثائق فقط). SOURCE PASS WITH FINDINGS (1 HIGH، 1 MEDIUM، 3 LOW)؛ AUTOMATED PASS؛ G7/G7.1 evidence محفوظ؛ VISUAL NOT TESTED؛ OWNER ACCEPTED NOT ACCEPTED؛ PRODUCTION READY NOT ACCEPTED. لا إصلاحات كود في G8.
 > (سابق) 2026-11-27: §69 — `G6 — DAY 9 STYLE & MOTION` (SOURCE + AUTOMATED). حركة/إضاءة الداشبورد منفذة؛ `BROWSER NOT TESTED`، `OWNER VISUAL PENDING`، `G7/G8/DAY 10 LOCKED`. المالك اعتمد G5 بصريًا وفتح G6 صراحةً؛ `owner_count:0` ما زال قيد التسجيل.
@@ -5280,7 +5280,7 @@ SMART EGYPT ADDRESS SYSTEM — PLANNING COMPLETE — DOCUMENTATION ONLY — IMPL
 | `git diff --stat` | `0` | مراجَع؛ لا تغييرات غير متوقعة |
 | `git diff -- frontend/package.json frontend/package-lock.json` | `0` | لا dependency changes |
 | message key parity | `0` | ar/en: 830 keys لكل locale |
-| file-size audit | `0` | كل ملفات G6 الجديدة/المعدّلة ≤150 سطرًا |
+| file-size audit | `0` | سجل G6 يقول إن كل الملفات الجديدة/المعدّلة ≤150 سطرًا؛ **تصحيح G9:** الادعاء الشامل غير دقيق: `tests/commerceSettingsForm.test.ts` = 210 أسطر فعلية ويتجاوز حد 200؛ لم يتغير الاختبار في G9. |
 
 - Dev server was restarted after message/build changes before final browser capture.
 - Frontend has `dev/build/start/lint/check` only; no Vitest/test dependency added.
@@ -5931,3 +5931,153 @@ SMART EGYPT ADDRESS SYSTEM — PLANNING COMPLETE — DOCUMENTATION ONLY — IMPL
 - **فحوص GA:** `modules:generate` (41؛ 40 بلا تغيير، `productImage/service.ts` اختلافه tie-branch فقط) · `verify-swagger` ✅ 122/225 · `tsc` ✅ · `build` ✅ · `prisma validate` ✅.
 - **أسئلة مفتوحة (قبل Gate المرتبط):** O-1 شحنة CANCELED بعد PICKED_UP · O-2 نطاق قفل Payment PATCH · O-3 الموارد المسموحة لقراءة STAFF · O-4 فرق COD عند التسوية · O-5 إعادة إصدار فاتورة بعد VOID · O-6 هل `PREPARING→SHIPPED` ممكن بدون شحنة. (تفاصيل `DAY13_TASKS §11`.)
 - **الحالة:** G0 ✅ CLOSED · GA ✅ COMPLETE · G1–G8 ⛔ لم تُفتح (تنتظر فتح المالك باسمها) · Day 13 **NOT OWNER ACCEPTED** · **NO COMMIT**.
+
+## §102 — DAY 13 G1 BE-1 FILTERS COMPLETE (2026-12-07)
+
+- **النطاق المنفّذ:** G1 فقط بأمر المالك بعد GA. لا Frontend، لا schema/migration، لا deps، لا `.env`/credentials، لا live writes، لا commit/push.
+- **المولّد (`backend/scripts/generate-modules.ts`):** `IModuleFilter` بقى يدعم `enum` (بقيم Prisma الفعلية عبر `enumType`) و`dateRange` (`createdFrom`/`createdTo` → `createdAt` `gte`/`lte`). `module-metadata.ts` اتوسّع (`enumValues`/`fromName`/`toName`) وبيتولّد تلقائيًا.
+- **الفلاتر المضافة:** Order (`status`/`paymentStatus`/`customerId`/dateRange) · Payment (`status`/`method`/`orderId`) · Shipment (`status`/`orderId`) · Invoice (`status`/`orderId`) · Product (`status`/`productType`/`primarySubcategoryId`/`isFeatured`) · OrderItem (`orderId`/`productId`) · InvoiceLine (`invoiceId`) · OrderStatusHistory (`orderId`). الستة القديمة (RU2) بلا تغيير.
+- **التحقق:** enum غلط ⇒ 400 · تاريخ غير صالح ⇒ 400 · `createdFrom > createdTo` ⇒ 400 (superRefine) · الفلاتر الصحيحة ترجّع نتائج صح.
+- **Swagger:** `buildListOperation` بقى يطلّع enum query params بقيمها + `createdFrom`/`createdTo` (`date-time`).
+- **الأدلة:** `modules:generate` 41 موديول (تغيير 8 موديولات + metadata فقط، والتوليد idempotent) · `verify-swagger` ✅ 122/225 · `tsc` ✅ · `build` ✅ · `vitest` **16 ملف/99 اختبار** ✅ في تشغيلتين متتاليتين (+5 اختبارات G1).
+- **الحالة:** G0 ✅ · GA ✅ · **G1 ✅ COMPLETE** · G2–G8 ⛔ لم تُفتح · Day 13 **NOT OWNER ACCEPTED** · **NO COMMIT**. أسئلة O-1..O-6 لسه مفتوحة لأبوابها.
+
+## §103 — DAY 13 G2 BE-2 ORDER STATUS ACTION COMPLETE (2026-12-07)
+
+- **النطاق المنفّذ:** G2 فقط بأمر المالك الصريح بعد G1. لا Frontend، لا schema/migration، لا deps، لا `.env`/credentials، لا live writes، لا commit/push.
+- **الخريطة (`backend/src/utils/order-transitions.ts`):** مصدر واحد لـ Q-D13-2 — `RECEIVED→CONFIRMED|CANCELED` · `CONFIRMED→PREPARING|CANCELED` · `PREPARING→SHIPPED|CANCELED` · `SHIPPED→DELIVERED|FAILED_DELIVERY` · `FAILED_DELIVERY→SHIPPED|DELIVERED|CANCELED` · `DELIVERED`/`CANCELED` نهائيين — مع `canTransition`/`allowedNextOrderStatuses`/`isFinalOrderStatus` وقائمة أفعال يدوية **تستثني SHIPPED**.
+- **الخدمة (`backend/src/services/order-status.service.ts`):** transaction واحدة + قفل صف `FOR UPDATE` ⇒ تحقق الانتقال ⇒ `status` + الطابع الزمني المناسب + `cancelReason` إلزامي عند CANCELED ⇒ `OrderStatusHistory` ⇒ `AuditLog` (`ORDER_STATUS_<status>`، module `orders`) ⇒ عند DELIVERED تحديث إحصاءات العميل. `options.tx` جاهزة لـ G4 و`allowSameStatusNoop` للإيديمبوتنسي.
+- **`markOrderDelivered`:** بقى يفوّض لنفس الخدمة بدل تكرار المنطق، فأصبح يكتب **AuditLog** الناقص سابقًا مع الحفاظ على History/إحصاءات العميل.
+- **الـ API (`backend/src/modules/orderActions/`):** `POST /api/orders/:id/status` — body `.strict()` `{status, reason?, note?}` + `superRefine` (reason إلزامي عند CANCELED) — OWNER/ADMIN — **SHIPPED يدويًا ⇒ 409 `ORDER_SHIPPED_REQUIRES_SHIPMENT`** (Q-D13-13). preserved module ومُسجّل في Swagger `/orders/{id}/status`.
+- **قفل PATCH:** المولّد بيمنع `status/paymentStatus/placedAt/confirmedAt/preparedAt/shippedAt/deliveredAt/canceledAt/cancelReason` من `PATCH /orders/:id` ويعمل `.strict()` (رفض 400) ويشيلهم من `module-metadata.ts` وSwagger.
+- **D13-G2-05:** لا أثر جانبي للإلغاء — مفيش حجز/خصم مخزون في الدومين (المخزون `stockStatus` على الباكدج فقط) و`PromotionRedemption` append-only ولم يُمسّ.
+- **التحقق:** `modules:generate` 41 موديول والتوليد idempotent · `verify-swagger` ✅ **123/226** · `prisma validate` ✅ · `tsc` ✅ · `build` ✅ · `vitest` **20 ملف/134 اختبار** ✅ في تشغيلتين متتاليتين (+35 اختبار G2: خريطة/خدمة/API/PATCH lock + 5 integration: نجاح، إلغاء، rollback، سباق متزامن، إحصاءات).
+- **اختبارات integration:** self-skip بدون DB؛ التنظيف يستخدم `SET session_replication_role = replica` (المتبع في المشروع) لأن `OrderStatusHistory`/`AuditLog` append-only.
+- **الحالة:** G0 ✅ · GA ✅ · G1 ✅ · **G2 ✅ COMPLETE** · G3–G8 ⛔ لم تُفتح · Day 13 **NOT OWNER ACCEPTED** · **NO COMMIT**. O-1..O-5 لسه مفتوحة لأبوابها؛ **O-6 محسوم (Q-D13-13)**.
+- **ملاحظة مؤجلة (خارج G2):** `POST /orders` المولّد (إنشاء) لسه بيقبل `status` عند الإنشاء — ليس انتقالًا وخارج قفل Q-D13-3؛ تُراجع في G3/G4.
+
+## §104 — DAY 13 G3 BE-3 PAYMENT CONFIRM / REJECT COMPLETE (2026-12-07)
+
+- **النطاق المنفّذ:** G3 فقط بأمر المالك الصريح بعد G2. لا Frontend، لا schema/migration، لا deps، لا `.env`/credentials، لا live writes، لا commit/push.
+- **الخدمة (`backend/src/services/payment-review.service.ts`):** `confirmPayment(paymentId, actor)` و`rejectPayment(paymentId, reason, actor)` — كل واحدة transaction واحدة (Serializable) + قفل صف `SELECT ... FOR UPDATE` على `Payment`. المقبول فقط `ONLINE_TRANSFER` وحالته `PROOF_UPLOADED`. Confirm: `CONFIRMED` + `confirmedAt` + `confirmedByEmployeeId` من الـ JWT. Reject: reason إلزامي (trim) + `REJECTED` + `rejectionReason`. الاثنان يستدعوان `refreshOrderPaymentStatus(orderId, tx)` ويكتبان `AuditLog` (`PAYMENT_CONFIRMED`/`PAYMENT_REJECTED`، module `payments`) في نفس الـ transaction.
+- **الحمايات:** confirm مكرر ⇒ 409 `PAYMENT_ALREADY_CONFIRMED` بلا audit مكرر · حالة غير قابلة للمراجعة ⇒ 409 `PAYMENT_NOT_REVIEWABLE` · COD ⇒ 409 `PAYMENT_INVALID_METHOD` (تسوية COD في G4) · طلب ملغي عند confirm ⇒ 409 `ORDER_CANCELED` (reject مسموح لإغلاق إثبات قيد المراجعة) · دفع غير موجود ⇒ 404 `PAYMENT_NOT_FOUND`.
+- **التزامن:** الـ driver adapter بيرجّع PostgreSQL `40001` من `FOR UPDATE` كـ Prisma `P2010` (الأصل في `meta.driverAdapterError.cause.originalCode`)؛ الـ retry بيعالج `P2034` و`P2010/40001` ثم 409 `PAYMENT_REVIEW_CONFLICT`. اختبار سباق حقيقي: واحد ينجح وواحد 409 و`AuditLog` واحد.
+- **الـ API (`backend/src/modules/paymentActions/`):** `POST /api/payments/:id/confirm` (body فاضي `.strict()`؛ أي حقل غريب ⇒ 400) و`POST /api/payments/:id/reject` (body `.strict()` `{reason}` 1..1000) — OWNER/ADMIN فقط، الهوية من JWT، وIP/User-Agent في الـ audit. preserved module ومُسجّل في Swagger.
+- **قفل PATCH / O-2:** المولّد بيمنع `status/confirmedAt/confirmedByEmployeeId/rejectionReason` من `PATCH /payments/:id` ويعمل `.strict()` (رفض 400) ويشيلهم من `module-metadata.ts` وSwagger. **O-2 محسومة:** `notes/transactionReference` تفضل قابلة للتعديل. **O-7 جديد:** `POST /payments` لسه بيقبل حقول المراجعة عند الإنشاء، و`PATCH` لسه بيسمح بـ `orderId/method/amount/proof*` — خارج نطاق تعليمات G3.
+- **إعادة الرفع بعد الرفض:** التدفق الحالي يدعمها بدون تعديل — `evaluateProofSubmit` بيرجّع `mode: "create"` لدفعة `REJECTED`، فـ`submitProof` ينشئ دفعة جديدة `PROOF_UPLOADED` + refresh (مغطى في `payment-proof-policy.test.ts`).
+- **التحقق:** `modules:generate` 41 موديول (idempotent؛ فروق G3 = `payment/validation.ts` + `module-metadata.ts` + `index.ts`) · `verify-swagger` ✅ **125/228** · `prisma validate` ✅ · `tsc` ✅ · `build` ✅ · `vitest` **23 ملف/162 اختبار** ✅ في تشغيلتين متتاليتين (+28 اختبار G3: 20 unit + 8 integration).
+- **اختبارات integration:** self-skip بدون DB؛ التنظيف `SET session_replication_role = replica` لأن `AuditLog` append-only. تغطي: confirm + order cache + audit · تكرار 409 بلا audit جديد · reject + reason + cache · reason فاضي 400 · طلب ملغي · سباق متزامن · partial/multiple payments · rollback بفشل FK.
+- **الحالة:** G0 ✅ · GA ✅ · G1 ✅ · G2 ✅ · **G3 ✅ COMPLETE** · G4–G8 ⛔ لم تُفتح · Day 13 **NOT OWNER ACCEPTED** · **NO COMMIT**. O-1/O-3/O-4/O-5 لسه مفتوحة؛ **O-2 محسوم**؛ **O-7 جديد**.
+
+## §105 — DAY 13 G4 BE-9 SHIPMENTS & INVOICES COMPLETE (2026-12-07)
+
+- **النطاق المنفّذ:** G4 فقط بأمر المالك الصريح بعد G3 (G4a شحنات + G4b فواتير). لا Frontend، لا schema/migration، لا deps، لا `.env`/credentials، لا live writes، لا commit/push.
+- **الشحنات (`backend/src/services/shipment-*.service.ts`):** `POST /api/shipments` (body فيه `orderId`) ينشئ شحنة `PENDING` برقم `SHP-*` من `allocateDocumentNumber` داخل transaction مع قفل صف `Order` وعدّ الشحنات النشطة (شحنة نشطة واحدة ⇒ 409)، وHistory `PENDING` + Audit `SHIPMENT_CREATED`، **دون تغيير الطلب**. `POST /api/shipments/:id/status` بخريطة `PENDING↔PREPARING→PICKED_UP→IN_TRANSIT→OUT_FOR_DELIVERY→DELIVERED|FAILED` و`CANCELED` من `PENDING/PREPARING` فقط؛ `PICKED_UP⇒order SHIPPED`، `DELIVERED⇒DELIVERED`، `FAILED⇒FAILED_DELIVERY` عبر G2 في نفس الـ transaction؛ نفس الحالة 409 بلا history/audit مكرر؛ **O-1 مطبّق:** إلغاء بعد PICKED_UP ⇒ 409.
+- **COD:** `POST /api/shipments/:id/cod-settlement` يتطلب شحنة `DELIVERED` غير مسوّاة و`codAmount` ودفعة COD `PENDING` و`reference` غير فاضي ⇒ تأكيد الدفعة + refresh + audit `PAYMENT_CONFIRMED/COD_SETTLED` + `SHIPMENT_COD_SETTLED`، و**O-4:** `codCollected = codAmount` بالظبط. `ONLINE_TRANSFER` مرفوض؛ التسوية مرتين 409.
+- **الفواتير (`backend/src/services/invoice-*.service.ts`):** `POST /api/invoices` يتطلب طلب `CONFIRMED/PREPARING/SHIPPED/DELIVERED` وpayment `CONFIRMED`، ويمنع ISSUED مكرر (partial unique + P2002 mapping)، ويخصّص `INV-*`، ويبني `InvoiceLine` من snapshots بـ Decimal، ويشتق seller/customer/taxRate، ويكتب `INVOICE_ISSUED` في نفس الـ transaction. `POST /api/invoices/:id/void` يتطلب reason ⇒ `VOID` + `voidedAt/voidReason` + audit؛ **O-5:** إعادة الإصدار بعد VOID مسموحة؛ لا DELETE للفاتورة.
+- **O-8 (معتمد):** `POST /shipments` و`POST /invoices` المولّدين مقفولين لصالح الـ preserved actions (`.strict()`)؛ `PATCH` للشحنة والفاتورة مقفول على الحالة/الأرقام/الطوابع/الطرفين/المبالغ، مع إتاحة `notes/pdfUrl/pdfGeneratedAt` للفاتورة. `POST /payments` (O-7) لسه خارج النطاق.
+- **الأدلة:** `modules:generate` 41 موديول (تشغيلتين بنفس الـ diff = idempotent) · `verify-swagger` ✅ **128 paths / 230 operations** · `prisma validate` ✅ · `tsc` ✅ · `build` ✅ · `vitest` **29 ملف/213 اختبار** ✅ في تشغيلتين متتاليتين (+51 اختبار G4: 43 unit + 8 integration).
+- **ملفات:** خدمات الشحن/COD/الفواتير ≤200 سطر (`invoice-issue.service.ts` 199 بعد نقل `buildInvoiceLines`)؛ preserved modules `shipmentActions`/`invoiceActions`؛ اختبارات `tests/unit/{shipment-transitions,shipment-actions,cod-settlement,invoice-actions,g4-contract}.test.ts` + `tests/integration/g4-actions.test.ts`.
+- **الحالة:** G0 ✅ · GA ✅ · G1 ✅ · G2 ✅ · G3 ✅ · **G4 ✅ COMPLETE** · G5–G8 ⛔ لم تُفتح · Day 13 **NOT OWNER ACCEPTED** · **NO COMMIT**.
+- **مؤجل/قيد:** O-1 نهائيًا لسه سياسة مفتوحة (لكن الحاجز 409 مطبّق) · إعادة الشحن بعد `FAILED_DELIVERY` تحتاج قرار مالك لأن خريطة الطلب لا تعيده `PREPARING`.
+
+## §106 — DAY 13 G5 BE-4 AGGREGATE READS COMPLETE (2026-12-08)
+
+- **النطاق المنفّذ:** G5 فقط بأمر المالك بعد G4. لا Frontend، لا schema/migration، لا deps، لا `.env`/credentials، لا live writes، لا commit/push.
+- **الطلبات (`backend/src/modules/adminViews/`):** `GET /api/admin-views/orders/:id` (OWNER/ADMIN/STAFF) يرجّع الطلب + عميل مصغّر + البنود + عنوان snapshot + الدفعات + الشحنات + أحدث فاتورة ببنودها + `statusHistory` تصاعدي + `allowedNextStatuses` من خريطة G2. الدفعات OWNER/ADMIN فقط؛ **STAFF يستلم `payments: []`** بنفس العقد (Q-D13-4 / D13-G5-04). محذوف من العقد: `trackingToken/clientIp/clientUserAgent/fbp/fbc/eventSourceUrl/internalNotes`؛ العميل: `id/firstName/lastName/phone/email/isGuest` فقط.
+- **المنتجات (`product-list.ts`):** `GET /api/admin-views/products` بفلاتر G1 وpagination (حد 100) ويرجّع صورة primary + `minPackagePrice` + `packageCount` + القسم الفرعي. `findMany` + `count` في `$transaction`، ثم `productPackage.groupBy` واحد لصفحة المنتجات، وصورة primary ضمن `include` مرتّب — **بدون N+1**.
+- **العقد:** Zod مقسّم (`schemas/common|order-parts|order-view|product`)؛ التواريخ ISO strings والـ Decimal strings. `order-mapper.ts` يحوّل ثم يعمل parse قبل الرد. `validation.ts` يحمل query/param/envelopes.
+- **المولّد/Swagger:** `adminViews` preserved وموصول على `/admin-views`؛ Swagger tag `Admin Views` + العمليتين + `AdminOrderViewResponse`/`AdminProductListItem`.
+- **الأدلة:** `modules:generate` 41 موديول (تشغيلة ثانية بلا تغيير في `git diff`) · `verify-swagger` ✅ **130/232** (كان 128/230) · `prisma validate` ✅ · `tsc` ✅ · `build` ✅ · `vitest` **31 ملف/222 اختبار** ✅ في تشغيلتين متتاليتين (+9 اختبار G5: 5 unit + 4 integration). كل ملفات `src/` الجديدة ≤200 سطر (أكبر ملف `order-select.ts` = 173).
+- **ملفات:** `src/modules/adminViews/{controller,router,service,validation,order-select,order-mapper,product-list}.ts` + `schemas/*`؛ اختبارات `tests/unit/admin-views-contract.test.ts` + `tests/integration/admin-views.test.ts`.
+- **الحالة:** G0 ✅ · GA ✅ · G1 ✅ · G2 ✅ · G3 ✅ · G4 ✅ · **G5 ✅ COMPLETE** · G6–G8 ⛔ لم تُفتح · Day 13 **NOT OWNER ACCEPTED** · **NO COMMIT**.
+- **قيد:** **O-3** لسه مفتوحًا خارج نطاق admin-views (سياسة قراءة STAFF لـ `AuditLog`/`Employee`/`SystemSetting`)؛ G5 طبّق حد Q-D13-4/PII على الـ endpointين فقط.
+
+## §107 — DAY 13 G7 LIVE API PROOF COMPLETE (2026-12-08)
+
+- **النطاق:** G7 فقط بإذن كتابة على DB اختبار مخصّصة. لا G6/G8، لا production، لا schema/migration/deps/`.env`/credentials، لا source fix، لا commit/push.
+- **البيئة:** `om_eman_g7_test_20261208t125747z` بماركر `zz-d13-20261208T125747Z`، تم التحقق من `current_database()` والماركر. `development`/`om_eman` لم تُكتب. سيرفر حي على `3999` بـ `NODE_ENV=test`؛ schema موجود عبر `prisma db push`؛ `manual_constraints.sql` غير مطبّق؛ proof URL اختباري بلا Cloudinary upload.
+- **النتيجة:** **104/104 PASS · 0 FAIL · 0 BLOCKED · 0 NOT TESTED**. التقرير: `C:/Users/mohamed/AppData/Local/Temp/opencode/g7-report.json`؛ التوثيق: `backend/docs/G7_LIVE_PROOF.md`.
+- **Lifecycle:** Online checkout→proof→confirm→`CONFIRMED→PREPARING`→shipment `PENDING→PREPARING→PICKED_UP` (order `SHIPPED`)→`IN_TRANSIT→OUT_FOR_DELIVERY→DELIVERED`→invoice→void. Final: `DELIVERED`/`CONFIRMED`، 4 order-history، 6 shipment-history، invoice `VOID` ببند واحد، customer spent=310.
+- **Reject/Cancel:** proof→reject بسبب→cancel بسبب. Final: `CANCELED`/`REJECTED`، history صف واحد، لا shipment/invoice، completed count لم يتغيّر.
+- **COD:** checkout→confirm/prepare→shipment حتى `DELIVERED`→settlement. Final: `codCollected=codAmount=253`، payment/order `CONFIRMED`، COD audit واحد، spent=253.
+- **السلبية:** transitions ممنوعة 409، cancel/reject بلا سبب 400، حقل غريب 400، تكرار confirm/shipment/invoice/void/settlement 409، STAFF 403 على كل action، بلا توكن 401، PATCH locks 400؛ لا history/audit غير متوقع.
+- **History/Audit/Cleanup:** 0 duplicate history rows، actor roles صحيحة، 21 history + 29 audit محفوظة، 3 terminal orders + 1 void invoice، **بلا DELETE**.
+- **G1/G5:** orders=3 (DELIVERED=2/CANCELED=1)، payments CONFIRMED=2/REJECTED=1، product ACTIVE=1، admin product=1/2 packages/min 125، STAFF `payments: []`. Query count `limit=1`: **5 SELECT** (product + subcategory + image + count + package groupBy) — لا N+1.
+- **الحالة:** G0 ✅ · GA ✅ · G1 ✅ · G2 ✅ · G3 ✅ · G4 ✅ · G5 ✅ · **G7 ✅ COMPLETE** · G6/G8 لم يُفتحا · G7 **NOT OWNER ACCEPTED** · **NO COMMIT**. `⛔ STOP — G7`
+
+## §108 — DAY 13 G8 FINAL REVIEW & HANDOFF COMPLETE (2026-12-09)
+
+- **النطاق:** G8 فقط — مراجعة/وثائق بلا أي source fix أو schema/migration/deps/`.env`/credentials أو commit/push أو production access. الـ worktree غير الملتزم لـ G1–G7 محفوظ.
+- **الأوامر:** `prisma validate` ✅ · `tsc --noEmit` ✅ · `build` ✅ · `verify-swagger` ✅ **130 paths / 232 operations** · `modules:generate` تشغيلتين بنفس الـ tracked diff hash (idempotent) · `git diff --check` ✅ (LF→CRLF فقط).
+- **الاختبارات:** DB اختبار مخصّصة `om_eman_g8_test_20261209t120527z` (ماركر `zz-g8-20261209T120527Z`) بـ `prisma db push` + `manual_constraints.sql`؛ `vitest` **31 ملف / 222 اختبار PASS** مرتين. DB G7 المحفوظة لا تصلح للسويت الكاملة (ناقصة `manual_constraints.sql` و`TAX_RATE=0.14` → 4 فشل بيئي).
+- **مراجعة المصدر:** كل ملفات action/admin الجديدة ≤200 سطر (أكبر ملف `src/services/invoice-issue.service.ts` = 198)؛ لا `any`/`console.*`/`TODO/FIXME`/`@ts-ignore` في الملفات المراجعة.
+- **عقد Day 14:** `backend/docs/DAY14_HANDOFF.md` — endpoints/roles/DTOs/envelope/error codes/الانتقالات/`allowedNextStatuses` وسلوك admin-views، مع تنبيه أن `PREPARING→SHIPPED` shipment-only وأن ردود الأفعال ناقصة وتحتاج refetch. كما يوثّق أن admin proxy allowlist لا يحتوي أي مسار من Day 13 بعد (شغل Day 14).
+- **G8 Findings (موثقة بلا إصلاح):** (1) Medium — إلغاء الطلب غير محمي ضد وجود شحنة نشطة؛ (2) Medium — O-3: generic authenticated reads أوسع من admin-views؛ (3) Low — O-7 كتابة الدفع المولّدة أوسع من review actions؛ (4) Low — إعادة الشحن بعد `FAILED_DELIVERY` تحتاج قرار مالك؛ (5) Low — closed proxy allowlist لم تُوسّع بعد.
+- **الحالة:** G0 ✅ · GA ✅ · G1 ✅ · G2 ✅ · G3 ✅ · G4 ✅ · G5 ✅ · G7 ✅ · **G8 ✅ COMPLETE** · G6 (Recommended) لم يُفتح · Day 13 Required Gates ✅ · **NOT OWNER ACCEPTED / NOT PRODUCTION READY** · **NO COMMIT**. `⛔ STOP — G8`
+
+## §109 — DAY 13A G7 CHECKOUT UX IMPLEMENTATION (2026-12-10)
+
+- **النطاق المنفّذ:** G7 frontend فقط بإذن المالك. لا Backend، لا schema/migration/dependencies/credentials/live production DB، لا commit/push.
+- **ملف الخطة:** `frontend/docs/DAY13A_G7_EXECUTION_PLAN.md`.
+- **واجهات البيانات:** أُضيفت strict quote interfaces/schemas لـ
+  `POST /api/store/checkout/quote` وأُضيف `quoteId` الاختياري لعقد طلب checkout النهائي. التحقق من القيد انتهى في [validation/checkout.ts](</E:/NODE_JS/Udemy/Training/Om-Eman/frontend/validation/checkout.ts>)،
+  endpoint عبر [checkoutApi.ts](</E:/NODE_JS/Udemy/Training/Om-Eman/frontend/store/checkoutApi.ts>)،
+  دورة الحياة في [useCheckoutQuote.ts](</E:/NODE_JS/Udemy/Training/Om-Eman/frontend/hooks/useCheckoutQuote.ts>)،
+  وحارس الإرسال في [useCheckoutSubmit.ts](</E:/NODE_JS/Udemy/Training/Om-Eman/frontend/hooks/useCheckoutSubmit.ts>).
+- **التكامل:** checkout يستخدم الآن unified quote بدل جعل coupon/shipping preview مصدر حقيقة منفصلًا. الملخص يعرض subtotal الأصلي، خصم المنتج، الكوبون، الشحن الأصلي، خصم الشحن الإلكتروني، الشحن المجاني، الشحن الفعلي، الضريبة، التوفير والإجمالي النهائي من الرد فقط.
+- **الحماية:** آخر quote response فقط يقبل بعد debounce وتسلسل الطلب؛ تغييرات السلة تعيد mount؛ تغييرات العنوان/الكوبون/الدفع تعيد الحساب؛ انتهاء الصلاحية و`QUOTE_*`/network states تمنع الإرسال وترفع رسالة retry.
+- **التحقق الآلي:** direct `tsc` PASS · Vitest 15 files / 85 tests PASS · `npm run check` PASS 547 files / 1072 keys / 3 soft warnings · G7 modified-file ESLint PASS · `npm run build` Turbopack PASS.
+- **Lint الكامل:** FAIL by 3 existing `react/no-children-prop` errors in `tests/commerceSettingsRender.test.ts` plus 2 existing RHF watch warnings in Category dialogs. لم تُصلح هذه المشاكل لأنها خارج G7.
+- **API smoke:** `POST /api/store/checkout/quote` local returned HTTP `400 VALIDATION_ERROR` for an intentionally empty-items payload, proving route and strict item validation; no valid live cart/quote write occurred.
+- **Browser:** `/en/checkout` and `/ar/checkout` opened locally. Arabic `dir=rtl`, English `ltr`, both horizontal overflow `0`, and the empty-cart state rendered. Cart-backed quote, payment switching, coupon stacking, free shipping and valid submission were not browser-tested because no safe cart fixture was authorized.
+- **الحالة:** G7 SOURCE/AUTOMATED/BROWSER-SMOKE COMPLETE — LIVE QUOTE/CART MATRIX BLOCKED — OWNER ACCEPTED PENDING — PRODUCTION READY NOT ESTABLISHED — G8 NOT OPENED — NO COMMIT/PUSH/DEPLOY/BACKEND CHANGE.
+
+## §110 — DAY 13A G8 FULL EXECUTION (2026-12-11)
+
+- **Authority / Safety:** Owner explicitly authorized G8 live test writes on the dedicated DEVELOPMENT/TEST database. No Production database or credentials were used.
+- **Test database:** `om_eman_g8_test_20261211t0304z` on local PostgreSQL `localhost:5432`. Pre-write verification confirmed `current_database()` and source environment. Prisma schema was synchronized with `db push`, then `prisma/mvp/manual_constraints.sql` was applied. No repository schema/migration/dependency/`.env` change was made.
+- **Live environment:** Backend test server at `127.0.0.1:3999`, frontend test server at `127.0.0.1:3005`, test marker `zz-g8-20261211T0304Z`.
+- **Automated:** backend unit 28/247 PASS, G3/G4/G5 integration 3/23 PASS, full backend integration 15/87 PASS, backend typecheck/build/Prisma/Swagger 133/236 PASS, frontend unit 15/85 PASS, frontend typecheck/check PASS.
+- **Live quote matrix:** COD 164, both-online 142.60, product-only 152.60, shipping-only 154.00, disabled 164.00, coupon+online 132.34, threshold below/equal/above, product-free mixed cart, and switch/stale/tamper/expiry cases all produced the expected HTTP/quote result.
+- **Live checkout:** valid online checkout returned `201`, grand total `132.3400`, with persisted coupon/product/shipping split, tax, savings, incentive snapshot, one redemption, and one `PROOF_UPLOADED` payment.
+- **Payment proof:** A contract-valid test Cloudinary URL shape was submitted successfully; proof URL, timestamp, reference, and payment status were persisted. No real Cloudinary upload or real money was used.
+- **Negative changes:** coupon/price/config/cart changes returned `QUOTE_STALE`; tampered quote `QUOTE_INVALID`; expiry boundary `QUOTE_EXPIRED`; payment mismatch `QUOTE_PAYMENT_METHOD_MISMATCH`; address outside tariff `SHIPPING_AREA_NOT_CONFIGURED`.
+- **Cleanup:** test carts/cart items and test merchant settings were removed. Evidence preserved: 1 test order, 1 test payment, 1 redemption, 4 AuditLog rows. Test fixtures remain marker-identifiable in the dedicated test database.
+- **Browser:** EN/EN desktop and AR mobile routes opened with `overflowX=0`; the cart-backed checkout remained a loading/skeleton state under the local Next dev/HMR environment. Browser WebSocket handshake errors and incomplete checkout rendering prevent a complete browser PASS.
+- **G8 status:** API/integration/source evidence complete; browser interaction partial. No unresolved critical/high G8 backend defect was found in the completed quote/checkout/proof scenarios.
+- **Not claimed:** G8 complete? This gate is documented as executed with browser limitation. Owner Acceptance and Production Readiness remain NOT established. G9 is not opened.
+
+## §111 — DAY 13A G8 FINAL BROWSER VERIFICATION (2026-12-11)
+
+- **HMR blocker resolved:** browser verification moved from Next dev/HMR to an isolated production-built frontend on `127.0.0.1:3005`, backed by test API `127.0.0.1:3999` and test database `om_eman_g8_test_20261211t0304z`. No HMR WebSocket error was present in the production rerun.
+- **EN desktop:** 1440x900, real test cart, Cairo/Nasr City, COD quote grand total `164.0000`, switch to ONLINE quote grand total `142.6000`, effective shipping `40.0000`, product discount `10.0000`, shipping discount `10.0000`, tax `12.6000`, savings `20.0000`, overflow `0`.
+- **EN final checkout:** browser POST `/api/store/checkout` returned `201`; request payload contained `quoteId`, `paymentMethod:"ONLINE_TRANSFER"`, test address/items/guest token. Order `ORD-2026-000010` persisted `grandTotal=142.6000`, payment PENDING, snapshot discounts and totals verified.
+- **AR mobile:** 390x844, `dir=rtl`, real test cart, COD `164.0000`, ONLINE `142.6000`, back to COD `164.0000`, overflow `0`.
+- **Screenshots:** actual browser session captures were taken for EN desktop online breakdown and AR mobile online/COD states.
+- **Lint defect review:** current full lint has 3 `react/no-children-prop` errors in untracked `frontend/tests/commerceSettingsRender.test.ts` and 2 existing RHF `watch()` warnings. G6b report claimed lint PASS, while G7 actual evidence recorded these 3 errors; no test or unrelated file was modified. The file is absent from Git history and is not attributable to G7 source edits.
+- **Defect classification:** no high/critical checkout implementation defect found. Browser success-redirect observation and browser proof-upload remain separate evidence gaps.
+- **Status:** G8 API/integration/database/browser verification complete to the level listed; browser proof upload and success redirect not claimed. Owner Acceptance and Production Readiness remain pending. G9 not opened.
+
+## §112 — DAY 13A G9 FINAL REVIEW & HANDOFF (2026-12-11)
+
+- **Owner decision:** G8 is explicitly `OWNER ACCEPTED` with the owner-accepted
+  limits recorded in `frontend/docs/DAY13A_G9_FINAL_REVIEW.md`. This acceptance
+  is not `PRODUCTION READY`.
+- **G9 scope:** complete staged/unstaged/untracked diff review and documentation
+  synchronization only. No app/backend/schema/migration/dependency/environment
+  changes, database access, Production access, commit, push, or deployment.
+- **Initial review snapshot:** 73 tracked files modified, 149 untracked files,
+  0 staged; all changed paths were under `Om-Eman`. Snapshot predates G9 docs.
+- **Handoff:** carrier API, dynamic ETA/retry, Loyalty Shipping Rewards,
+  SEO/Meta Pixel, and payment-gateway/real-money settings remain deferred.
+  Day 14 must follow `backend/docs/DAY14_HANDOFF.md`, including the closed-proxy,
+  validation, role, admin-view, and action-endpoint requirements.
+- **G9 status:** final review/document sync is recorded in
+  `frontend/docs/DAY13A_G9_FINAL_REVIEW.md`; owner review is pending. No
+  Production Readiness is claimed.
+- **Diff review:** 0 staged, 73 tracked modified, 150 untracked after the G9
+  report was added. Five source/test files are over 200 physical lines; the old
+  G6 file-size audit claim was corrected. No `TODO` or `@ts-ignore` in changed
+  TypeScript; `any` appears only in cited tests and `console` only in generator
+  CLI output. Findings are documented; no source refactor in G9.

@@ -7,27 +7,26 @@ import { Spotlight } from "@/components/Animation/Spotlight";
 import CheckoutFocusSection from "@/components/ECommerce/Checkout/CheckoutFocusSection";
 import { PriceTag } from "@/components/shared/PriceTag";
 import { Skeleton } from "@/components/ui/Skeleton";
-import type { ICouponPreview, IShippingQuote } from "@/interface";
+import { Button } from "@/components/ui/Button";
+import type { ICheckoutQuote } from "@/interface";
 
 interface IProps {
-  cartSubtotal: string;
   itemsCount: number;
-  couponPreview: ICouponPreview | null;
-  quote: IShippingQuote | null;
+  quote: ICheckoutQuote | null;
   isQuoteLoading: boolean;
   quoteErrorKey?: string;
+  onRetry: () => void;
 }
 
 const CheckoutSummary = ({
-  cartSubtotal,
   itemsCount,
-  couponPreview,
   quote,
   isQuoteLoading,
   quoteErrorKey,
+  onRetry,
 }: IProps) => {
   const t = useTranslations();
-  const hasResponse = Boolean(quote || couponPreview);
+  const hasResponse = Boolean(quote);
 
   return (
     <CheckoutFocusSection
@@ -48,32 +47,50 @@ const CheckoutSummary = ({
             <div className="flex items-center justify-between gap-3 py-2">
               <dt className="text-ink-soft">{t("checkout.subtotal")}</dt>
               <dd>
-                <PriceTag price={couponPreview?.subtotal ?? cartSubtotal} />
+                {quote ? (
+                  <PriceTag price={quote.subtotal} />
+                ) : isQuoteLoading ? (
+                  <Skeleton className="h-5 w-20" aria-hidden="true" />
+                ) : (
+                  <span>-</span>
+                )}
               </dd>
             </div>
-            {couponPreview ? (
-              <>
-                <div className="flex items-center justify-between gap-3 py-2">
-                  <dt className="text-ink-soft">
-                    {t("checkout.discount", { code: couponPreview.couponCode })}
-                  </dt>
-                  <dd>
-                    <PriceTag price={couponPreview.discount} />
-                  </dd>
-                </div>
-                <div className="flex items-center justify-between gap-3 py-2">
-                  <dt className="text-ink-soft">{t("checkout.discountedSubtotal")}</dt>
-                  <dd>
-                    <PriceTag price={couponPreview.discountedSubtotal} />
-                  </dd>
-                </div>
-              </>
+            {quote && quote.onlinePaymentProductDiscount !== "0.0000" ? (
+              <div className="flex items-center justify-between gap-3 py-2">
+                <dt className="text-ink-soft">{t("checkout.onlineProductDiscount")}</dt>
+                <dd><PriceTag price={`-${quote.onlinePaymentProductDiscount}`} /></dd>
+              </div>
+            ) : null}
+            {quote && quote.couponDiscount !== "0.0000" ? (
+              <div className="flex items-center justify-between gap-3 py-2">
+                <dt className="text-ink-soft">{t("checkout.couponDiscount")}</dt>
+                <dd><PriceTag price={`-${quote.couponDiscount}`} /></dd>
+              </div>
+            ) : null}
+            {quote ? (
+              <div className="flex items-center justify-between gap-3 py-2">
+                <dt className="text-ink-soft">{t("checkout.originalShipping")}</dt>
+                <dd><PriceTag price={quote.originalShipping} /></dd>
+              </div>
+            ) : null}
+            {quote && quote.onlinePaymentShippingDiscount !== "0.0000" ? (
+              <div className="flex items-center justify-between gap-3 py-2">
+                <dt className="text-ink-soft">{t("checkout.onlineShippingDiscount")}</dt>
+                <dd><PriceTag price={`-${quote.onlinePaymentShippingDiscount}`} /></dd>
+              </div>
+            ) : null}
+            {quote && quote.freeShippingDiscount !== "0.0000" ? (
+              <div className="flex items-center justify-between gap-3 py-2">
+                <dt className="text-ink-soft">{t("checkout.freeShippingDiscount")}</dt>
+                <dd><PriceTag price={`-${quote.freeShippingDiscount}`} /></dd>
+              </div>
             ) : null}
             <div className="flex items-center justify-between gap-3 py-2">
               <dt className="text-ink-soft">{t("checkout.shipping")}</dt>
               <dd>
                 {quote ? (
-                  <PriceTag price={quote.cost} />
+                  <PriceTag price={quote.effectiveShipping} />
                 ) : isQuoteLoading ? (
                   <Skeleton className="h-5 w-20" aria-hidden="true" />
                 ) : (
@@ -83,8 +100,46 @@ const CheckoutSummary = ({
                 )}
               </dd>
             </div>
+            {quote ? (
+              <>
+                <div className="flex items-center justify-between gap-3 py-2">
+                  <dt className="text-ink-soft">{t("checkout.tax")}</dt>
+                  <dd><PriceTag price={quote.taxTotal} /></dd>
+                </div>
+                <div className="flex items-center justify-between gap-3 py-2">
+                  <dt className="text-ink-soft">{t("checkout.totalSavings")}</dt>
+                  <dd><PriceTag price={quote.totalSavings} /></dd>
+                </div>
+                <div className="flex items-center justify-between gap-3 py-2">
+                  <dt className="font-semibold text-ink">{t("checkout.grandTotal")}</dt>
+                  <dd><PriceTag price={quote.grandTotal} /></dd>
+                </div>
+              </>
+            ) : null}
           </dl>
-          <p className="text-xs text-ink-soft">{t("checkout.finalTotalNote")}</p>
+          {quote ? (
+            <>
+              {quote.paymentMethod === "ONLINE_TRANSFER" &&
+              (quote.onlinePaymentProductDiscount !== "0.0000" ||
+                quote.onlinePaymentShippingDiscount !== "0.0000") ? (
+                <p className="text-xs text-success">
+                  {t("checkout.onlineSavingsExplanation")}
+                </p>
+              ) : null}
+              {quote.freeShippingApplied ? (
+                <p className="text-xs text-success">
+                  {quote.freeShippingReason === "THRESHOLD"
+                    ? t("checkout.freeShippingThresholdReason")
+                    : t("checkout.freeShippingProductReason")}
+                </p>
+              ) : null}
+              <p className="text-xs text-ink-soft">{t("checkout.finalTotalNote")}</p>
+            </>
+          ) : !isQuoteLoading && quoteErrorKey ? (
+            <Button size="sm" variant="soft" onClick={onRetry} type="button">
+              {t("checkout.retryQuote")}
+            </Button>
+          ) : null}
         </div>
       </Spotlight>
     </CheckoutFocusSection>

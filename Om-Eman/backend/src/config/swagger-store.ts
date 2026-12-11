@@ -24,6 +24,13 @@ const ok = (summary: string, data: TOpenApiSchema): TOpenApiSchema => ({
 
 const bearerSecurity = [{ bearerCustomerAuth: [] }];
 const employeeSecurity = [{ bearerAuth: [] }];
+const errorStatusCodes: Record<string, string> = {
+  ValidationError: "400",
+  Unauthorized: "401",
+  Forbidden: "403",
+  NotFound: "404",
+  Conflict: "409",
+};
 
 function path(
   tag: string,
@@ -45,7 +52,10 @@ function path(
   const responses: Record<string, TOpenApiSchema> = {
     "200": ok(`${summary} successful.`, data),
     ...Object.fromEntries(
-      (options.errors ?? []).map((code) => [code, responseRef(code)]),
+      (options.errors ?? []).map((code) => [
+        errorStatusCodes[code] ?? code,
+        responseRef(code),
+      ]),
     ),
     "500": responseRef("InternalError"),
   };
@@ -112,9 +122,13 @@ export function buildStorePaths(): Record<string, TOpenApiSchema> {
       authenticated: true,
       errors: ["Unauthorized"],
     }),
+    "/store/checkout/quote": path("Store", "Calculate a checkout quote without creating an order", "checkoutQuote", ref("CheckoutQuoteResult"), {
+      body: { $ref: "#/components/schemas/CheckoutQuoteInput" },
+      errors: ["ValidationError", "NotFound"],
+    }),
     "/store/checkout": path("Store", "Create a guest order", "guestCheckout", ref("CheckoutResult"), {
       body: { $ref: "#/components/schemas/CheckoutInput" },
-      errors: ["ValidationError", "NotFound"],
+      errors: ["ValidationError", "NotFound", "Conflict"],
     }),
     "/store/track/{trackingToken}": {
       get: {
@@ -405,45 +419,169 @@ export const storeSchemas: Record<string, TOpenApiSchema> = {
       password: { type: "string", minLength: 8 },
     },
   },
-  CheckoutInput: {
+  CheckoutQuoteInput: {
     type: "object",
-    required: ["paymentMethod"],
+    required: ["address", "items", "paymentMethod"],
+    additionalProperties: false,
     properties: {
-      guestToken: { type: "string" },
-      couponCode: { type: "string" },
-      paymentMethod: { type: "string", enum: ["COD", "ONLINE_TRANSFER"] },
+      address: {
+        type: "object",
+        required: ["governorate", "city"],
+        additionalProperties: false,
+        properties: {
+          governorate: { type: "string", minLength: 2, maxLength: 60 },
+          city: { type: "string", minLength: 2, maxLength: 60 },
+        },
+      },
       items: {
         type: "array",
+        minItems: 1,
+        maxItems: 50,
         items: {
           type: "object",
-          required: ["packageId", "quantity"],
+          required: ["productPackageId", "quantity"],
+          additionalProperties: false,
           properties: {
-            packageId: { type: "string" },
-            quantity: { type: "integer", minimum: 1 },
+            productPackageId: { type: "string" },
+            quantity: { type: "number", exclusiveMinimum: 0, maximum: 1000 },
           },
         },
       },
-      customer: {
-        type: "object",
-        properties: {
-          name: { type: "string" },
-          phone: { type: "string" },
-          email: { type: "string" },
+      couponCode: { type: "string", minLength: 1, maxLength: 60 },
+      paymentMethod: { type: "string", enum: ["COD", "ONLINE_TRANSFER"] },
+    },
+  },
+  AppliedCheckoutIncentive: {
+    type: "object",
+    required: [
+      "kind",
+      "applied",
+      "reasonCode",
+      "discountType",
+      "configuredValue",
+      "appliedAmount",
+    ],
+    properties: {
+      kind: {
+        type: "string",
+        enum: [
+          "ONLINE_PRODUCT",
+          "ONLINE_SHIPPING",
+          "FREE_SHIPPING",
+          "COUPON",
+        ],
+      },
+      applied: { type: "boolean" },
+      reasonCode: { type: "string" },
+      discountType: { type: "string", nullable: true },
+      configuredValue: { type: "string", nullable: true },
+      appliedAmount: { type: "string" },
+    },
+  },
+  CheckoutQuoteResult: {
+    type: "object",
+    required: [
+      "quoteId",
+      "quoteExpiresAt",
+      "currency",
+      "paymentMethod",
+      "configVersion",
+      "subtotal",
+      "eligibleProductSubtotal",
+      "onlinePaymentProductDiscount",
+      "couponDiscount",
+      "discountTotal",
+      "originalShipping",
+      "onlinePaymentShippingDiscount",
+      "freeShippingDiscount",
+      "shippingDiscountTotal",
+      "effectiveShipping",
+      "freeShippingApplied",
+      "freeShippingReason",
+      "taxableSubtotal",
+      "taxRateSnapshot",
+      "taxTotal",
+      "grandTotal",
+      "totalSavings",
+      "appliedIncentives",
+    ],
+    properties: {
+      quoteId: { type: "string" },
+      quoteExpiresAt: { type: "string", format: "date-time" },
+      currency: { type: "string", example: "EGP" },
+      paymentMethod: { type: "string", enum: ["COD", "ONLINE_TRANSFER"] },
+      configVersion: { type: "string", nullable: true },
+      subtotal: { type: "string" },
+      eligibleProductSubtotal: { type: "string" },
+      onlinePaymentProductDiscount: { type: "string" },
+      couponDiscount: { type: "string" },
+      discountTotal: { type: "string" },
+      originalShipping: { type: "string" },
+      onlinePaymentShippingDiscount: { type: "string" },
+      freeShippingDiscount: { type: "string" },
+      shippingDiscountTotal: { type: "string" },
+      effectiveShipping: { type: "string" },
+      freeShippingApplied: { type: "boolean" },
+      freeShippingReason: { type: "string", nullable: true },
+      taxableSubtotal: { type: "string" },
+      taxRateSnapshot: { type: "string" },
+      taxTotal: { type: "string" },
+      grandTotal: { type: "string" },
+      totalSavings: { type: "string" },
+      appliedIncentives: {
+        type: "array",
+        items: ref("AppliedCheckoutIncentive"),
+      },
+    },
+  },
+  CheckoutInput: {
+    type: "object",
+    required: [
+      "phone",
+      "recipientName",
+      "address",
+      "items",
+      "paymentMethod",
+    ],
+    properties: {
+      phone: { type: "string" },
+      firstName: { type: "string" },
+      lastName: { type: "string" },
+      email: { type: "string", format: "email" },
+      recipientName: { type: "string" },
+      guestToken: { type: "string" },
+      couponCode: { type: "string" },
+      quoteId: { type: "string" },
+      paymentMethod: { type: "string", enum: ["COD", "ONLINE_TRANSFER"] },
+      items: {
+        type: "array",
+        minItems: 1,
+        maxItems: 50,
+        items: {
+          type: "object",
+          required: ["productPackageId", "quantity"],
+          properties: {
+            productPackageId: { type: "string" },
+            quantity: { type: "number", exclusiveMinimum: 0, maximum: 1000 },
+          },
         },
       },
       address: {
         type: "object",
+        required: ["governorate", "city", "street"],
         properties: {
           governorate: { type: "string" },
           city: { type: "string" },
+          district: { type: "string" },
           street: { type: "string" },
-          buildingNumber: { type: "string" },
+          building: { type: "string" },
           floor: { type: "string" },
-          apartment: { type: "string" },
           landmark: { type: "string" },
+          latitude: { type: "number" },
+          longitude: { type: "number" },
         },
       },
-      notes: { type: "string" },
+      customerNotes: { type: "string" },
     },
   },
   CheckoutResult: {

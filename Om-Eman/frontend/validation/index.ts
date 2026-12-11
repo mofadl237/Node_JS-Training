@@ -97,9 +97,12 @@ export type { TProductForm, TProductUpdateForm } from "./adminProductForm";
 export { adminProductStatusSchema } from "./adminProductStatus";
 export type { TAdminProductStatusBody } from "./adminProductStatus";
 export {
+  appliedCheckoutIncentiveSchema,
   checkoutAddressSchema,
   checkoutFormSchema,
   checkoutItemSchema,
+  checkoutQuoteResultSchema,
+  checkoutQuoteSchema,
   checkoutResultSchema,
   decimalStringSchema,
   guestCheckoutSchema,

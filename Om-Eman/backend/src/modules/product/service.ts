@@ -46,6 +46,18 @@ export class ProductService {
 
   async list(query: IListProductQuery = {} as IListProductQuery) {
     const where: Prisma.ProductWhereInput = {};
+    if (query.status) {
+      where.status = query.status;
+    }
+    if (query.productType) {
+      where.productType = query.productType;
+    }
+    if (query.primarySubcategoryId) {
+      where.primarySubcategoryId = query.primarySubcategoryId;
+    }
+    if (query.isFeatured !== undefined) {
+      where.isFeatured = query.isFeatured;
+    }
     if (query.q) {
       where.OR = [
         { id: { contains: query.q, mode: "insensitive" } },

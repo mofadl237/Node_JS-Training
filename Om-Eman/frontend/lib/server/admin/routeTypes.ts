@@ -5,7 +5,7 @@ export interface IAdminProxyRoute {
   method: TAdminProxyMethod;
   segments: readonly string[];
   parseQuery: (params: URLSearchParams) => URLSearchParams | null;
-  parseBody?: (body: unknown) => unknown | null;
+  parseBody?: (body: unknown, segments: readonly string[]) => unknown | null;
   idSchema?: ZodType<string>;
 }
 

@@ -1,7 +1,7 @@
 # اليوم 13 — يوم الباك: دورة الطلبات (حالة الطلب · تأكيد الدفع · الشحن والفواتير · قراءات مجمّعة) — تاسكات التخطيط
 
 > كُتب: 2026-12-07 (مراجعة Day 12 + تخطيط Day 13). المسارات نسبية لـ `Om-Eman/` إلا لو ذُكر غير كده.
-> **حالة المستند: G0 CLOSED (وثائق/فحص) — GA COMPLETE (GA-01..05 ✅ 2026-12-07) — قرارات المالك اتسجلت في §6 و§11 — G1 وما بعده لم يُفتح؛ ينتظر فتح المالك باسمه. NO COMMIT.**
+> **حالة المستند: G0 CLOSED (وثائق/فحص) — GA COMPLETE (GA-01..05 ✅ 2026-12-07) — G1 COMPLETE (2026-12-07) — G2 COMPLETE (2026-12-07) — G3 COMPLETE (2026-12-07) — G4 COMPLETE (2026-12-07) — G5 COMPLETE (2026-12-08) — G7 COMPLETE (2026-12-08) — G8 COMPLETE (2026-12-09) — G6 لم يُفتح (موصى/مؤجل) — Day 13 Required Gates ✅ — NOT OWNER ACCEPTED — NO COMMIT. عقد Day 14 في `backend/docs/DAY14_HANDOFF.md`.**
 > **سلسلة القراءة:** `frontend/AGENTS.md` → `backend/AGENTS.md` → `frontend/docs/DAY12_TASKS.md` (§1.5 + §5 + §14) → `frontend/docs/PROGRESS.md §§99–100` → **هذا الملف**.
 > **فئات الأدلة (ثابتة):** `SOURCE` · `AUTOMATED` · `API` · `OWNER ACCEPTED` · `PRODUCTION READY`. (Day 13 يوم باك: مفيش BROWSER/VISUAL إلا لو الفرونت اتلمس.)
 > **قاعدة Q-D12-14:** Day 13 ما يبدأش بالتوازي مع Day 12 — شرط الخروج من G0 في §6.
@@ -100,8 +100,9 @@ UI الطلبات (Day 14) · BE-7/8 (تقارير/audit تلقائي — مش �
 
 ### 3.2 Day 13A المؤجل (مرجع مستقل — لا يُحذف ولا يُنسى)
 `Commerce_promotion_and_ship` يفضل **Business Requirements مرجعًا مستقلًا**. Day 13A مؤجل لما بعد Day 13 لكنه مسجّل في `PROGRESS` والـ Roadmap، ويشمل:
-- Shipping Pricing (تسعير الشحن) · Payment Method Shipping Discounts · Free Shipping Threshold · Product-specific Free Shipping.
-- Coupons & Promotion Stacking · Merchant Settings · Checkout Recalculation.
+- Shipping Pricing (تسعير الشحن) · Online Payment Product Discount + Shipping Discount (مستقلان ويمكن معًا) · Free Shipping Threshold · Product-specific Free Shipping.
+- Coupons & Promotion Stacking · Merchant Settings & Dashboard · Checkout Recalculation · Checkout UX/I18N · Automated + Live API Proof.
+- Customer Loyalty Shipping Rewards (milestones، permanent free-shipping tiers، progress/reward-history UI) **مؤجل لمرحلة مستقلة — ليس ضمن Day 13A**.
 - متطلبات تطوير Shipment المستقبلية (carrier API، ETA ديناميكي، إعادة محاولة تسليم) تفضل في الـ Backlog — **تدخل Day 13 فقط لو لازمة لإتمام الـ Core Lifecycle الحالي** (وهي مش لازمة).
 
 ---
@@ -159,32 +160,38 @@ DoD: الوثائق متزامنة؛ لا كود/API/DB. `⛔ STOP — G0`
 > **نطاق G1 بعد استبعاد الموجود:** المولّد عنده فلاتر `string`/`boolean` لستة موديولات بالفعل (`ProductPackage/ProductImage/Subcategory/Category/ShippingCarrier/ShippingTariff`) — **مش هنعيدها**. الشغل الجديد = نوعين (`dateRange` و`enum`) + إضافات الموديولات التسعة الناقصة + Swagger + الاختبارات. مفيش حاجة تتكرر من RU2.
 | Task | ما يتعمل |
 |---|---|
-| D13-G1-01 | توسيع `IModuleFilter` (المولّد + `module-metadata.ts`) بنوع `dateRange` (`createdFrom`/`createdTo` → `gte`/`lte` على `createdAt`، ISO مفحوص بـ Zod، `from ≤ to`) + `enum` (قيم الـ Prisma enum بالضبط) |
-| D13-G1-02 | `moduleFilters`: **Order** (`status`, `paymentStatus`, `customerId`, `createdFrom/To`) · **Payment** (`status`, `orderId`, `method`) · **Shipment** (`status`, `orderId`) · **Invoice** (`status`, `orderId`) · **Product** (`status`, `primarySubcategoryId`, `isFeatured`, `productType`) · **OrderItem** (`orderId`, `productId`) · **InvoiceLine** (`invoiceId`) · **OrderStatusHistory** (`orderId`) |
-| D13-G1-03 | `modules:generate` + Swagger query params (يدوي) + `verify-swagger` أخضر |
-| D13-G1-04 | اختبارات unit (schema: enum غلط ⇒ 400، تاريخ غلط ⇒ 400، from>to ⇒ 400) + integration (self-skip لو مفيش DB) |
-قيد: قيمة enum غير معروفة ⇒ 400 مش قايمة فاضية. `⛔ STOP — G1`
+| D13-G1-01 ✅ | توسيع `IModuleFilter` (المولّد + `module-metadata.ts`) بنوع `dateRange` (`createdFrom`/`createdTo` → `gte`/`lte` على `createdAt`، ISO مفحوص بـ Zod، `from ≤ to`) + `enum` (قيم الـ Prisma enum بالضبط) |
+| D13-G1-02 ✅ | `moduleFilters`: **Order** (`status`, `paymentStatus`, `customerId`, `createdFrom/To`) · **Payment** (`status`, `orderId`, `method`) · **Shipment** (`status`, `orderId`) · **Invoice** (`status`, `orderId`) · **Product** (`status`, `primarySubcategoryId`, `isFeatured`, `productType`) · **OrderItem** (`orderId`, `productId`) · **InvoiceLine** (`invoiceId`) · **OrderStatusHistory** (`orderId`) |
+| D13-G1-03 ✅ | `modules:generate` + Swagger query params (يدوي) + `verify-swagger` أخضر |
+| D13-G1-04 ✅ | اختبارات unit (schema: enum غلط ⇒ 400، تاريخ غلط ⇒ 400، from>to ⇒ 400) + integration (self-skip لو مفيش DB) |
+قيد: قيمة enum غير معروفة ⇒ 400 مش قايمة فاضية.
+
+**✅ COMPLETE 2026-12-07 — الأدلة:** `modules:generate` 41 موديول (تغيّر 8 موديولات مستهدفة + `module-metadata.ts` فقط، والتوليد idempotent) · Swagger `buildListOperation` بيطلّع enum بقيمه + `createdFrom/createdTo` · `verify-swagger` ✅ 122/225 · `tsc` ✅ · `build` ✅ · `vitest` **16 ملف/99 اختبار** ✅ تشغيلتين متتاليتين (+5 اختبارات G1). **NO COMMIT.** `⛔ STOP — G1 (G2 لم تُفتح)`
 
 ### G2 — `G2 — BE-2 ORDER STATUS ACTION` · ~4.5h
 | Task | ما يتعمل |
 |---|---|
 | D13-G2-00 ✅ | **اتعمل في G0:** الكتابة الحالية على `Order.status` = إنشاء checkout (`RECEIVED`) + `markOrderDelivered` (`DELIVERED` فقط، بيكتب History وإحصائيات العميل **بلا AuditLog**) + `PATCH /orders/:id` (حر). **مفيش cancel flow ولا أي انتقال تاني.** `OrderStatusHistory` append-only trigger موجود. `cancelReason` موجود. |
-| D13-G2-01 | `src/utils/order-transitions.ts`: خريطة انتقالات pure + `canTransition` (التوصية في Q-D13-2) + اختبارات لكل زوج مسموح/ممنوع |
-| D13-G2-02 | `src/services/order-status.service.ts`: transaction واحدة: قفل الصف (`FOR UPDATE`/serializable) ⇒ تحقق الانتقال ⇒ تحديث `status` + الطابع الزمني المناسب (`confirmedAt/preparedAt/shippedAt/deliveredAt/canceledAt`) + `cancelReason` (إلزامي عند CANCELED) ⇒ `OrderStatusHistory` (`changedByEmployeeId` من الـ JWT) ⇒ **`AuditLog`**. إعادة استخدام منطق `markOrderDelivered` للـ DELIVERED (إحصائيات العميل) مع **إضافة AuditLog** اللي ناقص فيها. **`SHIPPED` مش بيتنادى من الـ UI مباشرة؛ بيتنادى من خدمة الشحنة عند `PICKED_UP` (G4).** اتنقل `markOrderDelivered` يستخدم نفس الـ transaction/الخريطة بدل تكرار. |
-| D13-G2-03 | route `POST /api/orders/:id/status` body strict `{status, reason?, note?}` — OWNER/ADMIN — preserved module (Q-D13-8) + Swagger |
-| D13-G2-04 | قفل `PATCH /orders/:id` على `status/paymentStatus/*At/cancelReason` (Q-D13-3) عبر المولّد + اختبار رفض |
-| D13-G2-05 | آثار جانبية للإلغاء: هل يرجّع المخزون/الكوبون؟ (inspect؛ لو مفيش منطق مخزون = موثّق «لا أثر»؛ كوبون `PromotionRedemption` append-only = لا يُمسّ) |
-| D13-G2-06 | اختبارات service (mock Prisma tx): نجاح، انتقال ممنوع ⇒ 409 `INVALID_ORDER_TRANSITION`، إلغاء بلا سبب ⇒ 400، سباق (P2034 ⇒ retry/409)، rollback لو history فشل، STAFF ⇒ 403 |
+| D13-G2-01 ✅ | `src/utils/order-transitions.ts`: خريطة انتقالات pure مطابقة لـ Q-D13-2 (`ORDER_STATUS_TRANSITIONS` + `allowedNextOrderStatuses` + `canTransition` + `isFinalOrderStatus` + `MANUAL_ORDER_STATUS_ACTIONS`) + اختبارات لكل زوج مسموح/ممنوع |
+| D13-G2-02 ✅ | `src/services/order-status.service.ts`: transaction واحدة (`prisma.$transaction` أو `options.tx` لـ G4) + قفل صف `SELECT ... FOR UPDATE` ⇒ تحقق الانتقال ⇒ تحديث `status` + الطابع الزمني المناسب (`confirmedAt/preparedAt/shippedAt/deliveredAt/canceledAt`) + `cancelReason` (إلزامي عند CANCELED) ⇒ `OrderStatusHistory` (`changedByEmployeeId`) ⇒ **`AuditLog`** ⇒ عند DELIVERED تحديث إحصائيات العميل. **`markOrderDelivered` بقى يفوّض لنفس الخدمة** (`allowSameStatusNoop`) بلا تكرار. **SHIPPED محجوز لحدث `PICKED_UP` (G4)؛ الخريطة تحتويه لكن الـ HTTP action بيرفضه.** |
+| D13-G2-03 ✅ | preserved module `src/modules/orderActions/`: route `POST /api/orders/:id/status` — body `.strict()` `{status, reason?, note?}` + `superRefine` يفرض reason عند CANCELED — `authenticate, authorize(OWNER, ADMIN)` + `validateParams/validateBody` — **SHIPPED يدوي ⇒ 409 `ORDER_SHIPPED_REQUIRES_SHIPMENT`** + Swagger `/orders/{id}/status` |
+| D13-G2-04 ✅ | قفل `PATCH /orders/:id` على `status/paymentStatus/placedAt/confirmedAt/preparedAt/shippedAt/deliveredAt/canceledAt/cancelReason` عبر المولّد (`updateLockedFields`/`allowedUpdateFields`) + `.strict()` ⇒ الحقول المقفولة مرفوضة 400 ومُزالة من `module-metadata.ts`/Swagger + اختبار رفض |
+| D13-G2-05 ✅ | **لا أثر جانبي للإلغاء:** مفيش مخزون محجوز/مُنقص في الدومين (المخزون حالة `stockStatus` على الباكدج فقط)، و`PromotionRedemption` append-only ولم يُمسّ. موثّق «لا أثر» |
+| D13-G2-06 ✅ | اختبارات: unit (mock Prisma tx) نجاح/انتقال ممنوع 409/إلغاء بلا سبب 400/نفس الحالة 409/rollback عند فشل history/إحصاءات العميل + integration (نجاح، إلغاء، rollback، سباق متزامن، إحصاءات) + **STAFF ⇒ 403 عبر static wiring** (لا `supertest` في المشروع) |
+
+**✅ COMPLETE 2026-12-07 — الأدلة:** `modules:generate` 41 موديول (توليد idempotent؛ فروق G2 = `order/validation.ts` + `module-metadata.ts` + `index.ts`، وفروق `order/service.ts` هي فلاتر G1) · Swagger `verify-swagger` ✅ **123/226** (المسار الجديد +1) · `prisma validate` ✅ · `tsc` ✅ · `build` ✅ · `vitest` **20 ملف/134 اختبار** ✅ تشغيلتين متتاليتين (+35 اختبار G2: 30 unit + 5 integration). **NO COMMIT.**
 `⛔ STOP — G2`
 
 ### G3 — `G3 — BE-3 PAYMENT CONFIRM / REJECT` · ~3.5h
 | Task | ما يتعمل |
 |---|---|
 | D13-G3-00 ✅ | **اتعمل في G0:** checkout بينشئ Payment واحدة `PENDING` بالطريقة؛ `submitProof` بيحوّل ONLINE_TRANSFER `PENDING→PROOF_UPLOADED` + refresh + audit (serializable). `PATCH /payments/:id` المولَّد بيكتب `status/confirmedAt/confirmedBy/rejectionReason` **بلا refresh/audit** — لازم يتقفل. COD PENDING بيتأكد عبر settlement (G4). |
-| D13-G3-01 | `src/services/payment-review.service.ts`: `confirm(paymentId, actor)`: مسموح من `PROOF_UPLOADED` (و`PENDING` لـ COD حسب Q-D13-5) ⇒ `CONFIRMED` + `confirmedAt` + `confirmedByEmployeeId` من الـ JWT + `refreshOrderPaymentStatus` + AuditLog في **نفس** الـ transaction؛ `reject(paymentId, reason, actor)` ⇒ `REJECTED` + `rejectionReason` (إلزامي) + refresh + audit |
-| D13-G3-02 | routes `POST /api/payments/:id/confirm` و`/reject` — OWNER/ADMIN فقط + Swagger؛ منع `PATCH` على حقول المراجعة (`status/confirmed*/rejectionReason`) عبر المولّد |
-| D13-G3-03 | idempotency: confirm على دفعة `CONFIRMED` ⇒ 409 واضح (مش double-audit)؛ دفعة طلب ملغي ⇒ 409 |
-| D13-G3-04 | اختبارات: مسارات النجاح/الفشل، rollback، `paymentStatus` على الطلب بعد refresh (جزئي/كامل لو فيه أكتر من دفعة)، STAFF ⇒ 403، body فيه حقل غريب ⇒ 400 |
+| D13-G3-01 ✅ | `src/services/payment-review.service.ts`: `confirm(paymentId, actor)`: مسموح من `PROOF_UPLOADED` (و`PENDING` لـ COD حسب Q-D13-5) ⇒ `CONFIRMED` + `confirmedAt` + `confirmedByEmployeeId` من الـ JWT + `refreshOrderPaymentStatus` + AuditLog في **نفس** الـ transaction؛ `reject(paymentId, reason, actor)` ⇒ `REJECTED` + `rejectionReason` (إلزامي) + refresh + audit |
+| D13-G3-02 ✅ | routes `POST /api/payments/:id/confirm` و`/reject` — OWNER/ADMIN فقط + Swagger؛ منع `PATCH` على حقول المراجعة (`status/confirmedAt/confirmedByEmployeeId/rejectionReason`) عبر المولّد. **O-2 محسومة:** notes/transactionReference تفضل قابلة للتعديل؛ `orderId/method/amount/proof*` بقيت خارج القفل وتُسجّل كـ O-7 |
+| D13-G3-03 ✅ | idempotency: confirm على دفعة `CONFIRMED` ⇒ 409 واضح (مش double-audit)؛ دفعة طلب ملغي ⇒ 409 |
+| D13-G3-04 ✅ | اختبارات: مسارات النجاح/الفشل، rollback، `paymentStatus` على الطلب بعد refresh (جزئي/كامل لو فيه أكتر من دفعة)، STAFF ⇒ 403، body فيه حقل غريب ⇒ 400 |
+
+**✅ COMPLETE 2026-12-07 — الأدلة:** `modules:generate` 41 موديول (توليد idempotent؛ فروق G3 = `payment/validation.ts` + `module-metadata.ts` + `index.ts`) · Swagger `verify-swagger` ✅ **125/228** (المسارين الجديدين +2) · `prisma validate` ✅ · `tsc` ✅ · `build` ✅ · `vitest` **23 ملف/162 اختبار** ✅ تشغيلتين متتاليتين (+28 اختبار G3: 20 unit + 8 integration). PAYMENT_CONFIRMED/PAYMENT_REJECTED داخل نفس tx مع refresh + audit · قفل `PATCH /payments/:id` على حقول المراجعة الأربعة + `.strict()` · رفض بعد الرفض: تدفق `submitProof` الحالي ينشئ دفعة جديدة (مغطى في `payment-proof-policy.test.ts`). **NO COMMIT.**
 `⛔ STOP — G3`
 
 ### G4 — `G4 — BE-9 SHIPMENTS & INVOICES` · ~7.5h (يتقسم G4a شحنات / G4b فواتير لو الوقت ضاق)
@@ -192,22 +199,26 @@ DoD: الوثائق متزامنة؛ لا كود/API/DB. `⛔ STOP — G0`
 |---|---|
 | D13-G4-00 ✅ | **اتعمل في G0:** `Invoice_orderId_issued_key` partial unique موجود (فاتورة ISSUED واحدة؛ VOID ما بيمنعش إعادة إصدار) — **مش محتاج migration**. مفيش unique لشحنة/طلب → «شحنة نشطة واحدة» **تطبيق في الخدمة**. `ShipmentNumber`/`InvoiceNumber` مطلوبين من العميل في create المولَّد → لازم `allocateDocumentNumber` داخل نفس الـ transaction. |
 | **G4a** | |
-| D13-G4-01 | `shipment-actions.service.ts`: `create(orderId, {carrierId, trackingNumber?, expectedCost, codAmount?})` — الطلب لازم `PREPARING`؛ `shipmentNumber` بـ `allocateDocumentNumber` + `ShipmentStatusHistory` `PENDING` (fromStatus null) في نفس الـ transaction؛ **الطلب ما يتغيّرش**. «نشطة» = `PENDING/PREPARING/PICKED_UP/IN_TRANSIT/OUT_FOR_DELIVERY`؛ لو فيه نشطة ⇒ 409 (Q-D13-7) |
-| D13-G4-02 | `POST /shipments/:id/status` بخريطة (`PENDING↔PREPARING→PICKED_UP→IN_TRANSIT→OUT_FOR_DELIVERY→DELIVERED|FAILED`، `CANCELED`) + `ShipmentStatusHistory` + audit. **`PICKED_UP` = لحظة استلام شركة الشحن ⇒ الطلب `PREPARING→SHIPPED` + `shippedAt` + `OrderStatusHistory` في نفس الـ transaction.** `DELIVERED` ⇒ الطلب `SHIPPED|FAILED_DELIVERY→DELIVERED` عبر G2 (+ إحصائيات العميل). `FAILED` ⇒ `SHIPPED→FAILED_DELIVERY`. **إنشاء الشحنة (`PENDING`) لا يغيّر الطلب.** |
-| D13-G4-03 | COD: `POST /shipments/:id/cod-settlement` `{reference}` — الشحنة `DELIVERED` و`codSettledAt IS NULL` (يطابق view `cod_awaiting_settlement`) ⇒ `codCollected`/`codSettledAt`/`codSettlementReference` + تأكيد دفعة الطلب COD (`PENDING→CONFIRMED` + `confirmedAt` + refresh + audit) داخل نفس الـ transaction |
+| D13-G4-01 ✅ | `shipment-actions.service.ts`: `create(orderId, {carrierId, trackingNumber?, expectedCost, codAmount?, eta*, notes?})` — الطلب لازم `PREPARING`؛ قفل صف `Order` + عدّ الشحنات النشطة؛ `shipmentNumber` بـ `allocateDocumentNumber` + `ShipmentStatusHistory` `PENDING` (fromStatus null) + Audit `SHIPMENT_CREATED` في نفس الـ transaction؛ **الطلب ما يتغيّرش**. «نشطة» = `PENDING/PREPARING/PICKED_UP/IN_TRANSIT/OUT_FOR_DELIVERY`؛ لو فيه نشطة ⇒ 409 `SHIPMENT_ACTIVE_EXISTS` (Q-D13-7). الحقول المولّدة (`shipmentNumber/status/...`) ممنوعة في body الحفظ |
+| D13-G4-02 ✅ | `POST /shipments/:id/status` بخريطة (`PENDING↔PREPARING→PICKED_UP→IN_TRANSIT→OUT_FOR_DELIVERY→DELIVERED\|FAILED`، `CANCELED` من `PENDING/PREPARING` فقط) + `ShipmentStatusHistory` + audit. **`PICKED_UP` ⇒ الطلب `PREPARING→SHIPPED` + `shippedAt`؛ `DELIVERED`⇒`DELIVERED`؛ `FAILED`⇒`FAILED_DELIVERY` عبر G2 (`changeOrderStatus({tx, allowSameStatusNoop:true})`) في نفس الـ transaction.** نفس الحالة ⇒ 409 `SHIPMENT_STATUS_UNCHANGED` بلا history/audit مكرر. **O-1 مطبّق:** إلغاء بعد `PICKED_UP` ⇒ 409 `SHIPMENT_CANCEL_AFTER_PICKUP_BLOCKED`. إنشاء الشحنة (`PENDING`) لا يغيّر الطلب، والحالات الوسيطة ترجّع حالة الطلب الفعلية |
+| D13-G4-03 ✅ | COD: `POST /shipments/:id/cod-settlement` `{reference}` إلزامي — الشحنة `DELIVERED` و`codSettledAt IS NULL` و`codAmount != null` (يطابق view `cod_awaiting_settlement`) ⇒ **O-4:** `codCollected = codAmount` بالظبط + `codSettledAt`/`codSettlementReference` + تأكيد دفعة الطلب COD (`PENDING→CONFIRMED` + `confirmedAt` + refresh + audit `PAYMENT_CONFIRMED/COD_SETTLED`) + Audit `SHIPMENT_COD_SETTLED` داخل نفس الـ transaction. `ONLINE_TRANSFER` ⇒ 409 `ORDER_PAYMENT_NOT_COD`؛ التسوية مرتين ⇒ 409 |
 | **G4b** | |
-| D13-G4-04 | `invoice-actions.service.ts`: `issue(orderId)` — شرط (Q-D13-6): الطلب `CONFIRMED/PREPARING/SHIPPED/DELIVERED` والدفع `CONFIRMED` أو COD مؤكد؛ لو فيه ISSUED ⇒ 409 (partial unique). `invoiceNumber` بـ `allocateDocumentNumber`؛ `InvoiceLine` من `OrderItem` snapshot (Decimal، بلا float) في نفس الـ transaction؛ لا إصدار تلقائي |
-| D13-G4-05 | `POST /invoices/:id/void` `{reason}` إلزامي ⇒ `VOID` + `voidedAt/voidReason` + audit؛ لا حذف؛ إعادة الإصدار مسموحة بعد VOID |
-| D13-G4-06 | قفل `PATCH` المولّد على حقول الحالة/الأرقام للشحنة والفاتورة + Swagger + اختبارات (نجاح/ممنوع/rollback/STAFF/تكرار/COD) |
+| D13-G4-04 ✅ | `invoice-actions.service.ts`: `issue(orderId)` — شرط (Q-D13-6): الطلب `CONFIRMED/PREPARING/SHIPPED/DELIVERED` والدفع `CONFIRMED`؛ لو فيه ISSUED ⇒ 409 (partial unique + P2002 mapping) `INVOICE_ALREADY_ISSUED`. `invoiceNumber` بـ `allocateDocumentNumber({documentType:"INVOICE", prefix:"INV"})`؛ `InvoiceLine` من `OrderItem` snapshot (Decimal، بلا float) عبر `buildInvoiceLines`؛ seller/customer من env/Customer/addressSnapshot؛ `taxRateSnapshot` من `SystemSetting.TAX_RATE` لو صالح؛ Audit `INVOICE_ISSUED` في نفس الـ transaction؛ لا إصدار تلقائي |
+| D13-G4-05 ✅ | `POST /invoices/:id/void` `{reason}` إلزامي ⇒ `VOID` + `voidedAt/voidReason` + Audit `INVOICE_VOIDED`؛ لا حذف نهائيًا (route المولّد محذوف)؛ **O-5:** إعادة الإصدار مباشرة بعد VOID مسموحة (partial unique) |
+| D13-G4-06 ✅ | قفل `PATCH` المولّد على حقول الحالة/الأرقام/الطوابع/الطرفين/المبالغ للشحنة والفاتورة + `.strict()`؛ حذف `POST /shipments` و`POST /invoices` المولّدين (O-8) وحذف `DELETE /invoices`؛ Swagger للخمس مسارات + اختبارات (schemas/locks/routes/STAFF · unit success/409/rollback/COD/void/reissue · integration lifecycle/COD/invoice) |
+
+**✅ COMPLETE 2026-12-07 — الأدلة:** `modules:generate` 41 موديول (تشغيلتين متتاليتين بنفس الـ diff = idempotent؛ فروق G4 = `shipment`/`invoice` validation/router + `module-metadata.ts` + `index.ts`) · Swagger `verify-swagger` ✅ **128/230** (5 actions = +3 paths/+2 net operations مع إعادة تعريف POST المولّد) · `prisma validate` ✅ · `tsc` ✅ · `build` ✅ · `vitest` **29 ملف/213 اختبار** ✅ تشغيلتين متتاليتين (+51 اختبار G4: 43 unit + 8 integration). **O-8 معتمد:** POST المولّد للشحنة/الفاتورة مقفول؛ `POST /payments` (O-7) خارج النطاق. `invoice-issue.service.ts` 198 سطر بعد نقل `buildInvoiceLines` لـ helpers. **NO COMMIT.**
 `⛔ STOP — G4`
 
 ### G5 — `G5 — BE-4 AGGREGATE READS` · ~5h
 | Task | ما يتعمل |
 |---|---|
-| D13-G5-01 | `GET /api/admin-views/orders/:id` — تفاصيل الطلب في طلب واحد: الطلب + العميل + البنود + عنوان الـ snapshot + الدفعات + الشحنات + الفاتورة + `OrderStatusHistory` (مرتّب) + `allowedNextStatuses` (من خريطة G2 عشان الـ UI ما يكررش القواعد) — OWNER/ADMIN/STAFF قراءة |
-| D13-G5-02 | `GET /api/admin-views/products` — قائمة غنية: صورة primary + أقل سعر + عدد الباكدجات + اسم القسم الفرعي + الحالة، بفلاتر G1 وpagination (الحد 100) — بدون N+1 (query واحدة/اتنين `include`/`groupBy`) |
-| D13-G5-03 | Zod لرد كل endpoint (عقد ثابت للفرونت Day 14) + Swagger + اختبار شكل الرد |
-| D13-G5-04 | فحص تسرّب: STAFF لا يشوف `confirmedByEmployeeId`/بيانات الدفع الحساسة إلا حسب Q-D13-4؛ لا بيانات عميل زائدة (PII minimization) |
+| D13-G5-01 ✅ | `GET /api/admin-views/orders/:id` — تفاصيل الطلب في طلب واحد: الطلب + العميل + البنود + عنوان الـ snapshot + الدفعات + الشحنات + الفاتورة + `OrderStatusHistory` (مرتّب) + `allowedNextStatuses` (من خريطة G2 عشان الـ UI ما يكررش القواعد) — OWNER/ADMIN/STAFF قراءة. **Q-D13-4:** الدفعات OWNER/ADMIN فقط؛ STAFF يستلم `payments: []` بنفس العقد. الفاتورة الأحدث فقط (`issuedAt desc, id desc`) ببنودها. |
+| D13-G5-02 ✅ | `GET /api/admin-views/products` — قائمة غنية: صورة primary + أقل سعر + عدد الباكدجات + اسم القسم الفرعي + الحالة، بفلاتر G1 وpagination (الحد 100) — بدون N+1 (`findMany` + `count` + `productPackage.groupBy` لصفحة واحدة، وصورة primary ضمن `include` مرتّب). |
+| D13-G5-03 ✅ | Zod لرد كل endpoint (عقد ثابت للفرونت Day 14) + Swagger + اختبار شكل الرد؛ التواريخ ISO strings والـ decimal strings. |
+| D13-G5-04 ✅ | فحص تسرّب: STAFF لا يشوف `confirmedByEmployeeId`/بيانات الدفع الحساسة إلا حسب Q-D13-4؛ لا بيانات عميل زائدة (PII minimization) ولا `trackingToken/clientIp/clientUserAgent/fbp/fbc/eventSourceUrl/internalNotes`. |
+
+**✅ COMPLETE 2026-12-08 — الأدلة:** preserved module `src/modules/adminViews/` (controller/router/service + `order-select`/`order-mapper`/`product-list` + schemas)؛ `modules:generate` 41 موديول (تشغيلة ثانية بلا تغيير في `git diff`)؛ `verify-swagger` ✅ **130/232** (كان 128/230)؛ `prisma validate` ✅ · `tsc` ✅ · `build` ✅ · `vitest` **31 ملف/222 اختبار** ✅ تشغيلتين متتاليتين (+9 اختبار G5: 5 unit + 4 integration). كل ملفات `src/` الجديدة ≤200 سطر (أكبر ملف `order-select.ts` = 173). لا schema/migration/deps/`.env`/live writes. **O-3** يظل مفتوحًا خارج نطاق قراءات admin-views (AuditLog/Employee/SystemSetting). **NO COMMIT.**
 `⛔ STOP — G5`
 
 ### G6 — `G6 — BE-5 / BE-6 PRE-LAUNCH HARDENING` (Recommended) · ~2.5h
@@ -227,8 +238,12 @@ DoD: الوثائق متزامنة؛ لا كود/API/DB. `⛔ STOP — G0`
 5. التنظيف: الطلبات `CANCELED`/الفواتير `VOID` (مفيش DELETE).
 DoD: كل صف PASS/FAIL/BLOCKED بملف دليل؛ صفر BLOCKED إلا بتنازل مكتوب. أدلة بلا توكن/إيميل/IDs. `⛔ STOP — G7`
 
+**✅ COMPLETE 2026-12-08 — الأدلة:** قاعدة اختبار مخصّصة `om_eman_g7_test_20261208t125747z` بماركر `zz-d13-20261208T125747Z` (تم التحقق من `current_database()` والماركر؛ لم تُستخدم `development`/production)؛ سيرفر حي على `3999` بـ `NODE_ENV=test`؛ schema الحالي فقط عبر `prisma db push` بلا تغيير في الريبو. **104/104 PASS · 0 FAIL · 0 BLOCKED · 0 NOT TESTED** في مصفوفة الـ API. Online lifecycle كامل حتى `DELIVERED` + فاتورة `VOID` (4 order-history / 6 shipment-history / 1 invoice line)؛ reject⇒cancel بسبب؛ COD settlement `codCollected=codAmount=253`. كل السلبية 400/401/403/409 صح، و0 duplicate history، و21 history + 29 audit محفوظة بعد التنظيف بلا DELETE. G1: orders 3 (DELIVERED 2 / CANCELED 1) وpayments CONFIRMED 2/REJECTED 1؛ G5: منتج واحد/2 packages/أقل سعر 125، وSTAFF `payments: []`. قياس استعلامات G5 (`limit=1`): **5 SELECT** (product + subcategory relation + image relation + count + package groupBy) — لا N+1. التفاصيل: `backend/docs/G7_LIVE_PROOF.md` + `C:/Users/mohamed/AppData/Local/Temp/opencode/g7-report.json`. لا real Cloudinary upload (URL اختباري)، `manual_constraints.sql` غير مطبّق، لا visual/browser، لا source/schema/deps/`.env`، لا commit. G7 **NOT OWNER ACCEPTED**; G6/G8 لم يُفتحا. `⛔ STOP — G7`
+
 ### G8 — `G8 — DAY 13 FINAL REVIEW & HANDOFF` (مراجعة/وثائق فقط) · ~2h
 أوامر الباك كلها + `verify-swagger` + مراجعة diff + `BACKEND_PROGRESS.md` + **عقد تسليم Day 14** (endpoints/DTOs/أكواد الأخطاء/`allowedNextStatuses`) + مزامنة `frontend/AGENTS.md` و`PROGRESS.md`. `⛔ STOP — G8`
+
+**✅ COMPLETE 2026-12-09 — الأدلة:** `prisma validate` ✅ · `tsc` ✅ · `build` ✅ · `verify-swagger` ✅ **130/232** · `modules:generate` تشغيلتين بنفس الـ diff hash ✅ · `git diff --check` ✅ (LF→CRLF فقط) · DB اختبار مخصّصة جديدة `om_eman_g8_test_20261209t120527z` بماركر `zz-g8-20261209T120527Z` مع `manual_constraints.sql`، و`vitest` **31 ملف/222 اختبار** ✅ تشغيلتين. عقد Day 14: `backend/docs/DAY14_HANDOFF.md` (endpoints/roles/DTOs/الأخطاء/الانتقالات/`allowedNextStatuses` + فجوة admin proxy + مخاطر G8). مراجعة المصدر: كل الملفات الجديدة ≤200 سطر (أكبر ملف `invoice-issue.service.ts` = 198)، ولا `any/console/TODO/@ts-ignore` في الملفات المراجعة. **G8 findings موثقة بلا إصلاح:** إلغاء طلب بشحنة نشطة غير محمي؛ O-3 قراءات عامة أوسع من admin-views؛ O-7 كتابة الدفع المولّدة؛ إعادة الشحن بعد `FAILED_DELIVERY` تحتاج قرار مالك. G7 **NOT OWNER ACCEPTED** · G6 لم يُفتح · Day 13 **NOT OWNER ACCEPTED / NOT PRODUCTION READY** · **NO COMMIT**. `⛔ STOP — G8`
 
 ---
 
@@ -253,6 +268,7 @@ DoD: كل صف PASS/FAIL/BLOCKED بملف دليل؛ صفر BLOCKED إلا بت�
 | **Q-D13-15** ✅ | Day 12 Owner Acceptance منفصل عن Production Readiness وأي Live Proof لم يُنفَّذ | `DAY12_TASKS` فوتر + PROGRESS §101 |
 | **Q-D13-16** ✅ | GA-04: re-number داخل Transaction عند تساوي `sortOrder` + اختبار يمنع silent no-op | ✅ منفّذ |
 | **Q-D13-17** ✅ | GA-05: عزل Integration Tests مع الحفاظ على توازي Unit Tests | ✅ منفّذ |
+| **Q-D13-18** ✅ | G4 (O-8): قفل `POST /shipments` و`POST /invoices` المولّدين لصالح الـ actions المحفوظة؛ الحقول المولّدة ممنوعة في body الحفظ. `POST /payments` (O-7) مؤجل | G4-06 |
 
 ---
 
@@ -314,11 +330,12 @@ G0 ─► GA (reorder/swagger) ─► G1 (فلاتر) ─► G2 (حالة الط
 ### 11.2 أسئلة Business Rules لسه محتاجة حسم قبل Gate المرتبط
 | # | السؤال | يؤثر على |
 |---|---|---|
-| O-1 | شحنة `CANCELED` **بعد** `PICKED_UP` (الطلب بقى SHIPPED): الطلب يرجع `PREPARING` ولا يتحوّل `FAILED_DELIVERY`؟ | G4-02 |
-| O-2 | `PATCH /payments/:id`/`POST /payments` المولَّد: نقفله بالكامل ولا نسيب تعديل `notes/transactionReference` بس؟ | G3-02 |
-| O-3 | «STAFF قراءة مسموحة» على أنهي موارد؟ (خصوصًا `AuditLog`/`Employee`/`SystemSetting`/`Customer` PII) | G5-04 / G6 |
-| O-4 | COD: هل `codCollected` لازم يساوي `codAmount` بالظبط عند التسوية ولا يسمح بفرق (رسوم/خصم)؟ | G4-03 |
-| O-5 | إعادة إصدار فاتورة بعد VOID: هل مسموحة لنفس الطلب مباشرة ولا لازم سبب/موافقة OWNER؟ | G4-04/05 |
-| O-6 | `PREPARING→SHIPPED` ممكن يحصل **من غير** شحنة (action مباشر) ولا `SHIPPED` حصريًا من `PICKED_UP`؟ | G2-02 |
+| O-1 ⏸️ مطبّق في G4 | شحنة `CANCELED` **بعد** `PICKED_UP`: **ممنوعة مؤقتًا 409** (`SHIPMENT_CANCEL_AFTER_PICKUP_BLOCKED`) لحد حسم مسار الطلب (إرجاع `PREPARING` vs `FAILED_DELIVERY`)؛ قرار السياسة النهائي مؤجل بلا كسر الخريطة المعتمدة | G4-02 |
+| O-2 ✅ محسوم في G3 | `PATCH /payments/:id` يتقفل على حقول المراجعة الأربعة (`status/confirmedAt/confirmedByEmployeeId/rejectionReason`) فقط + `.strict()`؛ `notes/transactionReference` تفضل قابلة للتعديل (الخيار الثاني في السؤال) | G3-02 |
+| O-7 | `POST /payments` المولَّد لسه بيقبل `status/confirmedAt/confirmedBy/rejectionReason` عند الإنشاء، و`PATCH` لسه بيسمح بـ `orderId/method/amount/proofImageUrl/proofUploadedAt`. هل يتقفلوا في gate لاحقة (خطر تجاوز المراجعة/تغيير المبلغ بعد التأكيد)؟ | G4/قرار مالك |
+| O-3 ⏸️ جزئي | «STAFF قراءة مسموحة» على أنهي موارد؟ (خصوصًا `AuditLog`/`Employee`/`SystemSetting`/`Customer` PII). **G5-04 غطّى admin-views فقط** (طلب/منتجات + PII minimization)؛ الباقي لسه مفتوح لـ G6/قرار مالك | G5-04 / G6 |
+| O-4 ✅ معتمد في G4 | COD: `codCollected := codAmount` **بالظبط** عند التسوية؛ العقد `reference` فقط، مفيش فرق/خصم في G4 | G4-03 |
+| O-5 ✅ معتمد في G4 | إعادة إصدار الفاتورة بعد VOID **مسموحة مباشرة** لنفس الطلب وفق الـ partial unique، بلا شرط موافقة إضافي | G4-04/05 |
+| O-6 ✅ محسوم | `SHIPPED` حصريًا من `PICKED_UP` (Q-D13-13)؛ الـ HTTP action بيرفض SHIPPED يدويًا 409 (`ORDER_SHIPPED_REQUIRES_SHIPMENT`) والخريطة تحتفظ بـ `PREPARING→SHIPPED` لاستخدام G4 | G2-02 |
 
-📌 **G0 CLOSED + GA COMPLETE (GA-01..05 ✅) — قرارات المالك مسجّلة (§6) — G1 وما بعده لم يُفتح (ينتظر المالك باسمه). NO COMMIT.**
+📌 **G0 CLOSED + GA COMPLETE (GA-01..05 ✅) + G1 COMPLETE (2026-12-07) + G2 COMPLETE (2026-12-07) + G3 COMPLETE (2026-12-07) + G4 COMPLETE (2026-12-07) + G5 COMPLETE (2026-12-08) + G7 COMPLETE (2026-12-08) + G8 COMPLETE (2026-12-09) — قرارات المالك مسجّلة (§6: Q-D13-18/O-4/O-5؛ O-1 مطبّق مؤقتًا) — G6 (Recommended) لم يُفتح (مؤجل) — Day 13 Required Gates ✅ — **NOT OWNER ACCEPTED / NOT PRODUCTION READY** — NO COMMIT.**

@@ -18,7 +18,7 @@ This directory contains the MVP manual SQL, dry-run SQL, and adoption notes.
 | Manual SQL | `prisma/mvp/manual_constraints.sql` |
 | Dry run | `prisma/mvp/dry-run.sql` |
 | Arabic helper | `src/utils/arabic/normalize-arabic.ts` |
-| Migration | Not created |
+| Migration | Not created in `prisma/migrations`; Day 13A G2 additive SQL applied manually from `prisma/migrations-manual/` |
 | Seed | Not created |
 
 ## Files
@@ -28,6 +28,8 @@ This directory contains the MVP manual SQL, dry-run SQL, and adoption notes.
 | `../schema.prisma` | Active MVP Prisma models, enums, relations, and indexes expressible in Prisma |
 | `../legacy/full-schema.prisma` | Archived full schema; reference only, never point Prisma at it |
 | `manual_constraints.sql` | PostgreSQL extensions, Arabic search functions, triggers, CHECK constraints, trigram indexes, and reporting views |
+| `../migrations-manual/20261209_day13a_g2_checkout_pricing_snapshot.sql` | Additive Day 13A G2 `Order` checkout/pricing snapshot columns; no table/column/index drops |
+| `../migrations-manual/20261209_day13a_g2_checkout_pricing_snapshot_rollback.sql` | Explicit rollback for the G2 additive columns |
 | `dry-run.sql` | Idempotent sample data plus search/view smoke tests |
 | `../../src/utils/arabic/normalize-arabic.ts` | TypeScript Arabic normalization and tokenization used by application services |
 
@@ -53,6 +55,11 @@ to point at `prisma/legacy/full-schema.prisma`.
 Before creating the first migration, confirm that the target database is empty
 or safe to migrate. Do not run the MVP migration against a database that already
 contains the legacy full schema without a backup and an explicit migration plan.
+
+The local development database is not managed by Prisma Migrate. `migrate dev`
+and `db push` also propose dropping the manual trigram indexes; do not apply
+those destructive diffs. Day 13A G2 is recorded in
+`../../docs/DAY13A_G2_MIGRATION_REPORT.md` and was applied as additive manual SQL.
 
 ## Changelog From The Full Schema
 

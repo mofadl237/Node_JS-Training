@@ -1,4 +1,5 @@
 import type { NextFunction, Request, Response } from "express";
+import type { IAuthRequest } from "../../middlewares/auth.middleware.js";
 import { ApiResponse } from "../../shared/response.js";
 import { AuditLogService } from "./service.js";
 import type { IListAuditLogQuery } from "./types.js";
@@ -31,6 +32,7 @@ export class AuditLogController {
     try {
       const result = await this.service.list(
         req.query as unknown as IListAuditLogQuery,
+        (req as IAuthRequest).employee?.role,
       );
       return ApiResponse.paginated(
         res,
@@ -51,7 +53,7 @@ export class AuditLogController {
     try {
       const rawId = req.params["id"];
       const id = Array.isArray(rawId) ? (rawId[0] ?? "") : (rawId ?? "");
-      const result = await this.service.getById(id);
+      const result = await this.service.getById(id, (req as IAuthRequest).employee?.role);
       return ApiResponse.ok(res, "AuditLog fetched successfully", result);
     } catch (error) {
       next(error);

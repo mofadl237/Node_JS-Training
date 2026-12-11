@@ -45,6 +45,10 @@ export const productIdParamSchema = z.object({
 
 export const listProductQuerySchema = z.object({
   q: z.string().trim().min(1).max(200).optional(),
+  status: z.enum(["DRAFT", "ACTIVE", "INACTIVE", "ARCHIVED"]).optional(),
+  productType: z.enum(["FINISHED", "PREDEFINED_BUNDLE"]).optional(),
+  primarySubcategoryId: z.string().trim().min(1).optional(),
+  isFeatured: z.enum(["true", "false"]).transform((value) => value === "true").optional(),
   page: z.coerce.number().int().positive().default(1),
   limit: z.coerce.number().int().positive().max(100).default(20),
   sortBy: z.enum(["id", "primarySubcategoryId", "nameAr", "nameEn", "slug", "descriptionAr", "descriptionEn", "productType", "status", "brand", "searchNameArNormalized", "searchNameEnNormalized", "searchKeywords", "searchText", "isFeatured", "publishedAt", "archivedAt", "createdAt", "updatedAt"]).default("createdAt"),

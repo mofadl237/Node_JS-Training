@@ -4,6 +4,8 @@
 
 **Recommended future scheduling:** `Day 13A — Shipping, Checkout & Store Settings`
 
+**Revision note (2026-12-09):** Customer Loyalty Shipping Rewards was considered for Day 13A but is deferred to a future independent phase. It is not part of Day 13A scope. Planning only; no implementation, schema, API, or migration is authorized by this revision.
+
 **Document role:** Dedicated business-requirements reference for future implementation of Shipping, Checkout, Coupons, Promotions, and Store Settings.
 
 **Authority and boundaries:** This document records Owner requirements and open decisions. It does not authorize implementation, API changes, schema changes, migrations, data changes, or a new Gate. It does not claim that any planned capability already exists. The current Day 12 GB inspection is not blocked by this document.
@@ -41,7 +43,8 @@ The requirements are business-level and intentionally leave policy choices unres
 - Exact API request/response contracts.
 - UI visual design beyond required customer information.
 - Tax-policy changes beyond correct integration with existing tax calculation.
-- Loyalty, referrals, cashback, or wallet features.
+- Customer Loyalty Shipping Rewards, loyalty milestones, permanent free-shipping tiers, and loyalty progress or reward-history UI. Deferred to a future independent phase; not part of Day 13A.
+- Full refunds, referrals, cashback, or wallet features. Refund/reversal behavior for loyalty is also deferred with that phase.
 - Any claim that the current system already enforces these rules.
 
 ---
@@ -52,13 +55,13 @@ The following observations reflect the current repository documentation and sour
 
 | Area | Documented baseline | Gap or caution |
 |---|---|---|
-| Payment methods | Checkout accepts `COD` and `ONLINE_TRANSFER`. | No confirmed automatic online-payment incentive. |
+| Payment methods | Checkout accepts `COD` and `ONLINE_TRANSFER`. | Online-payment product and shipping incentives are confirmed P0 requirements, but no implementation is documented. |
 | Coupon validation | A store coupon-validation endpoint exists (`POST /api/store/coupons/validate`), and checkout is documented as using the shared coupon rule. | Stacking with automatic payment incentives is not defined. |
 | Shipping areas | Store shipping-area listing exists. | Availability of an area is not the same as a promotion rule. |
 | Shipping quote | Store shipping-quote endpoint exists. | Payment-method-dependent shipping discounts are not confirmed. |
 | Free-shipping setting | `FREE_SHIPPING_THRESHOLD` is documented as display-only and is not currently enforced by checkout. | The customer must not be promised free shipping until backend checkout enforces it. |
 | Product-specific free shipping | No confirmed implementation. | Whether it waives the whole shipment or only the product contribution is an open Owner decision. |
-| Automatic online-payment discount | No confirmed implementation. | Discount type, eligibility, and interaction with coupons are open. |
+| Automatic online-payment discount | No confirmed implementation. | Owner confirmed both product and shipping discounts, independently and together; eligibility, values, and coupon interaction remain open. |
 | Merchant controls | Some settings infrastructure exists, but the controls listed in this document are not confirmed to exist. | Do not assume dashboard support exists. |
 
 **Required verification before implementation**
@@ -81,42 +84,67 @@ The store should encourage customers to choose online payment (`ONLINE_TRANSFER`
 
 ### 3.2 Configurable incentive options
 
-The merchant must be able to configure one of the following:
+The merchant must be able to configure two independent incentives:
 
-1. **Percentage discount on eligible products subtotal**
-   - Example values: 5% or 10%.
+1. **Product discount on eligible products**
+   - Configurable discount type and value.
    - The eligible products subtotal must be explicitly defined.
    - The discount must not be applied to tax, shipping, or excluded products unless a future Owner decision explicitly allows it.
-2. **Reduced shipping fee for online payments**
+2. **Shipping discount for online payments**
+   - Configurable reduction type and value.
    - The merchant may set a reduced price or a reduction amount.
-   - Whether this can be combined with a product discount is an open Owner decision.
-3. **No incentive**
-   - COD and online payment use the normal rules with no automatic payment incentive.
+   - Both incentives may be enabled together, independently, or not at all.
+
+`COD` always uses the normal rules with no online-payment incentive. The system must not invent default percentages or fixed amounts; the Owner configures the actual values.
 
 ### 3.3 Merchant configuration requirements
 
 For each incentive type, the merchant must be able to configure:
 
-- Incentive type.
-- Incentive value.
-- Activation/deactivation.
-- Effective scope, where applicable.
-- Start/end dates when time-limited promotions become available.
+- Independent enable/disable controls.
+- Incentive type and value.
+- Effective scope and explicit eligibility rules, where applicable.
+- Optional start/end dates or an open-ended offer.
+- OWNER/ADMIN management through the dashboard.
+- AuditLog for every configuration change.
 
 The system must not invent a default discount or shipping price.
 
-### 3.4 Checkout behavior
+### 3.4 Backend enforcement and checkout behavior
 
-- When the customer switches between `COD` and `ONLINE_TRANSFER`, checkout must automatically recalculate the applicable totals.
-- The customer must clearly see the savings before confirming the order.
-- The frontend may display a preview, but the backend must calculate and validate the final amounts.
-- The order must store the final applied rules or sufficient snapshot data to explain historical totals.
+- The authoritative backend calculation engine calculates the incentives.
+- The incentives reduce the actual payable amount, not only a display label.
+- The unified quote response includes both incentives and the effective shipping cost.
+- Checkout recalculates when the payment method changes and again during final checkout.
+- The backend must never trust discount amounts supplied by the frontend.
+- The order stores the applied rules or sufficient snapshot data to explain historical totals.
+- Stale quotes and payment-method switching that would retain an invalid discount must be rejected or recalculated.
+- When switching from `ONLINE_TRANSFER` to `COD`, online-payment incentives disappear and the payable amount is recalculated.
 
-### 3.5 Acceptance criteria
+### 3.5 Checkout display requirements
 
-- Switching payment method updates the displayed shipping fee, product discount, total savings, and final payable amount.
+The customer must clearly see:
+
+- Original products subtotal.
+- Online-payment product discount.
+- Original shipping cost.
+- Online-payment shipping discount.
+- Effective shipping cost.
+- Coupon discount.
+- Tax.
+- Final payable amount.
+- Total savings.
+- A clear explanation that the additional savings are available because the customer selected online payment.
+
+### 3.6 Acceptance criteria
+
+- Switching payment method updates the displayed shipping fee, product discount, shipping discount, total savings, and final payable amount.
 - The backend result is authoritative even if the frontend preview is stale.
-- No incentive is applied when the configured option is "none".
+- `COD` applies no online-payment incentive.
+- `ONLINE_TRANSFER` applies the product discount, the shipping discount, or both when configured.
+- Disabling either incentive individually or both together removes the corresponding benefit.
+- Final checkout recalculates the actual payable amount.
+- The historical order snapshot records the applied discounts.
 - The customer can see why the amount changed.
 - Invalid or incomplete merchant configuration fails safely and does not silently create a discount.
 
@@ -298,17 +326,19 @@ The existence of a store setting or dashboard field must not be treated as proof
 
 ## 8. Owner Decisions Register
 
-The following decisions are unresolved. No answer is implied by this document.
+The register records confirmed Owner decisions and remaining open decisions. A decision marked OPEN must not be inferred from this document.
 
 | ID | Decision | Status | Notes |
 |---|---|---|---|
 | OD-CPS-01 | Should product-specific free shipping cover the entire shipment or only the eligible product? | OPEN — OWNER DECISION REQUIRED | Must be decided before implementation; do not assume either behavior. |
-| OD-CPS-02 | Can the online-payment discount and reduced online-payment shipping be active together? | OPEN — OWNER DECISION REQUIRED | Affects stacking and maximum customer benefit. |
+| OD-CPS-02 | Can the online-payment discount and reduced online-payment shipping be active together? | DECIDED — OWNER CONFIRMED 2026-12-09 | Both are supported independently and may be enabled together. Each has separate configuration. |
 | OD-CPS-03 | Can coupon discounts stack with automatic online-payment discounts? | OPEN — OWNER DECISION REQUIRED | Must define order of application and interaction with minimum/maximum limits. |
 | OD-CPS-04 | Is the free-shipping threshold calculated before or after product discounts? | OPEN — OWNER DECISION REQUIRED | Must define whether excluded products, tax, and shipping count toward the threshold. |
 | OD-CPS-05 | Which products are excluded from promotions? | OPEN — OWNER DECISION REQUIRED | May be global, product-specific, category-specific, or campaign-specific. |
 | OD-CPS-06 | Should promotions have minimum order values or maximum discount caps? | OPEN — OWNER DECISION REQUIRED | Applies to online-payment discounts, coupons, and future campaigns. |
 | OD-CPS-07 | How should shipping be calculated for mixed carts containing eligible and non-eligible products? | OPEN — OWNER DECISION REQUIRED | Must define whole-shipment versus proportional/product-contribution behavior. |
+| OD-CPS-08 | Which discount types and values are supported for the online product and shipping incentives, and does the product discount apply to already-discounted items? | OPEN — OWNER DECISION REQUIRED | No default percentage or fixed amount may be invented; the Owner configures actual values. |
+| OD-CPS-09 | What are the start/end date semantics for online incentives, including timezone, inclusive end, open-ended offers, and expiry between quote and final checkout? | OPEN — OWNER DECISION REQUIRED | Must define safe quote/checkout behavior when an offer expires. |
 
 ### Decision handling rule
 
@@ -324,6 +354,8 @@ The following decisions are unresolved. No answer is implied by this document.
 **Priority marker:** `PLANNED — BUSINESS PRIORITY — NOT IMPLEMENTED`
 
 **Recommended scheduling:** `Day 13A — Shipping, Checkout & Store Settings`
+
+**Deferred to a future independent phase:** Customer Loyalty Shipping Rewards, loyalty milestones, permanent free-shipping tiers, and loyalty progress or reward-history UI.
 
 This document must be considered during future shipping and checkout planning.
 
@@ -345,7 +377,7 @@ When implementation is eventually authorized:
 - Do not silently define stacking precedence.
 - Preserve historical order explainability.
 - Use the existing coupon and shipping systems where appropriate.
-- Add tests for payment-method switching, threshold boundaries, product eligibility, mixed carts, coupon combinations, expired promotions, and invalid configuration.
+- Add tests for payment-method switching, COD with no incentive, online product discount, online shipping discount, both enabled, each disabled, threshold boundaries, product eligibility, mixed carts, coupon combinations, expired promotions, invalid configuration, stale quotes, and historical order snapshots.
 - Update the affected documentation and business-rule coverage in the same authorized Gate.
 - Keep Arabic/English and RTL/LTR behavior in scope.
 
@@ -356,7 +388,8 @@ When implementation is eventually authorized:
 | Version | Date | Status | Change |
 |---|---|---|---|
 | 1.0 | 2026-12-02 | `PLANNED — BUSINESS PRIORITY — NOT IMPLEMENTED` | Initial standalone business-requirements document created from Owner request. No implementation or runtime claim. |
+| 1.1 | 2026-12-09 | `PLANNED — OWNER SCOPE CONFIRMED — NO IMPLEMENTATION` | Confirmed online product and shipping incentives are independent and may be enabled together; COD gets neither. Deferred loyalty to a future independent phase. No implementation or runtime claim. |
 
 ---
 
-**REQUIREMENTS DOCUMENT CREATED — DOCUMENTATION ONLY — NO IMPLEMENTATION — NO GIT OPERATIONS — AWAITING OWNER REVIEW.**
+**REQUIREMENTS DOCUMENT REVISED — LOYALTY DEFERRED — DOCUMENTATION ONLY — NO IMPLEMENTATION — NO GIT OPERATIONS — AWAITING OWNER REVIEW.**

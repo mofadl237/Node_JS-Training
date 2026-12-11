@@ -37,6 +37,15 @@ export class PaymentService {
 
   async list(query: IListPaymentQuery = {} as IListPaymentQuery) {
     const where: Prisma.PaymentWhereInput = {};
+    if (query.status) {
+      where.status = query.status;
+    }
+    if (query.method) {
+      where.method = query.method;
+    }
+    if (query.orderId) {
+      where.orderId = query.orderId;
+    }
     if (query.q) {
       where.OR = [
         { id: { contains: query.q, mode: "insensitive" } },

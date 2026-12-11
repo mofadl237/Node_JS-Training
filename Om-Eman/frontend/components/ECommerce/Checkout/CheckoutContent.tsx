@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import CheckoutAddressForm from "@/components/ECommerce/Checkout/CheckoutAddressForm";
@@ -13,15 +13,11 @@ import CheckoutSubmit from "@/components/ECommerce/Checkout/CheckoutSubmit";
 import CheckoutSummary from "@/components/ECommerce/Checkout/CheckoutSummary";
 import { useCheckoutForm } from "@/hooks/useCheckoutForm";
 import { useCheckoutSubmit } from "@/hooks/useCheckoutSubmit";
+import { useCheckoutQuote } from "@/hooks/useCheckoutQuote";
 import { resolveCheckoutErrorKey } from "@/lib/checkoutError";
 import { CHECKOUT_SUCCESS_HREF } from "@/lib/routes";
-import {
-  useGetShippingAreasQuery,
-  useGetShippingQuoteQuery,
-} from "@/store/shippingApi";
+import { useGetShippingAreasQuery } from "@/store/shippingApi";
 import type { IStoreCart } from "@/store/cartApi";
-import type { ICouponPreview } from "@/interface";
-import { shippingQuoteQuerySchema } from "@/validation/shipping";
 
 interface IProps {
   cart: IStoreCart;
@@ -30,14 +26,14 @@ interface IProps {
 const CheckoutContent = ({ cart }: IProps) => {
   const t = useTranslations();
   const router = useRouter();
-  const [couponPreview, setCouponPreview] = useState<ICouponPreview | null>(null);
+  const [couponCode, setCouponCode] = useState<string | undefined>(undefined);
   const [isSubmitSucceeded, setIsSubmitSucceeded] = useState(false);
   const navigationTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const { form, items, hasInvalidItems, governorate, city } = useCheckoutForm({
+  const { form, items, hasInvalidItems, governorate, city, paymentMethod } = useCheckoutForm({
     lines: cart.lines,
   });
-  const handleCouponPreviewChange = useCallback((preview: ICouponPreview | null) => {
-    setCouponPreview(preview);
+  const handleCouponChange = useCallback((nextCouponCode?: string) => {
+    setCouponCode(nextCouponCode);
   }, []);
   const goToReceipt = useCallback(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -54,39 +50,42 @@ const CheckoutContent = ({ cart }: IProps) => {
       if (navigationTimer.current !== null) clearTimeout(navigationTimer.current);
     };
   }, []);
-  const { submit, isSubmitting, isLocked, errorKey, receiptErrorKey } =
-    useCheckoutSubmit({
-      form,
-      cart,
-      couponCode: couponPreview?.couponCode,
-      hasInvalidItems,
-      onSuccess: goToReceipt,
-    });
   const {
     data: areas = [],
     error: areasError,
     isLoading: areAreasLoading,
   } = useGetShippingAreasQuery();
-  const quoteQuery = useMemo(() => {
-    const parsed = shippingQuoteQuerySchema.safeParse({ governorate, city });
-    return parsed.success ? parsed.data : null;
-  }, [city, governorate]);
   const {
-    data: quoteData,
-    error: quoteError,
+    quote,
     isLoading: isQuoteLoading,
-  } = useGetShippingQuoteQuery(quoteQuery ?? { governorate: "", city: "" }, {
-    skip: quoteQuery === null,
+    errorKey: quoteErrorKey,
+    isExpired,
+    refresh: refreshQuote,
+  } = useCheckoutQuote({
+    governorate,
+    city,
+    items,
+    couponCode,
+    paymentMethod,
   });
-
-  const quote = quoteData ?? null;
   const activeStep = !governorate || !city ? 0 : quote ? 2 : 1;
   const areasErrorKey = areasError
     ? resolveCheckoutErrorKey(areasError, "checkout.loadFailed")
     : undefined;
-  const quoteErrorKey = quoteError
-    ? resolveCheckoutErrorKey(quoteError, "checkout.loadFailed")
-    : undefined;
+  const displayedQuoteErrorKey = isExpired
+    ? "checkout.errors.quoteExpired"
+    : quoteErrorKey;
+  const { submit, isSubmitting, isLocked, errorKey, receiptErrorKey } =
+    useCheckoutSubmit({
+      form,
+      cart,
+      couponCode,
+      quoteId: quote?.quoteId,
+      quoteExpiresAt: quote?.quoteExpiresAt,
+      quoteIsLoading: isQuoteLoading,
+      hasInvalidItems,
+      onSuccess: goToReceipt,
+    });
 
   return (
     <form onSubmit={submit} noValidate className="space-y-6">
@@ -113,23 +112,30 @@ const CheckoutContent = ({ cart }: IProps) => {
             city={city}
             isLoading={isQuoteLoading}
             quote={quote}
-            errorKey={quoteErrorKey}
+            errorKey={displayedQuoteErrorKey}
           />
           <CheckoutCoupon
-            items={items}
-            hasInvalidItems={hasInvalidItems}
-            onPreviewChange={handleCouponPreviewChange}
+            couponCode={couponCode}
+            quote={quote}
+            quoteErrorKey={displayedQuoteErrorKey}
+            isQuoteLoading={isQuoteLoading}
+            onCouponChange={handleCouponChange}
           />
           <CheckoutSummary
-            cartSubtotal={cart.subtotal}
             itemsCount={cart.itemsCount}
-            couponPreview={couponPreview}
             quote={quote}
             isQuoteLoading={isQuoteLoading}
-            quoteErrorKey={quoteErrorKey}
+            quoteErrorKey={displayedQuoteErrorKey}
+            onRetry={refreshQuote}
           />
           <CheckoutSubmit
-            disabled={hasInvalidItems || isLocked}
+            disabled={
+              hasInvalidItems ||
+              isLocked ||
+              isQuoteLoading ||
+              !quote ||
+              isExpired
+            }
             isSubmitting={isSubmitting}
             isSuccess={isSubmitSucceeded}
             errorKey={errorKey}

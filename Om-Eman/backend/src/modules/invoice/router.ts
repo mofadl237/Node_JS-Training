@@ -29,21 +29,11 @@ router.get(
   controller.getById,
 );
 
-router.post(
-  "/",
-  authenticate, authorize(EEmployeeRole.OWNER, EEmployeeRole.ADMIN), validateBody(createInvoiceSchema),
-  controller.create,
-);
 router.patch(
   "/:id",
   authenticate, authorize(EEmployeeRole.OWNER, EEmployeeRole.ADMIN), validateParams(invoiceIdParamSchema),
   validateBody(updateInvoiceSchema),
   controller.update,
-);
-router.delete(
-  "/:id",
-  authenticate, authorize(EEmployeeRole.OWNER, EEmployeeRole.ADMIN), validateParams(invoiceIdParamSchema),
-  controller.remove,
 );
 
 export default router;

@@ -35,7 +35,80 @@ export const guestCheckoutSchema = z.object({
   customerNotes: z.string().trim().max(1000).optional(),
   guestToken: z.string().trim().min(10).max(200).optional(),
   clientIp: z.string().trim().max(60).optional(),
+  quoteId: z.string().trim().min(20).max(4096).optional(),
   paymentMethod: z.enum(["COD", "ONLINE_TRANSFER"], {
     message: "paymentMethod must be COD or ONLINE_TRANSFER",
   }),
 });
+
+export const checkoutQuoteSchema = z
+  .object({
+    address: z
+      .object({
+        governorate: z.string().trim().min(2).max(60),
+        city: z.string().trim().min(2).max(60),
+      })
+      .strict(),
+    items: z
+      .array(
+        z
+          .object({
+            productPackageId: z.string().min(1),
+            quantity: z.number().positive().max(1000),
+          })
+          .strict(),
+      )
+      .min(1, "at least one item is required")
+      .max(50),
+    couponCode: z.string().trim().min(1).max(60).optional(),
+    paymentMethod: z.enum(["COD", "ONLINE_TRANSFER"], {
+      message: "paymentMethod must be COD or ONLINE_TRANSFER",
+    }),
+  })
+  .strict();
+
+const moneyString = z.string().regex(/^-?\d+\.\d{4}$/);
+
+const appliedIncentiveSchema = z
+  .object({
+    kind: z.enum([
+      "ONLINE_PRODUCT",
+      "ONLINE_SHIPPING",
+      "FREE_SHIPPING",
+      "COUPON",
+    ]),
+    applied: z.boolean(),
+    reasonCode: z.string().min(1),
+    discountType: z.string().nullable(),
+    configuredValue: moneyString.nullable(),
+    appliedAmount: moneyString,
+  })
+  .strict();
+
+export const checkoutQuoteResponseSchema = z
+  .object({
+    quoteId: z.string().min(20),
+    quoteExpiresAt: z.string().datetime(),
+    currency: z.string().min(1),
+    paymentMethod: z.enum(["COD", "ONLINE_TRANSFER"]),
+    configVersion: z.string().nullable(),
+    subtotal: moneyString,
+    eligibleProductSubtotal: moneyString,
+    onlinePaymentProductDiscount: moneyString,
+    couponDiscount: moneyString,
+    discountTotal: moneyString,
+    originalShipping: moneyString,
+    onlinePaymentShippingDiscount: moneyString,
+    freeShippingDiscount: moneyString,
+    shippingDiscountTotal: moneyString,
+    effectiveShipping: moneyString,
+    freeShippingApplied: z.boolean(),
+    freeShippingReason: z.string().nullable(),
+    taxableSubtotal: moneyString,
+    taxRateSnapshot: z.string().regex(/^\d+\.\d{6}$/),
+    taxTotal: moneyString,
+    grandTotal: moneyString,
+    totalSavings: moneyString,
+    appliedIncentives: z.array(appliedIncentiveSchema),
+  })
+  .strict();

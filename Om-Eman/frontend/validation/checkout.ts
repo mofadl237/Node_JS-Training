@@ -40,7 +40,70 @@ export const checkoutFormSchema = z.object({
   }),
 });
 
-export const guestCheckoutSchema = checkoutFormSchema;
+export const guestCheckoutSchema = checkoutFormSchema.extend({
+  quoteId: z.string().trim().min(20).max(4096).optional(),
+});
+
+export const checkoutQuoteSchema = z
+  .object({
+    address: z
+      .object({
+        governorate: z.string().trim().min(2).max(60),
+        city: z.string().trim().min(2).max(60),
+      })
+      .strict(),
+    items: z.array(checkoutItemSchema).min(1).max(50),
+    couponCode: z.string().trim().min(1).max(60).optional(),
+    paymentMethod: z.enum(["COD", "ONLINE_TRANSFER"]),
+  })
+  .strict();
+
+export const checkoutMoneyStringSchema = z.string().regex(/^-?\d+\.\d{4}$/);
+export const checkoutTaxRateStringSchema = z.string().regex(/^\d+\.\d{6}$/);
+
+export const appliedCheckoutIncentiveSchema = z
+  .object({
+    kind: z.enum([
+      "ONLINE_PRODUCT",
+      "ONLINE_SHIPPING",
+      "FREE_SHIPPING",
+      "COUPON",
+    ]),
+    applied: z.boolean(),
+    reasonCode: z.string().min(1),
+    discountType: z.string().nullable(),
+    configuredValue: checkoutMoneyStringSchema.nullable(),
+    appliedAmount: checkoutMoneyStringSchema,
+  })
+  .strict();
+
+export const checkoutQuoteResultSchema = z
+  .object({
+    quoteId: z.string().min(20),
+    quoteExpiresAt: z.string().datetime(),
+    currency: z.string().min(1),
+    paymentMethod: z.enum(["COD", "ONLINE_TRANSFER"]),
+    configVersion: z.string().nullable(),
+    subtotal: checkoutMoneyStringSchema,
+    eligibleProductSubtotal: checkoutMoneyStringSchema,
+    onlinePaymentProductDiscount: checkoutMoneyStringSchema,
+    couponDiscount: checkoutMoneyStringSchema,
+    discountTotal: checkoutMoneyStringSchema,
+    originalShipping: checkoutMoneyStringSchema,
+    onlinePaymentShippingDiscount: checkoutMoneyStringSchema,
+    freeShippingDiscount: checkoutMoneyStringSchema,
+    shippingDiscountTotal: checkoutMoneyStringSchema,
+    effectiveShipping: checkoutMoneyStringSchema,
+    freeShippingApplied: z.boolean(),
+    freeShippingReason: z.string().nullable(),
+    taxableSubtotal: checkoutMoneyStringSchema,
+    taxRateSnapshot: checkoutTaxRateStringSchema,
+    taxTotal: checkoutMoneyStringSchema,
+    grandTotal: checkoutMoneyStringSchema,
+    totalSavings: checkoutMoneyStringSchema,
+    appliedIncentives: z.array(appliedCheckoutIncentiveSchema),
+  })
+  .strict();
 
 export const orderTotalsSchema = z.object({
   subtotal: decimalStringSchema,

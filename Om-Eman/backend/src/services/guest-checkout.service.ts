@@ -6,23 +6,26 @@ import {
 } from "@prisma/client";
 import { prisma } from "../config/prisma.js";
 import { env } from "../config/env.js";
-import { BadRequestError } from "../shared/errors.js";
 import {
   allocateDocumentNumber,
 } from "./document-number.service.js";
 import {
+  loadCheckoutPackages,
   prepareCheckoutItems,
 } from "./checkout-items.service.js";
 import {
   computeCheckoutTotals,
   buildOrderAddressSnapshot,
 } from "./checkout-totals.service.js";
+import {
+  assertCheckoutQuoteMatches,
+  validateCheckoutQuotePreflight,
+} from "./checkout-quote.service.js";
 import { generateOpaqueToken } from "../utils/secure-token.js";
 import { normalizePhone } from "../utils/phone.js";
 import type {
   IGuestCheckoutInput,
   IGuestCheckoutResult,
-  TCheckoutPaymentMethod,
 } from "./checkout-contracts.js";
 
 // Guest checkout in one transaction:
@@ -39,6 +42,9 @@ export async function createGuestOrder(
   input: IGuestCheckoutInput,
 ): Promise<IGuestCheckoutResult> {
   return prisma.$transaction(async (tx) => {
+    const quote = input.quoteId
+      ? validateCheckoutQuotePreflight(input.quoteId, input.paymentMethod)
+      : null;
     const phone = normalizePhone(input.phone);
 
     let customer = await tx.customer.findUnique({ where: { phone } });
@@ -57,41 +63,44 @@ export async function createGuestOrder(
       });
     }
 
-    const packages = await tx.productPackage.findMany({
-      where: {
-        id: { in: input.items.map((item) => item.productPackageId) },
-      },
-      select: {
-        id: true,
-        sku: true,
-        nameAr: true,
-        nameEn: true,
-        sellingPrice: true,
-        isActive: true,
-        isPublished: true,
-        stockStatus: true,
-        productId: true,
-        product: {
-          select: { nameAr: true, nameEn: true, productType: true },
-        },
-        bundleComponents: {
-          select: {
-            quantity: true,
-            componentPackage: { select: { sku: true, nameAr: true, sellingPrice: true } },
-          },
-        },
-      },
-    });
-
+    const packages = await loadCheckoutPackages(tx, input.items);
     const { preparedItems, subtotal } = prepareCheckoutItems(input.items, packages);
 
-    const { discountTotal, shippingTotal, taxTotal, grandTotal, coupon } =
-      await computeCheckoutTotals(tx, {
-        couponCode: input.couponCode,
-        customerId: customer.id,
-        subtotal,
+    const totals = await computeCheckoutTotals(tx, {
+      couponCode: input.couponCode,
+      customerId: customer.id,
+      subtotal,
+      address: input.address,
+      items: preparedItems,
+      paymentMethod: input.paymentMethod,
+    });
+    if (quote) {
+      assertCheckoutQuoteMatches(quote, {
         address: input.address,
+        items: preparedItems,
+        couponCode: input.couponCode,
+        paymentMethod: input.paymentMethod,
+        totals,
       });
+    }
+
+    const {
+      discountTotal,
+      shippingTotal,
+      taxTotal,
+      grandTotal,
+      coupon,
+      couponDiscount,
+      onlinePaymentProductDiscount,
+      onlinePaymentShippingDiscount,
+      originalShipping,
+      freeShippingDiscount,
+      taxableSubtotal,
+      totalSavings,
+      pricingConfigVersion,
+      pricingSnapshotAt,
+      incentiveSnapshot,
+    } = totals;
 
     const orderNumber = await allocateDocumentNumber(tx, {
       documentType: "ORDER",
@@ -111,6 +120,16 @@ export async function createGuestOrder(
         shippingTotal,
         taxTotal,
         grandTotal,
+        originalShippingTotal: originalShipping,
+        couponDiscount,
+        onlinePaymentProductDiscount,
+        onlinePaymentShippingDiscount,
+        freeShippingDiscount,
+        taxableSubtotal,
+        totalSavings,
+        pricingConfigVersion,
+        pricingSnapshotAt,
+        incentiveSnapshot,
         customerNotes: input.customerNotes ?? null,
         clientIp: input.clientIp ?? null,
         clientUserAgent: input.clientUserAgent ?? null,
@@ -159,6 +178,12 @@ export async function createGuestOrder(
                   rulesSnapshot: {
                     couponCode: input.couponCode ?? null,
                     discountType: "ORDER_LEVEL",
+                    couponDiscountType: coupon.discountType,
+                    configuredValue: coupon.configuredValue.toFixed(4),
+                    discountBase: coupon.discountBase.toFixed(4),
+                    onlinePaymentProductDiscount:
+                      onlinePaymentProductDiscount.toFixed(4),
+                    appliedAfterOnlineProduct: true,
                   },
                 },
               },

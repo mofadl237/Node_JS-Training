@@ -1,7 +1,12 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "../../config/prisma.js";
-import { NotFoundError } from "../../shared/errors.js";
+import { ConflictError, NotFoundError } from "../../shared/errors.js";
 import { resolvePagination, toPaginatedResult } from "../../shared/pagination.js";
+import {
+  MANAGED_SETTING_ERROR_CODE,
+  MANAGED_SETTING_KEYS,
+  isManagedSettingKey,
+} from "../../shared/managed-settings.js";
 import type {
   ICreateSystemSettingInput,
   ISystemSettingResponse,
@@ -20,6 +25,12 @@ const selectSystemSetting = {
 
 export class SystemSettingService {
   async create(dto: ICreateSystemSettingInput): Promise<ISystemSettingResponse> {
+    if (isManagedSettingKey(dto.key)) {
+      throw new ConflictError(
+        "This setting is managed through /merchant-settings",
+        MANAGED_SETTING_ERROR_CODE,
+      );
+    }
     const created = await prisma.systemSetting.create({
       data: dto as Prisma.SystemSettingUncheckedCreateInput,
       select: selectSystemSetting,
@@ -36,6 +47,7 @@ export class SystemSettingService {
         { description: { contains: query.q, mode: "insensitive" } },
       ];
     }
+    where.key = { notIn: [...MANAGED_SETTING_KEYS] };
 
     const pagination = resolvePagination(query.page, query.limit);
     const sortBy = query.sortBy ?? "createdAt";
@@ -70,10 +82,37 @@ export class SystemSettingService {
       throw new NotFoundError("SystemSetting not found", "SYSTEMSETTING_NOT_FOUND");
     }
 
+    if (isManagedSettingKey(item.key)) {
+      throw new ConflictError(
+        "This setting is managed through /merchant-settings",
+        MANAGED_SETTING_ERROR_CODE,
+      );
+    }
+
     return item as unknown as ISystemSettingResponse;
   }
 
   async update(id: string, dto: IUpdateSystemSettingInput): Promise<ISystemSettingResponse> {
+    if (dto.key !== undefined) {
+      if (isManagedSettingKey(dto.key)) {
+        throw new ConflictError(
+          "This setting is managed through /merchant-settings",
+          MANAGED_SETTING_ERROR_CODE,
+        );
+      }
+    }
+    const current = await prisma.systemSetting.findUnique({
+      where: { id },
+      select: { key: true },
+    });
+    if (current) {
+      if (isManagedSettingKey(current.key)) {
+        throw new ConflictError(
+          "This setting is managed through /merchant-settings",
+          MANAGED_SETTING_ERROR_CODE,
+        );
+      }
+    }
     const updated = await prisma.systemSetting.update({
       where: { id },
       data: dto as Prisma.SystemSettingUncheckedUpdateInput,
@@ -83,6 +122,18 @@ export class SystemSettingService {
   }
 
   async remove(id: string): Promise<void> {
+    const current = await prisma.systemSetting.findUnique({
+      where: { id },
+      select: { key: true },
+    });
+    if (current) {
+      if (isManagedSettingKey(current.key)) {
+        throw new ConflictError(
+          "This setting is managed through /merchant-settings",
+          MANAGED_SETTING_ERROR_CODE,
+        );
+      }
+    }
     await prisma.systemSetting.delete({ where: { id } });
   }
 }

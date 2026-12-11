@@ -5,6 +5,10 @@ import type {
 } from "../modules/module-metadata.js";
 import { moduleMetadata } from "../modules/module-metadata.js";
 import { buildReportsPaths, buildStorePaths, storeSchemas } from "./swagger-store.js";
+import {
+  buildMerchantSettingsPaths,
+  merchantSettingsSchemas,
+} from "./swagger-merchant-settings.js";
 
 type TOpenApiSchema = Record<string, unknown>;
 type TOpenApiResponses = Record<string, unknown>;
@@ -13,6 +17,10 @@ type TOpenApiResponses = Record<string, unknown>;
 // routes, so their generated metadata must not leak into the API spec.
 const unmountedModules = new Set(["AuthAccount", "Session", "AuthVerificationToken"]);
 const exposedMetadata = moduleMetadata.filter((meta) => !unmountedModules.has(meta.modelName));
+// Preserved action routers own these writes; the generic CRUD routes are not
+// mounted by modules:generate.
+const noCreateRoutes = new Set(["Shipment", "Invoice"]);
+const noDeleteRoutes = new Set(["Invoice"]);
 
 const tagDescriptions: Record<string, string> = {
   Auth: "Employee authentication and current-session endpoints.",
@@ -33,6 +41,8 @@ const tagDescriptions: Record<string, string> = {
   Notifications: "Customer and employee notifications.",
   Settings: "System settings and document sequences.",
   Reports: "Aggregate business reports over reporting SQL views (OWNER/ADMIN).",
+  "Admin Views":
+    "Dashboard aggregate reads for order details and rich product listings.",
   Store: "Storefront browsing, checkout, tracking, and cart (public).",
   "Store Auth": "Customer accounts, sessions, and password flows.",
   "Store Cart": "Guest/customer cart operations.",
@@ -205,19 +215,57 @@ function writeErrors(includeNotFound: boolean): TOpenApiResponses {
 }
 
 function buildListOperation(meta: IModuleMetadata): TOpenApiSchema {
-  const filterParameters = meta.listFilters.map((filter) => ({
-    name: filter.name,
-    in: "query",
-    required: false,
-    schema:
-      filter.kind === "boolean"
-        ? { type: "string", enum: ["true", "false"] }
-        : { type: "string" },
-    description:
-      filter.kind === "boolean"
-        ? `Filter by ${filter.name}.`
-        : `Filter by exact ${filter.name}.`,
-  }));
+  const filterParameters = meta.listFilters.flatMap((filter) => {
+    if (filter.kind === "boolean") {
+      return [
+        {
+          name: filter.name,
+          in: "query",
+          required: false,
+          schema: { type: "string", enum: ["true", "false"] },
+          description: `Filter by ${filter.name}.`,
+        },
+      ];
+    }
+    if (filter.kind === "enum") {
+      return [
+        {
+          name: filter.name,
+          in: "query",
+          required: false,
+          schema: { type: "string", enum: filter.enumValues ?? [] },
+          description: `Filter by exact ${filter.name}.`,
+        },
+      ];
+    }
+    if (filter.kind === "dateRange") {
+      return [
+        {
+          name: filter.fromName ?? `${filter.name}From`,
+          in: "query",
+          required: false,
+          schema: { type: "string", format: "date-time" },
+          description: `Filter by ${filter.name} greater than or equal to this ISO timestamp.`,
+        },
+        {
+          name: filter.toName ?? `${filter.name}To`,
+          in: "query",
+          required: false,
+          schema: { type: "string", format: "date-time" },
+          description: `Filter by ${filter.name} less than or equal to this ISO timestamp.`,
+        },
+      ];
+    }
+    return [
+      {
+        name: filter.name,
+        in: "query",
+        required: false,
+        schema: { type: "string" },
+        description: `Filter by exact ${filter.name}.`,
+      },
+    ];
+  });
 
   return {
     tags: [meta.tag],
@@ -344,6 +392,198 @@ function buildDeleteOperation(meta: IModuleMetadata): TOpenApiSchema {
         successEnvelope({}, false),
       ),
       ...writeErrors(true),
+    },
+  };
+}
+
+function buildShipmentCreateOperation(): TOpenApiSchema {
+  return {
+    tags: ["Shipping"],
+    summary: "Create a shipment",
+    description:
+      "Creates a PENDING shipment for a PREPARING order. The shipment " +
+      "number is allocated server-side, only one active shipment is allowed " +
+      "per order, and the order status does not change until PICKED_UP.",
+    operationId: "createShipment",
+    security: [{ bearerAuth: [] }],
+    requestBody: {
+      required: true,
+      content: {
+        "application/json": {
+          schema: {
+            type: "object",
+            required: ["orderId", "carrierId", "expectedCost"],
+            additionalProperties: false,
+            properties: {
+              orderId: { type: "string", minLength: 1 },
+              carrierId: { type: "string", minLength: 1 },
+              trackingNumber: {
+                type: "string",
+                minLength: 1,
+                maxLength: 200,
+                nullable: true,
+              },
+              expectedCost: {
+                type: "string",
+                pattern: "^\\d+(?:\\.\\d+)?$",
+              },
+              codAmount: {
+                type: "string",
+                pattern: "^\\d+(?:\\.\\d+)?$",
+                nullable: true,
+              },
+              etaMinDays: { type: "integer", minimum: 0, nullable: true },
+              etaMaxDays: { type: "integer", minimum: 0, nullable: true },
+              notes: {
+                type: "string",
+                minLength: 1,
+                maxLength: 2000,
+                nullable: true,
+              },
+            },
+          },
+        },
+      },
+    },
+    responses: {
+      "201": jsonResponse(
+        "Shipment created successfully.",
+        successEnvelope(ref("ShipmentResponse"), false),
+      ),
+      ...writeErrors(false),
+    },
+  };
+}
+
+function buildInvoiceIssueOperation(): TOpenApiSchema {
+  return {
+    tags: ["Invoices"],
+    summary: "Issue an invoice",
+    description:
+      "Manually issues the single active invoice for an order. The order must " +
+      "be CONFIRMED/PREPARING/SHIPPED/DELIVERED and its payment CONFIRMED " +
+      "(including a settled COD payment). Lines are snapshotted from the " +
+      "order items and the invoice number is allocated server-side.",
+    operationId: "issueInvoice",
+    security: [{ bearerAuth: [] }],
+    requestBody: {
+      required: true,
+      content: {
+        "application/json": {
+          schema: {
+            type: "object",
+            required: ["orderId"],
+            additionalProperties: false,
+            properties: {
+              orderId: { type: "string", minLength: 1 },
+            },
+          },
+        },
+      },
+    },
+    responses: {
+      "201": jsonResponse(
+        "Invoice issued successfully.",
+        successEnvelope(ref("InvoiceResponse"), false),
+      ),
+      ...writeErrors(false),
+    },
+  };
+}
+
+function buildAdminOrderViewOperation(): TOpenApiSchema {
+  return {
+    tags: ["Admin Views"],
+    summary: "Get aggregate order details",
+    description:
+      "Returns the order, customer, items, address snapshot, shipments, " +
+      "latest invoice, ordered status history and allowed next statuses in " +
+      "one response. Payments include review fields only for OWNER/ADMIN; " +
+      "STAFF receives an empty payments array (Q-D13-4).",
+    operationId: "getAdminOrderView",
+    security: [{ bearerAuth: [] }],
+    parameters: [parameterRef("IdPath")],
+    responses: {
+      "200": jsonResponse(
+        "Admin order details fetched successfully.",
+        successEnvelope(ref("AdminOrderViewResponse"), false),
+      ),
+      ...readErrors(false, true),
+      "403": responseRef("Forbidden"),
+    },
+  };
+}
+
+function buildAdminProductsOperation(): TOpenApiSchema {
+  return {
+    tags: ["Admin Views"],
+    summary: "List rich product rows",
+    description:
+      "Dashboard product listing with the primary image, minimum package " +
+      "price, package count, primary subcategory and status. Supports the " +
+      "G1 product filters and pagination capped at 100.",
+    operationId: "listAdminProducts",
+    security: [{ bearerAuth: [] }],
+    parameters: [
+      parameterRef("Page"),
+      parameterRef("Limit"),
+      {
+        name: "q",
+        in: "query",
+        required: false,
+        schema: { type: "string" },
+        description: "Case-insensitive search across product text fields.",
+      },
+      {
+        name: "status",
+        in: "query",
+        required: false,
+        schema: {
+          type: "string",
+          enum: ["DRAFT", "ACTIVE", "INACTIVE", "ARCHIVED"],
+        },
+      },
+      {
+        name: "productType",
+        in: "query",
+        required: false,
+        schema: {
+          type: "string",
+          enum: ["FINISHED", "PREDEFINED_BUNDLE"],
+        },
+      },
+      {
+        name: "primarySubcategoryId",
+        in: "query",
+        required: false,
+        schema: { type: "string" },
+      },
+      {
+        name: "isFeatured",
+        in: "query",
+        required: false,
+        schema: { type: "string", enum: ["true", "false"] },
+      },
+      {
+        name: "sortBy",
+        in: "query",
+        required: false,
+        schema: { type: "string" },
+      },
+      {
+        name: "sortOrder",
+        in: "query",
+        required: false,
+        schema: { type: "string", enum: ["asc", "desc"] },
+      },
+    ],
+    responses: {
+      "200": jsonResponse(
+        "Admin products fetched successfully.",
+        successEnvelope(ref("AdminProductListItem"), true),
+      ),
+      ...readErrors(false, false),
+      "403": responseRef("Forbidden"),
     },
   };
 }
@@ -490,27 +730,322 @@ function buildPaths(): Record<string, TOpenApiSchema> {
         },
       },
     },
+    "/orders/{id}/status": {
+      post: {
+        tags: ["Orders"],
+        summary: "Change an order status",
+        description:
+          "Applies the approved order status transition map, writes an " +
+          "OrderStatusHistory row and an audit entry, and updates the cached " +
+          "customer statistics on delivery — all in one transaction. " +
+          "SHIPPED is reserved for the shipment PICKED_UP event (G4) and is " +
+          "rejected when requested manually. A cancellation reason is " +
+          "required when status is CANCELED.",
+        operationId: "changeOrderStatus",
+        security: [{ bearerAuth: [] }],
+        parameters: [parameterRef("IdPath")],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["status"],
+                additionalProperties: false,
+                properties: {
+                  status: {
+                    type: "string",
+                    enum: [
+                      "RECEIVED",
+                      "CONFIRMED",
+                      "PREPARING",
+                      "SHIPPED",
+                      "DELIVERED",
+                      "CANCELED",
+                      "FAILED_DELIVERY",
+                    ],
+                  },
+                  reason: { type: "string", minLength: 1, maxLength: 1000 },
+                  note: { type: "string", minLength: 1, maxLength: 2000 },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          "200": jsonResponse(
+            "Order status updated successfully.",
+            successEnvelope(ref("OrderResponse"), false),
+          ),
+          ...writeErrors(true),
+        },
+      },
+    },
+    "/payments/{id}/confirm": {
+      post: {
+        tags: ["Payments"],
+        summary: "Confirm an online transfer payment",
+        description:
+          "Confirms a payment that is PROOF_UPLOADED: it records " +
+          "confirmedAt and the reviewing employee from the JWT, refreshes " +
+          "the cached Order.paymentStatus and writes an audit entry in the " +
+          "same transaction. COD payments are settled with their shipment " +
+          "(G4) and cannot be confirmed here. Confirming an already " +
+          "confirmed payment returns 409 without a duplicate audit entry.",
+        operationId: "confirmPayment",
+        security: [{ bearerAuth: [] }],
+        parameters: [parameterRef("IdPath")],
+        responses: {
+          "200": jsonResponse(
+            "Payment confirmed successfully.",
+            successEnvelope(
+              {
+                type: "object",
+                required: ["payment", "orderPaymentStatus"],
+                properties: {
+                  payment: ref("PaymentResponse"),
+                  orderPaymentStatus: {
+                    type: "string",
+                    enum: [
+                      "PENDING",
+                      "PROOF_UPLOADED",
+                      "CONFIRMED",
+                      "REJECTED",
+                      "CANCELED",
+                    ],
+                  },
+                },
+              },
+              false,
+            ),
+          ),
+          ...writeErrors(true),
+        },
+      },
+    },
+    "/payments/{id}/reject": {
+      post: {
+        tags: ["Payments"],
+        summary: "Reject an online transfer payment",
+        description:
+          "Rejects a payment that is PROOF_UPLOADED. A reason is required " +
+          "and is stored on the payment and in the audit entry; the cached " +
+          "Order.paymentStatus is refreshed in the same transaction. The " +
+          "customer can submit a new proof afterwards through the existing " +
+          "store flow, which creates a fresh payment attempt.",
+        operationId: "rejectPayment",
+        security: [{ bearerAuth: [] }],
+        parameters: [parameterRef("IdPath")],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["reason"],
+                additionalProperties: false,
+                properties: {
+                  reason: { type: "string", minLength: 1, maxLength: 1000 },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          "200": jsonResponse(
+            "Payment rejected successfully.",
+            successEnvelope(
+              {
+                type: "object",
+                required: ["payment", "orderPaymentStatus"],
+                properties: {
+                  payment: ref("PaymentResponse"),
+                  orderPaymentStatus: {
+                    type: "string",
+                    enum: [
+                      "PENDING",
+                      "PROOF_UPLOADED",
+                      "CONFIRMED",
+                      "REJECTED",
+                      "CANCELED",
+                    ],
+                  },
+                },
+              },
+              false,
+            ),
+          ),
+          ...writeErrors(true),
+        },
+      },
+    },
+    "/shipments/{id}/status": {
+      post: {
+        tags: ["Shipping"],
+        summary: "Change a shipment status",
+        description:
+          "Applies the approved shipment transition map. PICKED_UP moves " +
+          "the order to SHIPPED, DELIVERED moves it to DELIVERED and FAILED " +
+          "moves it to FAILED_DELIVERY through the audited order service in " +
+          "the same transaction. Shipment history and audit entries are " +
+          "written for every change.",
+        operationId: "changeShipmentStatus",
+        security: [{ bearerAuth: [] }],
+        parameters: [parameterRef("IdPath")],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["status"],
+                additionalProperties: false,
+                properties: {
+                  status: {
+                    type: "string",
+                    enum: [
+                      "PENDING",
+                      "PREPARING",
+                      "PICKED_UP",
+                      "IN_TRANSIT",
+                      "OUT_FOR_DELIVERY",
+                      "DELIVERED",
+                      "FAILED",
+                      "CANCELED",
+                    ],
+                  },
+                  reason: { type: "string", minLength: 1, maxLength: 1000 },
+                  note: { type: "string", minLength: 1, maxLength: 2000 },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          "200": jsonResponse(
+            "Shipment status updated successfully.",
+            successEnvelope(ref("ShipmentResponse"), false),
+          ),
+          ...writeErrors(true),
+        },
+      },
+    },
+    "/shipments/{id}/cod-settlement": {
+      post: {
+        tags: ["Shipping"],
+        summary: "Settle a shipment COD payment",
+        description:
+          "Settles a DELIVERED shipment exactly once. The pending COD payment " +
+          "is confirmed, the order payment status is refreshed, and the " +
+          "shipment COD fields plus audit entries are written in one " +
+          "transaction. O-4 is open, so codCollected equals codAmount.",
+        operationId: "settleCod",
+        security: [{ bearerAuth: [] }],
+        parameters: [parameterRef("IdPath")],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["reference"],
+                additionalProperties: false,
+                properties: {
+                  reference: { type: "string", minLength: 1, maxLength: 200 },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          "200": jsonResponse(
+            "COD settled successfully.",
+            successEnvelope(ref("ShipmentResponse"), false),
+          ),
+          ...writeErrors(true),
+        },
+      },
+    },
+    "/invoices/{id}/void": {
+      post: {
+        tags: ["Invoices"],
+        summary: "Void an issued invoice",
+        description:
+          "Voids an ISSUED invoice with a required reason and writes an audit " +
+          "entry. Invoices are never deleted. A voided invoice may be " +
+          "reissued because the partial unique index only covers ISSUED rows.",
+        operationId: "voidInvoice",
+        security: [{ bearerAuth: [] }],
+        parameters: [parameterRef("IdPath")],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["reason"],
+                additionalProperties: false,
+                properties: {
+                  reason: { type: "string", minLength: 1, maxLength: 1000 },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          "200": jsonResponse(
+            "Invoice voided successfully.",
+            successEnvelope(ref("InvoiceResponse"), false),
+          ),
+          ...writeErrors(true),
+        },
+      },
+    },
   };
 
   for (const meta of exposedMetadata) {
     const collectionPath: TOpenApiSchema = {
       get: buildListOperation(meta),
-      post: buildCreateOperation(meta),
     };
+    if (!noCreateRoutes.has(meta.modelName)) {
+      collectionPath.post = buildCreateOperation(meta);
+    }
     const itemPath: TOpenApiSchema = {
       get: buildGetOperation(meta),
     };
 
     if (!meta.appendOnly) {
       itemPath.patch = buildUpdateOperation(meta);
-      itemPath.delete = buildDeleteOperation(meta);
+      if (!noDeleteRoutes.has(meta.modelName)) {
+        itemPath.delete = buildDeleteOperation(meta);
+      }
     }
 
     paths[`/${meta.route}`] = collectionPath;
     paths[`/${meta.route}/{id}`] = itemPath;
   }
 
-  return { ...paths, ...buildStorePaths(), ...buildReportsPaths() };
+  paths["/shipments"] = {
+    ...(paths["/shipments"] ?? {}),
+    post: buildShipmentCreateOperation(),
+  };
+  paths["/invoices"] = {
+    ...(paths["/invoices"] ?? {}),
+    post: buildInvoiceIssueOperation(),
+  };
+  paths["/admin-views/orders/{id}"] = {
+    get: buildAdminOrderViewOperation(),
+  };
+  paths["/admin-views/products"] = {
+    get: buildAdminProductsOperation(),
+  };
+
+  return {
+    ...paths,
+    ...buildStorePaths(),
+    ...buildReportsPaths(),
+    ...buildMerchantSettingsPaths(),
+  };
 }
 
 function buildModelSchemas(): Record<string, TOpenApiSchema> {
@@ -543,10 +1078,434 @@ const uniqueTags = [
   "Store Payments",
   "Store Shipping",
   "Uploads",
+  "Admin Views",
 ];
+
+const adminViewSchemas: Record<string, TOpenApiSchema> = {
+  AdminOrderViewResponse: {
+    type: "object",
+    required: [
+      "order",
+      "customer",
+      "items",
+      "address",
+      "payments",
+      "shipments",
+      "invoice",
+      "statusHistory",
+      "allowedNextStatuses",
+    ],
+    properties: {
+      order: {
+        type: "object",
+        required: [
+          "id",
+          "orderNumber",
+          "status",
+          "paymentStatus",
+          "placedAt",
+          "subtotal",
+          "discountTotal",
+          "shippingTotal",
+          "taxTotal",
+          "grandTotal",
+          "createdAt",
+          "updatedAt",
+        ],
+        properties: {
+          id: { type: "string" },
+          orderNumber: { type: "string" },
+          status: {
+            type: "string",
+            enum: [
+              "RECEIVED",
+              "CONFIRMED",
+              "PREPARING",
+              "SHIPPED",
+              "DELIVERED",
+              "CANCELED",
+              "FAILED_DELIVERY",
+            ],
+          },
+          paymentStatus: {
+            type: "string",
+            enum: [
+              "PENDING",
+              "PROOF_UPLOADED",
+              "CONFIRMED",
+              "REJECTED",
+              "CANCELED",
+            ],
+          },
+          placedAt: { type: "string", format: "date-time" },
+          confirmedAt: {
+            type: "string",
+            format: "date-time",
+            nullable: true,
+          },
+          preparedAt: {
+            type: "string",
+            format: "date-time",
+            nullable: true,
+          },
+          shippedAt: {
+            type: "string",
+            format: "date-time",
+            nullable: true,
+          },
+          deliveredAt: {
+            type: "string",
+            format: "date-time",
+            nullable: true,
+          },
+          canceledAt: {
+            type: "string",
+            format: "date-time",
+            nullable: true,
+          },
+          cancelReason: { type: "string", nullable: true },
+          subtotal: { type: "string" },
+          discountTotal: { type: "string" },
+          shippingTotal: { type: "string" },
+          taxTotal: { type: "string" },
+          grandTotal: { type: "string" },
+          customerNotes: { type: "string", nullable: true },
+          createdAt: { type: "string", format: "date-time" },
+          updatedAt: { type: "string", format: "date-time" },
+        },
+      },
+      customer: {
+        type: "object",
+        required: ["id", "firstName", "lastName", "phone", "email", "isGuest"],
+        properties: {
+          id: { type: "string" },
+          firstName: { type: "string", nullable: true },
+          lastName: { type: "string", nullable: true },
+          phone: { type: "string", nullable: true },
+          email: { type: "string", format: "email", nullable: true },
+          isGuest: { type: "boolean" },
+        },
+      },
+      items: {
+        type: "array",
+        items: {
+          type: "object",
+          required: [
+            "id",
+            "productNameArSnapshot",
+            "skuSnapshot",
+            "quantity",
+            "unitPrice",
+            "discountAmount",
+            "taxAmount",
+            "lineTotal",
+            "createdAt",
+            "updatedAt",
+          ],
+          properties: {
+            id: { type: "string" },
+            productId: { type: "string", nullable: true },
+            productPackageId: { type: "string", nullable: true },
+            productNameArSnapshot: { type: "string" },
+            productNameEnSnapshot: { type: "string", nullable: true },
+            packageNameArSnapshot: { type: "string", nullable: true },
+            packageNameEnSnapshot: { type: "string", nullable: true },
+            skuSnapshot: { type: "string" },
+            quantity: { type: "string" },
+            unitPrice: { type: "string" },
+            discountAmount: { type: "string" },
+            taxRateSnapshot: { type: "string", nullable: true },
+            taxAmount: { type: "string" },
+            lineTotal: { type: "string" },
+            bundleSnapshot: {
+              type: "object",
+              nullable: true,
+              additionalProperties: true,
+            },
+            createdAt: { type: "string", format: "date-time" },
+            updatedAt: { type: "string", format: "date-time" },
+          },
+        },
+      },
+      address: {
+        type: "object",
+        nullable: true,
+        properties: {
+          id: { type: "string" },
+          recipientName: { type: "string" },
+          phone: { type: "string" },
+          governorate: { type: "string" },
+          city: { type: "string" },
+          district: { type: "string", nullable: true },
+          street: { type: "string" },
+          building: { type: "string", nullable: true },
+          floor: { type: "string", nullable: true },
+          landmark: { type: "string", nullable: true },
+          latitude: { type: "string", nullable: true },
+          longitude: { type: "string", nullable: true },
+        },
+      },
+      payments: {
+        type: "array",
+        description:
+          "Payment review data. Always empty for STAFF because Payment " +
+          "reads are OWNER/ADMIN-only (Q-D13-4).",
+        items: {
+          type: "object",
+          properties: {
+            id: { type: "string" },
+            method: {
+              type: "string",
+              enum: ["ONLINE_TRANSFER", "COD"],
+            },
+            status: {
+              type: "string",
+              enum: [
+                "PENDING",
+                "PROOF_UPLOADED",
+                "CONFIRMED",
+                "REJECTED",
+                "CANCELED",
+              ],
+            },
+            amount: { type: "string" },
+            proofImageUrl: { type: "string", nullable: true },
+            proofUploadedAt: {
+              type: "string",
+              format: "date-time",
+              nullable: true,
+            },
+            confirmedAt: {
+              type: "string",
+              format: "date-time",
+              nullable: true,
+            },
+            confirmedByEmployeeId: { type: "string", nullable: true },
+            rejectionReason: { type: "string", nullable: true },
+            transactionReference: { type: "string", nullable: true },
+            notes: { type: "string", nullable: true },
+            createdAt: { type: "string", format: "date-time" },
+            updatedAt: { type: "string", format: "date-time" },
+          },
+        },
+      },
+      shipments: {
+        type: "array",
+        items: {
+          type: "object",
+          properties: {
+            id: { type: "string" },
+            shipmentNumber: { type: "string" },
+            carrierId: { type: "string" },
+            trackingNumber: { type: "string", nullable: true },
+            status: {
+              type: "string",
+              enum: [
+                "PENDING",
+                "PREPARING",
+                "PICKED_UP",
+                "IN_TRANSIT",
+                "OUT_FOR_DELIVERY",
+                "DELIVERED",
+                "FAILED",
+                "CANCELED",
+              ],
+            },
+            expectedCost: { type: "string", nullable: true },
+            actualCost: { type: "string", nullable: true },
+            codAmount: { type: "string", nullable: true },
+            codCollected: { type: "string", nullable: true },
+            codSettledAt: {
+              type: "string",
+              format: "date-time",
+              nullable: true,
+            },
+            codSettlementReference: { type: "string", nullable: true },
+            shippedAt: {
+              type: "string",
+              format: "date-time",
+              nullable: true,
+            },
+            deliveredAt: {
+              type: "string",
+              format: "date-time",
+              nullable: true,
+            },
+            etaMinDays: { type: "integer", nullable: true },
+            etaMaxDays: { type: "integer", nullable: true },
+            notes: { type: "string", nullable: true },
+            createdAt: { type: "string", format: "date-time" },
+            updatedAt: { type: "string", format: "date-time" },
+          },
+        },
+      },
+      invoice: {
+        type: "object",
+        nullable: true,
+        description: "Latest invoice for the order, if one exists.",
+        properties: {
+          id: { type: "string" },
+          invoiceNumber: { type: "string" },
+          status: { type: "string", enum: ["ISSUED", "VOID"] },
+          issuedAt: { type: "string", format: "date-time" },
+          issuedByEmployeeId: { type: "string", nullable: true },
+          sellerName: { type: "string" },
+          sellerTaxNumber: { type: "string", nullable: true },
+          customerName: { type: "string" },
+          customerPhone: { type: "string" },
+          customerEmail: { type: "string", nullable: true },
+          subtotal: { type: "string" },
+          discountTotal: { type: "string" },
+          shippingTotal: { type: "string" },
+          taxTotal: { type: "string" },
+          grandTotal: { type: "string" },
+          taxRateSnapshot: { type: "string", nullable: true },
+          notes: { type: "string", nullable: true },
+          voidedAt: {
+            type: "string",
+            format: "date-time",
+            nullable: true,
+          },
+          voidReason: { type: "string", nullable: true },
+          pdfUrl: { type: "string", nullable: true },
+          pdfGeneratedAt: {
+            type: "string",
+            format: "date-time",
+            nullable: true,
+          },
+          createdAt: { type: "string", format: "date-time" },
+          updatedAt: { type: "string", format: "date-time" },
+          lines: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: {
+                id: { type: "string" },
+                descriptionAr: { type: "string" },
+                descriptionEn: { type: "string", nullable: true },
+                sku: { type: "string" },
+                quantity: { type: "string" },
+                unitPrice: { type: "string" },
+                discountAmount: { type: "string" },
+                taxRate: { type: "string", nullable: true },
+                taxAmount: { type: "string" },
+                lineTotal: { type: "string" },
+              },
+            },
+          },
+        },
+      },
+      statusHistory: {
+        type: "array",
+        items: {
+          type: "object",
+          properties: {
+            id: { type: "string" },
+            fromStatus: {
+              type: "string",
+              nullable: true,
+              enum: [
+                "RECEIVED",
+                "CONFIRMED",
+                "PREPARING",
+                "SHIPPED",
+                "DELIVERED",
+                "CANCELED",
+                "FAILED_DELIVERY",
+              ],
+            },
+            toStatus: {
+              type: "string",
+              enum: [
+                "RECEIVED",
+                "CONFIRMED",
+                "PREPARING",
+                "SHIPPED",
+                "DELIVERED",
+                "CANCELED",
+                "FAILED_DELIVERY",
+              ],
+            },
+            changedByEmployeeId: { type: "string", nullable: true },
+            notes: { type: "string", nullable: true },
+            createdAt: { type: "string", format: "date-time" },
+          },
+        },
+      },
+      allowedNextStatuses: {
+        type: "array",
+        items: {
+          type: "string",
+          enum: [
+            "RECEIVED",
+            "CONFIRMED",
+            "PREPARING",
+            "SHIPPED",
+            "DELIVERED",
+            "CANCELED",
+            "FAILED_DELIVERY",
+          ],
+        },
+      },
+    },
+  },
+  AdminProductListItem: {
+    type: "object",
+    required: [
+      "id",
+      "nameAr",
+      "slug",
+      "productType",
+      "status",
+      "isFeatured",
+      "primaryImage",
+      "minPackagePrice",
+      "packageCount",
+      "subcategory",
+    ],
+    properties: {
+      id: { type: "string" },
+      nameAr: { type: "string" },
+      nameEn: { type: "string", nullable: true },
+      slug: { type: "string" },
+      productType: {
+        type: "string",
+        enum: ["FINISHED", "PREDEFINED_BUNDLE"],
+      },
+      status: {
+        type: "string",
+        enum: ["DRAFT", "ACTIVE", "INACTIVE", "ARCHIVED"],
+      },
+      brand: { type: "string", nullable: true },
+      isFeatured: { type: "boolean" },
+      primaryImage: {
+        type: "object",
+        nullable: true,
+        properties: {
+          id: { type: "string" },
+          url: { type: "string" },
+          altAr: { type: "string", nullable: true },
+          altEn: { type: "string", nullable: true },
+        },
+      },
+      minPackagePrice: { type: "string", nullable: true },
+      packageCount: { type: "integer", minimum: 0 },
+      subcategory: {
+        type: "object",
+        properties: {
+          id: { type: "string" },
+          nameAr: { type: "string" },
+          nameEn: { type: "string", nullable: true },
+        },
+      },
+    },
+  },
+};
 
 const schemas: Record<string, TOpenApiSchema> = {
   ...storeSchemas,
+  ...adminViewSchemas,
+  ...merchantSettingsSchemas,
   ErrorResponse: {
     type: "object",
     required: ["success", "message", "code"],

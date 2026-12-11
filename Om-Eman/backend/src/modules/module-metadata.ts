@@ -11,7 +11,10 @@ export interface IModuleFieldMetadata {
 
 export interface IModuleFilterMetadata {
   name: string;
-  kind: "string" | "boolean";
+  kind: "string" | "boolean" | "enum" | "dateRange";
+  enumValues?: string[];
+  fromName?: string;
+  toName?: string;
 }
 
 export interface IModuleMetadata {
@@ -3034,7 +3037,34 @@ export const moduleMetadata: IModuleMetadata[] = [
       "createdAt",
       "updatedAt"
     ],
-    "listFilters": [],
+    "listFilters": [
+      {
+        "name": "status",
+        "kind": "enum",
+        "enumValues": [
+          "DRAFT",
+          "ACTIVE",
+          "INACTIVE",
+          "ARCHIVED"
+        ]
+      },
+      {
+        "name": "productType",
+        "kind": "enum",
+        "enumValues": [
+          "FINISHED",
+          "PREDEFINED_BUNDLE"
+        ]
+      },
+      {
+        "name": "primarySubcategoryId",
+        "kind": "string"
+      },
+      {
+        "name": "isFeatured",
+        "kind": "boolean"
+      }
+    ],
     "responseFields": [
       {
         "name": "id",
@@ -4880,6 +4910,15 @@ export const moduleMetadata: IModuleMetadata[] = [
       "shippingTotal",
       "taxTotal",
       "grandTotal",
+      "originalShippingTotal",
+      "couponDiscount",
+      "onlinePaymentProductDiscount",
+      "onlinePaymentShippingDiscount",
+      "freeShippingDiscount",
+      "taxableSubtotal",
+      "totalSavings",
+      "pricingConfigVersion",
+      "pricingSnapshotAt",
       "customerNotes",
       "internalNotes",
       "fbp",
@@ -4890,7 +4929,42 @@ export const moduleMetadata: IModuleMetadata[] = [
       "createdAt",
       "updatedAt"
     ],
-    "listFilters": [],
+    "listFilters": [
+      {
+        "name": "status",
+        "kind": "enum",
+        "enumValues": [
+          "RECEIVED",
+          "CONFIRMED",
+          "PREPARING",
+          "SHIPPED",
+          "DELIVERED",
+          "CANCELED",
+          "FAILED_DELIVERY"
+        ]
+      },
+      {
+        "name": "paymentStatus",
+        "kind": "enum",
+        "enumValues": [
+          "PENDING",
+          "PROOF_UPLOADED",
+          "CONFIRMED",
+          "REJECTED",
+          "CANCELED"
+        ]
+      },
+      {
+        "name": "customerId",
+        "kind": "string"
+      },
+      {
+        "name": "createdAt",
+        "kind": "dateRange",
+        "fromName": "createdFrom",
+        "toName": "createdTo"
+      }
+    ],
     "responseFields": [
       {
         "name": "id",
@@ -5050,6 +5124,86 @@ export const moduleMetadata: IModuleMetadata[] = [
         "kind": "scalar",
         "isOptional": false,
         "hasDefault": true,
+        "isId": false
+      },
+      {
+        "name": "originalShippingTotal",
+        "type": "Decimal",
+        "kind": "scalar",
+        "isOptional": false,
+        "hasDefault": true,
+        "isId": false
+      },
+      {
+        "name": "couponDiscount",
+        "type": "Decimal",
+        "kind": "scalar",
+        "isOptional": false,
+        "hasDefault": true,
+        "isId": false
+      },
+      {
+        "name": "onlinePaymentProductDiscount",
+        "type": "Decimal",
+        "kind": "scalar",
+        "isOptional": false,
+        "hasDefault": true,
+        "isId": false
+      },
+      {
+        "name": "onlinePaymentShippingDiscount",
+        "type": "Decimal",
+        "kind": "scalar",
+        "isOptional": false,
+        "hasDefault": true,
+        "isId": false
+      },
+      {
+        "name": "freeShippingDiscount",
+        "type": "Decimal",
+        "kind": "scalar",
+        "isOptional": false,
+        "hasDefault": true,
+        "isId": false
+      },
+      {
+        "name": "taxableSubtotal",
+        "type": "Decimal",
+        "kind": "scalar",
+        "isOptional": false,
+        "hasDefault": true,
+        "isId": false
+      },
+      {
+        "name": "totalSavings",
+        "type": "Decimal",
+        "kind": "scalar",
+        "isOptional": false,
+        "hasDefault": true,
+        "isId": false
+      },
+      {
+        "name": "pricingConfigVersion",
+        "type": "String",
+        "kind": "scalar",
+        "isOptional": true,
+        "hasDefault": false,
+        "isId": false
+      },
+      {
+        "name": "pricingSnapshotAt",
+        "type": "DateTime",
+        "kind": "scalar",
+        "isOptional": true,
+        "hasDefault": false,
+        "isId": false
+      },
+      {
+        "name": "incentiveSnapshot",
+        "type": "Json",
+        "kind": "scalar",
+        "isOptional": true,
+        "hasDefault": false,
         "isId": false
       },
       {
@@ -5279,6 +5433,86 @@ export const moduleMetadata: IModuleMetadata[] = [
         "isId": false
       },
       {
+        "name": "originalShippingTotal",
+        "type": "Decimal",
+        "kind": "scalar",
+        "isOptional": false,
+        "hasDefault": true,
+        "isId": false
+      },
+      {
+        "name": "couponDiscount",
+        "type": "Decimal",
+        "kind": "scalar",
+        "isOptional": false,
+        "hasDefault": true,
+        "isId": false
+      },
+      {
+        "name": "onlinePaymentProductDiscount",
+        "type": "Decimal",
+        "kind": "scalar",
+        "isOptional": false,
+        "hasDefault": true,
+        "isId": false
+      },
+      {
+        "name": "onlinePaymentShippingDiscount",
+        "type": "Decimal",
+        "kind": "scalar",
+        "isOptional": false,
+        "hasDefault": true,
+        "isId": false
+      },
+      {
+        "name": "freeShippingDiscount",
+        "type": "Decimal",
+        "kind": "scalar",
+        "isOptional": false,
+        "hasDefault": true,
+        "isId": false
+      },
+      {
+        "name": "taxableSubtotal",
+        "type": "Decimal",
+        "kind": "scalar",
+        "isOptional": false,
+        "hasDefault": true,
+        "isId": false
+      },
+      {
+        "name": "totalSavings",
+        "type": "Decimal",
+        "kind": "scalar",
+        "isOptional": false,
+        "hasDefault": true,
+        "isId": false
+      },
+      {
+        "name": "pricingConfigVersion",
+        "type": "String",
+        "kind": "scalar",
+        "isOptional": true,
+        "hasDefault": false,
+        "isId": false
+      },
+      {
+        "name": "pricingSnapshotAt",
+        "type": "DateTime",
+        "kind": "scalar",
+        "isOptional": true,
+        "hasDefault": false,
+        "isId": false
+      },
+      {
+        "name": "incentiveSnapshot",
+        "type": "Json",
+        "kind": "scalar",
+        "isOptional": true,
+        "hasDefault": false,
+        "isId": false
+      },
+      {
         "name": "customerNotes",
         "type": "String",
         "kind": "scalar",
@@ -5357,94 +5591,6 @@ export const moduleMetadata: IModuleMetadata[] = [
         "type": "String",
         "kind": "scalar",
         "isOptional": false,
-        "hasDefault": false,
-        "isId": false
-      },
-      {
-        "name": "status",
-        "type": "EOrderStatus",
-        "kind": "enum",
-        "isOptional": false,
-        "hasDefault": true,
-        "isId": false,
-        "enumValues": [
-          "RECEIVED",
-          "CONFIRMED",
-          "PREPARING",
-          "SHIPPED",
-          "DELIVERED",
-          "CANCELED",
-          "FAILED_DELIVERY"
-        ]
-      },
-      {
-        "name": "paymentStatus",
-        "type": "EPaymentStatus",
-        "kind": "enum",
-        "isOptional": false,
-        "hasDefault": true,
-        "isId": false,
-        "enumValues": [
-          "PENDING",
-          "PROOF_UPLOADED",
-          "CONFIRMED",
-          "REJECTED",
-          "CANCELED"
-        ]
-      },
-      {
-        "name": "placedAt",
-        "type": "DateTime",
-        "kind": "scalar",
-        "isOptional": false,
-        "hasDefault": true,
-        "isId": false
-      },
-      {
-        "name": "confirmedAt",
-        "type": "DateTime",
-        "kind": "scalar",
-        "isOptional": true,
-        "hasDefault": false,
-        "isId": false
-      },
-      {
-        "name": "preparedAt",
-        "type": "DateTime",
-        "kind": "scalar",
-        "isOptional": true,
-        "hasDefault": false,
-        "isId": false
-      },
-      {
-        "name": "shippedAt",
-        "type": "DateTime",
-        "kind": "scalar",
-        "isOptional": true,
-        "hasDefault": false,
-        "isId": false
-      },
-      {
-        "name": "deliveredAt",
-        "type": "DateTime",
-        "kind": "scalar",
-        "isOptional": true,
-        "hasDefault": false,
-        "isId": false
-      },
-      {
-        "name": "canceledAt",
-        "type": "DateTime",
-        "kind": "scalar",
-        "isOptional": true,
-        "hasDefault": false,
-        "isId": false
-      },
-      {
-        "name": "cancelReason",
-        "type": "String",
-        "kind": "scalar",
-        "isOptional": true,
         "hasDefault": false,
         "isId": false
       },
@@ -5575,7 +5721,16 @@ export const moduleMetadata: IModuleMetadata[] = [
       "createdAt",
       "updatedAt"
     ],
-    "listFilters": [],
+    "listFilters": [
+      {
+        "name": "orderId",
+        "kind": "string"
+      },
+      {
+        "name": "productId",
+        "kind": "string"
+      }
+    ],
     "responseFields": [
       {
         "name": "id",
@@ -5986,7 +6141,12 @@ export const moduleMetadata: IModuleMetadata[] = [
       "notes",
       "createdAt"
     ],
-    "listFilters": [],
+    "listFilters": [
+      {
+        "name": "orderId",
+        "kind": "string"
+      }
+    ],
     "responseFields": [
       {
         "name": "id",
@@ -6583,7 +6743,20 @@ export const moduleMetadata: IModuleMetadata[] = [
       "createdAt",
       "updatedAt"
     ],
-    "listFilters": [],
+    "listFilters": [
+      {
+        "name": "status",
+        "kind": "enum",
+        "enumValues": [
+          "ISSUED",
+          "VOID"
+        ]
+      },
+      {
+        "name": "orderId",
+        "kind": "string"
+      }
+    ],
     "responseFields": [
       {
         "name": "id",
@@ -6974,163 +7147,7 @@ export const moduleMetadata: IModuleMetadata[] = [
     ],
     "updateFields": [
       {
-        "name": "invoiceNumber",
-        "type": "String",
-        "kind": "scalar",
-        "isOptional": false,
-        "hasDefault": false,
-        "isId": false
-      },
-      {
-        "name": "orderId",
-        "type": "String",
-        "kind": "scalar",
-        "isOptional": false,
-        "hasDefault": false,
-        "isId": false
-      },
-      {
-        "name": "status",
-        "type": "EInvoiceStatus",
-        "kind": "enum",
-        "isOptional": false,
-        "hasDefault": true,
-        "isId": false,
-        "enumValues": [
-          "ISSUED",
-          "VOID"
-        ]
-      },
-      {
-        "name": "issuedAt",
-        "type": "DateTime",
-        "kind": "scalar",
-        "isOptional": false,
-        "hasDefault": true,
-        "isId": false
-      },
-      {
-        "name": "issuedByEmployeeId",
-        "type": "String",
-        "kind": "scalar",
-        "isOptional": true,
-        "hasDefault": false,
-        "isId": false
-      },
-      {
-        "name": "sellerName",
-        "type": "String",
-        "kind": "scalar",
-        "isOptional": false,
-        "hasDefault": false,
-        "isId": false
-      },
-      {
-        "name": "sellerTaxNumber",
-        "type": "String",
-        "kind": "scalar",
-        "isOptional": true,
-        "hasDefault": false,
-        "isId": false
-      },
-      {
-        "name": "customerName",
-        "type": "String",
-        "kind": "scalar",
-        "isOptional": false,
-        "hasDefault": false,
-        "isId": false
-      },
-      {
-        "name": "customerPhone",
-        "type": "String",
-        "kind": "scalar",
-        "isOptional": false,
-        "hasDefault": false,
-        "isId": false
-      },
-      {
-        "name": "customerEmail",
-        "type": "String",
-        "kind": "scalar",
-        "isOptional": true,
-        "hasDefault": false,
-        "isId": false
-      },
-      {
-        "name": "addressSnapshot",
-        "type": "Json",
-        "kind": "scalar",
-        "isOptional": true,
-        "hasDefault": false,
-        "isId": false
-      },
-      {
-        "name": "subtotal",
-        "type": "Decimal",
-        "kind": "scalar",
-        "isOptional": false,
-        "hasDefault": false,
-        "isId": false
-      },
-      {
-        "name": "discountTotal",
-        "type": "Decimal",
-        "kind": "scalar",
-        "isOptional": false,
-        "hasDefault": true,
-        "isId": false
-      },
-      {
-        "name": "shippingTotal",
-        "type": "Decimal",
-        "kind": "scalar",
-        "isOptional": false,
-        "hasDefault": true,
-        "isId": false
-      },
-      {
-        "name": "taxTotal",
-        "type": "Decimal",
-        "kind": "scalar",
-        "isOptional": false,
-        "hasDefault": true,
-        "isId": false
-      },
-      {
-        "name": "grandTotal",
-        "type": "Decimal",
-        "kind": "scalar",
-        "isOptional": false,
-        "hasDefault": false,
-        "isId": false
-      },
-      {
-        "name": "taxRateSnapshot",
-        "type": "Decimal",
-        "kind": "scalar",
-        "isOptional": true,
-        "hasDefault": false,
-        "isId": false
-      },
-      {
         "name": "notes",
-        "type": "String",
-        "kind": "scalar",
-        "isOptional": true,
-        "hasDefault": false,
-        "isId": false
-      },
-      {
-        "name": "voidedAt",
-        "type": "DateTime",
-        "kind": "scalar",
-        "isOptional": true,
-        "hasDefault": false,
-        "isId": false
-      },
-      {
-        "name": "voidReason",
         "type": "String",
         "kind": "scalar",
         "isOptional": true,
@@ -7181,7 +7198,12 @@ export const moduleMetadata: IModuleMetadata[] = [
       "lineTotal",
       "createdAt"
     ],
-    "listFilters": [],
+    "listFilters": [
+      {
+        "name": "invoiceId",
+        "kind": "string"
+      }
+    ],
     "responseFields": [
       {
         "name": "id",
@@ -7519,7 +7541,31 @@ export const moduleMetadata: IModuleMetadata[] = [
       "createdAt",
       "updatedAt"
     ],
-    "listFilters": [],
+    "listFilters": [
+      {
+        "name": "status",
+        "kind": "enum",
+        "enumValues": [
+          "PENDING",
+          "PROOF_UPLOADED",
+          "CONFIRMED",
+          "REJECTED",
+          "CANCELED"
+        ]
+      },
+      {
+        "name": "method",
+        "kind": "enum",
+        "enumValues": [
+          "ONLINE_TRANSFER",
+          "COD"
+        ]
+      },
+      {
+        "name": "orderId",
+        "kind": "string"
+      }
+    ],
     "responseFields": [
       {
         "name": "id",
@@ -7768,21 +7814,6 @@ export const moduleMetadata: IModuleMetadata[] = [
         ]
       },
       {
-        "name": "status",
-        "type": "EPaymentStatus",
-        "kind": "enum",
-        "isOptional": false,
-        "hasDefault": true,
-        "isId": false,
-        "enumValues": [
-          "PENDING",
-          "PROOF_UPLOADED",
-          "CONFIRMED",
-          "REJECTED",
-          "CANCELED"
-        ]
-      },
-      {
         "name": "amount",
         "type": "Decimal",
         "kind": "scalar",
@@ -7801,30 +7832,6 @@ export const moduleMetadata: IModuleMetadata[] = [
       {
         "name": "proofUploadedAt",
         "type": "DateTime",
-        "kind": "scalar",
-        "isOptional": true,
-        "hasDefault": false,
-        "isId": false
-      },
-      {
-        "name": "confirmedAt",
-        "type": "DateTime",
-        "kind": "scalar",
-        "isOptional": true,
-        "hasDefault": false,
-        "isId": false
-      },
-      {
-        "name": "confirmedByEmployeeId",
-        "type": "String",
-        "kind": "scalar",
-        "isOptional": true,
-        "hasDefault": false,
-        "isId": false
-      },
-      {
-        "name": "rejectionReason",
-        "type": "String",
         "kind": "scalar",
         "isOptional": true,
         "hasDefault": false,
@@ -8362,7 +8369,26 @@ export const moduleMetadata: IModuleMetadata[] = [
       "createdAt",
       "updatedAt"
     ],
-    "listFilters": [],
+    "listFilters": [
+      {
+        "name": "status",
+        "kind": "enum",
+        "enumValues": [
+          "PENDING",
+          "PREPARING",
+          "PICKED_UP",
+          "IN_TRANSIT",
+          "OUT_FOR_DELIVERY",
+          "DELIVERED",
+          "FAILED",
+          "CANCELED"
+        ]
+      },
+      {
+        "name": "orderId",
+        "kind": "string"
+      }
+    ],
     "responseFields": [
       {
         "name": "id",
@@ -8669,22 +8695,6 @@ export const moduleMetadata: IModuleMetadata[] = [
     ],
     "updateFields": [
       {
-        "name": "shipmentNumber",
-        "type": "String",
-        "kind": "scalar",
-        "isOptional": false,
-        "hasDefault": false,
-        "isId": false
-      },
-      {
-        "name": "orderId",
-        "type": "String",
-        "kind": "scalar",
-        "isOptional": false,
-        "hasDefault": false,
-        "isId": false
-      },
-      {
         "name": "carrierId",
         "type": "String",
         "kind": "scalar",
@@ -8701,24 +8711,6 @@ export const moduleMetadata: IModuleMetadata[] = [
         "isId": false
       },
       {
-        "name": "status",
-        "type": "EShipmentStatus",
-        "kind": "enum",
-        "isOptional": false,
-        "hasDefault": true,
-        "isId": false,
-        "enumValues": [
-          "PENDING",
-          "PREPARING",
-          "PICKED_UP",
-          "IN_TRANSIT",
-          "OUT_FOR_DELIVERY",
-          "DELIVERED",
-          "FAILED",
-          "CANCELED"
-        ]
-      },
-      {
         "name": "expectedCost",
         "type": "Decimal",
         "kind": "scalar",
@@ -8729,54 +8721,6 @@ export const moduleMetadata: IModuleMetadata[] = [
       {
         "name": "actualCost",
         "type": "Decimal",
-        "kind": "scalar",
-        "isOptional": true,
-        "hasDefault": false,
-        "isId": false
-      },
-      {
-        "name": "codAmount",
-        "type": "Decimal",
-        "kind": "scalar",
-        "isOptional": true,
-        "hasDefault": false,
-        "isId": false
-      },
-      {
-        "name": "codCollected",
-        "type": "Decimal",
-        "kind": "scalar",
-        "isOptional": true,
-        "hasDefault": false,
-        "isId": false
-      },
-      {
-        "name": "codSettledAt",
-        "type": "DateTime",
-        "kind": "scalar",
-        "isOptional": true,
-        "hasDefault": false,
-        "isId": false
-      },
-      {
-        "name": "codSettlementReference",
-        "type": "String",
-        "kind": "scalar",
-        "isOptional": true,
-        "hasDefault": false,
-        "isId": false
-      },
-      {
-        "name": "shippedAt",
-        "type": "DateTime",
-        "kind": "scalar",
-        "isOptional": true,
-        "hasDefault": false,
-        "isId": false
-      },
-      {
-        "name": "deliveredAt",
-        "type": "DateTime",
         "kind": "scalar",
         "isOptional": true,
         "hasDefault": false,

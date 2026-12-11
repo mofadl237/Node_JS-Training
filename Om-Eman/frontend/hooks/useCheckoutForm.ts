@@ -37,12 +37,22 @@ export const useCheckoutForm = ({ lines }: IProps) => {
       recipientName: "",
       address: { governorate: "", city: "", street: "" },
       items,
+      paymentMethod: "COD",
     },
   });
 
   const governorate =
     useWatch({ control: form.control, name: "address.governorate" }) ?? "";
   const city = useWatch({ control: form.control, name: "address.city" }) ?? "";
+  const paymentMethod =
+  useWatch({ control: form.control, name: "paymentMethod" }) ?? "COD";
 
-  return { form, items, hasInvalidItems, governorate, city };
+  return {
+  form,
+  items,
+  hasInvalidItems,
+  governorate,
+  city,
+  paymentMethod,
+  };
 };

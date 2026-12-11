@@ -43,6 +43,8 @@ export const orderItemIdParamSchema = z.object({
 
 export const listOrderItemQuerySchema = z.object({
   q: z.string().trim().min(1).max(200).optional(),
+  orderId: z.string().trim().min(1).optional(),
+  productId: z.string().trim().min(1).optional(),
   page: z.coerce.number().int().positive().default(1),
   limit: z.coerce.number().int().positive().max(100).default(20),
   sortBy: z.enum(["id", "orderId", "productId", "productPackageId", "productNameArSnapshot", "productNameEnSnapshot", "packageNameArSnapshot", "packageNameEnSnapshot", "skuSnapshot", "quantity", "unitPrice", "discountAmount", "taxRateSnapshot", "taxAmount", "lineTotal", "createdAt", "updatedAt"]).default("createdAt"),

@@ -38,6 +38,8 @@ const ADMIN_ERROR_KEYS: Record<string, string> = {
   IMAGE_NOT_FOUND: "dashboard.errors.imageNotFound",
   PRODUCT_IMAGE_NOT_FOUND: "dashboard.errors.imageNotFound",
   PRODUCTIMAGE_NOT_FOUND: "dashboard.errors.imageNotFound",
+  SETTING_REFERENCE_NOT_FOUND: "dashboard.errors.settingReferenceNotFound",
+  SETTING_KEY_MANAGED: "dashboard.errors.settingKeyManaged",
 };
 
 export const resolveAdminErrorKey = (

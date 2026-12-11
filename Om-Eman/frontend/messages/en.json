@@ -223,6 +223,7 @@
     "errorTitle": "Cart could not be loaded",
     "loadFailed": "The cart is unavailable now. Please try again in a moment.",
     "retry": "Retry",
+    "retryQuote": "Recalculate quote",
     "remove": "Remove {name}",
     "increase": "Increase quantity of {name}",
     "decrease": "Decrease quantity of {name}",
@@ -337,6 +338,18 @@
     "applyCoupon": "Apply coupon",
     "clearCoupon": "Remove coupon",
     "couponApplied": "Coupon {code} applied — discount {discount} {currency}",
+    "onlineProductDiscount": "Online payment product discount",
+    "couponDiscount": "Coupon discount",
+    "originalShipping": "Shipping before discounts",
+    "onlineShippingDiscount": "Online payment shipping discount",
+    "freeShippingDiscount": "Free shipping benefit",
+    "freeShippingApplied": "Free shipping applied",
+    "freeShippingThresholdReason": "Free shipping was applied because the discounted subtotal reached the threshold.",
+    "freeShippingProductReason": "Free shipping was applied because every cart item is eligible.",
+    "tax": "Tax",
+    "totalSavings": "Total savings",
+    "grandTotal": "Grand total",
+    "onlineSavingsExplanation": "Extra savings are included because online bank transfer was selected.",
     "summaryTitle": "Summary",
     "itemsCount": "Item count",
     "subtotal": "Subtotal",
@@ -378,6 +391,12 @@
       "couponMinOrder": "Your order must reach the minimum value for this coupon.",
       "couponLimitReached": "This coupon has reached its usage limit.",
       "couponPerCustomerReached": "You have used this coupon the maximum number of times.",
+      "quoteMissing": "Please wait for a valid checkout quote before submitting.",
+      "quotePending": "The checkout quote is still being calculated.",
+      "quoteInvalid": "The checkout quote is invalid. Please request a new quote.",
+      "quoteExpired": "The checkout quote expired. Please request a new quote.",
+      "quoteStale": "Your checkout choices changed. Please request a new quote.",
+      "quotePaymentMethodMismatch": "The payment method changed. Please request a new quote.",
       "rateLimited": "Too many attempts. Please wait and try again.",
       "unexpected": "Something unexpected happened during checkout.",
       "networkUnclear": "We cannot confirm whether your order was submitted. Please wait and contact us before retrying.",
@@ -659,7 +678,9 @@
       "unexpected": "Something unexpected happened. Please try again.",
       "PRODUCT_IMAGE_REORDER_PRODUCT_MISMATCH": "Images must belong to the same product.",
       "PRODUCT_IMAGE_REORDER_CONFLICT": "Image order changed by another request. Please refresh and try again.",
-      "PRODUCT_IMAGE_REORDER_INVALID": "Invalid image reorder request."
+      "PRODUCT_IMAGE_REORDER_INVALID": "Invalid image reorder request.",
+      "settingReferenceNotFound": "One of the selected products, packages or categories no longer exists. Refresh and pick again.",
+      "settingKeyManaged": "This setting can only be changed from the commerce settings page."
     },
     "upload": {
       "invalidType": "Choose a JPG, PNG or WebP image.",
@@ -1012,7 +1033,8 @@
       "customers": "Customers",
       "reports": "Reports",
       "payments": "Payments",
-      "categories": "Categories"
+      "categories": "Categories",
+      "commerceSettings": "Commerce settings"
     },
     "roles": {
       "OWNER": "Owner",
@@ -1135,7 +1157,141 @@
     },
     "meta": {
       "categoriesTitle": "Categories",
-      "categoriesDescription": "Manage dashboard categories and subcategories."
+      "categoriesDescription": "Manage dashboard categories and subcategories.",
+      "commerceTitle": "Commerce settings",
+      "commerceDescription": "Manage online-payment discounts and free-shipping rules."
+    },
+    "commerce": {
+      "title": "Commerce settings",
+      "subtitle": "Online-payment discounts and free-shipping rules. The backend applies every enabled rule at checkout.",
+      "applyNote": "Saving applies to new carts immediately. Quotes shown to customers before the change become stale and are recalculated.",
+      "errorTitle": "Could not load the commerce settings",
+      "forbiddenTitle": "No access",
+      "forbiddenBody": "Only owners and administrators can manage commerce settings.",
+      "save": "Save",
+      "saved": "Saved.",
+      "unchanged": "No changes to save.",
+      "saveFailed": "Could not save the setting. Please try again.",
+      "otherPartInvalid": "The other incentive stored in this setting is invalid. Fix or disable it first, then save again.",
+      "enforced": "Enforced in checkout",
+      "statusInvalidHint": "The stored value is invalid, so checkout ignores it. Save a valid value.",
+      "updatedAt": "Last updated {date} (Cairo time)",
+      "configVersion": "version {version}",
+      "neverSaved": "Not configured yet — customers get no benefit.",
+      "status": {
+        "MISSING": "Not configured",
+        "INVALID": "Invalid",
+        "DISABLED": "Disabled",
+        "OK": "Active"
+      },
+      "sections": {
+        "product": {
+          "title": "Online payment — product discount",
+          "description": "A discount on eligible products when the customer pays by online transfer. Cash on delivery never gets it."
+        },
+        "shipping": {
+          "title": "Online payment — shipping discount",
+          "description": "A discount on the shipping fee when the customer pays by online transfer. Free shipping, when it applies, takes priority."
+        },
+        "threshold": {
+          "title": "Free shipping threshold",
+          "description": "Orders whose subtotal reaches the amount (after product and coupon discounts) ship for free."
+        },
+        "productFree": {
+          "title": "Product-specific free shipping",
+          "description": "Free shipping only when every item in the cart is in the selected products, packages or categories."
+        }
+      },
+      "fields": {
+        "enabled": "Enabled",
+        "type": "Discount type",
+        "typePlaceholder": "Choose a type",
+        "typePercentage": "Percentage",
+        "typeFixed": "Fixed amount",
+        "value": "Value",
+        "valuePercentHint": "A percentage above 0 and up to 100.",
+        "valueFixedHint": "Amount in EGP, above 0.",
+        "minOrder": "Minimum order subtotal (optional)",
+        "minOrderHint": "Checked against the original subtotal, before any discount.",
+        "maxDiscount": "Maximum discount (optional)",
+        "maxDiscountHint": "Caps the discount amount. Leave empty for no cap.",
+        "amount": "Threshold amount",
+        "amountHint": "Amount in EGP. Zero means every order ships for free.",
+        "windowTitle": "Active window",
+        "windowHint": "Cairo time. The start is included and the end is excluded. Leave both empty for no date limits.",
+        "startsAt": "Starts at",
+        "endsAt": "Ends at"
+      },
+      "eligibility": {
+        "title": "Eligibility",
+        "hintProduct": "Leave everything empty to include every product. Excluded items always win over included ones.",
+        "hintShipping": "Leave everything empty for every order. If you select items, every item in the cart must be eligible.",
+        "hintProductFree": "Select at least one product, package, category or subcategory. Excluded items always win.",
+        "include": {
+          "product": "Include products",
+          "package": "Include packages",
+          "category": "Include categories",
+          "subcategory": "Include subcategories"
+        },
+        "exclude": {
+          "product": "Exclude products",
+          "package": "Exclude packages",
+          "category": "Exclude categories",
+          "subcategory": "Exclude subcategories"
+        },
+        "searchPlaceholder": "Search to add…",
+        "searching": "Searching…",
+        "searchError": "Search failed. Try again.",
+        "noResults": "No results.",
+        "selectedNone": "Nothing selected.",
+        "selected": "Selected",
+        "add": "Add",
+        "remove": "Remove"
+      },
+      "preview": {
+        "title": "What customers will get (summary only)",
+        "incomplete": "Complete the required fields to see a summary.",
+        "disabled": "Disabled: customers get no benefit from this setting.",
+        "productPercent": "Customers who pay by online transfer get {value}% off eligible products.",
+        "productFixed": "Customers who pay by online transfer get {value} {currency} off eligible products.",
+        "shippingPercent": "Customers who pay by online transfer get {value}% off the shipping fee.",
+        "shippingFixed": "Customers who pay by online transfer get {value} {currency} off the shipping fee.",
+        "windowOpen": "No start or end date: active whenever it is enabled.",
+        "windowStart": "Starts {start} (Cairo time), with no end date.",
+        "windowEnd": "No start date; ends {end} (Cairo time).",
+        "windowBoth": "Active from {start} until {end} (Cairo time).",
+        "scopeAll": "Applies to every product.",
+        "scopeIncluded": "{count, plural, one {# included item} other {# included items}}",
+        "scopeExcluded": "{count, plural, one {# excluded item} other {# excluded items}}",
+        "shippingAllItems": "Because items are selected, every item in the cart must be eligible.",
+        "minOrder": "Only for orders of at least {amount} {currency} (before discounts).",
+        "maxDiscount": "The discount is capped at {amount} {currency}.",
+        "codNever": "Cash on delivery orders never get this benefit.",
+        "thresholdLine": "Orders reaching {amount} {currency} after product and coupon discounts ship for free.",
+        "thresholdDisabled": "Disabled: no order gets free shipping from a threshold.",
+        "productFreeLine": "Shipping is free when every item in the cart is in the selection ({count, plural, one {# included item} other {# included items}}).",
+        "productFreeExcluded": "{count, plural, one {# item is} other {# items are}} excluded.",
+        "productFreeDisabled": "Disabled: product-specific free shipping is off."
+      },
+      "reason": {
+        "label": "Reason for the change (optional)",
+        "hint": "Recorded with your name in the audit log."
+      },
+      "confirm": {
+        "title": "Apply this to customers?",
+        "body": "This setting is a promise shown to customers and applied at checkout:",
+        "confirm": "Confirm and save",
+        "cancel": "Cancel"
+      },
+      "validation": {
+        "money": "Enter a positive number with at most 4 decimal places.",
+        "valuePositive": "The value must be greater than 0 while the rule is enabled.",
+        "percentMax": "A percentage cannot exceed 100.",
+        "dateInvalid": "The date is invalid.",
+        "dateOrder": "The end must be later than the start.",
+        "selectorRequired": "Select at least one product, package, category or subcategory.",
+        "tooManyIds": "At most 200 items per list."
+      }
     }
   },
   "errors": {

@@ -23,6 +23,7 @@ export const orderStatusHistoryIdParamSchema = z.object({
 
 export const listOrderStatusHistoryQuerySchema = z.object({
   q: z.string().trim().min(1).max(200).optional(),
+  orderId: z.string().trim().min(1).optional(),
   page: z.coerce.number().int().positive().default(1),
   limit: z.coerce.number().int().positive().max(100).default(20),
   sortBy: z.enum(["id", "orderId", "fromStatus", "toStatus", "changedByEmployeeId", "notes", "createdAt"]).default("createdAt"),

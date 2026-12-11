@@ -35,7 +35,55 @@ export interface IGuestCheckoutPayload {
   couponCode?: string;
   customerNotes?: string;
   guestToken?: string;
+  quoteId?: string;
   paymentMethod: TCheckoutPaymentMethod;
+}
+
+export interface ICheckoutQuoteAddress {
+  governorate: string;
+  city: string;
+}
+
+export interface ICheckoutQuotePayload {
+  address: ICheckoutQuoteAddress;
+  items: ICheckoutItem[];
+  couponCode?: string;
+  paymentMethod: TCheckoutPaymentMethod;
+}
+
+export interface IAppliedCheckoutIncentive {
+  kind: "ONLINE_PRODUCT" | "ONLINE_SHIPPING" | "FREE_SHIPPING" | "COUPON";
+  applied: boolean;
+  reasonCode: string;
+  discountType: string | null;
+  configuredValue: string | null;
+  appliedAmount: string;
+}
+
+export interface ICheckoutQuote {
+  quoteId: string;
+  quoteExpiresAt: string;
+  currency: string;
+  paymentMethod: TCheckoutPaymentMethod;
+  configVersion: string | null;
+  subtotal: string;
+  eligibleProductSubtotal: string;
+  onlinePaymentProductDiscount: string;
+  couponDiscount: string;
+  discountTotal: string;
+  originalShipping: string;
+  onlinePaymentShippingDiscount: string;
+  freeShippingDiscount: string;
+  shippingDiscountTotal: string;
+  effectiveShipping: string;
+  freeShippingApplied: boolean;
+  freeShippingReason: string | null;
+  taxableSubtotal: string;
+  taxRateSnapshot: string;
+  taxTotal: string;
+  grandTotal: string;
+  totalSavings: string;
+  appliedIncentives: IAppliedCheckoutIncentive[];
 }
 
 export interface IOrderTotals {
