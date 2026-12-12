@@ -496,10 +496,12 @@ function buildAdminOrderViewOperation(): TOpenApiSchema {
     tags: ["Admin Views"],
     summary: "Get aggregate order details",
     description:
-      "Returns the order, customer, items, address snapshot, shipments, " +
-      "latest invoice, ordered status history and allowed next statuses in " +
-      "one response. Payments include review fields only for OWNER/ADMIN; " +
-      "STAFF receives an empty payments array (Q-D13-4).",
+      "Returns the order, customer, items, address snapshot, shipments with " +
+      "their status history, latest invoice, ordered status history and " +
+      "allowed next statuses in one response. The order includes the Day 13A " +
+      "pricing split and a filtered incentive snapshot. Payments include " +
+      "review fields only for OWNER/ADMIN; STAFF receives an empty payments " +
+      "array (Q-D13-4).",
     operationId: "getAdminOrderView",
     security: [{ bearerAuth: [] }],
     parameters: [parameterRef("IdPath")],
@@ -581,6 +583,86 @@ function buildAdminProductsOperation(): TOpenApiSchema {
       "200": jsonResponse(
         "Admin products fetched successfully.",
         successEnvelope(ref("AdminProductListItem"), true),
+      ),
+      ...readErrors(false, false),
+      "403": responseRef("Forbidden"),
+    },
+  };
+}
+
+function buildAdminOrdersOperation(): TOpenApiSchema {
+  return {
+    tags: ["Admin Views"],
+    summary: "List admin order rows",
+    description:
+      "Dashboard order queue with customer summary, payment method, item " +
+      "count and the current active shipment status. Supports status and " +
+      "payment-status filters, a placed-at date range, text search on order " +
+      "number/name/phone, and pagination capped at 100. Tracking tokens and " +
+      "internal attribution fields are never returned.",
+    operationId: "listAdminOrders",
+    security: [{ bearerAuth: [] }],
+    parameters: [
+      parameterRef("Page"),
+      parameterRef("Limit"),
+      {
+        name: "status",
+        in: "query",
+        required: false,
+        schema: {
+          type: "string",
+          enum: [
+            "RECEIVED",
+            "CONFIRMED",
+            "PREPARING",
+            "SHIPPED",
+            "DELIVERED",
+            "CANCELED",
+            "FAILED_DELIVERY",
+          ],
+        },
+      },
+      {
+        name: "paymentStatus",
+        in: "query",
+        required: false,
+        schema: {
+          type: "string",
+          enum: [
+            "PENDING",
+            "PROOF_UPLOADED",
+            "CONFIRMED",
+            "REJECTED",
+            "CANCELED",
+          ],
+        },
+      },
+      {
+        name: "createdFrom",
+        in: "query",
+        required: false,
+        schema: { type: "string", format: "date-time" },
+        description: "Inclusive lower bound on placedAt.",
+      },
+      {
+        name: "createdTo",
+        in: "query",
+        required: false,
+        schema: { type: "string", format: "date-time" },
+        description: "Inclusive upper bound on placedAt.",
+      },
+      {
+        name: "q",
+        in: "query",
+        required: false,
+        schema: { type: "string", minLength: 1, maxLength: 200 },
+        description: "Case-insensitive search on order number, name or phone.",
+      },
+    ],
+    responses: {
+      "200": jsonResponse(
+        "Admin orders fetched successfully.",
+        successEnvelope(ref("AdminOrderListItem"), true),
       ),
       ...readErrors(false, false),
       "403": responseRef("Forbidden"),
@@ -738,9 +820,11 @@ function buildPaths(): Record<string, TOpenApiSchema> {
           "Applies the approved order status transition map, writes an " +
           "OrderStatusHistory row and an audit entry, and updates the cached " +
           "customer statistics on delivery — all in one transaction. " +
-          "SHIPPED is reserved for the shipment PICKED_UP event (G4) and is " +
-          "rejected when requested manually. A cancellation reason is " +
-          "required when status is CANCELED.",
+      "SHIPPED is reserved for the shipment PICKED_UP event (G4) and is " +
+      "rejected when requested manually. A cancellation reason is " +
+      "required when status is CANCELED. While the order has an active " +
+      "shipment (PENDING/PREPARING/PICKED_UP/IN_TRANSIT/OUT_FOR_DELIVERY) " +
+      "a CANCELED request is rejected with ORDER_HAS_ACTIVE_SHIPMENT.",
         operationId: "changeOrderStatus",
         security: [{ bearerAuth: [] }],
         parameters: [parameterRef("IdPath")],
@@ -1033,11 +1117,39 @@ function buildPaths(): Record<string, TOpenApiSchema> {
     ...(paths["/invoices"] ?? {}),
     post: buildInvoiceIssueOperation(),
   };
+  paths["/admin-views/orders"] = {
+    get: buildAdminOrdersOperation(),
+  };
   paths["/admin-views/orders/{id}"] = {
     get: buildAdminOrderViewOperation(),
   };
   paths["/admin-views/products"] = {
     get: buildAdminProductsOperation(),
+  };
+  paths["/admin-views/payments/summary"] = {
+    get: {
+      tags: ["Admin Views"],
+      summary: "Get totals for confirmed online transfers and settled cash payments",
+      operationId: "getAdminPaymentSummary",
+      security: [{ bearerAuth: [] }],
+      responses: {
+        "200": jsonResponse("Collected payment totals.", successEnvelope({
+          type: "object",
+          required: ["online", "cod", "bank", "instapay", "wallets", "unclassified", "currency"],
+          properties: {
+            online: { type: "string", description: "Total confirmed online transfers." },
+            cod: { type: "string", description: "Cash collected through settled shipments." },
+            instapay: { type: "string" },
+            bank: { type: "string" },
+            wallets: { type: "string", description: "Confirmed digital wallet transfers." },
+            unclassified: { type: "string", description: "Confirmed online transfers with no known channel." },
+            currency: { type: "string" },
+          },
+        }, false)),
+        ...readErrors(false, true),
+        "403": responseRef("Forbidden"),
+      },
+    },
   };
 
   return {
@@ -1169,6 +1281,27 @@ const adminViewSchemas: Record<string, TOpenApiSchema> = {
           shippingTotal: { type: "string" },
           taxTotal: { type: "string" },
           grandTotal: { type: "string" },
+          originalShippingTotal: { type: "string" },
+          couponDiscount: { type: "string" },
+          onlinePaymentProductDiscount: { type: "string" },
+          onlinePaymentShippingDiscount: { type: "string" },
+          freeShippingDiscount: { type: "string" },
+          taxableSubtotal: { type: "string" },
+          totalSavings: { type: "string" },
+          pricingConfigVersion: { type: "string", nullable: true },
+          pricingSnapshotAt: {
+            type: "string",
+            format: "date-time",
+            nullable: true,
+          },
+          incentiveSnapshot: {
+            type: "object",
+            nullable: true,
+            additionalProperties: true,
+            description:
+              "Filtered pricing outcome (type, value, reason and time). " +
+              "Internal selectors, IDs and combination flags are stripped.",
+          },
           customerNotes: { type: "string", nullable: true },
           createdAt: { type: "string", format: "date-time" },
           updatedAt: { type: "string", format: "date-time" },
@@ -1336,6 +1469,45 @@ const adminViewSchemas: Record<string, TOpenApiSchema> = {
             notes: { type: "string", nullable: true },
             createdAt: { type: "string", format: "date-time" },
             updatedAt: { type: "string", format: "date-time" },
+            statusHistory: {
+              type: "array",
+              items: {
+                type: "object",
+                properties: {
+                  id: { type: "string" },
+                  fromStatus: {
+                    type: "string",
+                    nullable: true,
+                    enum: [
+                      "PENDING",
+                      "PREPARING",
+                      "PICKED_UP",
+                      "IN_TRANSIT",
+                      "OUT_FOR_DELIVERY",
+                      "DELIVERED",
+                      "FAILED",
+                      "CANCELED",
+                    ],
+                  },
+                  toStatus: {
+                    type: "string",
+                    enum: [
+                      "PENDING",
+                      "PREPARING",
+                      "PICKED_UP",
+                      "IN_TRANSIT",
+                      "OUT_FOR_DELIVERY",
+                      "DELIVERED",
+                      "FAILED",
+                      "CANCELED",
+                    ],
+                  },
+                  changedByEmployeeId: { type: "string", nullable: true },
+                  notes: { type: "string", nullable: true },
+                  createdAt: { type: "string", format: "date-time" },
+                },
+              },
+            },
           },
         },
       },
@@ -1446,6 +1618,92 @@ const adminViewSchemas: Record<string, TOpenApiSchema> = {
             "FAILED_DELIVERY",
           ],
         },
+      },
+    },
+  },
+  AdminOrderListItem: {
+    type: "object",
+    required: [
+      "id",
+      "orderNumber",
+      "status",
+      "paymentStatus",
+      "placedAt",
+      "grandTotal",
+      "customer",
+      "paymentMethod",
+      "itemsCount",
+      "activeShipmentStatus",
+    ],
+    properties: {
+      id: { type: "string" },
+      orderNumber: { type: "string" },
+      status: {
+        type: "string",
+        enum: [
+          "RECEIVED",
+          "CONFIRMED",
+          "PREPARING",
+          "SHIPPED",
+          "DELIVERED",
+          "CANCELED",
+          "FAILED_DELIVERY",
+        ],
+      },
+      paymentStatus: {
+        type: "string",
+        enum: [
+          "PENDING",
+          "PROOF_UPLOADED",
+          "CONFIRMED",
+          "REJECTED",
+          "CANCELED",
+        ],
+      },
+      placedAt: { type: "string", format: "date-time" },
+      grandTotal: { type: "string" },
+      customer: {
+        type: "object",
+        required: ["firstName", "lastName", "phone", "isGuest"],
+        properties: {
+          firstName: { type: "string", nullable: true },
+          lastName: { type: "string", nullable: true },
+          phone: { type: "string", nullable: true },
+          isGuest: { type: "boolean" },
+        },
+      },
+      paymentMethod: {
+        type: "string",
+        nullable: true,
+        enum: ["ONLINE_TRANSFER", "COD"],
+      },
+      itemsCount: { type: "integer", minimum: 0 },
+      items: {
+        type: "array",
+        items: {
+          type: "object",
+          properties: {
+            productNameArSnapshot: { type: "string" },
+            productNameEnSnapshot: { type: "string", nullable: true },
+            packageNameArSnapshot: { type: "string", nullable: true },
+            packageNameEnSnapshot: { type: "string", nullable: true },
+            quantity: { type: "string" },
+          },
+        },
+      },
+      activeShipmentStatus: {
+        type: "string",
+        nullable: true,
+        enum: [
+          "PENDING",
+          "PREPARING",
+          "PICKED_UP",
+          "IN_TRANSIT",
+          "OUT_FOR_DELIVERY",
+          "DELIVERED",
+          "FAILED",
+          "CANCELED",
+        ],
       },
     },
   },

@@ -114,7 +114,8 @@ export const merchantSettingsSchemas: Record<string, TOpenApiSchema> = {
           "ONLINE_PAYMENT_INCENTIVES: { product?, shipping? } (at least one). " +
           "FREE_SHIPPING_THRESHOLD: { enabled, amount }. " +
           "PRODUCT_FREE_SHIPPING: { enabled, ...selectors } with at least " +
-          "one include selector when enabled.",
+          "one include selector when enabled. " +
+          "ONLINE_PAYMENT_DESTINATIONS: { methods }, writable by OWNER only.",
         oneOf: [
           {
             type: "object",
@@ -136,10 +137,33 @@ export const merchantSettingsSchemas: Record<string, TOpenApiSchema> = {
               ...selectorProperties,
             },
           },
+          {
+            type: "object",
+            required: ["methods"],
+            additionalProperties: false,
+            properties: {
+              methods: {
+                type: "array", maxItems: 20,
+                items: {
+                  type: "object",
+                  required: ["id", "channel", "label", "destination", "beneficiary", "link", "qr", "enabled"],
+                  properties: {
+                    id: { type: "string" },
+                    channel: { type: "string", enum: ["BANK_TRANSFER", "INSTAPAY", "WALLET", "VODAFONE_CASH"] },
+                    label: { type: "string" },
+                    destination: { type: "string" },
+                    beneficiary: { type: "string", nullable: true },
+                    link: { type: "string", nullable: true },
+                    qr: { type: "string", nullable: true },
+                    enabled: { type: "boolean" },
+                  },
+                },
+              },
+            },
+          },
         ],
       },
       reason: { type: "string", minLength: 1, maxLength: 1000 },
     },
   },
 };
-

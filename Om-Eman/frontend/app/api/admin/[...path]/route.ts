@@ -30,8 +30,9 @@ export const GET = async (request: NextRequest, context: IContext): Promise<Resp
   if (!resolution.ok) return adminErrorResponse(resolution.status, resolution.code);
 
   const target = resolution.target;
-  const { schema, metaSchema } = adminReadTarget(target.path);
-  const result = await adminFetch(target.path, schema, metaSchema);
+  const targetSchema = adminReadTarget(target.path);
+  if (!targetSchema) return adminErrorResponse(500, "ROUTE_NOT_ALLOWED");
+  const result = await adminFetch(target.path, targetSchema.schema, targetSchema.metaSchema);
   return adminProxyResultResponse(result, target.path);
 };
 
@@ -54,13 +55,14 @@ const handleWrite = async (
   if (!resolution.ok) return adminErrorResponse(resolution.status, resolution.code);
 
   const target = resolution.target;
-  const { schema } = adminWriteTarget(target.path);
+  const targetSchema = adminWriteTarget(target.path);
+  if (!targetSchema) return adminErrorResponse(500, "ROUTE_NOT_ALLOWED");
   const state = await captureAdminWriteRevalidationState(method, target.path);
   const options = {
     method: target.method,
     ...(target.body !== undefined ? { body: target.body } : {}),
   };
-  const result = await adminFetch(target.path, schema, undefined, options);
+  const result = await adminFetch(target.path, targetSchema.schema, undefined, options);
   await revalidateAdminWrite(result, target.path, state);
 
   return adminProxyResultResponse(

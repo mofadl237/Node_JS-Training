@@ -6,6 +6,8 @@
 // - IStoreBanner: backend/src/modules/store/content/service.ts
 // Money fields are always decimal strings, e.g. "45.0000".
 
+import type { IOnlinePaymentOption } from "./onlinePayment";
+
 export type TStoreProductType = "FINISHED" | "PREDEFINED_BUNDLE";
 
 export interface IStoreProductImageSnapshot {
@@ -78,6 +80,7 @@ export interface IStoreSocial {
 }
 
 export interface IStoreSettings {
+  onlinePaymentOptions?: IOnlinePaymentOption[];
   currency: string;
   taxRate: number | null;
   // Free-shipping threshold from settings; null when the store has not

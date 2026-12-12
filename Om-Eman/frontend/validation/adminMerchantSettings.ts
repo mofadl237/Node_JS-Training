@@ -6,6 +6,7 @@ export const adminMerchantSettingKeySchema = z.enum([
   "ONLINE_PAYMENT_INCENTIVES",
   "FREE_SHIPPING_THRESHOLD",
   "PRODUCT_FREE_SHIPPING",
+  "ONLINE_PAYMENT_DESTINATIONS",
 ]);
 
 export const adminMerchantSettingStateSchema = z.object({

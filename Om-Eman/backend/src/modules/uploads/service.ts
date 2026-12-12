@@ -25,6 +25,7 @@ const FOLDERS: Record<TUploadKind, string> = {
   product: "om-eman/products",
   category: "om-eman/categories",
   banner: "om-eman/banners",
+  "payment-qr": "om-eman/payment-qr",
 };
 
 function requireConfiguration(): void {

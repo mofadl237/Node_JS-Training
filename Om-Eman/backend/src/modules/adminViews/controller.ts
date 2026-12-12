@@ -2,7 +2,9 @@ import type { NextFunction, Response } from "express";
 import type { IAuthRequest } from "../../middlewares/auth.middleware.js";
 import { ApiResponse } from "../../shared/response.js";
 import { AdminViewsService } from "./service.js";
+import { getAdminPaymentSummary } from "./payment-summary.js";
 import type { IListAdminProductsQuery } from "./validation.js";
+import type { IListAdminOrdersQuery } from "./validation.js";
 
 function orderIdFrom(req: IAuthRequest): string {
   const rawId = req.params["id"];
@@ -36,6 +38,26 @@ export class AdminViewsController {
     }
   };
 
+  listOrders = async (
+    req: IAuthRequest,
+    res: Response,
+    next: NextFunction,
+  ): Promise<Response | void> => {
+    try {
+      const result = await this.service.listOrders(
+        req.query as unknown as IListAdminOrdersQuery,
+      );
+      return ApiResponse.paginated(
+        res,
+        "Admin orders fetched successfully",
+        result.items,
+        result.meta,
+      );
+    } catch (error) {
+      next(error);
+    }
+  };
+
   listProducts = async (
     req: IAuthRequest,
     res: Response,
@@ -51,6 +73,18 @@ export class AdminViewsController {
         result.items,
         result.meta,
       );
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  getPaymentSummary = async (
+    _req: IAuthRequest,
+    res: Response,
+    next: NextFunction,
+  ): Promise<Response | void> => {
+    try {
+      return ApiResponse.ok(res, "Collected payment totals fetched successfully", await getAdminPaymentSummary());
     } catch (error) {
       next(error);
     }

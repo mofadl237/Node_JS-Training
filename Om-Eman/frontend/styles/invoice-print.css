@@ -1,0 +1,16 @@
+@media print {
+  body:has([data-invoice-print]) {
+    color-scheme: light;
+    background: Canvas;
+    color: CanvasText;
+  }
+
+  .animate-page-in:has([data-invoice-print]) {
+    animation: none;
+    transform: none;
+  }
+
+  body:has([data-invoice-print]) [data-sonner-toaster] {
+    display: none;
+  }
+}

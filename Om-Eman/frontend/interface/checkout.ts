@@ -1,3 +1,5 @@
+import type { IOnlinePaymentInstructions, TOnlinePaymentChannel } from "./onlinePayment";
+
 export type TCheckoutPaymentMethod = "COD" | "ONLINE_TRANSFER";
 
 export type TPaymentStatus =
@@ -37,6 +39,8 @@ export interface IGuestCheckoutPayload {
   guestToken?: string;
   quoteId?: string;
   paymentMethod: TCheckoutPaymentMethod;
+  onlinePaymentChannel?: TOnlinePaymentChannel;
+  onlinePaymentMethodId?: string;
 }
 
 export interface ICheckoutQuoteAddress {
@@ -101,6 +105,7 @@ export interface ICheckoutResult {
   trackingToken: string;
   paymentMethod: TCheckoutPaymentMethod;
   paymentId: string;
+  paymentInstructions?: IOnlinePaymentInstructions;
   totals: IOrderTotals;
 }
 

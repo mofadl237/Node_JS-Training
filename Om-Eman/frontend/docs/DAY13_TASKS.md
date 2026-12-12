@@ -2,6 +2,7 @@
 
 > كُتب: 2026-12-07 (مراجعة Day 12 + تخطيط Day 13). المسارات نسبية لـ `Om-Eman/` إلا لو ذُكر غير كده.
 > **حالة المستند: G0 CLOSED (وثائق/فحص) — GA COMPLETE (GA-01..05 ✅ 2026-12-07) — G1 COMPLETE (2026-12-07) — G2 COMPLETE (2026-12-07) — G3 COMPLETE (2026-12-07) — G4 COMPLETE (2026-12-07) — G5 COMPLETE (2026-12-08) — G7 COMPLETE (2026-12-08) — G8 COMPLETE (2026-12-09) — G6 لم يُفتح (موصى/مؤجل) — Day 13 Required Gates ✅ — NOT OWNER ACCEPTED — NO COMMIT. عقد Day 14 في `backend/docs/DAY14_HANDOFF.md`.**
+> **تصحيح حالة الوثائق (D14-G0-01، 2026-12-11):** Day 13 + 13A اتضمّوا فعليًا في commit `908dc8e "End Day 13"` (223 ملف). جمل «NO COMMIT / غير مُلتزم» في السطور التاريخية مسجّلة كما كانت وقت الكتابة؛ الحالة الحالية **committed**. الـ commit مش Owner Acceptance ومش PRODUCTION READY. التفاصيل: `docs/DAY14_TASKS.md §17`.
 > **سلسلة القراءة:** `frontend/AGENTS.md` → `backend/AGENTS.md` → `frontend/docs/DAY12_TASKS.md` (§1.5 + §5 + §14) → `frontend/docs/PROGRESS.md §§99–100` → **هذا الملف**.
 > **فئات الأدلة (ثابتة):** `SOURCE` · `AUTOMATED` · `API` · `OWNER ACCEPTED` · `PRODUCTION READY`. (Day 13 يوم باك: مفيش BROWSER/VISUAL إلا لو الفرونت اتلمس.)
 > **قاعدة Q-D12-14:** Day 13 ما يبدأش بالتوازي مع Day 12 — شرط الخروج من G0 في §6.

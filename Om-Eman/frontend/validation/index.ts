@@ -94,8 +94,7 @@ export {
 export type { TAdminUploadKind, TAdminUploadSignForm } from "./adminUploadSign";
 export { productFormSchema, productUpdateFormSchema } from "./adminProductForm";
 export type { TProductForm, TProductUpdateForm } from "./adminProductForm";
-export { adminProductStatusSchema } from "./adminProductStatus";
-export type { TAdminProductStatusBody } from "./adminProductStatus";
+export { adminProductStatusSchema, type TAdminProductStatusBody } from "./adminProductStatus";
 export {
   appliedCheckoutIncentiveSchema,
   checkoutAddressSchema,
@@ -148,3 +147,4 @@ export {
   searchTextSchema,
   storeSearchResponseSchema,
 } from "./storeSearch";
+export * from "./adminOrdersBarrel";

@@ -18,12 +18,14 @@ import { resolveCheckoutErrorKey } from "@/lib/checkoutError";
 import { CHECKOUT_SUCCESS_HREF } from "@/lib/routes";
 import { useGetShippingAreasQuery } from "@/store/shippingApi";
 import type { IStoreCart } from "@/store/cartApi";
+import type { IOnlinePaymentOption } from "@/interface/onlinePayment";
 
 interface IProps {
   cart: IStoreCart;
+  onlinePaymentOptions: IOnlinePaymentOption[];
 }
 
-const CheckoutContent = ({ cart }: IProps) => {
+const CheckoutContent = ({ cart, onlinePaymentOptions }: IProps) => {
   const t = useTranslations();
   const router = useRouter();
   const [couponCode, setCouponCode] = useState<string | undefined>(undefined);
@@ -89,11 +91,7 @@ const CheckoutContent = ({ cart }: IProps) => {
 
   return (
     <form onSubmit={submit} noValidate className="space-y-6">
-      {hasInvalidItems || form.formState.errors.items ? (
-        <p role="alert" className="text-sm text-danger">
-          {t("checkout.errors.invalidQuantity")}
-        </p>
-      ) : null}
+      {hasInvalidItems || form.formState.errors.items ? <p role="alert" className="text-sm text-danger">{t("checkout.errors.invalidQuantity")}</p> : null}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="space-y-6">
           <CheckoutStepper activeStep={activeStep} />
@@ -104,7 +102,7 @@ const CheckoutContent = ({ cart }: IProps) => {
             isAreasLoading={areAreasLoading}
             areasErrorKey={areasErrorKey}
           />
-          <CheckoutPaymentMethod form={form} isDisabled={isSubmitting} />
+          <CheckoutPaymentMethod form={form} isDisabled={isSubmitting} onlinePaymentOptions={onlinePaymentOptions} />
         </div>
         <div className="space-y-6">
           <CheckoutShipping

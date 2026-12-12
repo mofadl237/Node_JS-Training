@@ -321,4 +321,37 @@ describe.skipIf(!isDbUp)("G5 aggregate reads (integration)", () => {
       },
     });
   });
+
+  it("lists admin order rows with filters and no internal leaks", async () => {
+    const result = await service.listOrders({
+      q: `ZZ-G5-ORDER-${runId}`,
+      status: "PREPARING",
+      paymentStatus: "CONFIRMED",
+      page: 1,
+      limit: 20,
+    });
+
+    expect(result.meta.total).toBe(1);
+    expect(result.items).toHaveLength(1);
+    const row = result.items[0];
+    expect(row).toMatchObject({
+      id: orderId,
+      orderNumber: `ZZ-G5-ORDER-${runId}`,
+      status: EOrderStatus.PREPARING,
+      paymentStatus: EPaymentStatus.CONFIRMED,
+      grandTotal: "134",
+      customer: {
+        firstName: "Eman",
+        lastName: "Ali",
+        phone: `zz-g5-${runId}`,
+        isGuest: false,
+      },
+      paymentMethod: EPaymentMethod.ONLINE_TRANSFER,
+      itemsCount: 1,
+      activeShipmentStatus: EShipmentStatus.PENDING,
+    });
+    expect(row).not.toHaveProperty("trackingToken");
+    expect(row).not.toHaveProperty("internalNotes");
+    expect(row).not.toHaveProperty("clientIp");
+  });
 });

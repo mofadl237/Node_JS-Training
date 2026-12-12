@@ -36,7 +36,8 @@ export const resolveAdminProxyTarget = (
 
   let pathSegments: readonly string[] = route.segments;
   if (route.idSchema) {
-    const parsedId = route.idSchema.safeParse(segments[1]);
+    const idIndex = route.segments.findIndex((part) => part.startsWith(":"));
+    const parsedId = route.idSchema.safeParse(segments[idIndex]);
     if (!parsedId.success) return validationFailure;
     pathSegments = route.segments.map((part) =>
       part.startsWith(":") ? encodeURIComponent(parsedId.data) : part,

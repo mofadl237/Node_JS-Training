@@ -855,7 +855,7 @@ export const storeSchemas: Record<string, TOpenApiSchema> = {
   UploadSignInput: {
     type: "object",
     required: ["kind"],
-    properties: { kind: { type: "string", enum: ["product", "category", "banner"] } },
+    properties: { kind: { type: "string", enum: ["product", "category", "banner", "payment-qr"] } },
   },
   ProofSignInput: {
     type: "object",

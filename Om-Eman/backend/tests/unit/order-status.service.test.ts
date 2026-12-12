@@ -71,6 +71,9 @@ function makeTx() {
       findUnique: vi.fn().mockResolvedValue({ firstOrderAt: null }),
       update: vi.fn().mockResolvedValue({ id: CUSTOMER_ID }),
     },
+    shipment: {
+      findFirst: vi.fn().mockResolvedValue(null),
+    },
   };
 }
 
@@ -203,6 +206,45 @@ describe("changeOrderStatus", () => {
         },
       }),
     });
+  });
+
+  it("blocks cancellation while the order has an active shipment", async () => {
+    tx.order.findUnique.mockResolvedValue(baseOrder(EOrderStatus.CONFIRMED));
+    tx.shipment.findFirst.mockResolvedValue({ id: "shipment-1" });
+
+    await expect(
+      changeOrderStatus({
+        orderId: ORDER_ID,
+        nextStatus: EOrderStatus.CANCELED,
+        reason: "customer requested cancellation",
+      }),
+    ).rejects.toMatchObject({
+      statusCode: 409,
+      code: "ORDER_HAS_ACTIVE_SHIPMENT",
+    });
+
+    expect(tx.shipment.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({ orderId: ORDER_ID }),
+      }),
+    );
+    expect(tx.order.update).not.toHaveBeenCalled();
+    expect(tx.orderStatusHistory.create).not.toHaveBeenCalled();
+    expect(tx.auditLog.create).not.toHaveBeenCalled();
+  });
+
+  it("allows cancellation once the shipment is no longer active", async () => {
+    tx.order.findUnique.mockResolvedValue(baseOrder(EOrderStatus.CONFIRMED));
+    tx.shipment.findFirst.mockResolvedValue(null);
+
+    const result = await changeOrderStatus({
+      orderId: ORDER_ID,
+      nextStatus: EOrderStatus.CANCELED,
+      reason: "customer requested cancellation",
+    });
+
+    expect(result.order.status).toBe(EOrderStatus.CANCELED);
+    expect(tx.order.update).toHaveBeenCalled();
   });
 
   it("returns 404 when the order does not exist", async () => {

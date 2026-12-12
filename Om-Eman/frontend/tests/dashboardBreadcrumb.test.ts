@@ -12,6 +12,8 @@ const labels: IDashboardBreadcrumbLabels = {
   categories: "Categories",
   settings: "Settings",
   images: "Images",
+  orders: "Orders",
+  payments: "Payments",
   newProduct: "New product",
   editProduct: "Edit product",
   newPackage: "New package",
@@ -39,13 +41,15 @@ describe("buildDashboardBreadcrumbs", () => {
     expect(lastLabel("/dashboard/products/prod-123/edit")).toBe("Edit product");
   });
 
-  it("supports images, categories, and settings routes", () => {
+  it("supports images, categories, settings, orders and payments routes", () => {
     expect(lastLabel("/dashboard/products/prod-123/images")).toBe("Images");
     expect(lastLabel("/dashboard/categories")).toBe("Categories");
     expect(lastLabel("/dashboard/settings")).toBe("Settings");
+    expect(lastLabel("/dashboard/orders")).toBe("Orders");
+    expect(lastLabel("/dashboard/payments")).toBe("Payments");
   });
 
-  it("hides product and package ids", () => {
+  it("hides product, package and order ids", () => {
     const items = buildDashboardBreadcrumbs(
       "/dashboard/products/prod-123/packages/pkg-123/edit",
       segmentLabels,
@@ -57,8 +61,14 @@ describe("buildDashboardBreadcrumbs", () => {
     expect(items.at(-1)?.isLast).toBe(true);
   });
 
+  it("keeps the order list as the visible order detail crumb", () => {
+    const items = buildDashboardBreadcrumbs("/dashboard/orders/order-123", segmentLabels, labels);
+    expect(items.map((item) => item.label)).toEqual(["Home", "Orders"]);
+    expect(items.at(-1)?.href).toBe("/dashboard/orders");
+  });
+
   it("falls back to segment labels for unknown routes", () => {
     expect(lastLabel("/dashboard/orders")).toBe("Orders");
-    expect(lastLabel("/dashboard/orders/unknown")).toBe("Page");
+    expect(lastLabel("/dashboard/customers/unknown")).toBe("Page");
   });
 });

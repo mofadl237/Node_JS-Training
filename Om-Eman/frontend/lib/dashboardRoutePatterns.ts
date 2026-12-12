@@ -5,6 +5,8 @@ export type TDashboardRouteLabelKey =
   | "categories"
   | "settings"
   | "images"
+  | "orders"
+  | "payments"
   | "newProduct"
   | "editProduct"
   | "newPackage"
@@ -26,6 +28,7 @@ const products: IDashboardRoutePatternSegment = { literal: "products", labelKey:
 const packages: IDashboardRoutePatternSegment = { literal: "packages", labelKey: "packages" };
 const productId: IDashboardRoutePatternSegment = { isParam: true, labelKey: "products", hidden: true };
 const packageId: IDashboardRoutePatternSegment = { isParam: true, labelKey: "packages", hidden: true };
+const orderId: IDashboardRoutePatternSegment = { isParam: true, labelKey: "orders", hidden: true };
 
 export const DASHBOARD_ROUTE_PATTERNS: readonly IDashboardRoutePattern[] = [
   {
@@ -47,6 +50,9 @@ export const DASHBOARD_ROUTE_PATTERNS: readonly IDashboardRoutePattern[] = [
   { segments: [dashboard, products, { literal: "new", labelKey: "newProduct" }] },
   { segments: [dashboard, products] },
   { segments: [dashboard, { literal: "categories", labelKey: "categories" }] },
+  { segments: [dashboard, { literal: "orders", labelKey: "orders" }, orderId] },
+  { segments: [dashboard, { literal: "orders", labelKey: "orders" }] },
+  { segments: [dashboard, { literal: "payments", labelKey: "payments" }] },
   { segments: [dashboard, { literal: "settings", labelKey: "settings" }] },
   { segments: [dashboard] },
 ];

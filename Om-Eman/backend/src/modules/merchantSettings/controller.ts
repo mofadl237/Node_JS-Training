@@ -1,7 +1,9 @@
+import { EEmployeeRole } from "@prisma/client";
 import type { NextFunction, Response } from "express";
 import type { IAuthRequest } from "../../middlewares/auth.middleware.js";
 import { ApiResponse } from "../../shared/response.js";
-import type { TManagedSettingKey } from "../../shared/managed-settings.js";
+import { ONLINE_PAYMENT_DESTINATIONS_KEY, type TManagedSettingKey } from "../../shared/managed-settings.js";
+import { ForbiddenError } from "../../shared/errors.js";
 import {
   getMerchantSetting,
   listMerchantSettings,
@@ -56,9 +58,13 @@ export class MerchantSettingsController {
     next: NextFunction,
   ): Promise<Response | void> => {
     try {
+      const key = keyFrom(req);
+      if (key === ONLINE_PAYMENT_DESTINATIONS_KEY && req.employee?.role !== EEmployeeRole.OWNER) {
+        throw new ForbiddenError("Only the owner can change payment destinations", "FORBIDDEN");
+      }
       const body = req.body as IPutMerchantSettingBody;
       const result = await upsertMerchantSetting(
-        keyFrom(req),
+        key,
         body.value as Record<string, unknown>,
         body.reason ?? null,
         actorFrom(req),

@@ -8,6 +8,7 @@ import {
 import { adminProductIdSchema, adminProductRowSchema } from "@/validation/adminProduct";
 import { adminPackageRowSchema } from "@/validation/adminPackage";
 import { adminProductImageRowSchema } from "@/validation/adminProductImage";
+import { revalidateStorefrontTags } from "./storefrontRevalidate";
 
 export interface IAdminWriteRevalidationState {
   previousSlug?: string;
@@ -54,6 +55,9 @@ const productIdFromImageResult = (data: unknown): string | undefined => {
 const isCatalogPath = (path: string): boolean =>
   path.startsWith("/categories") || path.startsWith("/subcategories");
 
+const isOrderOperationPath = (path: string): boolean =>
+  /^\/(?:orders|payments|shipments|invoices)(?:\/|$)/.test(path);
+
 export const captureAdminWriteRevalidationState = async (
   method: string,
   path: string,
@@ -81,7 +85,12 @@ export const revalidateAdminWrite = async (
   state: IAdminWriteRevalidationState,
 ): Promise<void> => {
   if (!result.ok || path.startsWith("/uploads/sign")) return;
+  if (path === "/merchant-settings/ONLINE_PAYMENT_DESTINATIONS") {
+    revalidateStorefrontTags(["store-settings"]);
+    return;
+  }
   if (path.startsWith("/merchant-settings")) return;
+  if (isOrderOperationPath(path)) return;
 
   if (isCatalogPath(path)) {
     revalidateCatalogTags();

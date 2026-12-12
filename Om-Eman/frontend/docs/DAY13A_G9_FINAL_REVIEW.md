@@ -6,6 +6,12 @@
 **G8:** OWNER ACCEPTED by explicit owner decision on 2026-12-11
 **Production readiness:** NOT ESTABLISHED
 
+> **Status correction (D14-G0-01, 2026-12-11):** The Day 13 / 13A worktree was
+> subsequently committed in `908dc8e "End Day 13"` (223 files). The G9 statements
+> about "no commit" describe the gate as executed, not the current repository
+> state. Commit is not owner acceptance and is not production readiness. See
+> `docs/DAY14_TASKS.md §17`.
+
 ## 1. Scope and Safety
 
 G9 reviewed and documented the existing Om-Eman worktree. No application code,

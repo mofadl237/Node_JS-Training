@@ -1,5 +1,28 @@
 # Changelog
 
+## [Unreleased]
+
+### Added (Day 14 GB backend prerequisites, 2026-12-11)
+
+- `GET /api/admin-views/orders`: paginated admin order queue with status/
+  payment-status filters, inclusive placed-at date range, order-number/name/
+  phone search, customer summary, first payment method, item count and latest
+  active shipment status (<=100 per page, no N+1, no internal field leaks).
+- Admin order detail now returns the 7 Day 13A pricing split fields,
+  `pricingConfigVersion`, `pricingSnapshotAt`, and a filtered
+  `incentiveSnapshot` (outcome type/value/reason/time only; IDs, selectors,
+  thresholds, date windows and combination flags stripped).
+- Shipment entries in the admin order detail include ordered `statusHistory`.
+- Order cancellation returns 409 `ORDER_HAS_ACTIVE_SHIPMENT` while a shipment is
+  PENDING/PREPARING/PICKED_UP/IN_TRANSIT/OUT_FOR_DELIVERY, checked atomically
+  in the existing order-status transaction.
+
+### Changed
+
+- Swagger: new `/admin-views/orders` path and `AdminOrderListItem` schema;
+  updated `AdminOrderViewResponse` order/shipment fields and the manual order
+  status cancellation notes (134 paths / 237 operations).
+
 ## [0.6.0] - 2026-11-13
 
 ### Added

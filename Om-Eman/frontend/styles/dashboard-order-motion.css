@@ -1,0 +1,63 @@
+.dashboard-status-badge {
+  --status-tone: var(--color-ink-soft);
+  border: 1px solid color-mix(in srgb, var(--status-tone) 52%, var(--color-surface));
+  background: color-mix(in srgb, var(--status-tone) 12%, var(--color-surface));
+  color: var(--color-ink);
+}
+
+.dashboard-status-badge[data-tone="waiting"] { --status-tone: var(--color-status-wait); }
+.dashboard-status-badge[data-tone="moving"] { --status-tone: var(--color-status-moving); }
+.dashboard-status-badge[data-tone="complete"] { --status-tone: var(--color-status-complete); }
+.dashboard-status-badge[data-tone="issue"] { --status-tone: var(--color-status-issue); }
+.dashboard-status-badge[data-tone="muted"] {
+  border-style: dashed;
+  background: var(--color-surface);
+}
+
+.dashboard-status-icon { color: var(--status-tone); }
+.dashboard-order-success { color: var(--color-status-complete); }
+
+@keyframes dashboard-status-settle {
+  from { opacity: 0.85; transform: translateY(3px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes dashboard-order-success {
+  0% { opacity: 0.75; transform: scale(0.88); }
+  55% { opacity: 1; transform: scale(1.18); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dashboard-status-change {
+    animation: dashboard-status-settle var(--dur-base) var(--ease-out);
+  }
+
+  .dashboard-order-success {
+    animation: dashboard-order-success var(--dur-slow) var(--ease-out);
+  }
+
+  .dashboard-lift-card,
+  .dashboard-order-row .dashboard-order-row-action {
+    transition: translate var(--dur-fast) var(--ease-out);
+  }
+
+  .dashboard-lift-card:focus-within,
+  .dashboard-order-row:focus-within .dashboard-order-row-action {
+    translate: 0 -2px;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .dashboard-lift-card:hover,
+  .dashboard-order-row:hover .dashboard-order-row-action {
+    translate: 0 -2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-timeline-step {
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}

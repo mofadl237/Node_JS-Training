@@ -59,9 +59,11 @@ const render = (locale: "ar" | "en", settings: IMerchantSettingState[]) => {
     messages: locale === "ar" ? ar : en,
     timeZone: "Africa/Cairo",
     onError: (error: unknown) => errors.push(error),
-    children: createElement(ReduxProvider, {
-      children: createElement(MotionProvider, { children: content }),
-    }),
+    ["children"]: createElement(
+      ReduxProvider,
+      null,
+      createElement(MotionProvider, null, content),
+    ),
   });
   return { html: renderToString(tree), errors };
 };

@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { EOrderStatus, Prisma } from "@prisma/client";
+import { EOrderStatus, EShipmentStatus, Prisma } from "@prisma/client";
 import { isDatabaseUp, prisma } from "../helpers/db.js";
 import { changeOrderStatus } from "../../src/services/order-status.service.js";
 
@@ -8,7 +8,9 @@ const runId = `${Date.now()}`;
 const customerPhone = `zz-d13-g2-${runId}`;
 
 let customerId = "";
+let carrierId = "";
 const orderIds: string[] = [];
+const shipmentIds: string[] = [];
 
 async function createOrder(
   status: EOrderStatus,
@@ -38,6 +40,14 @@ describe.skipIf(!isDbUp)("order status action (integration)", () => {
       },
     });
     customerId = customer.id;
+
+    const carrier = await prisma.shippingCarrier.create({
+      data: {
+        name: `ZZ G2 Carrier ${runId}`,
+        code: `ZZ-G2-${runId}`,
+      },
+    });
+    carrierId = carrier.id;
   });
 
   afterAll(async () => {
@@ -47,6 +57,14 @@ describe.skipIf(!isDbUp)("order status action (integration)", () => {
         // established test cleanup pattern disables user triggers for the
         // session so the scoped fixtures can be removed.
         await tx.$executeRawUnsafe("SET session_replication_role = replica");
+        if (shipmentIds.length > 0) {
+          await tx.shipmentStatusHistory.deleteMany({
+            where: { shipmentId: { in: shipmentIds } },
+          });
+          await tx.shipment.deleteMany({
+            where: { id: { in: shipmentIds } },
+          });
+        }
         if (orderIds.length > 0) {
           await tx.orderStatusHistory.deleteMany({
             where: { orderId: { in: orderIds } },
@@ -58,6 +76,9 @@ describe.skipIf(!isDbUp)("order status action (integration)", () => {
         }
         if (customerId) {
           await tx.customer.deleteMany({ where: { id: customerId } });
+        }
+        if (carrierId) {
+          await tx.shippingCarrier.deleteMany({ where: { id: carrierId } });
         }
         await tx.$executeRawUnsafe("SET session_replication_role = DEFAULT");
       },
@@ -175,6 +196,46 @@ describe.skipIf(!isDbUp)("order status action (integration)", () => {
         }),
       ]),
     );
+  });
+
+  it("rejects cancellation while an active shipment exists", async () => {
+    const order = await createOrder(EOrderStatus.CONFIRMED, "f");
+    const shipment = await prisma.shipment.create({
+      data: {
+        shipmentNumber: `ZZ-G2-SHP-f-${runId}`,
+        orderId: order.id,
+        carrierId,
+        status: EShipmentStatus.PENDING,
+      },
+    });
+    shipmentIds.push(shipment.id);
+
+    await expect(
+      changeOrderStatus({
+        orderId: order.id,
+        nextStatus: EOrderStatus.CANCELED,
+        reason: "customer requested cancellation",
+      }),
+    ).rejects.toMatchObject({
+      statusCode: 409,
+      code: "ORDER_HAS_ACTIVE_SHIPMENT",
+    });
+
+    expect(
+      await prisma.orderStatusHistory.count({ where: { orderId: order.id } }),
+    ).toBe(0);
+
+    await prisma.shipment.update({
+      where: { id: shipment.id },
+      data: { status: EShipmentStatus.CANCELED },
+    });
+
+    const canceled = await changeOrderStatus({
+      orderId: order.id,
+      nextStatus: EOrderStatus.CANCELED,
+      reason: "customer requested cancellation",
+    });
+    expect(canceled.order.status).toBe(EOrderStatus.CANCELED);
   });
 
   it("rolls back the order update when the history write fails", async () => {

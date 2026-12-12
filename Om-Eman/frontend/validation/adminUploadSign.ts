@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const ADMIN_UPLOAD_KINDS = ["product", "category"] as const;
+export const ADMIN_UPLOAD_KINDS = ["product", "category", "payment-qr"] as const;
 
 export const adminUploadSignSchema = z
   .object({

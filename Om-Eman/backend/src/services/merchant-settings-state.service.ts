@@ -1,4 +1,5 @@
 import type { Prisma } from "@prisma/client";
+import { getOnlinePaymentDestinations, onlinePaymentDestinationsSchema } from "../config/online-payment.js";
 import type { TManagedSettingKey } from "../shared/managed-settings.js";
 import {
   parseOnlinePaymentIncentivesConfig,
@@ -94,6 +95,19 @@ export function toMerchantSettingState(
     key,
     enforcement: "ENFORCED_IN_CHECKOUT" as const,
   };
+  if (key === "ONLINE_PAYMENT_DESTINATIONS") {
+    const parsed = onlinePaymentDestinationsSchema.safeParse(row?.value);
+    const methods = row ? (parsed.success ? parsed.data.methods : []) : getOnlinePaymentDestinations();
+    return {
+      ...base,
+      id: row?.id ?? null,
+      status: row && !parsed.success ? "INVALID" : methods.some(({ enabled }) => enabled) ? "OK" : row ? "DISABLED" : "MISSING",
+      value: { methods: methods.map((method) => ({ ...method })) },
+      parts: null,
+      configVersion: row?.updatedAt.toISOString() ?? null,
+      updatedAt: row?.updatedAt.toISOString() ?? null,
+    };
+  }
   if (row === null) {
     return {
       ...base,

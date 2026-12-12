@@ -2,11 +2,11 @@
 
 > Read this file before writing or modifying any code.
 > These are my conventions, not suggestions. Follow them unless I explicitly ask otherwise.
-> Last synced with the real project state: 2026-12-11 (`DAY13A G9 — FINAL REVIEW & HANDOFF`; documentation/review only).
-> Project docs to read next: `docs/PROGRESS.md` (current `§§110–112`: Day 13A G8/G9),
-> `docs/DAY13A_TASKS.md` (Day 13A source of truth), `docs/DAY13A_G9_FINAL_REVIEW.md` (diff review and handoff),
-> `backend/docs/DAY14_HANDOFF.md` (Day 14 order API contract),
+> Last synced with the real project state: 2026-12-12 (`DAY14 G8 — FINAL REVIEW & HANDOFF`; documentation/review only).
+> Read `docs/DAY14_G8_FINAL_REVIEW.md`, `docs/PROGRESS.md` (§§113–124),
+> `docs/DAY14_TASKS.md` (gate scope and decisions), `../backend/docs/DAY14_HANDOFF.md` (order API contract),
 > `docs/DESIGN_SYSTEM.md` (colors, themes, motion).
+> Day 14 implementation and review exist. G6/G7 have unresolved findings; the release is not ready.
 
 I build **React + TypeScript** applications (mostly **Next.js App Router**) with a strong focus on:
 clean architecture, **small files**, domain-based organization, strict typing, explicit validation,
@@ -163,8 +163,11 @@ Casing rules:
 | API base + errors | `baseApi`, `unwrapEnvelope` from `@/store/baseApi` (storefront only); types in `@/interface/api` |
 | Dashboard server data | `lib/server/adminFetch.ts` (RSC, cookie → Bearer, Zod-enforced, never `baseApi`) |
 | Dashboard client data | `store/dashboardApi.ts` + `lib/adminClientFetch.ts` (same-origin `app/api/admin/[...path]`, no customer token) |
-| Dashboard admin proxy registry | `app/api/admin/[...path]/route.ts` + `lib/server/admin/routeTable.ts` + `lib/server/admin/routes/*` (closed allowlist; DELETE allowed only for product-images) |
-| Dashboard order operations (Day 14) | Contract in `backend/docs/DAY14_HANDOFF.md`; proxy allowlist still lacks `/admin-views/*`, order status, payment review, shipments/COD, invoices, and shipping-carriers. Add closed proxy routes + Zod + `dashboardApi` before UI wiring. |
+| Dashboard admin proxy registry (v4) | `app/api/admin/[...path]/route.ts` + `lib/server/admin/routeTable.ts` + `lib/server/admin/routes/*` (closed allowlist; DELETE only for product-images). Explicit response schemas in `lib/server/admin/proxyTargets.ts`; no fallback schema. Employee session UI uses `/api/session`. |
+| Dashboard order reads (Day 14) | Protected `/dashboard/orders` and `/dashboard/orders/[id]`; `components/Dashboard/Orders/` and `lib/server/adminOrderQueries.ts`. The aggregate in `../backend/docs/DAY14_HANDOFF.md` is the authoritative detail; STAFF can read orders and receives no payment entries. |
+| Payment queue and proof review | Protected `/dashboard/payments` for OWNER/ADMIN; `components/Dashboard/Payments/`, fixed transfer-proof query in `lib/adminPaymentsQuery.ts`, and review inside `Orders/Actions/`. Do not persist or log proof URLs. The STAFF direct-page HTTP status is an open G6 finding. |
+| Dashboard order actions and refresh | `store/dashboard{Order,Shipment,Invoice}Endpoints.ts` use the closed same-origin proxy and Zod. Status, payment review, shipment/COD and invoice writes are explicit action endpoints for OWNER/ADMIN. `Orders/Actions/OrderMutationScope.tsx` shares the submission guard and refreshes the aggregate on success or 409. Never wire raw order/payment CRUD writes. |
+| Invoice print preview (Day 14) | `/dashboard/orders/[id]/invoices/[invoiceId]/print`, separate owner/admin guard and identity check. Components in `Orders/Invoice/Print/`; native browser print. Production print CSS and the tablet navigation gap remain open (`D14-F10/F11`). |
 | Dashboard commerce settings (Day 13A G6b) | Page `app/[locale]/(Dashboard)/dashboard/(protected)/commerce-settings` (OWNER/ADMIN; nav item + `canManageCommerceSettings`), UI in `components/Dashboard/CommerceSettings/*`, form logic in `lib/commerceSettings/*` (+ `lib/cairoTime.ts`, Africa/Cairo <-> UTC), payload/response Zod in `validation/adminMerchantSettings*.ts` (mirror of the backend writer; backend stays authoritative), server read `lib/server/adminMerchantSettingsQueries.ts`, client write `store/dashboardMerchantSettingsEndpoints.ts` + `hooks/useSaveMerchantSetting.ts`. The admin proxy allows `GET /merchant-settings[/:key]` and `PUT /merchant-settings/:key` only (the single PUT route; `parseBody` receives the path segments so the body is validated per key). Preview text is descriptive only, never a calculation. |
 | Dashboard products/packages/images/categories | `components/Dashboard/Products/{Form,Packages,Workspace,Images}/*`, `components/Dashboard/Categories/*`, `components/Dashboard/Model/Category/*`; server reads in `lib/server/admin{Product,Package,Image,Catalog}Queries.ts` |
 | Dashboard upload/sign | `lib/cloudinaryUpload.ts` + `hooks/useImageUpload.ts` (product images) + `hooks/useCategoryImageUpload.ts` (`kind=category`); sign via admin proxy `/uploads/sign`; no live uploads in evidence by default |

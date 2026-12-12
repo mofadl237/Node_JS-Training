@@ -1,5 +1,7 @@
 import { prisma } from "../../../config/prisma.js";
 import { env } from "../../../config/env.js";
+import { getOnlinePaymentOptions, type IOnlinePaymentChannel } from "../../../config/online-payment.js";
+import { ONLINE_PAYMENT_DESTINATIONS_KEY } from "../../../shared/managed-settings.js";
 import { parseShippingPricingConfig } from "../../../services/shipping-pricing-config.service.js";
 
 // Public store settings (B5). SystemSetting rows are internal, so this endpoint
@@ -30,6 +32,8 @@ export interface IStoreSettings {
   freeShippingThreshold: string | null;
   contact: IStoreContact;
   social: IStoreSocial;
+  onlinePaymentChannels: IOnlinePaymentChannel[];
+  onlinePaymentOptions: { id: string; channel: IOnlinePaymentChannel; label: string }[];
 }
 
 interface ISettingRow {
@@ -42,6 +46,7 @@ const SETTING_KEYS = [
   "FREE_SHIPPING_THRESHOLD",
   "STORE_CONTACT",
   "STORE_SOCIAL",
+  ONLINE_PAYMENT_DESTINATIONS_KEY,
 ] as const;
 
 function readNumber(value: unknown, field: string): number | null {
@@ -106,10 +111,14 @@ export class StoreSettingsService {
     ]);
 
     const taxRate = readNumber(byKey.get("TAX_RATE"), "rate");
+    const onlinePaymentOptions = getOnlinePaymentOptions(byKey.get(ONLINE_PAYMENT_DESTINATIONS_KEY))
+      .map(({ id, channel, label }) => ({ id, channel, label }));
 
     return {
       currency: env.DEFAULT_CURRENCY,
       taxRate,
+      onlinePaymentChannels: [...new Set(onlinePaymentOptions.map(({ channel }) => channel))],
+      onlinePaymentOptions,
       freeShippingThreshold: readFreeShippingThreshold(
         byKey.get("FREE_SHIPPING_THRESHOLD"),
       ),

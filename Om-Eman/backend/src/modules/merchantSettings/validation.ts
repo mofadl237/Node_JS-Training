@@ -1,6 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
 import type { ZodIssue } from "zod";
 import { z } from "zod";
+import { onlinePaymentDestinationsSchema } from "../../config/online-payment.js";
 import { ValidationError } from "../../shared/errors.js";
 import {
   MANAGED_SETTING_KEYS,
@@ -40,6 +41,7 @@ const VALUE_SCHEMAS = {
   ONLINE_PAYMENT_INCENTIVES: onlinePaymentIncentivesSchema,
   FREE_SHIPPING_THRESHOLD: freeShippingThresholdSchema,
   PRODUCT_FREE_SHIPPING: productFreeShippingSchema,
+  ONLINE_PAYMENT_DESTINATIONS: onlinePaymentDestinationsSchema,
 } as const satisfies Record<TManagedSettingKey, z.ZodType>;
 
 function rejectIssues(issues: ZodIssue[]): never {

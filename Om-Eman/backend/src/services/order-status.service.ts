@@ -10,6 +10,7 @@ import {
   allowedNextOrderStatuses,
   canTransition,
 } from "../utils/order-transitions.js";
+import { ACTIVE_SHIPMENT_STATUSES } from "../utils/shipment-transitions.js";
 import type { ITransactionClient } from "./document-number.service.js";
 
 export interface IChangeOrderStatusInput {
@@ -88,6 +89,22 @@ async function performChange(
       "A cancellation reason is required",
       "ORDER_CANCEL_REASON_REQUIRED",
     );
+  }
+
+  if (input.nextStatus === EOrderStatus.CANCELED) {
+    const activeShipment = await tx.shipment.findFirst({
+      where: {
+        orderId: order.id,
+        status: { in: ACTIVE_SHIPMENT_STATUSES },
+      },
+      select: { id: true },
+    });
+    if (activeShipment) {
+      throw new ConflictError(
+        "Order has an active shipment and cannot be canceled",
+        "ORDER_HAS_ACTIVE_SHIPMENT",
+      );
+    }
   }
 
   const now = new Date();

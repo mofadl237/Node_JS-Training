@@ -1,0 +1,100 @@
+.preview {
+  max-inline-size: 55rem;
+  margin-inline: auto;
+  padding: clamp(0.75rem, 3vw, 2rem);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-block-end: 1rem;
+}
+
+.sheet {
+  padding: clamp(0.875rem, 3vw, 2rem);
+  background: var(--color-surface);
+  border: 1px solid color-mix(in srgb, var(--color-ink) 15%, transparent);
+  border-radius: var(--radius-md);
+}
+
+.voidStamp {
+  margin-block-end: 0.75rem;
+  padding: 0.4rem 0.75rem;
+  border: 2px solid currentColor;
+  color: var(--color-danger);
+  font-weight: 700;
+}
+
+.tableViewport {
+  overflow-x: auto;
+}
+
+.lines {
+  inline-size: 100%;
+  min-inline-size: 32rem;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.lines th,
+.lines td {
+  padding: 0.5rem;
+  text-align: start;
+  vertical-align: top;
+  border-block-end: 1px solid color-mix(in srgb, currentColor 32%, transparent);
+  overflow-wrap: anywhere;
+}
+
+.descriptionColumn { inline-size: 31%; }
+.quantityColumn { inline-size: 9%; }
+.repeatedVoid { display: none; }
+
+@page invoice {
+  size: A4 portrait;
+  margin: 14mm;
+}
+
+@media print {
+  .controls {
+    display: none;
+  }
+
+  .preview,
+  .sheet {
+    max-inline-size: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .sheet {
+    page: invoice;
+    border: 0;
+    background: Canvas;
+    color: CanvasText;
+  }
+
+  .sheet * {
+    color: inherit;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .heading,
+  .totals,
+  .lines tr {
+    break-inside: avoid;
+  }
+
+  .tableViewport { overflow: visible; }
+
+  .lines {
+    min-inline-size: 0;
+    font-size: 9pt;
+  }
+
+  .lines thead { display: table-header-group; }
+  .repeatedVoid { display: table-row; }
+}

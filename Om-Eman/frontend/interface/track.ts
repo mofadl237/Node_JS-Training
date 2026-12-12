@@ -1,13 +1,7 @@
 import type { TPaymentStatus } from "./checkout";
+import type { TOrderStatus } from "./dashboardOrder";
 
-export type TOrderStatus =
-  | "RECEIVED"
-  | "CONFIRMED"
-  | "PREPARING"
-  | "SHIPPED"
-  | "DELIVERED"
-  | "CANCELED"
-  | "FAILED_DELIVERY";
+export type { TOrderStatus };
 
 export interface ITrackedOrderItem {
   productNameAr: string;

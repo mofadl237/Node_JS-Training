@@ -3,13 +3,26 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   adminOrderViewDataSchema,
+  adminOrderListItemSchema,
+  adminOrdersResponseSchema,
   adminProductListItemSchema,
   adminProductsResponseSchema,
+  listAdminOrdersQuerySchema,
   listAdminProductsQuerySchema,
 } from "../../src/modules/adminViews/validation.js";
 
 const root = process.cwd();
 const iso = "2026-01-01T00:00:00.000Z";
+
+const incentiveApplication = {
+  kind: "ONLINE_PRODUCT",
+  applied: true,
+  reasonCode: "APPLIED",
+  discountType: "PERCENTAGE",
+  configuredValue: "5.0000",
+  appliedAmount: "5.0000",
+  eligibleSubtotal: "100.0000",
+};
 
 const orderData = {
   order: {
@@ -25,10 +38,46 @@ const orderData = {
     canceledAt: null,
     cancelReason: null,
     subtotal: "100.0000",
-    discountTotal: "0.0000",
+    discountTotal: "5.0000",
     shippingTotal: "20.0000",
     taxTotal: "14.0000",
-    grandTotal: "134.0000",
+    grandTotal: "129.0000",
+    originalShippingTotal: "25.0000",
+    couponDiscount: "0.0000",
+    onlinePaymentProductDiscount: "5.0000",
+    onlinePaymentShippingDiscount: "5.0000",
+    freeShippingDiscount: "0.0000",
+    taxableSubtotal: "95.0000",
+    totalSavings: "10.0000",
+    pricingConfigVersion: "v1",
+    pricingSnapshotAt: iso,
+    incentiveSnapshot: {
+      paymentMethod: "ONLINE_TRANSFER",
+      calculatedAt: iso,
+      subtotal: "100.0000",
+      eligibleProductSubtotal: "100.0000",
+      onlinePaymentProductDiscount: "5.0000",
+      couponDiscount: "0.0000",
+      onlinePaymentShippingDiscount: "5.0000",
+      freeShippingApplied: false,
+      freeShippingReason: null,
+      freeShippingDiscount: "0.0000",
+      onlineProduct: incentiveApplication,
+      onlineShipping: {
+        ...incentiveApplication,
+        kind: "ONLINE_SHIPPING",
+      },
+      coupon: {
+        applied: false,
+        reasonCode: "NONE",
+        couponId: "internal-coupon-id",
+        discountType: null,
+        configuredValue: null,
+        appliedAmount: "0.0000",
+        eligibilitySubtotal: null,
+        discountBase: null,
+      },
+    },
     customerNotes: null,
     createdAt: iso,
     updatedAt: iso,
@@ -74,6 +123,24 @@ const productItem = {
   },
 };
 
+const orderListItem = {
+  id: "order-1",
+  orderNumber: "ORD-1",
+  status: "PREPARING",
+  paymentStatus: "CONFIRMED",
+  placedAt: iso,
+  grandTotal: "129.0000",
+  customer: {
+    firstName: "Eman",
+    lastName: "Ali",
+    phone: "01000000000",
+    isGuest: false,
+  },
+  paymentMethod: "ONLINE_TRANSFER",
+  itemsCount: 2,
+  activeShipmentStatus: "PENDING",
+};
+
 describe("G5 admin view response contracts", () => {
   it("accepts the order aggregate shape and rejects invalid statuses", () => {
     expect(adminOrderViewDataSchema.safeParse(orderData).success).toBe(true);
@@ -89,6 +156,15 @@ describe("G5 admin view response contracts", () => {
         allowedNextStatuses: undefined,
       }).success,
     ).toBe(false);
+  });
+
+  it("strips internal IDs and selector fields from the incentive snapshot", () => {
+    const parsed = adminOrderViewDataSchema.parse(orderData);
+    const snapshot = parsed.order.incentiveSnapshot;
+    expect(snapshot).not.toBeNull();
+    expect(snapshot?.coupon).not.toHaveProperty("couponId");
+    expect(snapshot).not.toHaveProperty("combination");
+    expect(snapshot).not.toHaveProperty("configVersion");
   });
 
   it("keeps order PII out of the aggregate contract", () => {
@@ -141,11 +217,59 @@ describe("G5 admin view response contracts", () => {
     ).toBe(false);
   });
 
+  it("validates the admin orders list row and paginated envelope", () => {
+    expect(adminOrderListItemSchema.safeParse(orderListItem).success).toBe(true);
+    expect(
+      adminOrderListItemSchema.safeParse({
+        ...orderListItem,
+        itemsCount: -1,
+      }).success,
+    ).toBe(false);
+    expect(
+      adminOrdersResponseSchema.safeParse({
+        success: true,
+        message: "Admin orders fetched successfully",
+        data: [orderListItem],
+        meta: {
+          page: 1,
+          limit: 20,
+          total: 1,
+          totalPages: 1,
+          hasNextPage: false,
+          hasPreviousPage: false,
+        },
+      }).success,
+    ).toBe(true);
+  });
+
+  it("applies the admin orders filters, date range and page cap", () => {
+    expect(
+      listAdminOrdersQuerySchema.safeParse({
+        status: "PREPARING",
+        paymentStatus: "CONFIRMED",
+        createdFrom: "2026-01-01T00:00:00.000Z",
+        createdTo: "2026-01-02T00:00:00.000Z",
+        q: "ORD-1",
+        limit: "100",
+      }).success,
+    ).toBe(true);
+    expect(
+      listAdminOrdersQuerySchema.safeParse({ limit: "101" }).success,
+    ).toBe(false);
+    expect(
+      listAdminOrdersQuerySchema.safeParse({
+        createdFrom: "2026-01-02T00:00:00.000Z",
+        createdTo: "2026-01-01T00:00:00.000Z",
+      }).success,
+    ).toBe(false);
+  });
+
   it("mounts the preserved adminViews routes for OWNER/ADMIN/STAFF", () => {
     const source = readFileSync(
       path.join(root, "src/modules/adminViews/router.ts"),
       "utf8",
     );
+    expect(source).toContain('"/orders"');
     expect(source).toContain('"/orders/:id"');
     expect(source).toContain('"/products"');
     expect(source).toContain("EEmployeeRole.OWNER");

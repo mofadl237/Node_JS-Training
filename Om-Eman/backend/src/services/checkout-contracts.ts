@@ -1,4 +1,5 @@
 import type { ICheckoutItemInput } from "./checkout-items.service.js";
+import type { IOnlinePaymentChannel, IOnlinePaymentInstructions } from "../config/online-payment.js";
 import type {
   IAddressSnapshotInput,
   IOrderTotals,
@@ -77,6 +78,8 @@ export interface IGuestCheckoutInput {
   // then attaches a transfer-proof image to.
   paymentMethod: TCheckoutPaymentMethod;
   // Guest cart token; when provided the checked-out cart is marked CHECKED_OUT.
+  onlinePaymentChannel?: IOnlinePaymentChannel;
+  onlinePaymentMethodId?: string;
   guestToken?: string;
   clientIp?: string;
   clientUserAgent?: string;
@@ -88,5 +91,6 @@ export interface IGuestCheckoutResult {
   trackingToken: string;
   paymentMethod: TCheckoutPaymentMethod;
   paymentId: string;
+  paymentInstructions?: IOnlinePaymentInstructions;
   totals: IOrderTotals;
 }

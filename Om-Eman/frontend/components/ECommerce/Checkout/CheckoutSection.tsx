@@ -12,12 +12,17 @@ import { useStaleCartRecovery } from "@/hooks/useStaleCartRecovery";
 import { isApiError } from "@/lib/apiError";
 import { resolveCheckoutErrorKey } from "@/lib/checkoutError";
 import { useGetCartByTokenQuery } from "@/store/cartApi";
+import type { IOnlinePaymentOption } from "@/interface/onlinePayment";
 
 const subscribeNoop = () => () => undefined;
 const getClientSnapshot = () => true;
 const getServerSnapshot = () => false;
 
-const CheckoutSection = () => {
+interface IProps {
+  onlinePaymentOptions: IOnlinePaymentOption[];
+}
+
+const CheckoutSection = ({ onlinePaymentOptions }: IProps) => {
   const t = useTranslations();
   const token = useCartToken();
   const hasHydrated = useSyncExternalStore(
@@ -75,7 +80,7 @@ const CheckoutSection = () => {
       />
     );
   } else {
-    content = <CheckoutContent key={cartKey} cart={cart} />;
+    content = <CheckoutContent key={cartKey} cart={cart} onlinePaymentOptions={onlinePaymentOptions} />;
   }
 
   return <div>{content}</div>;

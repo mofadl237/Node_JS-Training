@@ -5,10 +5,13 @@
  * validated, audited `/merchant-settings` API. The generic `/system-settings`
  * CRUD and the audit-log reader use this module to keep them out of reach.
  */
+export const ONLINE_PAYMENT_DESTINATIONS_KEY = "ONLINE_PAYMENT_DESTINATIONS";
+
 export const MANAGED_SETTING_KEYS = [
   "ONLINE_PAYMENT_INCENTIVES",
   "FREE_SHIPPING_THRESHOLD",
   "PRODUCT_FREE_SHIPPING",
+  ONLINE_PAYMENT_DESTINATIONS_KEY,
 ] as const;
 
 export type TManagedSettingKey = (typeof MANAGED_SETTING_KEYS)[number];

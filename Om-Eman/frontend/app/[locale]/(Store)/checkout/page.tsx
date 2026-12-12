@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import CheckoutSection from "@/components/ECommerce/Checkout/CheckoutSection";
+import CheckoutPaymentGate from "@/components/ECommerce/Checkout/CheckoutPaymentGate";
 import CheckoutSkeleton from "@/components/Skelton/CheckoutSkeleton";
 
 export { generateMetadata } from "./metadata";
@@ -20,7 +20,7 @@ export default async function CheckoutPage({ params }: IProps) {
       <p className="mt-2 text-ink-soft">{t("subtitle")}</p>
       <div className="mt-8">
         <Suspense fallback={<CheckoutSkeleton />}>
-          <CheckoutSection />
+          <CheckoutPaymentGate />
         </Suspense>
       </div>
     </div>

@@ -79,6 +79,7 @@ export type {
   IUpdateSubcategoryRequest,
   TAdminCatalogSortOrder,
 } from "./dashboardCatalog";
+export type * from "./dashboardOrderBarrel";
 export type {
   IReadinessCheck,
   IReadinessInput,
@@ -142,7 +143,6 @@ export type {
 export type {
   ITrackedOrder,
   ITrackedOrderItem,
-  TOrderStatus,
 } from "./track";
 export type {
   IFreeShippingThresholdPayload,

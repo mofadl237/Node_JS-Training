@@ -81,12 +81,14 @@ describe("G7 checkout quote contract", () => {
         items: [{ productPackageId: "pkg-1", quantity: 1 }],
         couponCode: "SAVE10",
         paymentMethod: "ONLINE_TRANSFER",
+        onlinePaymentChannel: "INSTAPAY",
       },
       "guest-token-12345",
       quote.quoteId,
     );
 
     expect(payload.quoteId).toBe(quote.quoteId);
+    expect(payload.onlinePaymentChannel).toBe("INSTAPAY");
     expect(
       guestCheckoutSchema.safeParse(payload).success,
     ).toBe(true);

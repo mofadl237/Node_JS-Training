@@ -2,12 +2,12 @@ import { z } from "zod";
 
 // Which Cloudinary folder the asset belongs to. The folder is decided on the
 // SERVER from this key - the frontend never picks paths.
-export const UPLOAD_KINDS = ["product", "category", "banner"] as const;
+export const UPLOAD_KINDS = ["product", "category", "banner", "payment-qr"] as const;
 export type TUploadKind = (typeof UPLOAD_KINDS)[number];
 
 export const uploadSignSchema = z.object({
   kind: z.enum(UPLOAD_KINDS, {
-    message: "kind must be product, category or banner",
+    message: "kind must be product, category, banner or payment-qr",
   }),
 });
 

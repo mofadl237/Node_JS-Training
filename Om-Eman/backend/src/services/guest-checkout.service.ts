@@ -23,6 +23,8 @@ import {
 } from "./checkout-quote.service.js";
 import { generateOpaqueToken } from "../utils/secure-token.js";
 import { normalizePhone } from "../utils/phone.js";
+import { ONLINE_PAYMENT_DESTINATIONS_KEY } from "../shared/managed-settings.js";
+import { resolveCheckoutPaymentInstructions } from "./checkout-payment-channel.js";
 import type {
   IGuestCheckoutInput,
   IGuestCheckoutResult,
@@ -42,6 +44,10 @@ export async function createGuestOrder(
   input: IGuestCheckoutInput,
 ): Promise<IGuestCheckoutResult> {
   return prisma.$transaction(async (tx) => {
+    const savedDestinations = input.paymentMethod === "ONLINE_TRANSFER" ? await tx.systemSetting.findUnique({
+      where: { key: ONLINE_PAYMENT_DESTINATIONS_KEY }, select: { value: true },
+    }) : null;
+    const paymentInstructions = resolveCheckoutPaymentInstructions(input, savedDestinations?.value);
     const quote = input.quoteId
       ? validateCheckoutQuotePreflight(input.quoteId, input.paymentMethod)
       : null;
@@ -129,7 +135,10 @@ export async function createGuestOrder(
         totalSavings,
         pricingConfigVersion,
         pricingSnapshotAt,
-        incentiveSnapshot,
+        incentiveSnapshot: paymentInstructions
+          ? { ...incentiveSnapshot, onlinePaymentChannel: paymentInstructions.channel, onlinePaymentMethodLabel: paymentInstructions.label,
+            onlinePaymentMethodId: paymentInstructions.id }
+          : incentiveSnapshot,
         customerNotes: input.customerNotes ?? null,
         clientIp: input.clientIp ?? null,
         clientUserAgent: input.clientUserAgent ?? null,
@@ -209,6 +218,7 @@ export async function createGuestOrder(
       trackingToken,
       paymentMethod: input.paymentMethod,
       paymentId: order.payments[0]?.id ?? "",
+      ...(paymentInstructions && { paymentInstructions }),
       totals: {
         subtotal: subtotal.toFixed(4),
         discountTotal: discountTotal.toFixed(4),

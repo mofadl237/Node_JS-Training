@@ -39,8 +39,8 @@ export const dashboardNavLinks: readonly IDashboardNavLink[] = [
     href: "/dashboard/orders",
     labelKey: "dashboard.nav.orders",
     icon: ShoppingCart,
-    roles: ["OWNER", "ADMIN"],
-    isAvailable: false,
+    roles: ["OWNER", "ADMIN", "STAFF"],
+    isAvailable: true,
   },
   {
     id: "customers",
@@ -63,7 +63,7 @@ export const dashboardNavLinks: readonly IDashboardNavLink[] = [
     href: "/dashboard/payments",
     labelKey: "dashboard.nav.payments",
     icon: CreditCard,
-    roles: ["OWNER"],
-    isAvailable: false,
+    roles: ["OWNER", "ADMIN"],
+    isAvailable: true,
   },
 ];

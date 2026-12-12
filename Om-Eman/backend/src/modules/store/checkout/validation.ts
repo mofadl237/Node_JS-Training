@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { onlinePaymentChannelSchema, onlinePaymentMethodIdSchema } from "../../../config/online-payment.js";
 
 const addressSchema = z.object({
   governorate: z.string().trim().min(2).max(60),
@@ -39,6 +40,8 @@ export const guestCheckoutSchema = z.object({
   paymentMethod: z.enum(["COD", "ONLINE_TRANSFER"], {
     message: "paymentMethod must be COD or ONLINE_TRANSFER",
   }),
+  onlinePaymentChannel: onlinePaymentChannelSchema.optional(),
+  onlinePaymentMethodId: onlinePaymentMethodIdSchema.optional(),
 });
 
 export const checkoutQuoteSchema = z

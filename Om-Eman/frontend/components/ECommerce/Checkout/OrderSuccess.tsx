@@ -6,6 +6,7 @@ import { Check } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import CheckoutFocusSection from "@/components/ECommerce/Checkout/CheckoutFocusSection";
 import PaymentProofForm from "@/components/ECommerce/Checkout/PaymentProofForm";
+import OnlinePaymentInstructions from "./OnlinePaymentInstructions";
 import CheckoutSuccessSkeleton from "@/components/Skelton/CheckoutSuccessSkeleton";
 import { ErrorState } from "@/components/shared/ErrorState";
 import { buttonVariants } from "@/components/ui/Button";
@@ -95,7 +96,10 @@ const OrderSuccess = () => {
       <div className="rounded-md bg-surface-2 p-3 text-sm text-ink-soft">
         {t("sessionNotice")}
       </div>
-      {receipt.paymentMethod === "ONLINE_TRANSFER" ? <PaymentProofForm /> : null}
+      {receipt.paymentMethod === "ONLINE_TRANSFER" ? (
+        receipt.paymentInstructions ? <OnlinePaymentInstructions instructions={receipt.paymentInstructions}
+          amount={totals.grandTotal} currency={totals.currency} /> : <PaymentProofForm />
+      ) : null}
       <div className="flex flex-wrap gap-3">
         <Link href={TRACK_HREF} className={buttonVariants()}>
           {t("trackOrder")}

@@ -66,5 +66,9 @@ export const toCheckoutPayload = (
     ...(resolvedGuestToken ? { guestToken: resolvedGuestToken } : {}),
     ...(quoteId ? { quoteId } : {}),
     paymentMethod: form.paymentMethod,
+    ...(form.paymentMethod === "ONLINE_TRANSFER" && form.onlinePaymentChannel
+      ? { onlinePaymentChannel: form.onlinePaymentChannel } : {}),
+    ...(form.paymentMethod === "ONLINE_TRANSFER" && form.onlinePaymentMethodId
+      ? { onlinePaymentMethodId: form.onlinePaymentMethodId } : {}),
   };
 };

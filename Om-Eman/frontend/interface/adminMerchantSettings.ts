@@ -1,7 +1,10 @@
+import type { IOnlinePaymentDestinationsPayload } from "./onlinePayment";
+
 export type TMerchantSettingKey =
   | "ONLINE_PAYMENT_INCENTIVES"
   | "FREE_SHIPPING_THRESHOLD"
-  | "PRODUCT_FREE_SHIPPING";
+  | "PRODUCT_FREE_SHIPPING"
+  | "ONLINE_PAYMENT_DESTINATIONS";
 
 export type TMerchantSettingStatus = "MISSING" | "INVALID" | "DISABLED" | "OK";
 export type TIncentiveType = "PERCENTAGE" | "FIXED_AMOUNT";
@@ -46,7 +49,8 @@ export interface IProductFreeShippingPayload extends IMerchantSelectors {
 export type TMerchantSettingPayload =
   | IOnlinePaymentIncentivesPayload
   | IFreeShippingThresholdPayload
-  | IProductFreeShippingPayload;
+  | IProductFreeShippingPayload
+  | IOnlinePaymentDestinationsPayload;
 
 export interface IMerchantSettingParts {
   product: TMerchantSettingStatus;

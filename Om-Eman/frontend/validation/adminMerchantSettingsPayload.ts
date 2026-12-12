@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { TMerchantSettingKey } from "@/interface";
+import { onlinePaymentDestinationsSchema } from "./onlinePayment";
 import {
   INCLUDE_SELECTOR_FIELDS,
   isZeroMoney,
@@ -76,6 +77,7 @@ export const merchantPayloadSchemas = {
   ONLINE_PAYMENT_INCENTIVES: incentivesPayloadSchema,
   FREE_SHIPPING_THRESHOLD: thresholdPayloadSchema,
   PRODUCT_FREE_SHIPPING: productFreeShippingPayloadSchema,
+  ONLINE_PAYMENT_DESTINATIONS: onlinePaymentDestinationsSchema,
 } as const satisfies Record<TMerchantSettingKey, z.ZodType>;
 
 export const merchantReasonSchema = z

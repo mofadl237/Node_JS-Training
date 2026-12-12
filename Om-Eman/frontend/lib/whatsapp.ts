@@ -20,3 +20,8 @@ export const buildWhatsAppUrl = (number: string, text?: string): string => {
   if (!text) return base;
   return `${base}?text=${encodeURIComponent(text)}`;
 };
+
+export const buildCustomerWhatsAppUrl = (phone: string | null | undefined, text: string): string | undefined => {
+  const number = normalizeWhatsAppNumber(phone);
+  return number ? buildWhatsAppUrl(number, text) : undefined;
+};

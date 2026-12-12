@@ -59,6 +59,15 @@ export const paymentSchema = z.object({
   updatedAt: isoDateTime,
 });
 
+export const shipmentStatusHistorySchema = z.object({
+  id: z.string(),
+  fromStatus: z.enum(shipmentStatusValues).nullable(),
+  toStatus: z.enum(shipmentStatusValues),
+  changedByEmployeeId: z.string().nullable(),
+  notes: z.string().nullable(),
+  createdAt: isoDateTime,
+});
+
 export const shipmentSchema = z.object({
   id: z.string(),
   shipmentNumber: z.string(),
@@ -78,6 +87,7 @@ export const shipmentSchema = z.object({
   notes: z.string().nullable(),
   createdAt: isoDateTime,
   updatedAt: isoDateTime,
+  statusHistory: z.array(shipmentStatusHistorySchema),
 });
 
 export const invoiceLineSchema = z.object({

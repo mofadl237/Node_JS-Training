@@ -18,6 +18,10 @@
   --color-glow: #f2b134;
   --color-success: #2f7d4f;
   --color-danger: #b3382c;
+  --color-status-wait: #966600;
+  --color-status-moving: #a6502b;
+  --color-status-complete: #52682d;
+  --color-status-issue: #9e3b52;
   --color-card-1: #f3e2c2;
   --color-card-2: #e3e4c8;
   --color-card-3: #f0d4c2;

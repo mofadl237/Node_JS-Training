@@ -924,3 +924,37 @@ Executed on the dedicated test database with real quote and checkout HTTP calls:
 - **Day 14 contract:** This handoff's API contract is unchanged by G8/G9. The frontend must add explicit closed-proxy routes, Zod request/response validation, and `dashboardApi` methods before UI wiring; follow the role/action rules and use admin-view reads.
 - **Deferred:** carrier API, ETA/retry, Loyalty Shipping Rewards, SEO/Meta Pixel, and payment gateway/real-money integration are outside Day 13A/G8 and require their own scope and authorization.
 - **Status:** G8 = `OWNER ACCEPTED`; G9 review = `COMPLETE — OWNER REVIEW PENDING`; Production Readiness = `NOT ESTABLISHED`.
+
+## RU22 — Day 14 GB Backend Prerequisites (2026-12-11)
+
+- **Scope:** Day 14 `GB` only. No schema, migration, dependency, environment,
+  production, or generated-module change. `adminViews` remains a preserved
+  module (Q-D13-8).
+- **`D14-GB-01` / `BE-D14-1`:** the admin order detail now includes the 7 Day 13A
+  Decimal split fields, `pricingConfigVersion`, `pricingSnapshotAt`, and a
+  filtered `incentiveSnapshot`. The schema strips coupon/promotion IDs,
+  eligibility selectors, thresholds, date windows, and `combination` flags; the
+  response exposes outcome type/value/reason/time only.
+- **`D14-GB-02` / `BE-D14-2`:** new `GET /api/admin-views/orders` with
+  status/payment-status filters, inclusive `placedAt` range, text search on
+  order number/name/phone, `page`/`limit` (max 100), fixed `placedAt desc`
+  ordering, first-payment method, item count, and latest active shipment status.
+  Two queries per page (rows + count), no N+1, no tracking/internal/attribution
+  leaks.
+- **`D14-GB-03`:** order cancellation now fails with 409
+  `ORDER_HAS_ACTIVE_SHIPMENT` when a shipment is
+  PENDING/PREPARING/PICKED_UP/IN_TRANSIT/OUT_FOR_DELIVERY. The guard executes
+  inside the existing transaction after the `FOR UPDATE` row lock, so it is
+  atomic with the status change and audit/history writes.
+- **`D14-GB-04`:** admin order detail shipments now include ordered
+  `statusHistory` rows, removing the need for a second UI request.
+- **`D14-GB-05`:** handoff addendum, this progress entry, and `CHANGELOG.md`.
+- **Verification:** `prisma validate` valid; `tsc --noEmit` passed;
+  `modules:generate` produced 41 modules with no generated diff;
+  `verify-swagger` 134 paths / 237 operations exact match; full Vitest 43 files /
+  341 tests passed; targeted integration (`admin-views`, `order-status`) 11
+  tests passed. All runs used the project database; a dedicated test database
+  for G6 (Q-D14-10) is still pending owner delivery.
+- **Evidence:** SOURCE + AUTOMATED. No API/BROWSER/VISUAL run for GB.
+- **Status:** `GB` implementation complete — `⛔ STOP — GB`, owner review
+  pending. Not Owner Acceptance; not Production Ready.

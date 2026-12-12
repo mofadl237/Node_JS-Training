@@ -24,6 +24,8 @@ const CHECKOUT_ERROR_KEYS: Record<string, string> = {
   PAYMENT_ALREADY_CONFIRMED: "payment.errors.alreadyConfirmed",
   PAYMENT_UNDER_REVIEW: "payment.errors.underReview",
   PAYMENT_METHOD_NOT_ONLINE: "payment.errors.methodNotOnline",
+  PAYMENT_CHANNEL_REQUIRED: "onlinePayment.channelRequired",
+  PAYMENT_CHANNEL_UNAVAILABLE: "onlinePayment.channelUnavailable",
   QUOTE_INVALID: "checkout.errors.quoteInvalid",
   QUOTE_EXPIRED: "checkout.errors.quoteExpired",
   QUOTE_PAYMENT_METHOD_MISMATCH: "checkout.errors.quotePaymentMethodMismatch",

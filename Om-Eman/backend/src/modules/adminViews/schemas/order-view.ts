@@ -12,6 +12,7 @@ import {
   shipmentSchema,
   statusHistorySchema,
 } from "./order-parts.js";
+import { incentiveSnapshotSchema } from "./order-incentive.js";
 
 export const adminOrderViewDataSchema = z.object({
   order: z.object({
@@ -31,6 +32,16 @@ export const adminOrderViewDataSchema = z.object({
     shippingTotal: z.string(),
     taxTotal: z.string(),
     grandTotal: z.string(),
+    originalShippingTotal: z.string(),
+    couponDiscount: z.string(),
+    onlinePaymentProductDiscount: z.string(),
+    onlinePaymentShippingDiscount: z.string(),
+    freeShippingDiscount: z.string(),
+    taxableSubtotal: z.string(),
+    totalSavings: z.string(),
+    pricingConfigVersion: z.string().nullable(),
+    pricingSnapshotAt: isoDateTime.nullable(),
+    incentiveSnapshot: incentiveSnapshotSchema.nullable(),
     customerNotes: z.string().nullable(),
     createdAt: isoDateTime,
     updatedAt: isoDateTime,

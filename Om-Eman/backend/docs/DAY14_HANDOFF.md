@@ -59,6 +59,7 @@ Prisma schema, dependencies, environment variables, or source code.
 | `POST` | `/api/auth/login` | public | Employee login |
 | `GET` | `/api/auth/me` | any authenticated employee | Session identity |
 | `GET` | `/api/orders` | any authenticated employee | Order list, raw fields |
+| `GET` | `/api/admin-views/orders` | OWNER, ADMIN, STAFF | Admin order queue (filters/search/pagination) |
 | `GET` | `/api/admin-views/orders/:id` | OWNER, ADMIN, STAFF | Admin order detail |
 | `GET` | `/api/admin-views/products` | OWNER, ADMIN, STAFF | Admin product picker/list |
 | `GET` | `/api/shipping-carriers` | any authenticated employee | Carrier picker |
@@ -171,6 +172,10 @@ order {
   placedAt, confirmedAt, preparedAt, shippedAt, deliveredAt, canceledAt,
   cancelReason,
   subtotal, discountTotal, shippingTotal, taxTotal, grandTotal,
+  originalShippingTotal, couponDiscount,
+  onlinePaymentProductDiscount, onlinePaymentShippingDiscount,
+  freeShippingDiscount, taxableSubtotal, totalSavings,
+  pricingConfigVersion, pricingSnapshotAt, incentiveSnapshot,
   customerNotes, createdAt, updatedAt
 }
 customer {
@@ -198,7 +203,10 @@ shipments[] {
   expectedCost, actualCost, codAmount, codCollected,
   codSettledAt, codSettlementReference,
   shippedAt, deliveredAt, etaMinDays, etaMaxDays, notes,
-  createdAt, updatedAt
+  createdAt, updatedAt,
+  statusHistory[] {
+    id, fromStatus, toStatus, changedByEmployeeId, notes, createdAt
+  }
 }
 invoice | null {
   id, invoiceNumber, status, issuedAt, issuedByEmployeeId,
@@ -221,6 +229,12 @@ allowedNextStatuses[]
 Important: `allowedNextStatuses` is the domain transition map, not the set of
 statuses accepted by `POST /api/orders/:id/status`.
 
+`incentiveSnapshot` is filtered before leaving the server: it exposes only the
+pricing outcome (type, value, reason, `calculatedAt`) and never coupon/promotion
+IDs, eligibility selectors, thresholds, date windows, or the internal
+`combination` flags. `pricingConfigVersion` and `pricingSnapshotAt` are separate
+order fields. Every shipment includes its ordered `statusHistory`.
+
 - In `PREPARING`, the map contains `SHIPPED` and `CANCELED`.
 - Manual order action intentionally rejects `SHIPPED` with 409
   `ORDER_SHIPPED_REQUIRES_SHIPMENT`.
@@ -229,6 +243,31 @@ statuses accepted by `POST /api/orders/:id/status`.
 
 Manual order action statuses are: `CONFIRMED`, `PREPARING`, `DELIVERED`,
 `FAILED_DELIVERY`, and `CANCELED`. `SHIPPED` is shipment-driven.
+
+### `GET /api/admin-views/orders`
+
+Admin order queue, OWNER/ADMIN/STAFF. Query parameters:
+
+- `status` — optional `EOrderStatus`.
+- `paymentStatus` — optional `EPaymentStatus`.
+- `createdFrom` / `createdTo` — optional ISO datetimes, inclusive bounds on
+  `placedAt`; `createdFrom` must not be after `createdTo`.
+- `q` — optional case-insensitive search on order number, customer first/last
+  name and phone.
+- `page` (default 1) and `limit` (default 20, maximum 100).
+
+Sorted by `placedAt desc, id desc`. Each `data` row:
+
+```text
+id, orderNumber, status, paymentStatus, placedAt, grandTotal,
+customer { firstName, lastName, phone, isGuest },
+paymentMethod | null, itemsCount, activeShipmentStatus | null
+```
+
+`paymentMethod` is the first payment row's method. `activeShipmentStatus` is the
+latest shipment in an active status, or `null`. The list never returns
+`trackingToken`, `internalNotes`, `clientIp`, `clientUserAgent`, `fbp`, `fbc`,
+or `eventSourceUrl`; one page costs two queries (rows + count) with no N+1.
 
 ## 6. Admin Product Picker
 
@@ -288,6 +327,9 @@ Errors:
 - 404 `ORDER_NOT_FOUND`.
 - 409 `ORDER_INVALID_STATUS_TRANSITION`.
 - 409 `ORDER_STATUS_UNCHANGED`.
+- 409 `ORDER_HAS_ACTIVE_SHIPMENT` — cancellation rejected while a shipment is
+  PENDING/PREPARING/PICKED_UP/IN_TRANSIT/OUT_FOR_DELIVERY (checked in the same
+  transaction after the order row lock).
 - 409 `ORDER_SHIPPED_REQUIRES_SHIPMENT` — manual `SHIPPED` rejected.
 
 Order transition map:
@@ -677,3 +719,69 @@ source fixes were made during G8.
   outside the verified contract; no such integration was tested or is claimed.
 - G9 review details, current diff inventory, and evidence classification are in
   `frontend/docs/DAY13A_G9_FINAL_REVIEW.md`.
+
+## 16. Shipping Management Planning Addendum (2026-12-11)
+
+- This addendum does **not** change the current API contract. It records the
+  planning-only decision inputs for a governorate-level Online/COD shipping
+  feature; no schema, migration, endpoint, or DB change was made.
+- Current backend has a single `ShippingTariff.baseCost` scoped to a carrier,
+  with governorate/city as free text; there is no `Governorate` entity and no
+  payment-method-aware base price. `resolveShippingTariff` picks the cheapest
+  active exact-match tariff. `Order` has no `paymentMethod` column and
+  `incentiveSnapshot` stores no tariff identity.
+- Recommended design (Option A, owner decision `Q-SZ-1`): add `Governorate` and
+  `GovernorateShippingRate` (`onlineCost`, `codCost`, ETA, `isActive`, unique per
+  governorate) as the single customer-facing pricing source; migrate
+  `ShippingTariff` to legacy; keep `ShippingCarrier` for shipment fulfillment.
+- Pricing order to preserve: choose base by payment method → free shipping wins →
+  online shipping discount applies to the Online base only and only when free
+  shipping did not apply → coupon/online-product ordering unchanged.
+- Snapshot: add `incentiveSnapshot.shippingRate` (governorateId, name,
+  paymentMethod, onlineCost, codCost, appliedBaseCost, ETA, rateUpdatedAt);
+  `Order.originalShippingTotal` remains the applied base. Legacy orders carry
+  `shippingRate = null`.
+- Rejection errors: `SHIPPING_GOVERNORATE_DISABLED` / `SHIPPING_AREA_NOT_CONFIGURED`
+  when the governorate is inactive, has no active rate, or the method price is
+  missing/zero.
+- Gates and UI spec: `backend/docs/SHIPPING_MANAGEMENT_GATES.md`. Remediation
+  ordering: `frontend/docs/REMEDIATION_ROADMAP.md`. Full evidence:
+  `frontend/docs/DAY14_PRE_REMEDIATION_AUDIT.md`.
+- Schema/migration/data-backfill require a separate, independently approved gate.
+  No Production Readiness is claimed.
+
+## 17. GB Backend Prerequisites Addendum (2026-12-11)
+
+`GB` added the Day 14 backend prerequisites without any schema, migration,
+dependency, or environment change.
+
+- **`D14-GB-01` / `BE-D14-1`:** `GET /api/admin-views/orders/:id` now returns the
+  7 Day 13A Decimal split fields, `pricingConfigVersion`, `pricingSnapshotAt`,
+  and a filtered `incentiveSnapshot` (no IDs/selectors/thresholds/date windows/
+  combination flags; see §5).
+- **`D14-GB-02` / `BE-D14-2`:** new `GET /api/admin-views/orders` list endpoint
+  with status/payment-status/date-range filters, text search, pagination
+  (≤100), lean customer/payment/shipment aggregates, no N+1, and no internal
+  field leaks (see §5).
+- **`D14-GB-03` / `Q-D14-2`:** cancelling an order with an active shipment now
+  returns 409 `ORDER_HAS_ACTIVE_SHIPMENT`; the guard runs inside the same
+  transaction after the existing `SELECT … FOR UPDATE` (see §7).
+- **`D14-GB-04`:** each shipment in the admin order detail now includes its
+  ordered `statusHistory`, enabling the UI timeline without a second request.
+- **`D14-GB-05`:** this addendum plus `docs/BACKEND_PROGRESS.md` and
+  `CHANGELOG.md`.
+
+Verification (SOURCE/AUTOMATED on the project database; dedicated test DB not
+yet available for G6 Q-D14-10):
+
+- `npx prisma validate` — valid.
+- `npx tsc --noEmit` — passed.
+- `npm run modules:generate` — 41 modules, no generated diff.
+- `npx tsx scripts/verify-swagger.ts` — 134 paths / 237 operations, exact match.
+- `npx vitest run` — 43 files, 341 tests passed.
+- Targeted integration (`admin-views`, `order-status`) — 11 tests passed.
+
+Swagger documents the new list path and `AdminOrderListItem`, the added order
+fields and filtered snapshot, shipment `statusHistory`, and the cancellation
+error in the `/orders/{id}/status` description. Status: `GB` implemented,
+awaiting owner review. This is not Owner Acceptance or Production Readiness.

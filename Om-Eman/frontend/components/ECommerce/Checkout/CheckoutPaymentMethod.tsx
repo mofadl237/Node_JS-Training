@@ -3,19 +3,23 @@
 import { memo } from "react";
 import { useTranslations } from "next-intl";
 import CheckoutFocusSection from "@/components/ECommerce/Checkout/CheckoutFocusSection";
-import type { UseFormReturn } from "react-hook-form";
+import { useWatch, type UseFormReturn } from "react-hook-form";
 import { resolveCheckoutFieldErrorKey } from "@/lib/checkoutFieldError";
 import type { TCheckoutForm } from "@/validation/checkout";
+import type { IOnlinePaymentOption } from "@/interface/onlinePayment";
+import OnlinePaymentChannelPicker from "./OnlinePaymentChannelPicker";
 
 interface IProps {
   form: UseFormReturn<TCheckoutForm>;
   isDisabled: boolean;
+  onlinePaymentOptions: IOnlinePaymentOption[];
 }
 
-const CheckoutPaymentMethod = ({ form, isDisabled }: IProps) => {
+const CheckoutPaymentMethod = ({ form, isDisabled, onlinePaymentOptions }: IProps) => {
   const t = useTranslations();
   const { register, formState } = form;
   const paymentField = register("paymentMethod");
+  const paymentMethod = useWatch({ control: form.control, name: "paymentMethod" });
 
   return (
     <CheckoutFocusSection id="checkout-payment">
@@ -41,7 +45,7 @@ const CheckoutPaymentMethod = ({ form, isDisabled }: IProps) => {
               {t("checkout.paymentCod")}
             </span>
           </label>
-          <label className="flex items-center gap-2 rounded-md bg-paper p-3 text-ink">
+          {onlinePaymentOptions.length > 0 ? <label className="flex items-center gap-2 rounded-md bg-paper p-3 text-ink">
             <input
               type="radio"
               value="ONLINE_TRANSFER"
@@ -52,9 +56,12 @@ const CheckoutPaymentMethod = ({ form, isDisabled }: IProps) => {
             <span className="text-sm font-semibold">
               {t("checkout.paymentOnline")}
             </span>
-          </label>
+          </label> : null}
         </div>
       </fieldset>
+      {paymentMethod === "ONLINE_TRANSFER" ? (
+        <OnlinePaymentChannelPicker options={onlinePaymentOptions} form={form} isDisabled={isDisabled} />
+      ) : null}
       {formState.errors.paymentMethod ? (
         <p id="checkout-payment-error" role="alert" className="mt-2 text-sm text-danger">
           {t(resolveCheckoutFieldErrorKey("paymentMethod"))}

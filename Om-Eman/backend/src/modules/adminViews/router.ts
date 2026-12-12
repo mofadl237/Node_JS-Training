@@ -9,6 +9,7 @@ import {
 import { AdminViewsController } from "./controller.js";
 import {
   adminOrderIdParamSchema,
+  listAdminOrdersQuerySchema,
   listAdminProductsQuerySchema,
 } from "./validation.js";
 
@@ -25,6 +26,12 @@ router.use(
 );
 
 router.get(
+  "/orders",
+  validateQuery(listAdminOrdersQuerySchema),
+  controller.listOrders,
+);
+
+router.get(
   "/orders/:id",
   validateParams(adminOrderIdParamSchema),
   controller.getOrder,
@@ -34,6 +41,12 @@ router.get(
   "/products",
   validateQuery(listAdminProductsQuerySchema),
   controller.listProducts,
+);
+
+router.get(
+  "/payments/summary",
+  authorize(EEmployeeRole.OWNER, EEmployeeRole.ADMIN),
+  controller.getPaymentSummary,
 );
 
 export default router;

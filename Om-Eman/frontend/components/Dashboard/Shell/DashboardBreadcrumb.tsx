@@ -28,6 +28,8 @@ const DashboardBreadcrumb = () => {
     categories: t("breadcrumbCategories"),
     settings: t("breadcrumbSettings"),
     images: t("breadcrumbImages"),
+    orders: t("breadcrumbOrders"),
+    payments: t("breadcrumbPayments"),
     newProduct: t("breadcrumbNew"),
     editProduct: t("breadcrumbEdit"),
     newPackage: t("breadcrumbNewPackage"),

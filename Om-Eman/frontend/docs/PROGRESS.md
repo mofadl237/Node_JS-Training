@@ -2,7 +2,8 @@
 
 > ده ملف المتابعة الوحيد: أي AI يقراه يعرف اتعمل إيه بالظبط، وإيه اللي لسه.
 > (سابق) 2026-11-26 §63 — `End Day8` closure fixes. Day 8 = SOURCE COMPLETE — PARTIAL HANDOFF، NOT SEALED، ما اتعملوش Browser Verification شامل. الجدول القديم أدناه (حالة الأيام) تاريخي؛ الحالة الحالية في `§§81–84`، وخطة اليوم 10 في `DAY10_TASKS.md`.
-> **آخر تحديث (2026-12-11): §112 — DAY 13A G9 FINAL REVIEW & HANDOFF. G8 = OWNER ACCEPTED بالنطاق والقيود المقبولة صراحةً؛ G9 = REVIEW COMPLETE — OWNER REVIEW PENDING. Day13A handoff موثق، وليس Production Ready. أدلة G8 ونتائج مراجعة diff في `docs/DAY13A_G9_FINAL_REVIEW.md` و`docs/G8_BROWSER_EVIDENCE.md`; عقد Day 14 في `backend/docs/DAY14_HANDOFF.md`.**
+> **آخر تحديث (2026-12-12): §124 — DAY 14 G8 FINAL REVIEW & HANDOFF. G8 = REVIEW COMPLETE؛ G6/G7 لسه NOT PASS. اليوم 14 بانتظار الإصلاح وإعادة التحقق والقبول، ومش Production Ready.**
+> (سابق) 2026-12-11 §112 — DAY 13A G9 FINAL REVIEW & HANDOFF. G8 مقبولة بالنطاق الموثق؛ مراجعة G9 عند المالك معلّقة. التفاصيل في `docs/DAY13A_G9_FINAL_REVIEW.md` و`docs/G8_BROWSER_EVIDENCE.md`.
 > (سابق) 2026-12-06: §99.9 — `G8 — DAY 12 FINAL REVIEW & HANDOFF`. (سابق) 2026-12-02: §95 — DAY 12 DECISION REGISTRATION (Q-D12-1..14).
 > (سابق) 2026-11-28: §84 — `G8 — DAY 10 FINAL REVIEW & HANDOFF` (مراجعة مستقلة + أوامر آلية + مزامنة وثائق فقط). SOURCE PASS WITH FINDINGS (1 HIGH، 1 MEDIUM، 3 LOW)؛ AUTOMATED PASS؛ G7/G7.1 evidence محفوظ؛ VISUAL NOT TESTED؛ OWNER ACCEPTED NOT ACCEPTED؛ PRODUCTION READY NOT ACCEPTED. لا إصلاحات كود في G8.
 > (سابق) 2026-11-27: §69 — `G6 — DAY 9 STYLE & MOTION` (SOURCE + AUTOMATED). حركة/إضاءة الداشبورد منفذة؛ `BROWSER NOT TESTED`، `OWNER VISUAL PENDING`، `G7/G8/DAY 10 LOCKED`. المالك اعتمد G5 بصريًا وفتح G6 صراحةً؛ `owner_count:0` ما زال قيد التسجيل.
@@ -6081,3 +6082,385 @@ SMART EGYPT ADDRESS SYSTEM — PLANNING COMPLETE — DOCUMENTATION ONLY — IMPL
   G6 file-size audit claim was corrected. No `TODO` or `@ts-ignore` in changed
   TypeScript; `any` appears only in cited tests and `console` only in generator
   CLI output. Findings are documented; no source refactor in G9.
+
+## §113 — DAY 14 PRE-REMEDIATION AUDIT & SHIPPING PLANNING (2026-12-11)
+
+- **Scope (docs only):** source audit of Day 13/13A findings + Day 14 gaps + a
+  governorate-level Online/COD shipping design. No app/backend/schema/migration/
+  DB/API/browser/dependency changes; no commit/push/deploy. No gate was opened.
+- **Deliverables written:** `frontend/docs/DAY14_PRE_REMEDIATION_AUDIT.md`,
+  `frontend/docs/REMEDIATION_ROADMAP.md`,
+  `backend/docs/SHIPPING_MANAGEMENT_GATES.md`; `frontend/docs/DAY14_TASKS.md`
+  extended with §16 (no task deleted); `backend/docs/DAY14_HANDOFF.md` §16
+  addendum; this PROGRESS entry.
+- **Confirmed still-open (SOURCE):** F-C1 negative coupon/promotion value
+  (no lower clamp; `promotion/validation.ts:9` allows `-`); F-C2 no
+  `promotionType` check; F-C4 normalize-vs-exact governorate mismatch; F-C5
+  non-atomic duplicate check; F-A1 no AuditLog writes in
+  coupon/promotion/shippingTariff/shippingCarrier and public `POST /audit-logs`;
+  BE-5 no login rate limit; BE-6 no OWNER-protection guard for ADMIN writes.
+- **Confirmed Day 14 gaps (SOURCE):** D14-F1 adminViews missing Day 13A split
+  fields; D14-F3 proxy generic fallback; D14-F5 no shipment `statusHistory`;
+  D14-F6 nav/back-end role mismatch; D14-F7 `window.confirm` + non-atomic
+  reorder + image dialogs; D14-F9 `FAILED_DELIVERY → PREPARING` absent.
+- **New shipping gaps (SOURCE):** single `ShippingTariff.baseCost`, carrier-scoped,
+  governorate is free text, no Governorate model, no payment-method pricing
+  (SHIP-GAP-1..4). Recommended architecture: `Governorate` +
+  `GovernorateShippingRate` (onlineCost/codCost/ETA/isActive) as the single
+  pricing source; migrate `ShippingTariff` to legacy; snapshot
+  `incentiveSnapshot.shippingRate`; keep existing discount priority (free wins,
+  online shipping on Online base only). Gates SZ-0..SZ-6 defined.
+- **AUTOMATED now:** frontend `npm run -s lint` = 3 errors
+  (`tests/commerceSettingsRender.test.ts:57,62,63`) + 2 RHF warnings — matches
+  D14-F8. `tsc`/`vitest`/`check`/`build` not rerun in this pass.
+- **Status:** planning complete; owner review pending. Day 13 G6 (BE-5/BE-6),
+  Day 12 G4–G7, and PRODUCTION READY remain NOT established.
+
+## §114 — DAY 14 G0 PREFLIGHT RESULT (2026-12-11)
+
+- **Scope:** docs/inspection only. No app/backend/schema/DB/API/env/dependency
+  changes; no commit/push/deploy. Owner Q-D14-1..12 answered; Q-D14-13 pending.
+- **Baseline:** `HEAD=908dc8e "End Day 13"` plus 6 intentional untracked/modified
+  docs (DAY14_HANDOFF M, PROGRESS M, SHIPPING_MANAGEMENT_GATES ??,
+  DAY14_PRE_REMEDIATION_AUDIT ??, DAY14_TASKS ??, REMEDIATION_ROADMAP ??).
+  `git status` warns about missing `Day7-caching/**/.claude|.windsurf/skills` and
+  `Om-Eman/backend/**` directories; unrelated, no affected files.
+- **Doc correction (D14-G0-01):** `DAY13_TASKS.md` and
+  `DAY13A_G9_FINAL_REVIEW.md` now carry a note that Day 13/13A were committed in
+  `908dc8e`; "NO COMMIT" lines describe the gate as executed.
+- **AUTOMATED (frontend):** `tsc --noEmit` EXIT 0 · `vitest run` 15 files/85 tests
+  PASS · `check` 547 files/1074 keys, 0 failures/3 warnings · `lint` EXIT 1
+  (3 `react/no-children-prop` errors at `tests/commerceSettingsRender.test.ts:57,62,63`
+  + 2 RHF warnings in `CategoryDialog`/`SubcategoryDialog`) · `build` EXIT 0
+  ("✓ Compiled successfully in 8.1s").
+- **AUTOMATED (backend):** `vitest run` 1 failed / 42 passed (43 files),
+  1 failed / 333 passed (334 tests). Failure is a Prisma interactive transaction
+  timeout (5000ms vs 5199ms) at `shipment-create.service.ts:105`
+  (`tx.auditLog.create`) in `tests/integration/g4-actions.test.ts:119/:227`;
+  run against the current project `.env`, no dedicated test DB created in G0.
+  `verify-swagger` = 133 paths/236 operations, "matches the live routes exactly".
+- **SOURCE (D14-G0-03):** eligibility matrix recorded from backend source
+  (order/shipment transitions, manual status actions, payment-review guards,
+  shipment-create PREPARING + single-active rule, COD settlement DELIVERED-only,
+  invoice issue/void rules, admin-view roles). `GET /orders` still lacks
+  customer/payment method (D14-F4) and cancel-with-active-shipment is unguarded
+  (Q-D14-2/GB-03).
+- **NEEDS CHECK resolved:** proof image is a public Cloudinary `image/upload` URL
+  (`proof-image.ts`; uploads signs folder only, no `authenticated` type) — browser
+  open deferred to G6; track page uses RTK Query `trackApi` with no `"use cache"`,
+  so no revalidation tag; `adminReadTarget`/`adminWriteTarget` generic fallbacks
+  confirmed (D14-F3).
+- **G6 readiness:** protocol approved (Q-D14-10), but test DB + OWNER/ADMIN/STAFF
+  credentials are not yet delivered → G6 dependency (BLOCKED-by-reason if absent,
+  not PASS).
+- **Status:** G0 complete, awaiting owner approval before `GB`. Day 14 is still
+  NOT IMPLEMENTED; PRODUCTION READY is not claimed.
+
+## §115 — DAY 14 GB BACKEND PREREQUISITES RESULT (2026-12-11)
+
+- **Owner gate:** owner approved opening `GB` (backend-only, no schema). `adminViews`
+  remains a preserved module; no generated module was edited.
+- **GB-01 / BE-D14-1:** `GET /api/admin-views/orders/:id` now includes the 7 Day 13A
+  Decimal split fields, `pricingConfigVersion`, `pricingSnapshotAt`, and a filtered
+  `incentiveSnapshot` schema that strips coupon/promotion IDs, eligibility selectors,
+  thresholds, date windows and `combination` flags (type/value/reason/time only).
+- **GB-02 / BE-D14-2:** new `GET /api/admin-views/orders` list with
+  status/payment-status filters, inclusive placed-at range, order-number/name/phone
+  search, `page`/`limit` (max 100), fixed placed-at ordering, first payment method,
+  item count and latest active shipment status. Two queries per page (rows + count),
+  no N+1, no tracking/internal/attribution leaks.
+- **GB-03 / Q-D14-2:** order cancellation now returns 409
+  `ORDER_HAS_ACTIVE_SHIPMENT` while a shipment is
+  PENDING/PREPARING/PICKED_UP/IN_TRANSIT/OUT_FOR_DELIVERY. The guard runs inside the
+  existing transaction after the `SELECT … FOR UPDATE` lock.
+- **GB-04:** admin order detail shipments include ordered `statusHistory`.
+- **GB-05:** `backend/docs/DAY14_HANDOFF.md` §2/§5/§7/§17, `BACKEND_PROGRESS.md`
+  RU22, and `CHANGELOG.md` updated.
+- **AUTOMATED:** `prisma validate` valid · `tsc --noEmit` EXIT 0 ·
+  `modules:generate` 41 modules, no generated diff · `verify-swagger` 134 paths/237
+  operations exact match · full backend `vitest run` 43 files/341 tests PASS ·
+  targeted integration (`admin-views`, `order-status`) 11 tests PASS.
+- **Constraint:** all runs used the project database; the dedicated G6 test database
+  (Q-D14-10) is still not delivered. No API/BROWSER/VISUAL evidence for GB.
+- **Status:** `GB = IMPLEMENTED — OWNER REVIEW PENDING` → `⛔ STOP — GB`. Not Owner
+  Acceptance; not Production Ready. Next gate after approval: `G1`.
+
+## §116 — DAY 14 G1 ADMIN PROXY V4 + ORDER PLUMBING RESULT (2026-12-12)
+
+- **Owner gate:** owner approved opening `G1` after `GB` review. No UI, no
+  schema/migration/deps/`.env`/credentials, no live writes, no commit/push.
+- **G1-01 / closed registry:** `lib/server/admin/routes/{order,payment,shipment,invoice}Routes.ts`
+  registered in `routeTable.ts`: reads `admin-views/orders`, `admin-views/orders/:id`,
+  `payments`, `shipping-carriers`; writes `orders/:id/status`,
+  `payments/:id/(confirm|reject)`, `shipments`, `shipments/:id/(status|cod-settlement)`,
+  `invoices`, `invoices/:id/void`. Raw `GET /orders` and every `PATCH/DELETE` stay
+  unregistered.
+- **G1-02 / D14-F3 closed:** `proxyTargets.ts` now returns an explicit schema per known
+  path and `null` for everything else; the route handler turns `null` into
+  `500 ROUTE_NOT_ALLOWED`. `confirm` accepts only empty body/`{}`; every other body is
+  `.strict()`. `resolveTarget` now validates the id at the route's parameter position
+  (needed for `admin-views/orders/:id`).
+- **G1-03 / schemas:** `validation/adminOrder{Common,Incentive,Parts,View,List,Actions}.ts`,
+  `adminPayments.ts`, `adminShipmentActions.ts`, `adminInvoice.ts`,
+  `adminInvoiceActions.ts`, `adminShippingCarrier.ts`. Responses strip
+  `trackingToken/internalNotes/clientIp`, `confirmedByEmployeeId`,
+  `changedByEmployeeId`, `issuedByEmployeeId`, `addressSnapshot`, `bundleSnapshot`.
+  Manual statuses only; `CANCELED` requires `reason`; shipment `etaMinDays ≤ etaMaxDays`;
+  COD `reference` required; list/date queries refine ranges.
+- **G1-04 / interfaces:** `interface/dashboardOrder*.ts` + barrel; `TOrderStatus` moved
+  to `dashboardOrder` (still re-exported from `track.ts`); merchant `TIncentiveType`
+  kept separate by renaming the order one to `TOrderIncentiveType`.
+- **G1-05 / errors:** ~36 handoff codes mapped in `lib/adminError.ts`; `ar/en` keys are
+  identical and every mapped key exists in both locales (test-enforced).
+- **G1-06 / G1-07 / RTK + RSC:** tags `AdminOrders`, `AdminOrder`, `AdminPayments`,
+  `AdminCarriers`; `store/dashboardOrderEndpoints.ts`,
+  `dashboardShipmentEndpoints.ts`, `dashboardInvoiceEndpoints.ts`;
+  `lib/adminOrdersQuery.ts`, `lib/adminPaymentsQuery.ts`,
+  `lib/server/adminOrderQueries.ts`.
+- **G1-08 / G1-09:** pure `lib/orderActionRules.ts` (STAFF → no actions; hides manual
+  `SHIPPED`; active shipment hides `DELIVERED`/`FAILED_DELIVERY` and disables
+  `CANCELED` with `ACTIVE_SHIPMENT`); `canViewOrders`/`canManageOrders`/
+  `canReviewPayments` + nav + breadcrumb routes (`orders`, `orders/:id`, `payments`);
+  nav items stay `isAvailable: false` until G2.
+- **G1-10:** lint-only test hygiene fixed; `commerceSettingsForm` split into fixtures +
+  defaults tests; breadcrumb test updated for orders/payments.
+- **G1-11 / AUTOMATED:** `tsc --noEmit` EXIT 0 · `lint` 0 errors (2 pre-existing
+  `react-hooks/incompatible-library` warnings in Category dialogs) · `check`
+  0 failures / 3 soft warnings (`ProductSettingsFields.tsx` 168, `interface/checkout.ts`
+  180, `interface/index.ts` 164) · frontend Vitest **21 files / 113 tests PASS** ·
+  `build` EXIT 0.
+- **Rejection matrix (real HTTP, production server on 3001, no writes):** no cookie →
+  401 `TOKEN_MISSING`; foreign origin write → 403 `FORBIDDEN`; same-origin
+  `PATCH /api/admin/orders/:id` → 404 `ROUTE_NOT_ALLOWED`; `DELETE` → 405
+  `ROUTE_NOT_ALLOWED`; raw `GET /api/admin/orders` → 404 `ROUTE_NOT_ALLOWED`; unknown
+  body field → 400 `VALIDATION_ERROR`; `status:"SHIPPED"` → 400; extra detail segment →
+  400. A valid `CONFIRMED` body reaches auth and returns 401 (expected without a session).
+- **Constraint:** all runs used the project DB; dedicated test DB (Q-D14-10) still not
+  delivered. No authenticated API/BROWSER/VISUAL evidence; no live writes.
+- **Status:** `G1 = IMPLEMENTED — OWNER REVIEW PENDING` → `⛔ STOP — G1`. Not
+  Production Ready.
+- **Owner decision 2026-12-12:** owner approved G1 and explicitly authorized opening
+  `G2`. `G1 = OWNER ACCEPTED` (still not Production Ready).
+
+## §117 — DAY 14 G2 READ-ONLY ORDERS LIST + DETAIL RESULT (2026-12-12)
+
+- **Owner gate:** owner approved `G1` and opened `G2` by name. UI is read-only: no
+  status/payment/shipment/invoice action buttons; no backend/schema/migration/deps/
+  `.env`/credentials changes; no live writes; no commit/push.
+- **G2-01 / nav + routes:** `dashboardNavLinks` now enables `orders` (payments still
+  unavailable). Thin routes `orders/{page,loading,metadata}.tsx` and
+  `orders/[id]/{page,loading,not-found}.tsx`; `metadata.ts` exports
+  `generateOrdersMetadata`/`generateOrderDetailMetadata` under `dashboard.orders.meta`
+  with `isNoIndex`.
+- **G2-02 / list:** `OrdersSection` (RSC) → `OrdersToolbar` (seven status tabs, payment
+  filter, inclusive date range, search) → `OrdersTable` at `lg`/`OrdersCards` below
+  `lg` → `OrderRow` + status/payment/shipment badges → shared `Pagination`. Action
+  column uses the dashboard sticky action classes (no horizontal scroll).
+- **G2-03 / states + URL state:** matching `OrdersTableSkeleton`/`OrderDetailSkeleton`;
+  error, empty, no-results and out-of-range states; the toolbar stays visible in
+  empty/no-results/out-of-range so filters can be changed; query state comes from
+  `searchParams` via `normalizeAdminOrdersQuery` (invalid ranges fall back safely).
+- **G2-04 / detail:** `OrderDetailSection` (RSC, `requireEmployee`, `setRequestLocale`)
+  fetches `getAdminOrder(id)` and composes `OrderDetailContent` → `OrderHeader`,
+  `OrderCustomerCard`, `OrderAddressCard`, `OrderItemsTable`, `OrderTotalsCard`
+  (full 13A split + pricing version/snapshot), `OrderTimeline`, `OrderPaymentsList`,
+  `OrderShipmentsList` (incl. shipment `statusHistory`), `OrderInvoiceCard`, and
+  `OrderIncentiveCard` (translated rule/reason/type, no raw JSON).
+- **G2-04b / STAFF:** STAFF can read list + detail; `OrderPaymentsList` replaces payment
+  data with the translated “hidden for your role” note; no write controls exist.
+- **G2-05 / not-found + PII:** detail `404`/invalid `400` → translated `not-found`;
+  customer card shows only name/phone/guest flag. Order number, phone, SKU, invoice and
+  shipment numbers use `dir="ltr"`; dates use `formatCairoDateTime`; currency comes from
+  `common.currencyEgp`.
+- **G2-06 / messages + helpers:** full `dashboard.orders` subtree added identically to
+  `ar.json`/`en.json` (1290 keys per locale). `lib/orderFormat.ts` +
+  `lib/orderStatusOptions.ts` added; `tests/orderFormat.test.ts` covers name fallback,
+  localized snapshots and date-input conversion.
+- **AUTOMATED:** `tsc --noEmit` EXIT 0 · `lint` 0 errors (2 pre-existing RHF
+  `react-hooks/incompatible-library` warnings) · `check` 0 failures / 3 pre-existing
+  soft warnings · frontend Vitest **22 files / 117 tests PASS** · `build` EXIT 0 with
+  `/[locale]/dashboard/orders` and `/[locale]/dashboard/orders/[id]` for `ar`/`en`.
+- **Constraint:** all runs used the project DB; dedicated test DB (Q-D14-10) and the
+  G6 OWNER/ADMIN/STAFF credentials are still not delivered, so there is no
+  authenticated BROWSER (DOM)/VISUAL evidence and no authenticated API run.
+- **Status:** `G2 = OWNER ACCEPTED` (2026-12-12): the owner explicitly accepted the
+  implementation and opened `G3`. The outstanding authenticated API/browser evidence is unchanged.
+
+---
+
+## §118 — DAY 14 G3 ORDER STATUS + PAYMENT REVIEW RESULT (2026-12-12)
+
+- **إذن المالك:** موافقة G2 وفتح G3 بالاسم. التعديلات في الفرونت إند فقط.
+- **G3-01..03 — حالة الطلب:** أفعال من `allowedNextStatuses`؛ `SHIPPED` للشحنة فقط،
+  وإخفاء DELIVERED/FAILED_DELIVERY اليدويين عند وجود أي شحنة (Q-D14-4). الإلغاء
+  يتعطّل مع شحنة نشطة فقط (Q-D14-2)، وله حوار بسبب إلزامي ≤1000 وملاحظة اختيارية
+  ≤2000. التسليم اليدوي يحتاج تأكيد. RTK Query يستخدم مسارات G1 الحالية.
+- **G3-04..05 — الدفع:** معاينة `StoreImage` داخل `Dialog` مع fallback، trap للتركيز
+  وEscape وقفل التمرير. الصورة تُطلب عند فتح المعاينة؛ رابطها لا يُسجل ولا يوضع في
+  الطابور أو تخزين المتصفح. التأكيد والرفض لـ OWNER/ADMIN ولتحويل `PROOF_UPLOADED` فقط.
+  المصدر: `payment-review.service.ts` يمنع التأكيد في طلب ملغى، ويسمح برفض إثباته.
+  يُعاد عرض `order.paymentStatus` من الـaggregate بعد الكتابة.
+- **G3-06 — الطابور:** `/dashboard/payments` بفلتر ثابت `PROOF_UPLOADED` +
+  `ONLINE_TRANSFER` مع تحديث يدوي، pagination، skeleton/error/empty/out-of-range،
+  ورابط مباشر لبطاقة الدفعة. الـRSC يتحقق من الدور قبل قراءة الدفعات؛ STAFF يظل قراءة طلبات فقط.
+- **G3-07 — التعارض:** قفل إرسال مشترك لكل الطلب؛ النجاح و`409` يعيدان قراءة التفاصيل
+  عن طريق `router.refresh()` مع RTK invalidation، ورسالة مترجمة لحالة البيانات المتغيرة.
+  أخطاء الأفعال تظهر مع `Shake` مع احترام reduced motion.
+- **G3-08 — AUTOMATED:** `npx tsc --noEmit` EXIT 0 · `npm run lint` EXIT 0
+  (تحذيرا RHF السابقان) · `npm run check` EXIT 0 (642 ملف كود، 1333 مفتاح/لغة،
+  3 soft warnings سابقة) · `npx vitest run` **23 ملف / 132 اختبار PASS** ·
+  `npm run build` EXIT 0 ومسار `/dashboard/payments` ظاهر في ar/en. المحاولة الأولى
+  للبناء انقطعت من أداة التنفيذ بلا نتيجة نهائية؛ الإعادة اكتملت.
+- **مراجعة النطاق:** `git diff --check` EXIT 0؛ لا كتابة حية على DB، لا تعديل للباك أو
+  schema أو dependencies أو env أو تاريخ git. الحقول المالية في الشاشات الجديدة
+  تُعرض كنص من الباك. أدلة API المصادق عليها وBROWSER/VISUAL لم تُنفّذ؛ G6/G7 لاحقًا.
+- **الحالة:** `G3 = OWNER ACCEPTED` (2026-12-12): المالك قبل G3 وفتح G4 باسمها؛ حالة الأدلة الحية والبصرية كما هي.
+
+---
+
+## §119 — DAY 14 G4 SHIPMENTS, COD & INVOICES (2026-12-12)
+
+- **إذن المالك:** موافقة G3 وفتح G4 بالاسم. `G4-01..08 = IMPLEMENTED`.
+- **G4-01..04 — الشحن وCOD:** إنشاء شحنة متاح لـ OWNER/ADMIN من `PREPARING` من غير
+  شحنة نشطة. الشركات النشطة تُحمّل عند فتح الحوار، مع حالات تحميل/فشل/قائمة فارغة.
+  التكلفة وCOD قيم عشرية نصية؛ أرقام الإدخال العربية تتطبّع والـ ETA يتحقق من الترتيب
+  والحدود. `grandTotal` يُقترح كما هو لطلبات COD. الـStepper يعرض الانتقالات المسموحة
+  فقط: تسجيل `PICKED_UP` ينقل الطلب لـ `SHIPPED` ولا يُعرض الإلغاء بعد الاستلام.
+  كارت الشحنة يعرض التتبع والتواريخ والمبالغ وسجل الحالات. التسوية لشحنة `DELIVERED`
+  غير مسوّاة وبمبلغ COD موجود ودفعة COD معلقة، وتُرسل المرجع فقط من غير تعديل المبلغ.
+- **G4-05..07 — الفاتورة:** أفعال الإصدار والإلغاء بسبب وإعادة الإصدار من `VOID`
+  حسب شروط الحالة والدفع. كارت الفاتورة يعرض حالة وتاريخ الإصدار/الإلغاء والبائع والعميل
+  والبنود والإجماليات و`taxRateSnapshot`. المبالغ تُعرض من الباك كما هي؛ `taxAmount`
+  يخص البند فقط. STAFF عنده قراءة بلا إجراءات كتابة. أفعال G4 تشترك في قفل G3 لنفس الطلب؛
+  `router.refresh()` يرجّع الـaggregate بعد النجاح والتعارض `409`.
+- **G4-08 — AUTOMATED:** `npx tsc --noEmit` EXIT 0 · `npm run lint` EXIT 0
+  (تحذيرا RHF السابقان) · `npm run check` EXIT 0 (664 ملف كود، 1390 مفتاح/لغة،
+  3 soft warnings سابقة) · `npx vitest run` **26 ملف / 160 اختبار PASS** ·
+  `npm run build` EXIT 0 · `git diff --check` EXIT 0. مصفوفة الأهلية تشمل حالات الشحنة
+  الثمانية وCOD وحالات الفاتورة، وتغطي الاختبارات الحدود ومدخلات الأرقام العربية.
+- **النطاق:** لم تُنفّذ كتابة حية أو تجربة متصفح مصادق عليها؛ الأدلة في G6/G7.
+  لم تتغير عقود الباك ولا DB ولا deps ولا env.
+- **G4-09 / Q-D14-6:** عُرض اقتراح طباعة A4 باللغة والاتجاه الحاليين، ببنود وإجماليات
+  الفاتورة وعلامة `VOID` واضحة، مع إخفاء اللوحة في وضع الطباعة. مراجعة المالك قبل الكود؛
+  التنفيذ لم يبدأ في هذه الخطوة؛ اعتماد التصميم والتنفيذ في §120.
+
+---
+
+## §120 — DAY 14 G4-09 INVOICE PRINT RESULT (2026-12-12)
+
+- **قرار المالك:** وافق على اقتراح قالب A4 في G4-09. الموافقة تخص التصميم قبل التنفيذ.
+- **SOURCE:** زر «معاينة الطباعة» في كارت الفاتورة يفتح صفحة مستقلة تحت
+  `/dashboard/orders/[id]/invoices/[invoiceId]/print` بنفس لغة واتجاه اللوحة. الصفحة
+  `noindex` وتتحقق من جلسة الموظف ودور OWNER/ADMIN قبل قراءة `getAdminOrder`.
+  معرّف الفاتورة لازم يطابق الفاتورة الحالية؛ الرابط المستبدل يرجّع رسالة ويوجّه للطلب
+  من غير عرض بيانات الفاتورة الجديدة تلقائيًا. القراءة الحالية تعرض أحدث فاتورة فقط.
+- **الطباعة:** `window.print()` من المعاينة؛ CSS للطباعة A4 وإخفاء الأدوات، مع جدول
+  `<thead>` قابل للتكرار على الصفحات التالية وعلامة `VOID` في رأس الطباعة والجدول.
+  رقم الفاتورة/الطرفان/البنود والإجماليات من البيانات المسجّلة. لا عمليات كتابة أو توليد
+  ملفات في الباك ولا حزم جديدة.
+- **AUTOMATED:** `tsc` و`lint` و`check` وproduction `build` ناجحة؛ `check` = 673 ملف
+  كود و1399 مفتاح لكل لغة (3 تحذيرات سابقة)، و`lint` تحذيرا RHF السابقان. Vitest
+  **27 ملف / 164 اختبار PASS**، تشمل 4 اختبارات عرض خادمي للـEN والـAR/RTL و`VOID`
+  والرابط القديم والصلاحيات. البناء النهائي يضم مسار الطباعة باللغتين؛ تحذيرات محلل CSS
+  من المحاولة الأولى زالت بعد نقل قواعد الطباعة التي تخص الصفحة كلها إلى stylesheet مستقلة.
+- **الحدود:** معاينة المتصفح والطباعة متعددة الصفحات لم تُفحص حيًا بعد، وتُراجع في G7.
+  لا كتابة DB أو تشغيل حي مصادق عليه في هذه الخطوة.
+- **الحالة:** `G4 = OWNER ACCEPTED` (2026-12-12): المالك قبل G4 وفتح G5؛ التحقق الحي والبصري كما هو.
+
+---
+
+## §121 — DAY 14 G5 STYLE & MOTION RESULT (2026-12-12)
+
+- **قرار المالك:** موافقة G4 وفتح G5 بالاسم؛ اعتماد ألوان البراند المقترحة مع «نبضة تأكيد»
+  مرة واحدة بعد نجاح تأكيد الدفع أو تسجيل التسليم.
+- **G5-01 — SOURCE:** الشارات العشرون (`7` طلب + `5` دفع + `8` شحن) تستخدم تصميمًا
+  موحّدًا مبنيًا على `Badge`. اللون من ست درجات دلالية: محايد/انتظار/حركة/اكتمال/فشل/
+  إلغاء، وتعريفها عبر tokens في زعفران/عطّار/قرفة/كركديه. النص والأيقونة متاحان في كل حالة.
+- **G5-02 — SOURCE:** `OrderTimeline` يحافظ على ترتيب وتوقيت الأحداث؛ `Stagger` لأول
+  ثماني خطوات فقط، والسجل يظل مقروءًا قبل التحميل. آخر خطوة تظهر كحالية عندما تطابق حالة
+  الطلب، مع `aria-current` ونص ونبض `PulseRing` يتوقف خارج مجال الرؤية. سهم الانتقال RTL-safe.
+- **G5-03..05 — SOURCE:** شارة التفاصيل تستقر بحركة CSS عند تبدّل الحالة. الكروت وزر
+  الإجراء في صف الجدول يرتفعوا بشكل خفيف مع hover/focus. `CountUp` للطابور يستخدم `meta.total`
+  من الباك، بأرقام اللغة وقراءة ثابتة لقارئ الشاشة. `Shake` لأخطاء العملية والحقول. علامة الصح
+  تنبض مرة عند نجاح تأكيد الدفع أو التسليم اليدوي/عن طريق الشحنة. الحركة الجديدة تحترم
+  `prefers-reduced-motion` بدون `layoutId`، ومبالغ الطلب لا تتحرك كعدّادات.
+- **AUTOMATED:** `npx tsc --noEmit` و`npm run lint` و`npm run check` و`npm run build`
+  ناجحة؛ تحذيرا RHF والثلاثة soft limits السابقة فقط. `check` = 678 ملف كود و1402 مفتاح/لغة؛
+  Vitest **27 ملف / 164 اختبار PASS**. حساب WCAG من قيم التوكنات وخلطة الخلفية: أقل
+  نص **10.60:1** (قرفة)، وأقل أيقونة **4.15:1** (زعفران). ده قياس حسابي، مش لقطة متصفح.
+- **الأدلة المتبقية:** معاينة AR/EN والثيمات الأربعة، وأثر الحركة مع/بدون reduced motion في
+  المتصفح ضمن G7؛ لم تحصل كتابة حية. G6 ما زالت محتاجة DB اختبار وحسابات الأدوار وإذن الكتابة.
+- **الحالة:** `G5 = OWNER ACCEPTED`: المالك قبل G5 وفتح G6، ثم أذن صراحةً بإنشاء DB اختبار محلية مستقلة وحسابات الأدوار المؤقتة وتنفيذ الكتابة التجريبية هناك.
+
+---
+
+## §122 — DAY 14 G6 LIVE PROOF RESULT (2026-12-12)
+
+- **الإذن والبيئة:** المالك قبل G5 وصرّح بالكتابة في قاعدة اختبار مستقلة فقط. اتعملت قاعدة
+  محلية جديدة وحسابات OWNER/ADMIN/STAFF، وتحققنا من `current_database()` وmarker
+  قبل السيناريوهات. الباك على `4014` والفرونت `next build` + `next start` على `3014`،
+  وChrome ببروفايل منفصل. أول دخول على `127.0.0.1:3014` رجّع `403`؛ نفس الخدمة
+  على `localhost:3014` قبلت الدخول من نموذج الواجهة لكل الأدوار. تفاصيل في
+  [`DAY14_G6_LIVE_PROOF.md`](./DAY14_G6_LIVE_PROOF.md).
+- **API/BROWSER:** ثلاث طلبات عبر quote + checkout HTTP، وأفعال اللوحة من واجهة حية:
+  Online من مراجعة الدفع لحد الشحن والفاتورة وإلغائها وإعادة إصدارها، Reject → إعادة إرسال
+  الإثبات → إلغاء، وCOD لحد التسوية. الضغط مرتين أرسل طلبًا واحدًا، والتعارض بين موظفين
+  رجّع `409` مع رسالة وتحديث تلقائي، والإلغاء بلا سبب ما أرسلش POST. رابط طباعة VOID
+  اتفتح، وبعد إعادة الإصدار الرابط القديم ما عرضش الفاتورة البديلة. الطباعة الفعلية لسه في G7.
+- **DB:** 9 order histories + 12 shipment histories، ولكل صف Audit مطابق واحد
+  وبنفس الموظف؛ 32 audit بالمجموع. النهايات: طلبان `DELIVERED`، طلب `CANCELED`،
+  وفاتورتان `VOID`. مفيش DELETE. اتوقفت خدمات الاختبار ورجع `npm run build` العادي ناجح.
+- **FAIL — STAFF-PAYMENTS-URL:** صفحة المدفوعات المباشرة تعرض رفض الصلاحية ولا تعرض
+  بيانات الدفع، لكن HTTP `200` بدل `403`. قراءة الدفع وكتابة الطلب عبر الـproxy رجّعتا `403`.
+- **BLOCKED — PROOF-MEDIA:** مفيش ملف حقيقي في Cloudinary اختبار مصرح به. إرسال
+  سجل الإثبات التجريبي نجح، وفتح المعاينة وإظهار fallback اتثبتوا في Chrome.
+- **الحالة:** **35 PASS / 1 FAIL / 1 BLOCKED**؛ `G6 = EXECUTED — NOT PASS`.
+  لا كتابة على بيانات المشروع المعتادة أو الإنتاج، ولا تعديلات كود. المالك فتح G7 لاحقًا ولم يغيّر نتيجتي G6.
+
+---
+
+## §123 — DAY 14 G7 BROWSER EVIDENCE RESULT (2026-12-12)
+
+- **الإذن:** المالك طلب فتح G7 باسمها بعد تقرير G6. اتكررت معاينة الفرونت بنسخة
+  production على قاعدة G6 المعزولة، بأدوار OWNER/ADMIN/STAFF في Chrome. لم
+  تتغير حالات الطلبات أو المدفوعات أو الفواتير في G7. الناتج: **48 PASS / 5 FAIL / 4 BLOCKED**.
+- **BROWSER DOM:** أبعاد ar/en × 360/768/1024/1440 للقائمتين (16 حالة)، والبحث والفلاتر
+  والصفحة خارج المدى. التفاصيل من الطلبات المحفوظة، وأدوار الدخول، والكوكي غير الصالح.
+  اتثبت Tab/Shift+Tab/Escape وإرجاع التركيز في حوارات الرفض والإثبات وإعادة الإصدار،
+  وتعطيل حركة الشارات والـTimeline والنبض فعليًا مع reduced motion. الثيمات الأربعة اشتغلت
+  في الطلبات والمدفوعات والتفاصيل والمعاينة. لا console errors أو network failures غير
+  متوقعة؛ طلبا صورة الإثبات التجريبية محجوبان عمدًا. لا حقول داخلية في رد الـproxy المفحوص.
+- **FAIL — D14-F10:** عند `768px` زر القائمة مختفي بـ`md:hidden` وقائمة الديسكتوب
+  تظهر من `lg`؛ فجوة تنقل ظهرت على ثلاث شاشات (Orders/Payments/Detail).
+- **FAIL — D14-F11:** قالب الطباعة في الـbuild لا يظهر عليه الـCSS Module class
+  المتوقع. معاينة ar بعرض 360 فيها overflow أفقي `10px`. في print media ظهرت أدوات
+  الصفحة وChrome ولّد مقاس `612×792 pt` (Letter) بدل A4. إخفاقان مسجلان لنفس العيب.
+- **BLOCKED:** empty بلا فلتر/pagination متعددة وحالات انتظار أو تجهيز؛ تفاصيل بدون
+  دفع أو بإثبات مرفوض/شحنة نشطة؛ ISSUED أو فاتورة متعددة الصفحات؛ باقي الحوارات التي
+  لا تظهر على طلبات الاختبار النهائية. صورتها الحقيقية على Cloudinary تظل قيد G6.
+- **VISUAL:** 12 لقطة منقّحة فُتحت ووُصفت، و12 MD5 مختلف. التقرير وأسماء اللقطات
+  في [`DAY14_G7_BROWSER_EVIDENCE.md`](./DAY14_G7_BROWSER_EVIDENCE.md).
+  اتوقفت خدمات الاختبار ورجع build الفرونت العادي ناجح.
+- **الحالة:** `G7 = EXECUTED — NOT PASS`. المالك فتح G8 للمراجعة لاحقًا بدون إعفاء لنتائج G6 أو G7.
+
+---
+
+## §124 — DAY 14 G8 FINAL REVIEW & HANDOFF (2026-12-12)
+
+- **الإذن والنطاق:** المالك فتح G8 للمراجعة والتسليم. تمت مراجعة فرق اليوم 14 من baseline
+  `908dc8e`، بما فيه المسارات والعقود الجديدة غير المتتبعة. التعديلات في G8 وثائق فقط.
+- **AUTOMATED:** `npm run lint` نجح (تحذيرا RHF السابقان) · `npm run check` نجح
+  (678 ملف و1402 مفتاح لكل لغة؛ 3 تحذيرات soft-limit قديمة) · `npx tsc --noEmit`
+  نجح · `npm run test` **27 ملف / 164 اختبار PASS** · `npm run build` نجح باللغتين
+  · `git diff --check` نجح. لم تُعاد الكتابة الحية أو المعاينة البصرية في G8.
+- **النتائج المفتوحة:** G6 فيها `STAFF-PAYMENTS-URL` و`PROOF-MEDIA`؛ G7 فيها
+  `D14-F10` (تنقل التابلت) و`D14-F11` (طباعة Production)، و4 صفوف بيانات محجوبة.
+  رُصدت من المصدر ملاحظات `D14-F12..15` عن بداية التحقق من طلب التأكيد، ومسار
+  proxy للجلسة بلا schema رد، وتنسيق المبالغ، واسم المستلِم في طلبات الضيوف.
+- **التسليم:** [`DAY14_G8_FINAL_REVIEW.md`](./DAY14_G8_FINAL_REVIEW.md) فيه ترتيب
+  الإصلاح وإعادة الفحص، والفرق بين إنهاء مراجعة اليوم وبين قبول اليوم أو جاهزية الإنتاج.
+  `AGENTS.md` اتزامن مع proxy v4 والمسارات والأدوار. **G8 آخر Required Gate؛ مفيش G9.**
+  `GC` موصى بها داخل اليوم 14 ولم تُفتح. Dashboard التكميلي، `SZ` لإدارة تسعير الشحن،
+  وDay 15 للإطلاق مسارات منفصلة.
+- **الحالة:** `G8 = REVIEW COMPLETE — OWNER REVIEW PENDING`. ⛔ **STOP — G8**.
+  `DAY 14 NOT ACCEPTED · NOT PRODUCTION READY`.

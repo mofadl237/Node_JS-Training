@@ -4,8 +4,10 @@ import { NotFoundError } from "../../shared/errors.js";
 import { mapOrderView } from "./order-mapper.js";
 import { orderViewSelect, paymentViewSelect } from "./order-select.js";
 import { listAdminProducts } from "./product-list.js";
+import { listAdminOrders } from "./order-list.js";
 import type {
   IAdminOrderViewData,
+  IListAdminOrdersQuery,
   IListAdminProductsQuery,
 } from "./validation.js";
 
@@ -34,6 +36,10 @@ export class AdminViewsService {
       : [];
 
     return mapOrderView(order, payments);
+  }
+
+  async listOrders(query: IListAdminOrdersQuery) {
+    return listAdminOrders(query);
   }
 
   async listProducts(query: IListAdminProductsQuery) {

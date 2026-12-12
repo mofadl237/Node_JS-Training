@@ -39,6 +39,18 @@ export function mapOrderView(
       shippingTotal: order.shippingTotal.toString(),
       taxTotal: order.taxTotal.toString(),
       grandTotal: order.grandTotal.toString(),
+      originalShippingTotal: order.originalShippingTotal.toString(),
+      couponDiscount: order.couponDiscount.toString(),
+      onlinePaymentProductDiscount:
+        order.onlinePaymentProductDiscount.toString(),
+      onlinePaymentShippingDiscount:
+        order.onlinePaymentShippingDiscount.toString(),
+      freeShippingDiscount: order.freeShippingDiscount.toString(),
+      taxableSubtotal: order.taxableSubtotal.toString(),
+      totalSavings: order.totalSavings.toString(),
+      pricingConfigVersion: order.pricingConfigVersion,
+      pricingSnapshotAt: toIso(order.pricingSnapshotAt),
+      incentiveSnapshot: order.incentiveSnapshot,
       customerNotes: order.customerNotes,
       createdAt: order.createdAt.toISOString(),
       updatedAt: order.updatedAt.toISOString(),
@@ -82,6 +94,10 @@ export function mapOrderView(
       deliveredAt: toIso(shipment.deliveredAt),
       createdAt: shipment.createdAt.toISOString(),
       updatedAt: shipment.updatedAt.toISOString(),
+      statusHistory: shipment.statusHistory.map((history) => ({
+        ...history,
+        createdAt: history.createdAt.toISOString(),
+      })),
     })),
     invoice:
       invoice === null

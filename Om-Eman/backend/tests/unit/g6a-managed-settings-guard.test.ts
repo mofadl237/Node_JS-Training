@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { EEmployeeRole } from "@prisma/client";
+import type { Response } from "express";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { IAuthRequest } from "../../src/middlewares/auth.middleware.js";
 import { authorize } from "../../src/middlewares/role.middleware.js";
@@ -31,6 +32,7 @@ const { AuditLogService } = await import(
 const { StoreSettingsService } = await import(
   "../../src/modules/store/settings/service.js"
 );
+const { MerchantSettingsController } = await import("../../src/modules/merchantSettings/controller.js");
 
 const root = process.cwd();
 const read = (relativePath: string): string =>
@@ -40,10 +42,23 @@ const MANAGED = [
   "ONLINE_PAYMENT_INCENTIVES",
   "FREE_SHIPPING_THRESHOLD",
   "PRODUCT_FREE_SHIPPING",
+  "ONLINE_PAYMENT_DESTINATIONS",
 ];
 
 beforeEach(() => {
   vi.clearAllMocks();
+});
+
+it("does not let ADMIN redirect online payments to a different account", async () => {
+  const next = vi.fn();
+  const request = {
+    params: { key: "ONLINE_PAYMENT_DESTINATIONS" },
+    employee: { role: EEmployeeRole.ADMIN },
+    body: { value: { methods: [] } },
+  } as unknown as IAuthRequest;
+  await new MerchantSettingsController().put(request, {} as Response, next);
+  expect(next).toHaveBeenCalledWith(expect.objectContaining({ statusCode: 403, code: "FORBIDDEN" }));
+  expect(mockPrisma.$transaction).not.toHaveBeenCalled();
 });
 
 describe("G6a generic /system-settings cannot touch managed keys", () => {

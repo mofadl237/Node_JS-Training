@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { onlinePaymentChannelSchema, onlinePaymentInstructionsSchema, onlinePaymentMethodIdSchema } from "./onlinePayment";
 
 const DECIMAL_STRING_PATTERN = /^\d+(\.\d{1,4})?$/;
 
@@ -21,7 +22,7 @@ export const checkoutItemSchema = z.object({
   quantity: z.number().positive().max(1000),
 });
 
-export const checkoutFormSchema = z.object({
+const checkoutFieldsSchema = z.object({
   phone: z
     .string("phone is required")
     .trim()
@@ -38,9 +39,16 @@ export const checkoutFormSchema = z.object({
   paymentMethod: z.enum(["COD", "ONLINE_TRANSFER"], {
     message: "paymentMethod must be COD or ONLINE_TRANSFER",
   }),
+  onlinePaymentChannel: onlinePaymentChannelSchema.optional(),
+  onlinePaymentMethodId: onlinePaymentMethodIdSchema.optional(),
 });
 
-export const guestCheckoutSchema = checkoutFormSchema.extend({
+export const checkoutFormSchema = checkoutFieldsSchema.refine(
+  (values) => values.paymentMethod !== "ONLINE_TRANSFER" || !!(values.onlinePaymentMethodId ?? values.onlinePaymentChannel),
+  { path: ["onlinePaymentMethodId"], message: "onlinePayment.channelRequired" },
+);
+
+export const guestCheckoutSchema = checkoutFieldsSchema.extend({
   quoteId: z.string().trim().min(20).max(4096).optional(),
 });
 
@@ -122,6 +130,7 @@ export const checkoutResultSchema = z.object({
     .regex(/^[A-Za-z0-9_-]{43,64}$/, "tracking token is invalid"),
   paymentMethod: z.enum(["COD", "ONLINE_TRANSFER"]),
   paymentId: z.string().min(1),
+  paymentInstructions: onlinePaymentInstructionsSchema.optional(),
   totals: orderTotalsSchema,
 });
 

@@ -272,16 +272,20 @@ describe("G6a upsertMerchantSetting", () => {
 });
 
 describe("G6a listMerchantSettings", () => {
-  it("returns the three managed keys even when none are configured", async () => {
+  it("returns the managed keys even when none are configured", async () => {
     mockPrisma.systemSetting.findMany.mockResolvedValue([]);
-    const states = await listMerchantSettings();
-    expect(states.map((state) => state.key)).toEqual([
+    vi.stubEnv("PAYMENT_VODAFONE_CASH_DESTINATION", "");
+    vi.stubEnv("PAYMENT_INSTAPAY_DESTINATION", "");
+    const states = await listMerchantSettings().finally(() => vi.unstubAllEnvs());
+    const keys = [
       "ONLINE_PAYMENT_INCENTIVES",
       "FREE_SHIPPING_THRESHOLD",
       "PRODUCT_FREE_SHIPPING",
-    ]);
+      "ONLINE_PAYMENT_DESTINATIONS",
+    ];
+    expect(states.map((state) => state.key)).toEqual(keys);
     expect(states.every((state) => state.status === "MISSING")).toBe(true);
     const where = mockPrisma.systemSetting.findMany.mock.calls[0]![0].where;
-    expect(where.key.in).toHaveLength(3);
+    expect(where.key.in).toEqual(keys);
   });
 });
