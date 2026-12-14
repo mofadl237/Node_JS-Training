@@ -17,9 +17,9 @@ export const saveOrderReceipt = (result: ICheckoutResult): IOrderReceipt => {
 
 export const readOrderReceipt = (): IOrderReceipt | null => {
   if (typeof window === "undefined") return null;
-  const raw = window.sessionStorage.getItem(ORDER_RECEIPT_KEY);
-  if (!raw) return null;
   try {
+    const raw = window.sessionStorage.getItem(ORDER_RECEIPT_KEY);
+    if (!raw) return null;
     const parsedJson: unknown = JSON.parse(raw);
     const parsed = orderReceiptSchema.safeParse(parsedJson);
     if (!parsed.success) {
@@ -28,7 +28,6 @@ export const readOrderReceipt = (): IOrderReceipt | null => {
     }
     return parsed.data;
   } catch {
-    window.sessionStorage.removeItem(ORDER_RECEIPT_KEY);
     return null;
   }
 };

@@ -1,5 +1,6 @@
 import type { ICheckoutItemInput } from "./checkout-items.service.js";
 import type { IOnlinePaymentChannel, IOnlinePaymentInstructions } from "../config/online-payment.js";
+import type { IUploadSignature } from "../modules/uploads/validation.js";
 import type {
   IAddressSnapshotInput,
   IOrderTotals,
@@ -23,6 +24,7 @@ export interface ICheckoutQuoteInput {
   items: ICheckoutItemInput[];
   couponCode?: string;
   paymentMethod: TCheckoutPaymentMethod;
+  onlinePaymentMethodId?: string;
 }
 
 export interface IAppliedCheckoutIncentive {
@@ -39,6 +41,8 @@ export interface ICheckoutQuoteResult {
   quoteExpiresAt: string;
   currency: string;
   paymentMethod: TCheckoutPaymentMethod;
+  paymentInstructions?: IOnlinePaymentInstructions;
+  proofUploadSignature?: IUploadSignature;
   configVersion: string | null;
   subtotal: string;
   eligibleProductSubtotal: string;
@@ -73,13 +77,14 @@ export interface IGuestCheckoutInput {
   // Signed quote returned by the public quote endpoint. Optional so older
   // clients can still check out; when supplied it is strictly revalidated.
   quoteId?: string;
-  // How the customer intends to pay. COD creates a pending Payment row that
-  // an employee settles; ONLINE_TRANSFER creates the pending row the customer
-  // then attaches a transfer-proof image to.
+  // COD creates a pending payment. Online transfers require the uploaded
+  // proof at checkout and start in PROOF_UPLOADED, pending employee review.
   paymentMethod: TCheckoutPaymentMethod;
   // Guest cart token; when provided the checked-out cart is marked CHECKED_OUT.
   onlinePaymentChannel?: IOnlinePaymentChannel;
   onlinePaymentMethodId?: string;
+  proofImageUrl?: string;
+  transactionReference?: string;
   guestToken?: string;
   clientIp?: string;
   clientUserAgent?: string;
@@ -92,5 +97,6 @@ export interface IGuestCheckoutResult {
   paymentMethod: TCheckoutPaymentMethod;
   paymentId: string;
   paymentInstructions?: IOnlinePaymentInstructions;
+  paymentStatus?: "PROOF_UPLOADED" | "PENDING";
   totals: IOrderTotals;
 }

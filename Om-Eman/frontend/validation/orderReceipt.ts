@@ -11,6 +11,7 @@ export const orderReceiptSchema = z.object({
   paymentMethod: z.enum(["COD", "ONLINE_TRANSFER"]),
   paymentId: z.string().min(1),
   paymentInstructions: onlinePaymentInstructionsSchema.optional(),
+  paymentStatus: z.enum(["PROOF_UPLOADED", "PENDING"]).optional(),
   totals: orderTotalsSchema,
   storedAt: z.string().datetime(),
 });

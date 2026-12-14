@@ -13,6 +13,10 @@ import { isApiError } from "@/lib/apiError";
 import { resolveCheckoutErrorKey } from "@/lib/checkoutError";
 import { useGetCartByTokenQuery } from "@/store/cartApi";
 import type { IOnlinePaymentOption } from "@/interface/onlinePayment";
+import { useCheckoutCompletion } from "@/hooks/useCheckoutCompletion";
+import { useOrderReceipt } from "@/hooks/useOrderReceipt";
+import { CHECKOUT_SUCCESS_HREF } from "@/lib/routes";
+import OrderSuccess from "./OrderSuccess";
 
 const subscribeNoop = () => () => undefined;
 const getClientSnapshot = () => true;
@@ -24,6 +28,8 @@ interface IProps {
 
 const CheckoutSection = ({ onlinePaymentOptions }: IProps) => {
   const t = useTranslations();
+  const { completed, onOrderPlaced } = useCheckoutCompletion();
+  const { receipt } = useOrderReceipt();
   const token = useCartToken();
   const hasHydrated = useSyncExternalStore(
     subscribeNoop,
@@ -56,10 +62,15 @@ const CheckoutSection = ({ onlinePaymentOptions }: IProps) => {
   );
 
   let content: ReactNode;
-  if (!hasHydrated || isCartLoading) {
+  if (completed) {
+    content = <OrderSuccess placedOrder={completed.order} savedInSession={completed.savedInSession} />;
+  } else if (!hasHydrated || isCartLoading) {
     content = <CheckoutSkeleton />;
   } else if (!token || cart?.lines.length === 0) {
-    content = emptyState;
+    content = receipt?.paymentMethod === "ONLINE_TRANSFER" ? (
+      <CheckoutState kind="empty" title={t("orderSuccess.pageTitle")} body={t("orderSuccess.onlineMessage")}
+        action={<Link href={CHECKOUT_SUCCESS_HREF} className={buttonVariants()}>{t("onlinePayment.openReceipt")}</Link>} />
+    ) : emptyState;
   } else if (cartError || !cart) {
     content = (
       <CheckoutState
@@ -80,7 +91,7 @@ const CheckoutSection = ({ onlinePaymentOptions }: IProps) => {
       />
     );
   } else {
-    content = <CheckoutContent key={cartKey} cart={cart} onlinePaymentOptions={onlinePaymentOptions} />;
+    content = <CheckoutContent key={cartKey} cart={cart} onlinePaymentOptions={onlinePaymentOptions} onOrderPlaced={onOrderPlaced} />;
   }
 
   return <div>{content}</div>;

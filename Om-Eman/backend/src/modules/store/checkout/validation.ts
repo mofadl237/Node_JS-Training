@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { onlinePaymentChannelSchema, onlinePaymentMethodIdSchema } from "../../../config/online-payment.js";
+import { onlinePaymentChannelSchema, onlinePaymentInstructionsSchema, onlinePaymentMethodIdSchema } from "../../../config/online-payment.js";
+import { uploadSignatureSchema } from "../../uploads/validation.js";
 
 const addressSchema = z.object({
   governorate: z.string().trim().min(2).max(60),
@@ -42,6 +43,8 @@ export const guestCheckoutSchema = z.object({
   }),
   onlinePaymentChannel: onlinePaymentChannelSchema.optional(),
   onlinePaymentMethodId: onlinePaymentMethodIdSchema.optional(),
+  proofImageUrl: z.string().trim().max(500).url().optional(),
+  transactionReference: z.string().trim().max(100).optional(),
 });
 
 export const checkoutQuoteSchema = z
@@ -67,6 +70,7 @@ export const checkoutQuoteSchema = z
     paymentMethod: z.enum(["COD", "ONLINE_TRANSFER"], {
       message: "paymentMethod must be COD or ONLINE_TRANSFER",
     }),
+    onlinePaymentMethodId: onlinePaymentMethodIdSchema.optional(),
   })
   .strict();
 
@@ -94,6 +98,8 @@ export const checkoutQuoteResponseSchema = z
     quoteExpiresAt: z.string().datetime(),
     currency: z.string().min(1),
     paymentMethod: z.enum(["COD", "ONLINE_TRANSFER"]),
+    paymentInstructions: onlinePaymentInstructionsSchema.optional(),
+    proofUploadSignature: uploadSignatureSchema.optional(),
     configVersion: z.string().nullable(),
     subtotal: moneyString,
     eligibleProductSubtotal: moneyString,

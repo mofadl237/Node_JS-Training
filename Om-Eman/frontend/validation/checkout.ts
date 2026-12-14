@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { onlinePaymentChannelSchema, onlinePaymentInstructionsSchema, onlinePaymentMethodIdSchema } from "./onlinePayment";
+import { uploadSignatureSchema } from "./paymentProof";
 
 const DECIMAL_STRING_PATTERN = /^\d+(\.\d{1,4})?$/;
 
@@ -50,6 +51,8 @@ export const checkoutFormSchema = checkoutFieldsSchema.refine(
 
 export const guestCheckoutSchema = checkoutFieldsSchema.extend({
   quoteId: z.string().trim().min(20).max(4096).optional(),
+  proofImageUrl: z.string().max(500).url().optional(),
+  transactionReference: z.string().trim().max(100).optional(),
 });
 
 export const checkoutQuoteSchema = z
@@ -63,6 +66,7 @@ export const checkoutQuoteSchema = z
     items: z.array(checkoutItemSchema).min(1).max(50),
     couponCode: z.string().trim().min(1).max(60).optional(),
     paymentMethod: z.enum(["COD", "ONLINE_TRANSFER"]),
+    onlinePaymentMethodId: onlinePaymentMethodIdSchema.optional(),
   })
   .strict();
 
@@ -91,6 +95,8 @@ export const checkoutQuoteResultSchema = z
     quoteExpiresAt: z.string().datetime(),
     currency: z.string().min(1),
     paymentMethod: z.enum(["COD", "ONLINE_TRANSFER"]),
+    paymentInstructions: onlinePaymentInstructionsSchema.optional(),
+    proofUploadSignature: uploadSignatureSchema.optional(),
     configVersion: z.string().nullable(),
     subtotal: checkoutMoneyStringSchema,
     eligibleProductSubtotal: checkoutMoneyStringSchema,
@@ -131,6 +137,7 @@ export const checkoutResultSchema = z.object({
   paymentMethod: z.enum(["COD", "ONLINE_TRANSFER"]),
   paymentId: z.string().min(1),
   paymentInstructions: onlinePaymentInstructionsSchema.optional(),
+  paymentStatus: z.enum(["PROOF_UPLOADED", "PENDING"]).optional(),
   totals: orderTotalsSchema,
 });
 

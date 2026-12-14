@@ -67,6 +67,35 @@ export type {
   TAdminImageSortOrder,
 } from "./dashboardImage";
 export type {
+  ICouponCreatePayload,
+  ICouponListArgs,
+  ICouponRow,
+  ICouponUpdatePayload,
+  ICreateCouponRequest,
+  ICreatePromotionRequest,
+  IDeleteCouponRequest,
+  IDeletePromotionRequest,
+  IPromotionCreatePayload,
+  IPromotionListArgs,
+  IPromotionRow,
+  IPromotionUpdatePayload,
+  IPromotionsOverview,
+  IUpdateCouponRequest,
+  IUpdatePromotionRequest,
+  TDiscountType,
+  TPromotionType,
+} from "./dashboardPromotion";
+export type {
+  IDeleteShippingTariffRequest,
+  IShippingCarrierCreatePayload,
+  IShippingCarrierRow,
+  IShippingOverview,
+  IShippingTariffCreatePayload,
+  IShippingTariffRow,
+  IShippingTariffUpdatePayload,
+  IUpdateShippingTariffRequest,
+} from "./dashboardShipping";
+export type {
   IAdminCatalogTree,
   IAdminCategoryCreatePayload,
   IAdminCategoryUpdatePayload,

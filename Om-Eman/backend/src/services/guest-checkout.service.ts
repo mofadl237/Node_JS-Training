@@ -24,7 +24,9 @@ import {
 import { generateOpaqueToken } from "../utils/secure-token.js";
 import { normalizePhone } from "../utils/phone.js";
 import { ONLINE_PAYMENT_DESTINATIONS_KEY } from "../shared/managed-settings.js";
-import { resolveCheckoutPaymentInstructions } from "./checkout-payment-channel.js";
+import { checkoutDestinationFingerprint, resolveCheckoutPaymentInstructions } from "./checkout-payment-channel.js";
+import { claimCheckoutProof, verifyCheckoutProof } from "./checkout-proof.service.js";
+import { writeProofAudit } from "./proof-audit.service.js";
 import type {
   IGuestCheckoutInput,
   IGuestCheckoutResult,
@@ -36,21 +38,22 @@ import type {
 //   3. resolve the coupon and its limits,
 //   4. compute totals (shipping from tariffs, tax from SystemSetting),
 //   5. allocate the order number, create Order + OrderItems +
-//      OrderAddressSnapshot + PromotionRedemption + pending Payment,
+//      OrderAddressSnapshot + PromotionRedemption + Payment with proof for online transfers,
 //   6. mark the guest cart CHECKED_OUT.
 // Item/total rules live in checkout-items.service.ts and coupon/shipping
 // services; this file only orchestrates the transaction.
 export async function createGuestOrder(
   input: IGuestCheckoutInput,
 ): Promise<IGuestCheckoutResult> {
+  const quote = input.quoteId ? validateCheckoutQuotePreflight(input.quoteId, input.paymentMethod) : null;
+  const proofFolder = await verifyCheckoutProof(input);
+  const paymentStatus = proofFolder ? EPaymentStatus.PROOF_UPLOADED : EPaymentStatus.PENDING;
   return prisma.$transaction(async (tx) => {
+    if (proofFolder) await claimCheckoutProof(tx, proofFolder);
     const savedDestinations = input.paymentMethod === "ONLINE_TRANSFER" ? await tx.systemSetting.findUnique({
       where: { key: ONLINE_PAYMENT_DESTINATIONS_KEY }, select: { value: true },
     }) : null;
     const paymentInstructions = resolveCheckoutPaymentInstructions(input, savedDestinations?.value);
-    const quote = input.quoteId
-      ? validateCheckoutQuotePreflight(input.quoteId, input.paymentMethod)
-      : null;
     const phone = normalizePhone(input.phone);
 
     let customer = await tx.customer.findUnique({ where: { phone } });
@@ -87,6 +90,7 @@ export async function createGuestOrder(
         couponCode: input.couponCode,
         paymentMethod: input.paymentMethod,
         totals,
+        paymentDestination: checkoutDestinationFingerprint(paymentInstructions),
       });
     }
 
@@ -120,7 +124,7 @@ export async function createGuestOrder(
         trackingToken,
         customerId: customer.id,
         status: EOrderStatus.RECEIVED,
-        paymentStatus: EPaymentStatus.PENDING,
+        paymentStatus,
         subtotal,
         discountTotal,
         shippingTotal,
@@ -167,13 +171,11 @@ export async function createGuestOrder(
           ),
         },
         payments: {
-          // One pending payment row per checkout. It records the intended
-          // method immediately: COD rows get settled by an employee,
-          // ONLINE_TRANSFER rows receive the transfer proof.
           create: {
             method: input.paymentMethod,
-            status: EPaymentStatus.PENDING,
+            status: paymentStatus,
             amount: grandTotal,
+            ...(proofFolder && { proofImageUrl: input.proofImageUrl, proofUploadedAt: new Date(), transactionReference: input.transactionReference || null }),
           },
         },
         ...(coupon
@@ -205,6 +207,14 @@ export async function createGuestOrder(
       },
     });
 
+    if (proofFolder && order.payments[0]) {
+      await writeProofAudit(tx, {
+        action: "PROOF_SUBMITTED", result: "SUCCESS", reason: "CHECKOUT_PROOF_SUBMITTED",
+        entityType: "Payment", entityId: order.payments[0].id, actorCustomerId: customer.id,
+        newValues: { paymentStatus }, ipAddress: input.clientIp ?? null, userAgent: input.clientUserAgent ?? null,
+      });
+    }
+
     if (input.guestToken) {
       await tx.cart.updateMany({
         where: { guestToken: input.guestToken, status: ECartStatus.ACTIVE },
@@ -217,6 +227,7 @@ export async function createGuestOrder(
       orderNumber,
       trackingToken,
       paymentMethod: input.paymentMethod,
+      paymentStatus,
       paymentId: order.payments[0]?.id ?? "",
       ...(paymentInstructions && { paymentInstructions }),
       totals: {

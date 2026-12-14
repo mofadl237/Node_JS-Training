@@ -12,6 +12,7 @@ interface IProps {
   items: ICheckoutItem[];
   couponCode?: string;
   paymentMethod: TCheckoutPaymentMethod;
+  onlinePaymentMethodId?: string;
 }
 
 export const useCheckoutQuote = ({
@@ -20,6 +21,7 @@ export const useCheckoutQuote = ({
   items,
   couponCode,
   paymentMethod,
+  onlinePaymentMethodId,
 }: IProps) => {
   const [getQuote, mutation] = useGetCheckoutQuoteMutation();
   const sequence = useRef(0);
@@ -49,6 +51,7 @@ export const useCheckoutQuote = ({
       items,
       ...(couponCode ? { couponCode } : {}),
       paymentMethod,
+      ...(paymentMethod === "ONLINE_TRANSFER" && onlinePaymentMethodId ? { onlinePaymentMethodId } : {}),
     }).unwrap()
       .then((result) => {
         if (sequence.current !== current) return;
@@ -63,7 +66,7 @@ export const useCheckoutQuote = ({
             : "checkout.errors.networkUnclear",
         );
       });
-  }, [city, couponCode, getQuote, governorate, items, paymentMethod]);
+  }, [city, couponCode, getQuote, governorate, items, onlinePaymentMethodId, paymentMethod]);
 
   useEffect(() => {
     sequence.current += 1;

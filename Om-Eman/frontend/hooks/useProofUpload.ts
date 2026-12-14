@@ -2,8 +2,7 @@
 
 import { useCallback, useRef, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
-import type { TPaymentStatus } from "@/interface";
-import { useOrderReceipt } from "@/hooks/useOrderReceipt";
+import type { ICheckoutResult, TPaymentStatus } from "@/interface";
 import { isApiError } from "@/lib/apiError";
 import { resolveCheckoutErrorKey } from "@/lib/checkoutError";
 import { uploadProofImage } from "@/lib/proofUpload";
@@ -26,8 +25,7 @@ const resolveProofErrorKey = (error: unknown): string => {
   return resolveCheckoutErrorKey(error, "payment.errors.unexpected");
 };
 
-export const useProofUpload = (): IProofUploadState => {
-  const { receipt } = useOrderReceipt();
+export const useProofUpload = (receipt: ICheckoutResult): IProofUploadState => {
   const [signProof, signState] = useSignProofMutation();
   const [submitProof, submitState] = useSubmitProofMutation();
   const [file, setFile] = useState<File | null>(null);

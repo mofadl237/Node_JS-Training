@@ -37,6 +37,9 @@ export const ADMIN_API_TAG_TYPES = [
   "AdminOrder",
   "AdminPayments",
   "AdminCarriers",
+  "AdminShippingTariffs",
+  "AdminPromotions",
+  "AdminCoupons",
 ] as const;
 
 export type TAdminApiTag = (typeof ADMIN_API_TAG_TYPES)[number];

@@ -70,10 +70,12 @@ function buildSignature(signed: ISignedUpload): IUploadSignature {
   };
 }
 
+export const signDirectImageUpload = (folder: string): IUploadSignature => buildSignature(signUpload(folder));
+
 export class UploadsService {
   // Employee uploads (dashboard forms).
   signCatalogAsset(kind: TUploadKind): IUploadSignature {
-    return buildSignature(signUpload(FOLDERS[kind]));
+    return signDirectImageUpload(FOLDERS[kind]);
   }
 
   async signProof(

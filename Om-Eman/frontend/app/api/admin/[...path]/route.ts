@@ -83,8 +83,14 @@ export const PATCH = (request: NextRequest, context: IContext): Promise<Response
 
 export const DELETE = async (request: NextRequest, context: IContext): Promise<Response> => {
   const { path } = await context.params;
-  const isProductImage = path.length === 2 && path[0] === "product-images";
-  if (!isProductImage) return adminErrorResponse(405, "ROUTE_NOT_ALLOWED");
+  const deletableResources = new Set([
+    "product-images",
+    "promotions",
+    "coupons",
+    "shipping-tariffs",
+  ]);
+  const isDeletable = path.length === 2 && deletableResources.has(path[0] ?? "");
+  if (!isDeletable) return adminErrorResponse(405, "ROUTE_NOT_ALLOWED");
   if (!isSameOriginAdminWrite(request)) return adminErrorResponse(403, "FORBIDDEN");
 
   const resolution = resolveAdminProxyTarget(

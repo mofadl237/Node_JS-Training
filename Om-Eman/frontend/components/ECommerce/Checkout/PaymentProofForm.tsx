@@ -8,8 +8,13 @@ import CheckoutFocusSection from "@/components/ECommerce/Checkout/CheckoutFocusS
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { useProofUpload } from "@/hooks/useProofUpload";
+import type { ICheckoutResult } from "@/interface";
 
-const PaymentProofForm = () => {
+interface IProps {
+  order: ICheckoutResult;
+}
+
+const PaymentProofForm = ({ order }: IProps) => {
   const t = useTranslations("payment");
   const {
     errorKey,
@@ -18,7 +23,7 @@ const PaymentProofForm = () => {
     onFileChange,
     onReferenceChange,
     submit,
-  } = useProofUpload();
+  } = useProofUpload(order);
 
   return (
     <CheckoutFocusSection id="payment-proof" className="space-y-4">

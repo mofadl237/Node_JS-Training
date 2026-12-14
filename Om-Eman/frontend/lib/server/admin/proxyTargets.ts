@@ -13,8 +13,14 @@ import { adminPaymentListSchema, adminPaymentReviewResultSchema } from "@/valida
 import { adminPaymentSummarySchema } from "@/validation/adminPaymentSummary";
 import { adminProductImageListSchema, adminProductImageRowSchema } from "@/validation/adminProductImage";
 import { adminShipmentActionResultSchema } from "@/validation/adminShipmentActions";
-import { adminShippingCarrierListSchema } from "@/validation/adminShippingCarrier";
+import { adminShippingCarrierListSchema, adminShippingCarrierSchema } from "@/validation/adminShippingCarrier";
+import { adminShippingTariffListSchema, adminShippingTariffRowSchema } from "@/validation/adminShippingTariff";
 import { adminSubcategoryListSchema, adminSubcategorySchema } from "@/validation/adminSubcategory";
+import { adminCouponListSchema, adminCouponRowSchema } from "@/validation/adminCoupon";
+import {
+  adminPromotionListSchema,
+  adminPromotionRowSchema,
+} from "@/validation/adminPromotion";
 import { adminUploadSignatureSchema } from "@/validation/adminUploadSign";
 
 export interface IAdminTargetSchema {
@@ -33,8 +39,13 @@ export const adminReadTarget = (path: string): IAdminTargetSchema | null => {
   if (path === "/payments" || path.startsWith("/payments?")) {
     return { schema: adminPaymentListSchema, metaSchema: adminPaginationMetaSchema };
   }
+  if (path.startsWith("/shipping-carriers/")) return { schema: adminShippingCarrierSchema };
   if (path === "/shipping-carriers" || path.startsWith("/shipping-carriers?")) {
     return { schema: adminShippingCarrierListSchema, metaSchema: adminPaginationMetaSchema };
+  }
+  if (path.startsWith("/shipping-tariffs/")) return { schema: adminShippingTariffRowSchema };
+  if (path === "/shipping-tariffs" || path.startsWith("/shipping-tariffs?")) {
+    return { schema: adminShippingTariffListSchema, metaSchema: adminPaginationMetaSchema };
   }
   if (path === "/merchant-settings") return { schema: adminMerchantSettingListSchema };
   if (path.startsWith("/merchant-settings/")) return { schema: adminMerchantSettingStateSchema };
@@ -47,6 +58,14 @@ export const adminReadTarget = (path: string): IAdminTargetSchema | null => {
   }
   if (path.startsWith("/subcategories")) {
     return { schema: adminSubcategoryListSchema, metaSchema: adminPaginationMetaSchema };
+  }
+  if (path.startsWith("/promotions/")) return { schema: adminPromotionRowSchema };
+  if (path.startsWith("/promotions")) {
+    return { schema: adminPromotionListSchema, metaSchema: adminPaginationMetaSchema };
+  }
+  if (path.startsWith("/coupons/")) return { schema: adminCouponRowSchema };
+  if (path.startsWith("/coupons")) {
+    return { schema: adminCouponListSchema, metaSchema: adminPaginationMetaSchema };
   }
   if (path.startsWith("/product-packages/")) return { schema: adminPackageRowSchema };
   if (path.startsWith("/product-packages")) {
@@ -79,7 +98,11 @@ export const adminWriteTarget = (path: string): IAdminTargetSchema | null => {
   if (path.startsWith("/product-images")) return { schema: adminProductImageRowSchema };
   if (path.startsWith("/categories")) return { schema: adminCategoryRowSchema };
   if (path.startsWith("/subcategories")) return { schema: adminSubcategorySchema };
+  if (path.startsWith("/promotions")) return { schema: adminPromotionRowSchema };
+  if (path.startsWith("/coupons")) return { schema: adminCouponRowSchema };
   if (path.startsWith("/uploads/sign")) return { schema: adminUploadSignatureSchema };
+  if (path.startsWith("/shipping-carriers")) return { schema: adminShippingCarrierSchema };
+  if (path.startsWith("/shipping-tariffs")) return { schema: adminShippingTariffRowSchema };
   if (path.startsWith("/product-packages")) return { schema: adminPackageRowSchema };
   if (path.startsWith("/products")) return { schema: adminProductRowSchema };
   return null;

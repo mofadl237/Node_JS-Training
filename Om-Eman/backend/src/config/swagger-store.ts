@@ -449,6 +449,7 @@ export const storeSchemas: Record<string, TOpenApiSchema> = {
       },
       couponCode: { type: "string", minLength: 1, maxLength: 60 },
       paymentMethod: { type: "string", enum: ["COD", "ONLINE_TRANSFER"] },
+      onlinePaymentMethodId: { type: "string" },
     },
   },
   AppliedCheckoutIncentive: {
@@ -508,6 +509,8 @@ export const storeSchemas: Record<string, TOpenApiSchema> = {
     properties: {
       quoteId: { type: "string" },
       quoteExpiresAt: { type: "string", format: "date-time" },
+      paymentInstructions: { type: "object", description: "Selected online transfer destination, before order creation." },
+      proofUploadSignature: ref("UploadSignature"),
       currency: { type: "string", example: "EGP" },
       paymentMethod: { type: "string", enum: ["COD", "ONLINE_TRANSFER"] },
       configVersion: { type: "string", nullable: true },
@@ -552,6 +555,9 @@ export const storeSchemas: Record<string, TOpenApiSchema> = {
       guestToken: { type: "string" },
       couponCode: { type: "string" },
       quoteId: { type: "string" },
+      onlinePaymentMethodId: { type: "string" },
+      proofImageUrl: { type: "string", description: "Required for online transfers; verified against the signed quote upload folder." },
+      transactionReference: { type: "string", maxLength: 100 },
       paymentMethod: { type: "string", enum: ["COD", "ONLINE_TRANSFER"] },
       items: {
         type: "array",
@@ -592,6 +598,7 @@ export const storeSchemas: Record<string, TOpenApiSchema> = {
       trackingToken: { type: "string" },
       paymentMethod: { type: "string", enum: ["COD", "ONLINE_TRANSFER"] },
       paymentId: { type: "string", nullable: true },
+      paymentStatus: { type: "string", enum: ["PENDING", "PROOF_UPLOADED"] },
       totals: ref("OrderTotals"),
     },
   },

@@ -1,6 +1,10 @@
 import { prisma } from "../config/prisma.js";
 import { env } from "../config/env.js";
 import { ConflictError } from "../shared/errors.js";
+import { ONLINE_PAYMENT_DESTINATIONS_KEY } from "../shared/managed-settings.js";
+import { signDirectImageUpload } from "../modules/uploads/service.js";
+import { checkoutProofFolder } from "./checkout-proof.service.js";
+import { checkoutDestinationFingerprint, resolveCheckoutPaymentInstructions } from "./checkout-payment-channel.js";
 import type {
   IAppliedCheckoutIncentive,
   ICheckoutQuoteInput,
@@ -40,6 +44,7 @@ interface IQuoteMatchParams {
   couponCode?: string | undefined;
   paymentMethod: TCheckoutPaymentMethod;
   totals: ICheckoutTotalsResult;
+  paymentDestination?: string | undefined;
 }
 
 function toIncentive(
@@ -92,6 +97,9 @@ export async function getCheckoutQuote(
 ): Promise<ICheckoutQuoteResult> {
   const now = options.now ?? new Date();
   const address = normalizeQuoteAddress(input.address);
+  const stored = input.paymentMethod === "ONLINE_TRANSFER" && input.onlinePaymentMethodId
+    ? await prisma.systemSetting.findUnique({ where: { key: ONLINE_PAYMENT_DESTINATIONS_KEY }, select: { value: true } }) : null;
+  const instructions = input.onlinePaymentMethodId ? resolveCheckoutPaymentInstructions(input, stored?.value) : undefined;
   const packages = await loadCheckoutPackages(prisma, input.items);
   const { preparedItems, subtotal } = prepareCheckoutItems(
     input.items,
@@ -112,6 +120,7 @@ export async function getCheckoutQuote(
     couponCode: input.couponCode,
     address,
     items: preparedItems,
+    paymentDestination: checkoutDestinationFingerprint(instructions),
   });
   const resultHash = buildCheckoutQuoteResultHash(totals);
   const expiresAt = resolveCheckoutQuoteExpiry(totals, now);
@@ -128,6 +137,7 @@ export async function getCheckoutQuote(
     quoteExpiresAt: expiresAt.toISOString(),
     currency: env.DEFAULT_CURRENCY,
     paymentMethod: input.paymentMethod,
+    ...(instructions && { paymentInstructions: instructions, proofUploadSignature: signDirectImageUpload(checkoutProofFolder(quoteId)) }),
     configVersion: totals.pricingConfigVersion,
     subtotal: totals.subtotal.toFixed(4),
     eligibleProductSubtotal: totals.eligibleProductSubtotal.toFixed(4),
@@ -177,6 +187,7 @@ export function assertCheckoutQuoteMatches(
     couponCode: params.couponCode,
     address,
     items: params.items,
+    paymentDestination: params.paymentDestination,
   });
   const resultHash = buildCheckoutQuoteResultHash(params.totals);
 

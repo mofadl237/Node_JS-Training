@@ -33,3 +33,8 @@ export interface IUploadSignature {
   // The browser POSTs the file here directly - the backend never touches it.
   uploadUrl: string;
 }
+
+export const uploadSignatureSchema = z.object({
+  cloudName: z.string().min(1), apiKey: z.string().min(1), timestamp: z.number().int(),
+  signature: z.string().min(1), folder: z.string().min(1), allowedFormats: z.string().min(1), uploadUrl: z.url(),
+});

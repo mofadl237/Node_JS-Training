@@ -1,6 +1,6 @@
 "use client";
 
-import { memo } from "react";
+import { memo, useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { Check } from "lucide-react";
 import { Link } from "@/i18n/navigation";
@@ -12,12 +12,24 @@ import { ErrorState } from "@/components/shared/ErrorState";
 import { buttonVariants } from "@/components/ui/Button";
 import { useOrderReceipt } from "@/hooks/useOrderReceipt";
 import { CART_HREF, TRACK_HREF } from "@/lib/routes";
+import type { ICheckoutResult } from "@/interface";
 
-const OrderSuccess = () => {
+interface IProps {
+  placedOrder?: ICheckoutResult;
+  savedInSession?: boolean;
+}
+
+const OrderSuccess = ({ placedOrder, savedInSession = true }: IProps) => {
   const t = useTranslations("orderSuccess");
-  const { receipt, status } = useOrderReceipt();
+  const stored = useOrderReceipt();
+  const receipt = placedOrder ?? stored.receipt;
+  const headingRef = useRef<HTMLHeadingElement>(null);
 
-  if (status === "loading") return <CheckoutSuccessSkeleton />;
+  useEffect(() => {
+    if (placedOrder && !savedInSession) headingRef.current?.focus();
+  }, [placedOrder, savedInSession]);
+
+  if (!placedOrder && stored.status === "loading") return <CheckoutSuccessSkeleton />;
 
   if (!receipt) {
     return (
@@ -48,11 +60,20 @@ const OrderSuccess = () => {
           />
           {t("confirmed")}
         </p>
-        <h2 className="font-display text-2xl text-ink">{t("title")}</h2>
+        <h2 ref={headingRef} tabIndex={-1} className="font-display text-2xl text-ink">{t("title")}</h2>
         <p className="text-ink-soft">
-          {receipt.paymentMethod === "COD" ? t("codMessage") : t("onlineMessage")}
+          {receipt.paymentMethod === "COD" ? t("codMessage") : receipt.paymentStatus === "PROOF_UPLOADED" ? t("proofReceived") : t("onlineMessage")}
         </p>
       </div>
+      {receipt.paymentMethod === "ONLINE_TRANSFER" && receipt.paymentStatus !== "PROOF_UPLOADED" ? (
+        <>
+          {receipt.paymentInstructions ? <OnlinePaymentInstructions instructions={receipt.paymentInstructions}
+            amount={totals.grandTotal} currency={totals.currency} /> : (
+            <p role="alert" className="rounded-md bg-surface-2 p-3 text-sm text-ink">{t("paymentDetailsMissing")}</p>
+          )}
+          <PaymentProofForm key={receipt.orderId} order={receipt} />
+        </>
+      ) : null}
       <dl className="grid gap-3 text-sm sm:grid-cols-2">
         <div className="rounded-md bg-paper p-3">
           <dt className="text-ink-soft">{t("orderNumber")}</dt>
@@ -94,12 +115,8 @@ const OrderSuccess = () => {
         </div>
       </dl>
       <div className="rounded-md bg-surface-2 p-3 text-sm text-ink-soft">
-        {t("sessionNotice")}
+        {t(savedInSession ? "sessionNotice" : "receiptInMemory")}
       </div>
-      {receipt.paymentMethod === "ONLINE_TRANSFER" ? (
-        receipt.paymentInstructions ? <OnlinePaymentInstructions instructions={receipt.paymentInstructions}
-          amount={totals.grandTotal} currency={totals.currency} /> : <PaymentProofForm />
-      ) : null}
       <div className="flex flex-wrap gap-3">
         <Link href={TRACK_HREF} className={buttonVariants()}>
           {t("trackOrder")}

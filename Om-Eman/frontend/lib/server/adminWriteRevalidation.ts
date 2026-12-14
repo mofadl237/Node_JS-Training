@@ -58,6 +58,9 @@ const isCatalogPath = (path: string): boolean =>
 const isOrderOperationPath = (path: string): boolean =>
   /^\/(?:orders|payments|shipments|invoices)(?:\/|$)/.test(path);
 
+const isShippingTariffPath = (path: string): boolean =>
+  path.startsWith("/shipping-tariffs");
+
 export const captureAdminWriteRevalidationState = async (
   method: string,
   path: string,
@@ -91,6 +94,8 @@ export const revalidateAdminWrite = async (
   }
   if (path.startsWith("/merchant-settings")) return;
   if (isOrderOperationPath(path)) return;
+  if (path.startsWith("/promotions") || path.startsWith("/coupons")) return;
+  if (isShippingTariffPath(path)) return;
 
   if (isCatalogPath(path)) {
     revalidateCatalogTags();

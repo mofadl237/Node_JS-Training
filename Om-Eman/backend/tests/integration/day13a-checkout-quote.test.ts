@@ -1,4 +1,5 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { FIXTURE_METHOD_ID, FIXTURE_PAYMENT_DESTINATIONS, fixtureProofUrl, mockOnlineCheckoutUploads } from "../helpers/online-checkout-proof.js";
 import { Prisma } from "@prisma/client";
 import { prisma, isDatabaseUp } from "../helpers/db.js";
 import { getCheckoutQuote } from "../../src/services/checkout-quote.service.js";
@@ -15,6 +16,7 @@ const settingKeys = [
   "FREE_SHIPPING_THRESHOLD",
   "PRODUCT_FREE_SHIPPING",
   "ONLINE_PAYMENT_INCENTIVES",
+  "ONLINE_PAYMENT_DESTINATIONS",
 ];
 
 const previousSettings = new Map<string, Prisma.JsonValue>();
@@ -54,6 +56,7 @@ function quoteInput(
     address: { governorate, city },
     items: [{ productPackageId: packageId, quantity: 1 }],
     paymentMethod: "ONLINE_TRANSFER",
+    ...(overrides.paymentMethod !== "COD" && { onlinePaymentMethodId: FIXTURE_METHOD_ID }),
     ...overrides,
   };
 }
@@ -66,6 +69,7 @@ function checkoutInput(quoteId: string | undefined, phoneSuffix: string) {
     items: [{ productPackageId: packageId, quantity: 1 }],
     couponCode,
     paymentMethod: "ONLINE_TRANSFER" as const,
+    ...(quoteId && { onlinePaymentMethodId: FIXTURE_METHOD_ID, proofImageUrl: fixtureProofUrl(quoteId) }),
     ...(quoteId === undefined ? {} : { quoteId }),
   };
 }
@@ -81,6 +85,7 @@ async function rememberOrder(orderId: string): Promise<void> {
 
 describe.skipIf(!isDbUp)("Day 13A G5 checkout quote (integration)", () => {
   beforeAll(async () => {
+    mockOnlineCheckoutUploads();
     const existing = await prisma.systemSetting.findMany({
       where: { key: { in: settingKeys } },
       select: { key: true, value: true },
@@ -91,6 +96,7 @@ describe.skipIf(!isDbUp)("Day 13A G5 checkout quote (integration)", () => {
     await setSetting("FREE_SHIPPING_THRESHOLD", undefined);
     await setSetting("PRODUCT_FREE_SHIPPING", undefined);
     await setSetting("ONLINE_PAYMENT_INCENTIVES", incentives);
+    await setSetting("ONLINE_PAYMENT_DESTINATIONS", FIXTURE_PAYMENT_DESTINATIONS);
 
     const category = await prisma.category.create({
       data: { nameAr: `G5 Cat ${runId}`, slug: `g5-cat-${runId}` },
@@ -168,6 +174,8 @@ describe.skipIf(!isDbUp)("Day 13A G5 checkout quote (integration)", () => {
   });
 
   afterAll(async () => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
     await prisma.$transaction(async (tx) => {
       await tx.$executeRawUnsafe("SET session_replication_role = replica");
       await tx.payment.deleteMany({
@@ -274,6 +282,10 @@ describe.skipIf(!isDbUp)("Day 13A G5 checkout quote (integration)", () => {
     expect(result.totals.grandTotal).toBe(quote.grandTotal);
     expect(result.totals.discountTotal).toBe("19.0000");
     expect(result.totals.shippingTotal).toBe("40.0000");
+    expect(result.paymentStatus).toBe("PROOF_UPLOADED");
+    const saved = await prisma.payment.findUniqueOrThrow({ where: { id: result.paymentId } });
+    expect(saved).toMatchObject({ status: "PROOF_UPLOADED", proofImageUrl: fixtureProofUrl(quote.quoteId) });
+    await expect(createGuestOrder(checkoutInput(quote.quoteId, runId))).rejects.toMatchObject({ code: "CHECKOUT_PROOF_USED" });
   });
 
   it("rejects switching the payment method after quoting", async () => {

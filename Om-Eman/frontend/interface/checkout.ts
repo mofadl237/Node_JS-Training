@@ -41,6 +41,8 @@ export interface IGuestCheckoutPayload {
   paymentMethod: TCheckoutPaymentMethod;
   onlinePaymentChannel?: TOnlinePaymentChannel;
   onlinePaymentMethodId?: string;
+  proofImageUrl?: string;
+  transactionReference?: string;
 }
 
 export interface ICheckoutQuoteAddress {
@@ -53,6 +55,7 @@ export interface ICheckoutQuotePayload {
   items: ICheckoutItem[];
   couponCode?: string;
   paymentMethod: TCheckoutPaymentMethod;
+  onlinePaymentMethodId?: string;
 }
 
 export interface IAppliedCheckoutIncentive {
@@ -69,6 +72,8 @@ export interface ICheckoutQuote {
   quoteExpiresAt: string;
   currency: string;
   paymentMethod: TCheckoutPaymentMethod;
+  paymentInstructions?: IOnlinePaymentInstructions;
+  proofUploadSignature?: IUploadSignature;
   configVersion: string | null;
   subtotal: string;
   eligibleProductSubtotal: string;
@@ -106,6 +111,7 @@ export interface ICheckoutResult {
   paymentMethod: TCheckoutPaymentMethod;
   paymentId: string;
   paymentInstructions?: IOnlinePaymentInstructions;
+  paymentStatus?: "PROOF_UPLOADED" | "PENDING";
   totals: IOrderTotals;
 }
 

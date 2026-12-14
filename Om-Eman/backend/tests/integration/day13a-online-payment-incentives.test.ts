@@ -1,8 +1,10 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { FIXTURE_METHOD_ID, FIXTURE_PAYMENT_DESTINATIONS, fixtureProofUrl, mockOnlineCheckoutUploads } from "../helpers/online-checkout-proof.js";
 import { Prisma } from "@prisma/client";
 import { prisma, isDatabaseUp } from "../helpers/db.js";
 import { computeCheckoutTotals } from "../../src/services/checkout-totals.service.js";
 import { createGuestOrder } from "../../src/services/guest-checkout.service.js";
+import { getCheckoutQuote } from "../../src/services/checkout-quote.service.js";
 import type { IOnlineIncentiveItem } from "../../src/services/online-payment-incentives.service.js";
 
 const isDbUp = await isDatabaseUp();
@@ -14,6 +16,7 @@ const settingKeys = [
   "FREE_SHIPPING_THRESHOLD",
   "PRODUCT_FREE_SHIPPING",
   "ONLINE_PAYMENT_INCENTIVES",
+  "ONLINE_PAYMENT_DESTINATIONS",
 ];
 
 const previousSettings = new Map<string, Prisma.JsonValue>();
@@ -90,6 +93,7 @@ describe.skipIf(!isDbUp)("Day 13A G4 online payment incentives (integration)", (
     await setSetting("FREE_SHIPPING_THRESHOLD", undefined);
     await setSetting("PRODUCT_FREE_SHIPPING", undefined);
     await setSetting("ONLINE_PAYMENT_INCENTIVES", undefined);
+    await setSetting("ONLINE_PAYMENT_DESTINATIONS", FIXTURE_PAYMENT_DESTINATIONS);
 
     const category = await prisma.category.create({
       data: { nameAr: `G4 Cat ${runId}`, slug: `g4-cat-${runId}` },
@@ -471,13 +475,24 @@ describe.skipIf(!isDbUp)("Day 13A G4 online payment incentives (integration)", (
       shipping: { enabled: true, type: "FIXED_AMOUNT", value: 20 },
     });
 
-    const result = await createGuestOrder({
+    mockOnlineCheckoutUploads();
+    const payload = {
       phone: `02${runId}`,
       recipientName: "G4 Guest",
       address: { governorate, city, street: "Street 1" },
       items: [{ productPackageId: packageAId, quantity: 1 }],
-      paymentMethod: "ONLINE_TRANSFER",
-    });
+      paymentMethod: "ONLINE_TRANSFER" as const,
+      onlinePaymentMethodId: FIXTURE_METHOD_ID,
+    };
+    const result = await (async () => {
+      try {
+        const quote = await getCheckoutQuote(payload);
+        return await createGuestOrder({ ...payload, quoteId: quote.quoteId, proofImageUrl: fixtureProofUrl(quote.quoteId) });
+      } finally {
+        vi.unstubAllGlobals();
+        vi.unstubAllEnvs();
+      }
+    })();
 
     const order = await prisma.order.findUniqueOrThrow({
       where: { id: result.orderId },

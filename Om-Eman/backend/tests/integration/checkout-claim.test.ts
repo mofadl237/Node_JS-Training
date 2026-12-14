@@ -227,7 +227,7 @@ describe.skipIf(!isDbUp)("guest checkout, delivery, claim and merge (integration
       recipientName: "عميل ضيف",
       address: { governorate: "Cairo", city: "Nasr City", street: "Street 10" },
       items: [{ productPackageId: packageId, quantity: 1 }],
-      paymentMethod: "ONLINE_TRANSFER",
+      paymentMethod: "COD",
     });
     createdCustomerIds.push(
       (

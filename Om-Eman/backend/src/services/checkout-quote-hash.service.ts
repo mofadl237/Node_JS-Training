@@ -13,6 +13,7 @@ interface IQuoteInputFingerprint {
   couponCode?: string | undefined;
   address: ICheckoutQuoteAddressInput;
   items: readonly IPreparedItem[];
+  paymentDestination?: string | undefined;
 }
 
 function sha256(value: unknown): string {
@@ -61,6 +62,7 @@ export function buildCheckoutQuoteInputHash(
     couponCode: input.couponCode?.trim() || null,
     address: normalizeQuoteAddress(input.address),
     items,
+    ...(input.paymentDestination && { paymentDestination: input.paymentDestination }),
   });
 }
 

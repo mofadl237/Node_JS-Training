@@ -1,11 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useState } from "react";
 import { useTranslations } from "next-intl";
-import { useRouter } from "@/i18n/navigation";
 import CheckoutAddressForm from "@/components/ECommerce/Checkout/CheckoutAddressForm";
 import CheckoutCoupon from "@/components/ECommerce/Checkout/CheckoutCoupon";
 import CheckoutItems from "@/components/ECommerce/Checkout/CheckoutItems";
+import CheckoutOnlineProofFields from "./CheckoutOnlineProofFields";
 import CheckoutPaymentMethod from "@/components/ECommerce/Checkout/CheckoutPaymentMethod";
 import CheckoutShipping from "@/components/ECommerce/Checkout/CheckoutShipping";
 import CheckoutStepper from "@/components/ECommerce/Checkout/CheckoutStepper";
@@ -15,42 +15,32 @@ import { useCheckoutForm } from "@/hooks/useCheckoutForm";
 import { useCheckoutSubmit } from "@/hooks/useCheckoutSubmit";
 import { useCheckoutQuote } from "@/hooks/useCheckoutQuote";
 import { resolveCheckoutErrorKey } from "@/lib/checkoutError";
-import { CHECKOUT_SUCCESS_HREF } from "@/lib/routes";
 import { useGetShippingAreasQuery } from "@/store/shippingApi";
 import type { IStoreCart } from "@/store/cartApi";
 import type { IOnlinePaymentOption } from "@/interface/onlinePayment";
+import type { ICheckoutResult } from "@/interface";
 
 interface IProps {
   cart: IStoreCart;
   onlinePaymentOptions: IOnlinePaymentOption[];
+  onOrderPlaced: (result: ICheckoutResult) => void;
 }
 
-const CheckoutContent = ({ cart, onlinePaymentOptions }: IProps) => {
+interface IProofSelection {
+  quoteId: string;
+  file: File;
+}
+
+const CheckoutContent = ({ cart, onlinePaymentOptions, onOrderPlaced }: IProps) => {
   const t = useTranslations();
-  const router = useRouter();
   const [couponCode, setCouponCode] = useState<string | undefined>(undefined);
-  const [isSubmitSucceeded, setIsSubmitSucceeded] = useState(false);
-  const navigationTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const { form, items, hasInvalidItems, governorate, city, paymentMethod } = useCheckoutForm({
+  const [proofSelection, setProofSelection] = useState<IProofSelection | null>(null);
+  const [transactionReference, setTransactionReference] = useState("");
+  const { form, items, hasInvalidItems, governorate, city, paymentMethod, onlinePaymentMethodId } = useCheckoutForm({
     lines: cart.lines,
   });
   const handleCouponChange = useCallback((nextCouponCode?: string) => {
     setCouponCode(nextCouponCode);
-  }, []);
-  const goToReceipt = useCallback(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      router.push(CHECKOUT_SUCCESS_HREF);
-      return;
-    }
-    setIsSubmitSucceeded(true);
-    navigationTimer.current = setTimeout(() => {
-      router.push(CHECKOUT_SUCCESS_HREF);
-    }, 520);
-  }, [router]);
-  useEffect(() => {
-    return () => {
-      if (navigationTimer.current !== null) clearTimeout(navigationTimer.current);
-    };
   }, []);
   const {
     data: areas = [],
@@ -69,24 +59,25 @@ const CheckoutContent = ({ cart, onlinePaymentOptions }: IProps) => {
     items,
     couponCode,
     paymentMethod,
+    onlinePaymentMethodId,
   });
   const activeStep = !governorate || !city ? 0 : quote ? 2 : 1;
+  const proofFile = proofSelection && proofSelection.quoteId === quote?.quoteId ? proofSelection.file : null;
   const areasErrorKey = areasError
     ? resolveCheckoutErrorKey(areasError, "checkout.loadFailed")
     : undefined;
   const displayedQuoteErrorKey = isExpired
     ? "checkout.errors.quoteExpired"
     : quoteErrorKey;
-  const { submit, isSubmitting, isLocked, errorKey, receiptErrorKey } =
+  const { submit, isSubmitting, isLocked, errorKey } =
     useCheckoutSubmit({
       form,
       cart,
       couponCode,
-      quoteId: quote?.quoteId,
-      quoteExpiresAt: quote?.quoteExpiresAt,
+      quote, proofFile, transactionReference,
       quoteIsLoading: isQuoteLoading,
       hasInvalidItems,
-      onSuccess: goToReceipt,
+      onSuccess: onOrderPlaced,
     });
 
   return (
@@ -103,6 +94,8 @@ const CheckoutContent = ({ cart, onlinePaymentOptions }: IProps) => {
             areasErrorKey={areasErrorKey}
           />
           <CheckoutPaymentMethod form={form} isDisabled={isSubmitting} onlinePaymentOptions={onlinePaymentOptions} />
+          {paymentMethod === "ONLINE_TRANSFER" ? <CheckoutOnlineProofFields key={quote?.quoteId} quote={quote}
+            methodId={onlinePaymentMethodId} disabled={isSubmitting} onFileChange={(file) => setProofSelection(file && quote ? { file, quoteId: quote.quoteId } : null)} onReferenceChange={setTransactionReference} /> : null}
         </div>
         <div className="space-y-6">
           <CheckoutShipping
@@ -132,12 +125,12 @@ const CheckoutContent = ({ cart, onlinePaymentOptions }: IProps) => {
               isLocked ||
               isQuoteLoading ||
               !quote ||
+              (paymentMethod === "ONLINE_TRANSFER" && (!proofFile || !onlinePaymentMethodId || quote.paymentInstructions?.id !== onlinePaymentMethodId || !quote.proofUploadSignature)) ||
               isExpired
             }
             isSubmitting={isSubmitting}
-            isSuccess={isSubmitSucceeded}
+            isOnline={paymentMethod === "ONLINE_TRANSFER"}
             errorKey={errorKey}
-            receiptErrorKey={receiptErrorKey}
           />
         </div>
       </div>

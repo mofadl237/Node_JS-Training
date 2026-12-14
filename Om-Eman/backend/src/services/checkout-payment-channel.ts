@@ -4,6 +4,9 @@ import { EEnvironment } from "../enums/EEnvironment.js";
 import { BadRequestError } from "../shared/errors.js";
 import type { IGuestCheckoutInput } from "./checkout-contracts.js";
 
+export const checkoutDestinationFingerprint = (instructions?: IOnlinePaymentInstructions): string | undefined =>
+  instructions ? JSON.stringify([instructions.id, instructions.channel, instructions.destination, instructions.link, instructions.qr]) : undefined;
+
 export function resolveCheckoutPaymentInstructions(
   input: Pick<IGuestCheckoutInput, "paymentMethod" | "onlinePaymentChannel" | "onlinePaymentMethodId">,
   storedDestinations?: unknown,

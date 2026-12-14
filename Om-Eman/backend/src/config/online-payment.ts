@@ -10,7 +10,7 @@ const localImageSchema = z.string().regex(/^\/[A-Za-z0-9][A-Za-z0-9/_.-]*$/)
 
 export const onlinePaymentMethodIdSchema = z.string().regex(/^[a-z0-9-]{8,64}$/);
 
-const onlinePaymentDestinationSchema = z.object({
+export const onlinePaymentInstructionsSchema = z.object({
   id: onlinePaymentMethodIdSchema,
   channel: onlinePaymentChannelSchema,
   label: z.string().trim().min(2).max(80),
@@ -18,8 +18,9 @@ const onlinePaymentDestinationSchema = z.object({
   beneficiary: z.string().trim().min(2).max(100).nullable(),
   link: linkSchema.nullable(),
   qr: linkSchema.or(localImageSchema).nullable(),
-  enabled: z.boolean(),
 }).strict();
+
+const onlinePaymentDestinationSchema = onlinePaymentInstructionsSchema.extend({ enabled: z.boolean() });
 
 export const onlinePaymentDestinationsSchema = z.object({
   methods: z.array(onlinePaymentDestinationSchema).max(20).refine(
