@@ -1,6 +1,5 @@
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { BannerSkeleton } from "@/components/Skelton/BannerSkeleton";
 import { CategoriesSkeleton } from "@/components/Skelton/CategoriesSkeleton";
 import { FeaturedSkeleton } from "@/components/Skelton/FeaturedSkeleton";
 import { Hero } from "./Hero";
@@ -23,11 +22,9 @@ export const HomeSections = () => (
         <HomeTrust />
       </Suspense>
     </div>
-    <div className="animate-fade-up [animation-delay:160ms] motion-reduce:animation-none">
-      <Suspense fallback={<BannerSkeleton />}>
-        <BannerSection />
-      </Suspense>
-    </div>
+    <Suspense fallback={null}>
+      <BannerSection />
+    </Suspense>
     <div className="animate-fade-up [animation-delay:240ms] motion-reduce:animation-none">
       <Suspense fallback={<CategoriesSkeleton />}>
         <CategoriesSection />
