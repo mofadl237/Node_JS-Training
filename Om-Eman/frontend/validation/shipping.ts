@@ -21,8 +21,8 @@ export const shippingQuoteQuerySchema = z.object({
 export const shippingAreaCitySchema = z.object({
   city: z.string().nullable(),
   cost: decimalStringSchema,
-  etaMinDays: z.number().int(),
-  etaMaxDays: z.number().int(),
+  etaMinDays: z.number().int().nullable(),
+  etaMaxDays: z.number().int().nullable(),
 });
 
 export const shippingAreaSchema = z.object({
@@ -34,8 +34,8 @@ export const shippingAreasSchema = z.array(shippingAreaSchema);
 
 export const shippingQuoteSchema = z.object({
   cost: decimalStringSchema,
-  etaMinDays: z.number().int(),
-  etaMaxDays: z.number().int(),
+  etaMinDays: z.number().int().nullable(),
+  etaMaxDays: z.number().int().nullable(),
 });
 
 export type TShippingQuoteQuery = z.infer<typeof shippingQuoteQuerySchema>;

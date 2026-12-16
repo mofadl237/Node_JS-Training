@@ -78,8 +78,9 @@ const PricingFormFields = ({
           onChange={(event) => onChange({ ...values, isActive: event.target.checked })}
           disabled={disabled}
         />
-        {t("dashboard.shipping.fields.isActive")}
+        {t(includeNotes ? "dashboard.shipping.pricing.enableBase" : "dashboard.shipping.pricing.enableOverride")}
       </label>
+      <p className="text-xs text-ink-soft sm:col-span-2">{t("dashboard.shipping.pricing.etaHint")}</p>
       {includeNotes ? (
         <label className={`${label} sm:col-span-2`}>
           {t("dashboard.shipping.pricing.notes")}

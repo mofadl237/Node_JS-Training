@@ -1,13 +1,13 @@
 -- Egypt administrative locations + governorate shipping pricing (2026-12-14)
 -- Scope: additive only. Existing carriers, tariffs, orders and settings are untouched.
--- The JSON under frontend/data is the seed source; this migration creates storage only.
+-- The JSON under backend/data is the seed source; this migration creates storage only.
 -- Safe to run once on an existing DB. No fallback/zero price is inserted.
 
 BEGIN;
 
 DO $$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'ELocationType') THEN
+  IF to_regtype('"ELocationType"') IS NULL THEN
     CREATE TYPE "ELocationType" AS ENUM ('GOVERNORATE', 'DISTRICT', 'SHIYAKHA');
   END IF;
 END
@@ -57,8 +57,8 @@ CREATE TABLE IF NOT EXISTS "ShippingPricingConfig" (
   "datasetId"   TEXT          NOT NULL,
   "countryCode" TEXT          NOT NULL DEFAULT 'EG',
   "baseCost"    DECIMAL(18,4) NOT NULL,
-  "etaMinDays"  INTEGER       NOT NULL,
-  "etaMaxDays"  INTEGER       NOT NULL,
+  "etaMinDays"  INTEGER,
+  "etaMaxDays"  INTEGER,
   "isActive"    BOOLEAN       NOT NULL DEFAULT true,
   "notes"       TEXT,
   "createdAt"   TIMESTAMP(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -74,8 +74,8 @@ CREATE TABLE IF NOT EXISTS "GovernorateShippingPrice" (
   "configId"   TEXT          NOT NULL,
   "locationId" TEXT          NOT NULL,
   "baseCost"   DECIMAL(18,4) NOT NULL,
-  "etaMinDays" INTEGER       NOT NULL,
-  "etaMaxDays" INTEGER       NOT NULL,
+  "etaMinDays" INTEGER,
+  "etaMaxDays" INTEGER,
   "isActive"   BOOLEAN       NOT NULL DEFAULT true,
   "createdAt"  TIMESTAMP(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP,
   "updatedAt"  TIMESTAMP(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -87,31 +87,43 @@ CREATE INDEX IF NOT EXISTS "GovernorateShippingPrice_configId_isActive_idx" ON "
 
 DO $$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'Location_datasetId_fkey') THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '"Location"'::regclass AND conname = 'Location_datasetId_fkey') THEN
     ALTER TABLE "Location"
       ADD CONSTRAINT "Location_datasetId_fkey"
       FOREIGN KEY ("datasetId") REFERENCES "LocationDataset"("id") ON DELETE CASCADE ON UPDATE CASCADE;
   END IF;
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'Location_parentId_fkey') THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '"Location"'::regclass AND conname = 'Location_parentId_fkey') THEN
     ALTER TABLE "Location"
       ADD CONSTRAINT "Location_parentId_fkey"
       FOREIGN KEY ("parentId") REFERENCES "Location"("id") ON DELETE SET NULL ON UPDATE CASCADE;
   END IF;
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'ShippingPricingConfig_datasetId_fkey') THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '"ShippingPricingConfig"'::regclass AND conname = 'ShippingPricingConfig_datasetId_fkey') THEN
     ALTER TABLE "ShippingPricingConfig"
       ADD CONSTRAINT "ShippingPricingConfig_datasetId_fkey"
       FOREIGN KEY ("datasetId") REFERENCES "LocationDataset"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
   END IF;
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'GovernorateShippingPrice_configId_fkey') THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '"GovernorateShippingPrice"'::regclass AND conname = 'GovernorateShippingPrice_configId_fkey') THEN
     ALTER TABLE "GovernorateShippingPrice"
       ADD CONSTRAINT "GovernorateShippingPrice_configId_fkey"
       FOREIGN KEY ("configId") REFERENCES "ShippingPricingConfig"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
   END IF;
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'GovernorateShippingPrice_locationId_fkey') THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '"GovernorateShippingPrice"'::regclass AND conname = 'GovernorateShippingPrice_locationId_fkey') THEN
     ALTER TABLE "GovernorateShippingPrice"
       ADD CONSTRAINT "GovernorateShippingPrice_locationId_fkey"
       FOREIGN KEY ("locationId") REFERENCES "Location"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
   END IF;
+END
+$$;
+
+DO $$
+DECLARE col RECORD;
+BEGIN
+  FOR col IN SELECT attrelid::regclass AS relation, attname FROM pg_attribute
+    WHERE attrelid IN ('"ShippingPricingConfig"'::regclass, '"GovernorateShippingPrice"'::regclass)
+      AND attname IN ('etaMinDays', 'etaMaxDays') AND attnotnull
+  LOOP
+    EXECUTE format('ALTER TABLE %s ALTER COLUMN %I DROP NOT NULL', col.relation, col.attname);
+  END LOOP;
 END
 $$;
 

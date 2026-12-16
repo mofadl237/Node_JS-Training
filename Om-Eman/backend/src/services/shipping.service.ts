@@ -62,8 +62,8 @@ export async function resolveShippingTariff(
 export interface IShippingAreaCity {
   city: string | null;
   cost: string;
-  etaMinDays: number;
-  etaMaxDays: number;
+  etaMinDays: number | null;
+  etaMaxDays: number | null;
 }
 
 export interface IShippingArea {

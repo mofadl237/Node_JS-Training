@@ -123,8 +123,8 @@ export interface ICheckoutCartLine {
 export interface IShippingAreaCity {
   city: string | null;
   cost: string;
-  etaMinDays: number;
-  etaMaxDays: number;
+  etaMinDays: number | null;
+  etaMaxDays: number | null;
 }
 
 export interface IShippingArea {
@@ -139,8 +139,8 @@ export interface IShippingQuoteQuery {
 
 export interface IShippingQuote {
   cost: string;
-  etaMinDays: number;
-  etaMaxDays: number;
+  etaMinDays: number | null;
+  etaMaxDays: number | null;
 }
 
 export interface ICouponPreviewPayload {

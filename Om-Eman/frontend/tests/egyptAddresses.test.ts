@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import rawDataset from "@/data/egyptAdministrativeDivisions.json";
+import { readFileSync } from "node:fs";
 import {
   getEgyptChildren,
   getEgyptLocation,
@@ -13,6 +13,7 @@ import {
 import { egyptLocationsPayloadSchema } from "@/validation/egyptAddress";
 import { checkoutAddressSchema } from "@/validation/checkout";
 
+const rawDataset = JSON.parse(readFileSync(new URL("../../backend/data/egyptAdministrativeDivisions.json", import.meta.url), "utf8"));
 const payload = egyptLocationsPayloadSchema.parse({
   dataset: {
     key: "EGYPT_ADMIN_TEST",

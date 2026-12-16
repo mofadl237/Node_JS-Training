@@ -15,7 +15,7 @@
     "db:migrate": "prisma migrate dev",
     "db:product-categories": "prisma db execute --config prisma7.config.ts --file prisma/migrations-manual/20261213_multiple_product_categories.sql",
     "db:seed": "tsx scripts/seed-base.ts",
-    "db:seed:locations": "tsx scripts/seed-locations.ts",
+    "db:seed:locations": "tsx src/deployment/shipping-startup.ts",
     "db:deploy": "prisma migrate deploy",
     "db:studio": "prisma studio",
     "test": "vitest run",

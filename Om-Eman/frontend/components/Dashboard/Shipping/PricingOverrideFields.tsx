@@ -27,8 +27,8 @@ const PricingOverrideFields = ({ locationId, override, base, canEdit }: IProps) 
   const [save, { isLoading }] = useSaveAdminShippingOverrideMutation();
   const [values, setValues] = useState<IPricingFieldValues>({
     baseCost: override?.baseCost ?? base?.baseCost ?? "",
-    etaMinDays: String(override?.etaMinDays ?? base?.etaMinDays ?? ""),
-    etaMaxDays: String(override?.etaMaxDays ?? base?.etaMaxDays ?? ""),
+    etaMinDays: String(override?.etaMinDays ?? ""),
+    etaMaxDays: String(override?.etaMaxDays ?? ""),
     isActive: override?.isActive ?? true,
     notes: "",
   });
@@ -41,7 +41,8 @@ const PricingOverrideFields = ({ locationId, override, base, canEdit }: IProps) 
       isActive: values.isActive,
     });
     if (!parsed.success) {
-      toast.error(t("dashboard.validation.decimalFormat"));
+      toast.error(t(parsed.error.issues[0]?.path[0] === "baseCost"
+        ? "dashboard.validation.decimalFormat" : "dashboard.shipping.pricing.invalidEta"));
       return;
     }
     try {

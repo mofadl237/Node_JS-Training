@@ -28,7 +28,7 @@ const PricingPanel = ({ canEditPricing }: IProps) => {
     return (
       <ErrorState
         title={t("dashboard.shipping.pricing.errorTitle")}
-        body={t("dashboard.shipping.pricing.ownerOnly")}
+        body={t("dashboard.shipping.pricing.retryHint")}
       />
     );
   }
@@ -41,7 +41,7 @@ const PricingPanel = ({ canEditPricing }: IProps) => {
   return (
     <div className="space-y-6">
       <PricingBaseForm key={baseKey} base={state.base} canEdit={canEditPricing} />
-      <PricingOverrideForm state={state} canEdit={canEditPricing} />
+      {state.base && <PricingOverrideForm state={state} canEdit={canEditPricing} />}
     </div>
   );
 };

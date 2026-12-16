@@ -8,14 +8,15 @@ const moneySchema = z
   .transform((value) => String(value));
 
 const etaFields = {
-  etaMinDays: z.coerce.number().int().min(0),
-  etaMaxDays: z.coerce.number().int().min(0),
+  etaMinDays: z.number().int().nonnegative().nullable(),
+  etaMaxDays: z.number().int().nonnegative().nullable(),
 };
 
-const withEtaRange = <T extends { etaMinDays: number; etaMaxDays: number }>(
+const withEtaRange = <T extends { etaMinDays: number | null; etaMaxDays: number | null }>(
   schema: z.ZodType<T>,
 ) =>
-  schema.refine((value) => value.etaMaxDays >= value.etaMinDays, {
+  schema.refine(({ etaMinDays: min, etaMaxDays: max }) =>
+    min === null || max === null ? min === max : max >= min, {
     path: ["etaMaxDays"],
     message: "etaMaxDays must be greater than or equal to etaMinDays",
   });

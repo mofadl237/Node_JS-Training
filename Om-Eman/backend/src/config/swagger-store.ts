@@ -809,8 +809,8 @@ export const storeSchemas: Record<string, TOpenApiSchema> = {
     type: "object",
     properties: {
       cost: { type: "string" },
-      etaMinDays: { type: "integer" },
-      etaMaxDays: { type: "integer" },
+      etaMinDays: { type: "integer", nullable: true },
+      etaMaxDays: { type: "integer", nullable: true },
     },
   },
   CouponValidateInput: {

@@ -38,7 +38,8 @@ const PricingBaseForm = ({ base, canEdit }: IProps) => {
       notes: values.notes ? values.notes : undefined,
     });
     if (!parsed.success) {
-      toast.error(t("dashboard.validation.decimalFormat"));
+      toast.error(t(parsed.error.issues[0]?.path[0] === "baseCost"
+        ? "dashboard.validation.decimalFormat" : "dashboard.shipping.pricing.invalidEta"));
       return;
     }
     try {

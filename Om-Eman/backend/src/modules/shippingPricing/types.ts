@@ -1,8 +1,8 @@
 export interface IShippingBasePriceResponse {
   countryCode: string;
   baseCost: string;
-  etaMinDays: number;
-  etaMaxDays: number;
+  etaMinDays: number | null;
+  etaMaxDays: number | null;
   isActive: boolean;
   notes: string | null;
   datasetKey: string;
@@ -13,8 +13,8 @@ export interface IGovernoratePriceResponse {
   nameAr: string;
   nameEn: string;
   baseCost: string;
-  etaMinDays: number;
-  etaMaxDays: number;
+  etaMinDays: number | null;
+  etaMaxDays: number | null;
   isActive: boolean;
 }
 

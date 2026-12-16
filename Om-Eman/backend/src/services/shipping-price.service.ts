@@ -11,8 +11,8 @@ export type TShippingPriceSource = "BASE" | "GOVERNORATE_OVERRIDE" | "TARIFF";
 
 export interface IResolvedShippingPrice {
   baseCost: Prisma.Decimal;
-  etaMinDays: number;
-  etaMaxDays: number;
+  etaMinDays: number | null;
+  etaMaxDays: number | null;
   source: TShippingPriceSource;
 }
 
@@ -72,8 +72,8 @@ export async function resolveShippingPrice(
   if (override?.isActive) {
     return {
       baseCost: override.baseCost,
-      etaMinDays: override.etaMinDays,
-      etaMaxDays: override.etaMaxDays,
+      etaMinDays: override.etaMinDays ?? config.etaMinDays,
+      etaMaxDays: override.etaMaxDays ?? config.etaMaxDays,
       source: "GOVERNORATE_OVERRIDE",
     };
   }

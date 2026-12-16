@@ -12,8 +12,8 @@ import type { IShippingArea } from "../../../services/shipping.service.js";
 
 export interface IShippingQuoteResponse {
   cost: string;
-  etaMinDays: number;
-  etaMaxDays: number;
+  etaMinDays: number | null;
+  etaMaxDays: number | null;
 }
 
 export const listShippingAreas = async (): Promise<IShippingArea[]> =>

@@ -1000,7 +1000,7 @@ model ShippingTariff {
 }
 
 // Authoritative administrative locations are dataset-backed. The local JSON
-// under frontend/data is the seed source; runtime reads come from these tables.
+// under backend/data is the seed source; runtime reads come from these tables.
 model LocationDataset {
   id             String          @id @default(cuid())
   key            String          @unique
@@ -1051,8 +1051,8 @@ model ShippingPricingConfig {
   datasetId   String
   countryCode String                      @default("EG")
   baseCost    Decimal                     @db.Decimal(18, 4)
-  etaMinDays  Int
-  etaMaxDays  Int
+  etaMinDays  Int?
+  etaMaxDays  Int?
   isActive    Boolean                     @default(true)
   notes       String?
   createdAt   DateTime                    @default(now())
@@ -1070,8 +1070,8 @@ model GovernorateShippingPrice {
   configId    String
   locationId  String
   baseCost    Decimal               @db.Decimal(18, 4)
-  etaMinDays  Int
-  etaMaxDays  Int
+  etaMinDays  Int?
+  etaMaxDays  Int?
   isActive    Boolean               @default(true)
   createdAt   DateTime              @default(now())
   updatedAt   DateTime              @updatedAt

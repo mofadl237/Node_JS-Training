@@ -14,8 +14,8 @@ import type {
 
 const COUNTRY_CODE = "EG";
 
-async function activeDataset(): Promise<{ id: string; key: string }> {
-  const row = await prisma.locationDataset.findFirst({
+async function activeDataset(client: Prisma.TransactionClient = prisma): Promise<{ id: string; key: string }> {
+  const row = await client.locationDataset.findFirst({
     where: { isActive: true },
     orderBy: { sourceUpdatedAt: "desc" },
     select: { id: true, key: true },
@@ -117,7 +117,7 @@ export async function saveShippingBasePrice(
   actor: IShippingPricingActor,
 ): Promise<IShippingBasePriceResponse> {
   return prisma.$transaction(async (tx) => {
-    const dataset = await activeDataset();
+    const dataset = await activeDataset(tx);
     const cost = new Prisma.Decimal(input.baseCost);
     const row = await tx.shippingPricingConfig.upsert({
       where: { countryCode: COUNTRY_CODE },
@@ -164,7 +164,7 @@ export async function saveGovernorateShippingPrice(
   actor: IShippingPricingActor,
 ): Promise<IGovernoratePriceResponse> {
   return prisma.$transaction(async (tx) => {
-    const dataset = await activeDataset();
+    const dataset = await activeDataset(tx);
     const location = await tx.location.findFirst({
       where: {
         id: locationId,

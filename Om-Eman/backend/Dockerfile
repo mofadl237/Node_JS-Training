@@ -49,7 +49,7 @@ RUN npm ci --omit=dev \
 #For Prisma 7, we need to copy the generated Prisma Client to the production image
 
 # ==========================================
-# Stage: MIGRATOR (runs prisma migrate deploy)
+# Stage: MIGRATOR (existing database, shipping migration and seed)
 # ==========================================
 FROM node:22-alpine AS migrator
 
@@ -60,9 +60,11 @@ COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/package.json ./package.json
 COPY --from=builder /app/prisma ./prisma
 COPY --from=builder /app/prisma7.config.ts ./prisma7.config.ts
+COPY --from=builder /app/dist ./dist
+COPY --from=builder /app/data ./data
 
 USER node
-CMD ["npx", "prisma", "migrate", "deploy", "--config", "prisma7.config.ts"]
+CMD ["sh", "-ec", "if [ -d prisma/migrations ]; then npx prisma migrate deploy --config prisma7.config.ts; fi; exec node dist/deployment/shipping-startup.js"]
 
 
 # ==========================================
@@ -93,6 +95,7 @@ COPY --chown=node:node package.json ./
 
 # Copy compiled application
 COPY --from=builder --chown=node:node /app/dist ./dist
+COPY --from=builder --chown=node:node /app/data ./data
 
 # Copy Prisma schema and migrations
 COPY --from=builder --chown=node:node /app/prisma ./prisma
@@ -105,5 +108,5 @@ USER node
 
 EXPOSE 3000
 
-# Start application directly without npm wrapper
+ENTRYPOINT ["sh", "-ec", "node dist/deployment/shipping-startup.js && exec \"$@\"", "--"]
 CMD ["node", "dist/server.js"]

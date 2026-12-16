@@ -3,7 +3,7 @@ import { z } from "zod";
 import { locationDatasetSchema, locationResponseSchema } from "./validation.js";
 import type { ILocationDatasetPayload } from "./types.js";
 
-const sourceFile = new URL("../../../../frontend/data/egyptAdministrativeDivisions.json", import.meta.url);
+const sourceFile = new URL("../../../data/egyptAdministrativeDivisions.json", import.meta.url);
 const fileSchema = z.object({
   source: locationDatasetSchema.shape.source.extend({
     updatedAt: z.union([z.iso.date(), z.iso.datetime()]),

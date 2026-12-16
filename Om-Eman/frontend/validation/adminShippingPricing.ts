@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { normalizeArabicDigits, normalizeDecimalInput } from "@/lib/normalizeDigits";
 import {
   adminDecimalStringSchema,
   adminNonNegativeAmountSchema,
@@ -14,8 +15,8 @@ export const adminShippingBaseResponseSchema = z
   .object({
     countryCode: z.literal("EG"),
     baseCost: adminDecimalStringSchema,
-    etaMinDays: z.number().int(),
-    etaMaxDays: z.number().int(),
+    etaMinDays: z.number().int().nullable(),
+    etaMaxDays: z.number().int().nullable(),
     isActive: z.boolean(),
     notes: z.string().nullable(),
     datasetKey: z.string().min(1),
@@ -28,8 +29,8 @@ export const adminGovernoratePriceResponseSchema = z
     nameAr: z.string().min(1),
     nameEn: z.string().min(1),
     baseCost: adminDecimalStringSchema,
-    etaMinDays: z.number().int(),
-    etaMaxDays: z.number().int(),
+    etaMinDays: z.number().int().nullable(),
+    etaMaxDays: z.number().int().nullable(),
     isActive: z.boolean(),
   })
   .strict();
@@ -51,11 +52,21 @@ export const adminShippingPricingStateSchema = z
   })
   .strict();
 
+const days = z.preprocess((value) => {
+  if (typeof value !== "string") return value;
+  const text = normalizeArabicDigits(value.trim());
+  return text === "" ? null : /^\d+$/.test(text) ? Number(text) : text;
+}, z.number().int().nonnegative().nullable());
+
 const pricingFields = {
-  baseCost: adminNonNegativeAmountSchema,
-  etaMinDays: z.coerce.number().int().min(0),
-  etaMaxDays: z.coerce.number().int().min(0),
+  baseCost: z.preprocess((value) => typeof value === "string" ? normalizeDecimalInput(value) : value,
+    adminNonNegativeAmountSchema.transform(String).pipe(z.string().regex(/^\d{1,14}(?:\.\d{1,4})?$/))),
+  etaMinDays: days,
+  etaMaxDays: days,
 };
+
+const validRange = ({ etaMinDays: min, etaMaxDays: max }: { etaMinDays: number | null; etaMaxDays: number | null }) =>
+  min === null || max === null ? min === max : max >= min;
 
 export const adminShippingBasePayloadSchema = z
   .object({
@@ -64,7 +75,7 @@ export const adminShippingBasePayloadSchema = z
     notes: z.string().trim().max(500).optional(),
   })
   .strict()
-  .refine((value) => value.etaMaxDays >= value.etaMinDays);
+  .refine(validRange, { path: ["etaMaxDays"] });
 
 export const adminShippingOverridePayloadSchema = z
   .object({
@@ -72,4 +83,4 @@ export const adminShippingOverridePayloadSchema = z
     isActive: z.boolean(),
   })
   .strict()
-  .refine((value) => value.etaMaxDays >= value.etaMinDays);
+  .refine(validRange, { path: ["etaMaxDays"] });
