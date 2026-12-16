@@ -62,10 +62,11 @@ export const getFeaturedProducts = async (): Promise<TStoreResult<IStoreProductC
 
 export const getStoreProducts = async (
   query: INormalizedCatalogQuery,
+  limit?: number,
 ): Promise<TStoreResult<IStoreProductCard[]>> => {
   "use cache";
   cacheTag("store-products");
-  const result = await storeFetch<IStoreProductCard[]>(buildCatalogProductsPath(query));
+  const result = await storeFetch<IStoreProductCard[]>(buildCatalogProductsPath(query, limit));
   if (result.ok) {
     cacheLife("minutes");
   } else {

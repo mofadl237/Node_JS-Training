@@ -36,13 +36,19 @@ const HeaderActions = ({ className }: IProps) => {
       closeMenuAndRestoreFocus();
     };
 
+    const desktop = window.matchMedia("(min-width: 64rem)");
+    const handleResize = () => { if (desktop.matches) setIsMenuOpen(false); };
+    desktop.addEventListener("change", handleResize);
     document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
+    return () => {
+      desktop.removeEventListener("change", handleResize);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
   }, [closeMenuAndRestoreFocus, isMenuOpen]);
 
   return (
     <div className={cn("flex shrink-0 items-center gap-2", className)}>
-      <div className="hidden items-center gap-2 sm:flex" data-navbar-popover="">
+      <div className="hidden items-center gap-2 lg:flex" data-navbar-popover="">
         <Suspense fallback={<div className={headerSkeletonClass} aria-hidden="true" />}>
           <LocaleSwitcher />
         </Suspense>
@@ -58,12 +64,12 @@ const HeaderActions = ({ className }: IProps) => {
         aria-haspopup="dialog"
         aria-controls={isMenuOpen ? menuId : undefined}
         title={isMenuOpen ? t("closeMenu") : t("openMenu")}
-        className={cn(headerControlClass, "sm:hidden")}
+        className={cn(headerControlClass, "size-12 bg-primary text-on-primary lg:hidden")}
       >
         {isMenuOpen ? (
           <X aria-hidden="true" className="size-5" />
         ) : (
-          <Menu aria-hidden="true" className="size-5" />
+          <Menu aria-hidden="true" className="size-6" />
         )}
       </button>
       <MobileNavMenu id={menuId} isOpen={isMenuOpen} onClose={closeMenuAndRestoreFocus} />

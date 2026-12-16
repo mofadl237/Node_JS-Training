@@ -1,6 +1,7 @@
 import { Prisma } from "@prisma/client";
-import { prisma } from "../config/prisma.js";
 import { BadRequestError } from "../shared/errors.js";
+import { readLocationSource } from "../modules/locations/source.js";
+import { normalizeArabic } from "../utils/arabic/normalize-arabic.js";
 import type { ITransactionClient } from "./document-number.service.js";
 
 // Cheapest active tariff for the governorate/city pair. Missing tariff rows
@@ -21,19 +22,32 @@ export async function resolveShippingTariff(
   governorate: string,
   city: string,
 ): Promise<IResolvedShippingTariff> {
-  const tariff = await client.shippingTariff.findFirst({
+  const { locations } = await readLocationSource();
+  const key = normalizeArabic(governorate);
+  const region = locations.find((row) => row.type === "governorate" &&
+    (normalizeArabic(row.nameEn) === key || normalizeArabic(row.nameAr) === key));
+  const names = region ? [region.nameEn, region.nameAr] : [governorate];
+  const cities = [city];
+  if (region) {
+    const matches = locations.filter((row) => row.parentId === region.id &&
+      (row.nameEn === city || row.nameAr === city));
+    if (matches.length === 1 && matches[0]) cities.push(matches[0].nameAr, matches[0].nameEn);
+  }
+  const tariffs = await client.shippingTariff.findMany({
     where: {
       isActive: true,
-      governorate,
       OR: [
-        { city },
+        { city: { in: cities } },
         { city: null },
       ],
       carrier: { isActive: true },
     },
     orderBy: { baseCost: "asc" },
-    select: { baseCost: true, etaMinDays: true, etaMaxDays: true },
+    select: { governorate: true, baseCost: true, etaMinDays: true, etaMaxDays: true },
   });
+  const normalized = names.map(normalizeArabic);
+  const tariff = tariffs.find((row) => names.includes(row.governorate)) ??
+    tariffs.find((row) => normalized.includes(normalizeArabic(row.governorate)));
 
   if (!tariff) {
     throw new BadRequestError(
@@ -42,7 +56,7 @@ export async function resolveShippingTariff(
     );
   }
 
-  return tariff;
+  return { baseCost: tariff.baseCost, etaMinDays: tariff.etaMinDays, etaMaxDays: tariff.etaMaxDays };
 }
 
 export interface IShippingAreaCity {
@@ -57,11 +71,8 @@ export interface IShippingArea {
   cities: IShippingAreaCity[];
 }
 
-// Public list of configured delivery areas, used to build the checkout
-// address dropdowns. Only active tariffs of active carriers are exposed, so
-// customers can never select an area checkout would reject.
-export async function listShippingAreas(): Promise<IShippingArea[]> {
-  const tariffs = await prisma.shippingTariff.findMany({
+export async function listShippingAreas(client: ITransactionClient): Promise<IShippingArea[]> {
+  const tariffs = await client.shippingTariff.findMany({
     where: { isActive: true, carrier: { isActive: true } },
     orderBy: [{ governorate: "asc" }, { baseCost: "asc" }],
     select: {

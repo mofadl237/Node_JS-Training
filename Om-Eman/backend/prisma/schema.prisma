@@ -148,6 +148,12 @@ enum EPromotionScope {
   SHIPPING
 }
 
+enum ELocationType {
+  GOVERNORATE
+  DISTRICT
+  SHIYAKHA
+}
+
 enum ENotificationRecipientType {
   CUSTOMER
   EMPLOYEE
@@ -481,6 +487,7 @@ model Category {
   updatedAt     DateTime @updatedAt
 
   subcategories    Subcategory[]
+  productLinks     ProductCategory[]
   promotionTargets PromotionTarget[]
 
   @@index([isActive, sortOrder])
@@ -500,9 +507,9 @@ model Subcategory {
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
-  category         Category          @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  products         Product[]         @relation("PrimarySubcategory")
-  promotionTargets PromotionTarget[]
+  category             Category          @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  products             Product[]         @relation("PrimarySubcategory")
+  promotionTargets     PromotionTarget[]
 
   @@index([categoryId, isActive, sortOrder])
 }
@@ -534,6 +541,7 @@ model Product {
   updatedAt   DateTime  @updatedAt
 
   primarySubcategory Subcategory              @relation("PrimarySubcategory", fields: [primarySubcategoryId], references: [id], onDelete: Restrict)
+  categoryLinks      ProductCategory[]
   images             ProductImage[]
   aliases            ProductAlias[]
   packages           ProductPackage[]
@@ -547,6 +555,18 @@ model Product {
   @@index([productType, status])
   @@index([status, publishedAt])
   @@index([isFeatured, status])
+}
+
+model ProductCategory {
+  productId  String
+  categoryId String
+  createdAt  DateTime @default(now())
+
+  product  Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([productId, categoryId])
+  @@index([categoryId, productId])
 }
 
 model ProductImage {
@@ -977,6 +997,90 @@ model ShippingTariff {
   carrier ShippingCarrier @relation(fields: [carrierId], references: [id], onDelete: Cascade)
 
   @@index([carrierId, governorate, city, isActive])
+}
+
+// Authoritative administrative locations are dataset-backed. The local JSON
+// under frontend/data is the seed source; runtime reads come from these tables.
+model LocationDataset {
+  id             String          @id @default(cuid())
+  key            String          @unique
+  name           String
+  sourceName     String
+  sourceUrl      String
+  license        String
+  licenseUrl     String
+  sourceUpdatedAt DateTime
+  counts         Json
+  isActive       Boolean         @default(false)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  locations          Location[]
+  shippingPriceConfigs ShippingPricingConfig[]
+}
+
+model Location {
+  id         String        @id @default(cuid())
+  datasetId  String
+  externalId String
+  parentId   String?
+  type       ELocationType
+  nameAr     String
+  nameEn     String
+  slug       String?
+  isActive   Boolean       @default(true)
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  dataset              LocationDataset            @relation(fields: [datasetId], references: [id], onDelete: Cascade)
+  parent               Location?                  @relation("LocationHierarchy", fields: [parentId], references: [id], onDelete: SetNull)
+  children             Location[]                 @relation("LocationHierarchy")
+  governoratePriceOverrides GovernorateShippingPrice[]
+
+  @@unique([datasetId, externalId])
+  @@index([datasetId, type, parentId])
+  @@index([datasetId, type, nameEn])
+  @@index([datasetId, type, nameAr])
+  @@index([parentId])
+}
+
+// One active base price for Egypt; governorates may override it. No fallback
+// price is invented when this configuration is missing.
+model ShippingPricingConfig {
+  id          String                      @id @default(cuid())
+  datasetId   String
+  countryCode String                      @default("EG")
+  baseCost    Decimal                     @db.Decimal(18, 4)
+  etaMinDays  Int
+  etaMaxDays  Int
+  isActive    Boolean                     @default(true)
+  notes       String?
+  createdAt   DateTime                    @default(now())
+  updatedAt   DateTime                    @updatedAt
+
+  dataset   LocationDataset               @relation(fields: [datasetId], references: [id], onDelete: Restrict)
+  overrides GovernorateShippingPrice[]
+
+  @@unique([countryCode])
+  @@index([countryCode, isActive])
+}
+
+model GovernorateShippingPrice {
+  id          String                @id @default(cuid())
+  configId    String
+  locationId  String
+  baseCost    Decimal               @db.Decimal(18, 4)
+  etaMinDays  Int
+  etaMaxDays  Int
+  isActive    Boolean               @default(true)
+  createdAt   DateTime              @default(now())
+  updatedAt   DateTime              @updatedAt
+
+  config   ShippingPricingConfig @relation(fields: [configId], references: [id], onDelete: Restrict)
+  location Location              @relation(fields: [locationId], references: [id], onDelete: Restrict)
+
+  @@unique([configId, locationId])
+  @@index([configId, isActive])
 }
 
 // "Carrier delivered but has not paid me yet" =

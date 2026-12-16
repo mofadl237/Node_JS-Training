@@ -8,11 +8,13 @@ import { Button } from "@/components/ui/Button";
 import { useShippingTariffActions } from "@/hooks/useShippingTariffActions";
 import type { IShippingCarrierRow, IShippingTariffRow } from "@/interface";
 import CarrierDialog from "./CarrierDialog";
+import PricingPanel from "./PricingPanel";
 import TariffDialog from "./TariffDialog";
 import TariffsTable from "./TariffsTable";
 
 interface IProps {
   canEdit: boolean;
+  canEditPricing: boolean;
   carriers: IShippingCarrierRow[];
   tariffs: IShippingTariffRow[];
 }
@@ -22,7 +24,7 @@ type TDialogState =
   | { kind: "carrier" }
   | null;
 
-const ShippingContent = ({ canEdit, carriers, tariffs }: IProps) => {
+const ShippingContent = ({ canEdit, canEditPricing, carriers, tariffs }: IProps) => {
   const t = useTranslations();
   const [dialog, setDialog] = useState<TDialogState>(null);
   const { busyId, toggle, remove } = useShippingTariffActions();
@@ -48,6 +50,12 @@ const ShippingContent = ({ canEdit, carriers, tariffs }: IProps) => {
           </div>
         ) : null}
       </header>
+
+      <PricingPanel canEditPricing={canEditPricing} />
+
+      <div className="border-t border-ink/10 pt-6">
+        <h2 className="font-display text-xl text-ink">{t("dashboard.shipping.fields.carrier")}</h2>
+      </div>
 
       {!hasCarrier ? (
         <EmptyState

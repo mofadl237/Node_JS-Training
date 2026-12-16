@@ -28,7 +28,9 @@ interface IEnum {
 const ROOT = process.cwd();
 const SCHEMA_PATH = path.join(ROOT, "prisma", "schema.prisma");
 const MODULES_PATH = path.join(ROOT, "src", "modules");
+const SPECIALIZED_MODULE_MODELS = new Set(["Product"]);
 const PRESERVED_MODULE_FOLDERS = new Set([
+  ...Array.from(SPECIALIZED_MODULE_MODELS, lowerFirst),
   "auth",
   "productImport",
   "store",
@@ -40,6 +42,8 @@ const PRESERVED_MODULE_FOLDERS = new Set([
   "invoiceActions",
   "adminViews",
   "merchantSettings",
+  "locations",
+  "shippingPricing",
 ]);
 // Internal auth infrastructure. Never expose these tables as employee CRUD:
 // Session and AuthVerificationToken rows hold token hashes, and AuthAccount
@@ -48,6 +52,11 @@ const EXCLUDED_MODELS = new Set([
   "AuthAccount",
   "Session",
   "AuthVerificationToken",
+  "ProductCategory",
+  "LocationDataset",
+  "Location",
+  "ShippingPricingConfig",
+  "GovernorateShippingPrice",
 ]);
 
 const PRODUCT_IMAGE_REORDER_SCHEMA = `export const reorderProductImagesSchema = z.object({
@@ -1682,6 +1691,7 @@ interface IModuleFieldMetadata {
   isOptional: boolean;
   hasDefault: boolean;
   isId: boolean;
+  isArray?: boolean;
   isPassword?: boolean;
   enumValues?: string[];
 }
@@ -1761,7 +1771,31 @@ function metadataField(
 
 function generateModuleMetadata(models: IModel[], enums: IEnum[]): string {
   const enumMap = new Map(enums.map((item) => [item.name, item.values]));
-  const items: IModuleMetadata[] = models.map((model) => ({
+  const categoryIdsField = (
+    isOptional: boolean,
+  ): IModuleFieldMetadata => ({
+    name: "categoryIds",
+    type: "String",
+    kind: "scalar",
+    isOptional,
+    hasDefault: false,
+    isId: false,
+    isArray: true,
+  });
+  const withProductCategories = (
+    fields: IField[],
+    isOptional: boolean,
+    model: IModel,
+  ): IModuleFieldMetadata[] =>
+    fields.flatMap((field) => [
+      metadataField(field, model, enumMap),
+      ...(model.name === "Product" && field.name === "primarySubcategoryId"
+        ? [categoryIdsField(isOptional)]
+        : []),
+    ]);
+  const items: IModuleMetadata[] = models
+    .filter((model) => !EXCLUDED_MODELS.has(model.name))
+    .map((model) => ({
     modelName: model.name,
     folder: lowerFirst(model.name),
     route: modelRoute(model.name),
@@ -1775,15 +1809,9 @@ function generateModuleMetadata(models: IModel[], enums: IEnum[]): string {
     listFilters: getModuleFilters(model).map((filter) =>
       filterMetadata(filter, enumMap),
     ),
-    responseFields: responseFields(model).map((field) =>
-      metadataField(field, model, enumMap),
-    ),
-    createFields: createFields(model).map((field) =>
-      metadataField(field, model, enumMap),
-    ),
-    updateFields: allowedUpdateFields(model).map((field) =>
-      metadataField(field, model, enumMap),
-    ),
+    responseFields: withProductCategories(responseFields(model), false, model),
+    createFields: withProductCategories(createFields(model), true, model),
+    updateFields: withProductCategories(allowedUpdateFields(model), true, model),
   }));
 
   return `export interface IModuleFieldMetadata {
@@ -1793,6 +1821,7 @@ function generateModuleMetadata(models: IModel[], enums: IEnum[]): string {
   isOptional: boolean;
   hasDefault: boolean;
   isId: boolean;
+  isArray?: boolean;
   isPassword?: boolean;
   enumValues?: string[];
 }
@@ -1873,13 +1902,14 @@ async function main(): Promise<void> {
     if (EXCLUDED_MODELS.has(model.name)) continue;
     const folder = lowerFirst(model.name);
     const dir = path.join(MODULES_PATH, folder);
-    await mkdir(dir, { recursive: true });
-
-    await writeFile(path.join(dir, "validation.ts"), generateValidation(model, enums), "utf8");
-    await writeFile(path.join(dir, "types.ts"), generateTypes(model), "utf8");
-    await writeFile(path.join(dir, "service.ts"), generateService(model), "utf8");
-    await writeFile(path.join(dir, "controller.ts"), generateController(model), "utf8");
-    await writeFile(path.join(dir, "router.ts"), generateRouter(model), "utf8");
+    if (!SPECIALIZED_MODULE_MODELS.has(model.name)) {
+      await mkdir(dir, { recursive: true });
+      await writeFile(path.join(dir, "validation.ts"), generateValidation(model, enums), "utf8");
+      await writeFile(path.join(dir, "types.ts"), generateTypes(model), "utf8");
+      await writeFile(path.join(dir, "service.ts"), generateService(model), "utf8");
+      await writeFile(path.join(dir, "controller.ts"), generateController(model), "utf8");
+      await writeFile(path.join(dir, "router.ts"), generateRouter(model), "utf8");
+    }
 
     indexLines.push(`import ${folder}Router from "./${folder}/router.js";`);
     mountLines.push(`router.use("/${modelRoute(model.name)}", ${folder}Router);`);

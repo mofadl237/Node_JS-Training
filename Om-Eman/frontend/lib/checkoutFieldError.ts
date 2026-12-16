@@ -3,6 +3,7 @@ const CHECKOUT_FIELD_ERROR_KEYS: Record<string, string> = {
   recipientName: "checkout.validation.recipientName",
   "address.governorate": "checkout.validation.governorate",
   "address.city": "checkout.validation.city",
+  "address.district": "checkout.validation.district",
   "address.street": "checkout.validation.street",
   items: "checkout.errors.invalidQuantity",
   couponCode: "checkout.validation.couponCode",

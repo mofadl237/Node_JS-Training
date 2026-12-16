@@ -22,6 +22,9 @@ export const productFormSchema = z
       .string()
       .trim()
       .regex(PRODUCT_ID_PATTERN, "dashboard.validation.idFormat"),
+    categoryIds: z
+      .array(z.string().trim().regex(PRODUCT_ID_PATTERN, "dashboard.validation.idFormat"))
+      .min(1, "dashboard.validation.required"),
     nameAr: z
       .string()
       .trim()

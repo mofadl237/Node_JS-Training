@@ -122,6 +122,7 @@ export type {
   IProductWorkspaceFailure,
   TProductWorkspaceResult,
 } from "./productWorkspace";
+export type * from "./egyptAddress";
 export type {
   IAppliedCheckoutIncentive,
   ICheckoutAddress,

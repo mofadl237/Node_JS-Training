@@ -2,5 +2,6 @@
 @import "../styles/tokens.css";
 @import "../styles/themes.css";
 @import "../styles/animations.css";
+@import "../styles/product-description.css";
 @import "../styles/dashboard-order-motion.css";
 @import "../styles/invoice-print.css";

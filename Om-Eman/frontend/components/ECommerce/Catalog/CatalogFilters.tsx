@@ -2,8 +2,9 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { pickLocalized } from "@/lib/localized";
 import { cn } from "@/lib/utils";
-import type { INormalizedCatalogQuery, TCatalogSort } from "@/lib/catalogQuery";
+import { catalogParams, type INormalizedCatalogQuery } from "@/lib/catalogQuery";
 import type { IStoreCategoryNode } from "@/interface";
+import CatalogControls from "./CatalogControls";
 
 interface IProps {
   locale: string;
@@ -12,90 +13,49 @@ interface IProps {
   categoriesError: boolean;
 }
 
-const SORTS: TCatalogSort[] = ["newest", "price_asc", "price_desc", "name"];
-
-const chip = (active: boolean) =>
-  cn(
-    "inline-flex h-8 items-center rounded-full border px-2.5 text-xs transition-colors",
-    active
-      ? "border-primary bg-primary/10 text-primary"
-      : "border-ink/10 bg-surface text-ink-soft hover:text-ink",
-  );
-
-const buildHref = (query: Partial<INormalizedCatalogQuery>) => {
-  const q: Record<string, string | number> = { sort: query.sort ?? "newest", page: query.page ?? 1 };
-  if (query.category) q.category = query.category;
-  if (query.subcategory) q.subcategory = query.subcategory;
-  return { pathname: "/products" as const, query: q };
-};
-
 export const CatalogFilters = async ({ locale, query, categories, categoriesError }: IProps) => {
   const t = await getTranslations("catalog");
-  const activeCategory = categories?.find((c) => c.slug === query.category) ?? null;
-  const subs = activeCategory?.subcategories ?? [];
+  const active = categories?.find((category) => category.slug === query.category);
+  const rows = [
+    { field: "category", label: t("category"), all: t("allCategories"), items: categories ?? [] },
+    { field: "subcategory", label: t("subcategory"), all: t("allSubcategories"), items: active?.subcategories ?? [] },
+  ] as const;
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3 rounded-xl border border-ink/10 bg-surface p-3 shadow-rest sm:p-5">
       {categoriesError ? <p className="text-sm text-danger">{t("filtersError")}</p> : null}
-      <div className="space-y-1.5">
-        <p className="text-xs font-semibold text-ink">{t("category")}</p>
-        <div className="flex flex-wrap gap-1.5">
-          <Link href={buildHref({ sort: query.sort, page: 1 })} className={chip(!query.category)}>
-            {t("allCategories")}
-          </Link>
-          {(categories ?? []).map((category) => {
-            const name = pickLocalized(locale, category.nameAr, category.nameEn) ?? category.nameAr;
-            return (
-              <Link
-                key={category.id}
-                href={buildHref({ category: category.slug, sort: query.sort, page: 1 })}
-                className={chip(query.category === category.slug)}
-              >
-                {name}
-              </Link>
-            );
-          })}
-        </div>
-      </div>
-      {query.category && subs.length > 0 ? (
-        <div className="space-y-1.5">
-          <p className="text-xs font-semibold text-ink">{t("subcategory")}</p>
-          <div className="flex flex-wrap gap-1.5">
-            <Link
-              href={buildHref({ category: query.category, sort: query.sort, page: 1 })}
-              className={chip(!query.subcategory)}
-            >
-              {t("allSubcategories")}
-            </Link>
-            {subs.map((sub) => {
-              const name = pickLocalized(locale, sub.nameAr, sub.nameEn) ?? sub.nameAr;
+      {rows.map(({ field, label, all, items }) => {
+        if (!items.length) return null;
+        const links = items.map((item) => ({
+          slug: item.slug,
+          name: pickLocalized(locale, item.nameAr, item.nameEn) ?? item.nameAr,
+          count: item.productsCount,
+        }));
+        return (
+          <nav key={field} aria-label={label} className="flex snap-x gap-2 overflow-x-auto p-1 [scrollbar-width:thin]">
+            {[{ slug: "", name: all, count: null }, ...links].map(({ slug, name, count }) => {
+              const selected = (query[field] ?? "") === slug;
+              const params = catalogParams({ ...query, page: 1, subcategory: undefined, [field]: slug });
               return (
                 <Link
-                  key={sub.id}
-                  href={buildHref({ category: query.category, subcategory: sub.slug, sort: query.sort, page: 1 })}
-                  className={chip(query.subcategory === sub.slug)}
+                  key={slug}
+                  href={`/products?${params}`}
+                  scroll={false}
+                  aria-current={selected ? "true" : undefined}
+                  className={cn(
+                    "inline-flex min-h-11 shrink-0 snap-start items-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors",
+                    selected ? "bg-primary text-on-primary shadow-rest" : "bg-surface-2 text-ink hover:bg-primary/15",
+                  )}
                 >
                   {name}
+                  {count !== null ? <span className="text-xs tabular-nums opacity-80">{count}</span> : null}
                 </Link>
               );
             })}
-          </div>
-        </div>
-      ) : null}
-      <div className="space-y-1.5">
-        <p className="text-xs font-semibold text-ink">{t("sort")}</p>
-        <div className="flex flex-wrap gap-1.5">
-          {SORTS.map((sort) => (
-            <Link
-              key={sort}
-              href={buildHref({ category: query.category, subcategory: query.subcategory, sort, page: 1 })}
-              className={chip(query.sort === sort)}
-            >
-              {t(sort === "newest" ? "sortNewest" : sort === "price_asc" ? "sortPriceAsc" : sort === "price_desc" ? "sortPriceDesc" : "sortName")}
-            </Link>
-          ))}
-        </div>
-      </div>
+          </nav>
+        );
+      })}
+      <CatalogControls query={query} />
     </div>
   );
 };

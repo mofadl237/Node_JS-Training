@@ -6464,3 +6464,12 @@ SMART EGYPT ADDRESS SYSTEM — PLANNING COMPLETE — DOCUMENTATION ONLY — IMPL
   وDay 15 للإطلاق مسارات منفصلة.
 - **الحالة:** `G8 = REVIEW COMPLETE — OWNER REVIEW PENDING`. ⛔ **STOP — G8**.
   `DAY 14 NOT ACCEPTED · NOT PRODUCTION READY`.
+
+## §125 — إسناد المنتج إلى عدة أقسام (2026-12-14)
+
+- **قبل التنفيذ:** المنتج كان مرتبطًا بقسم فرعي أساسي واحد؛ فورم Dashboard وقوائم الأقسام لم تدعم الإسناد المتعدد. لا تُعدّ أقسام المتجر المتعددة دعمًا لعلاقة منتج-أقسام.
+- **التنفيذ:** أضيفت علاقة `ProductCategory` الفريدة بين Product وCategory مع backfill من التصنيف الحالي، وتحديث Product CRUD/import وStorefront، وmulti-select قابل للبحث في Dashboard مع AR/EN. بقي `primarySubcategoryId` للـ breadcrumb والتوافق، ويُضمن وجود تصنيفه ضمن روابط المنتج. لا تُنشأ Product records إضافية.
+- **التحقق:** `prisma validate`، Backend/Frontend TypeScript checks، Backend build، Backend unit **264/264**، Frontend tests **179/179**، واختبار التكامل المحدد **1/1** على `om_eman_multi_category_test_20261214193119` نجحت. أُعيد تشغيل الـ Migration على القاعدة المعزولة مع بقاء علاقة الاختبار الموجودة؛ لم تُستخدم قاعدة `om_eman` أو Production.
+- **التحذيرات والحدود:** Frontend lint بلا أخطاء مع 8 تحذيرات من Category/Subcategory و`HeaderNavLinks`. `npm run check` بلا إخفاقات و4 تحذيرات soft-limit: 3 سابقة وواحد جديد في multi-select (156 سطرًا). Production build نجح، مع تحذيري جلب بيانات من بيئة build الحالية (`store/products` و`store/categories`, `DB_CONSTRAINT_ERROR`). لم يُختبر المتصفح، ولم يُشغّل البحث الحي لأن دالة SQL غير مثبتة في قاعدة الاختبار. لا تدّعِ هذه النتائج تحققًا بصريًا أو API end-to-end.
+- **العمل المتبقي:** تحقق متصفح عربي/إنجليزي، اختبار بحث حي على قاعدة اختبار مكتملة بكائنات manual constraints، وإعادة اختبار Migration من schema قديم فارغ دون المساس بقاعدة الاختبار الحالية. راجع [`MULTIPLE_PRODUCT_CATEGORIES.md`](./MULTIPLE_PRODUCT_CATEGORIES.md).
+- **Git/النشر:** لا Commit أو Push أو Deploy؛ تم الحفاظ على كل تعديلات working tree السابقة، بما فيها تعديلات Checkout غير الداخلة في هذه الميزة. ليست Owner Accepted ولا Production Ready.

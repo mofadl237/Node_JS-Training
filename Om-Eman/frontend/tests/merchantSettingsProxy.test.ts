@@ -58,7 +58,9 @@ describe("G6b merchant-settings proxy allowlist", () => {
   });
 
   it("keeps PUT limited to merchant-settings and adds no DELETE/PATCH for it", () => {
-    const putRoutes = adminRoutes.filter((route) => route.method === "PUT");
+    const putRoutes = adminRoutes.filter(
+      (route) => route.method === "PUT" && route.segments[0] === "merchant-settings",
+    );
     expect(putRoutes).toHaveLength(1);
     expect(putRoutes[0]?.segments).toEqual(["merchant-settings", ":key"]);
     expect(

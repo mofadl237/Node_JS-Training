@@ -14,8 +14,6 @@ import CheckoutSummary from "@/components/ECommerce/Checkout/CheckoutSummary";
 import { useCheckoutForm } from "@/hooks/useCheckoutForm";
 import { useCheckoutSubmit } from "@/hooks/useCheckoutSubmit";
 import { useCheckoutQuote } from "@/hooks/useCheckoutQuote";
-import { resolveCheckoutErrorKey } from "@/lib/checkoutError";
-import { useGetShippingAreasQuery } from "@/store/shippingApi";
 import type { IStoreCart } from "@/store/cartApi";
 import type { IOnlinePaymentOption } from "@/interface/onlinePayment";
 import type { ICheckoutResult } from "@/interface";
@@ -43,11 +41,6 @@ const CheckoutContent = ({ cart, onlinePaymentOptions, onOrderPlaced }: IProps) 
     setCouponCode(nextCouponCode);
   }, []);
   const {
-    data: areas = [],
-    error: areasError,
-    isLoading: areAreasLoading,
-  } = useGetShippingAreasQuery();
-  const {
     quote,
     isLoading: isQuoteLoading,
     errorKey: quoteErrorKey,
@@ -63,9 +56,6 @@ const CheckoutContent = ({ cart, onlinePaymentOptions, onOrderPlaced }: IProps) 
   });
   const activeStep = !governorate || !city ? 0 : quote ? 2 : 1;
   const proofFile = proofSelection && proofSelection.quoteId === quote?.quoteId ? proofSelection.file : null;
-  const areasErrorKey = areasError
-    ? resolveCheckoutErrorKey(areasError, "checkout.loadFailed")
-    : undefined;
   const displayedQuoteErrorKey = isExpired
     ? "checkout.errors.quoteExpired"
     : quoteErrorKey;
@@ -87,12 +77,7 @@ const CheckoutContent = ({ cart, onlinePaymentOptions, onOrderPlaced }: IProps) 
         <div className="space-y-6">
           <CheckoutStepper activeStep={activeStep} />
           <CheckoutItems lines={cart.lines} />
-          <CheckoutAddressForm
-            form={form}
-            areas={areas}
-            isAreasLoading={areAreasLoading}
-            areasErrorKey={areasErrorKey}
-          />
+          <CheckoutAddressForm form={form} />
           <CheckoutPaymentMethod form={form} isDisabled={isSubmitting} onlinePaymentOptions={onlinePaymentOptions} />
           {paymentMethod === "ONLINE_TRANSFER" ? <CheckoutOnlineProofFields key={quote?.quoteId} quote={quote}
             methodId={onlinePaymentMethodId} disabled={isSubmitting} onFileChange={(file) => setProofSelection(file && quote ? { file, quoteId: quote.quoteId } : null)} onReferenceChange={setTransactionReference} /> : null}

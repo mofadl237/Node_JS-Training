@@ -56,6 +56,7 @@ export interface IAdminListMeta {
 export interface IProductRow {
   id: string;
   primarySubcategoryId: string;
+  categoryIds: string[];
   nameAr: string;
   nameEn: string | null;
   slug: string;
@@ -92,6 +93,7 @@ export interface IAdminSubcategory {
 
 export interface ICreateProductPayload {
   primarySubcategoryId: string;
+  categoryIds: string[];
   nameAr: string;
   nameEn?: string | null;
   slug: string;
@@ -105,6 +107,7 @@ export interface ICreateProductPayload {
 
 export interface IUpdateProductPayload {
   primarySubcategoryId?: string;
+  categoryIds?: string[];
   nameAr?: string;
   nameEn?: string | null;
   slug?: string;

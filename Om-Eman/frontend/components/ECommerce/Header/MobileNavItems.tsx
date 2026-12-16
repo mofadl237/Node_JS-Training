@@ -46,24 +46,24 @@ const MobileNavItems = ({ onClose }: IProps) => {
       icon: HelpCircle,
       isActive: isNavPathActive(pathname, FAQ_HREF),
     },
-    {
-      href: WISHLIST_HREF,
-      label: t("wishlist"),
-      icon: Heart,
-      isActive: isNavPathActive(pathname, WISHLIST_HREF),
-    },
+    // {
+    //   href: WISHLIST_HREF,
+    //   label: t("wishlist"),
+    //   icon: Heart,
+    //   isActive: isNavPathActive(pathname, WISHLIST_HREF),
+    // },
     {
       href: TRACK_HREF,
       label: t("track"),
       icon: PackageSearch,
       isActive: isNavPathActive(pathname, TRACK_HREF),
     },
-    {
-      href: ACCOUNT_HREF,
-      label: t("account"),
-      icon: UserRound,
-      isActive: isNavPathActive(pathname, ACCOUNT_HREF),
-    },
+    // {
+    //   href: ACCOUNT_HREF,
+    //   label: t("account"),
+    //   icon: UserRound,
+    //   isActive: isNavPathActive(pathname, ACCOUNT_HREF),
+    // },
     {
       href: CART_HREF,
       label: t("cart"),
@@ -88,7 +88,7 @@ const MobileNavItems = ({ onClose }: IProps) => {
                 href={item.href}
                 onClick={onClose}
                 aria-current={item.isActive ? "page" : undefined}
-                className={cn(mobileNavLinkClass, item.isActive && "bg-primary text-on-primary shadow-rest")}
+                className={cn(mobileNavLinkClass, item.isActive && "bg-primary text-on-primary shadow-rest hover:bg-primary")}
               >
                 <span
                   className={cn(

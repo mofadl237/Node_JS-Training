@@ -958,3 +958,34 @@ Executed on the dedicated test database with real quote and checkout HTTP calls:
 - **Evidence:** SOURCE + AUTOMATED. No API/BROWSER/VISUAL run for GB.
 - **Status:** `GB` implementation complete — `⛔ STOP — GB`, owner review
   pending. Not Owner Acceptance; not Production Ready.
+
+## RU23 — Multiple Product Categories (2026-12-14)
+
+- **Scope:** add category memberships to existing Product records; keep the
+  required `primarySubcategoryId` contract for compatibility and breadcrumbs.
+- **Schema/migration:** `ProductCategory(productId, categoryId)` uses a
+  composite primary key, category/product foreign keys with cascade delete,
+  and a category lookup index. The manual migration backfills each existing
+  product's primary category from its primary subcategory and is idempotent.
+  The relation is intentionally Category-only; Product remains a single row.
+- **Product API/import:** create/update accept `categoryIds`, validate IDs and
+  non-empty selection, enforce that the primary subcategory's category remains
+  linked, and write links transactionally. Legacy requests still fall back to
+  the primary category. CSV import preserves that same default.
+- **Storefront:** additional memberships affect category listings and counts only.
+  The primary subcategory stays authoritative for visibility, breadcrumbs,
+  shipping, payment incentives and checkout quotes.
+- **Existing databases:** run `npm run db:product-categories` from `backend`
+  before starting the new code. This manual SQL is not run by `migrate deploy`.
+  Applied locally after backup: 11/11 products linked; 19 packages preserved.
+- **Verification:** Prisma schema validation and generation passed; backend
+  typecheck/build passed; backend unit tests passed (31 files / 264 tests).
+  Isolated integration test passed (1/1) against local
+  `om_eman_multi_category_test_20261214193119`. The migration was re-run
+  successfully and the pre-existing single relation fixture remained intact.
+  No Production database was accessed.
+- **Recovery verification:** local `/api/store/products` and `/api/store/categories`
+  returned HTTP 200 after the migration. All 352 backend tests passed against
+  an isolated schema-only copy including the PostgreSQL functions.
+- **Status:** implementation is in the uncommitted worktree; not deployed,
+  not owner accepted, and not Production Ready.

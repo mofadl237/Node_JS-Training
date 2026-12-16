@@ -30,7 +30,7 @@ export const CategoryCard = async ({ category, locale, accent, fallbackImageUrl 
             <StoreImage
               src={imageUrl}
               alt={name}
-              sizes="(min-width:1024px) 25vw, (min-width:768px) 33vw, 50vw"
+              sizes="(min-width:1024px) 33vw, (min-width:640px) 44vw, 74vw"
               className="object-cover"
             />
           ) : (

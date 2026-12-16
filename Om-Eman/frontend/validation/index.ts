@@ -170,6 +170,11 @@ export {
   shippingQuoteQuerySchema,
   shippingQuoteSchema,
 } from "./shipping";
+export {
+  egyptLocationSchema,
+  egyptLocationsEnvelopeSchema,
+  egyptLocationsPayloadSchema,
+} from "./egyptAddress";
 export { productCardSchema, storefrontProductSchema } from "./storeProduct";
 export {
   trackingTokenSchema,

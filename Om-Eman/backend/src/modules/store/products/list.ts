@@ -43,7 +43,13 @@ function buildConditions(filter: IListFilter): Prisma.Sql[] {
     Prisma.sql`pk."fromPrice" IS NOT NULL`,
   ];
   if (filter.categorySlug) {
-    conditions.push(Prisma.sql`c."slug" = ${filter.categorySlug}`);
+    const primary = Prisma.sql`c."slug" = ${filter.categorySlug}`;
+    // An additional category does not inherit the primary subcategory.
+    conditions.push(filter.subcategorySlug ? primary : Prisma.sql`(${primary} OR EXISTS (
+      SELECT 1 FROM "ProductCategory" pc
+      JOIN "Category" fc ON fc."id" = pc."categoryId" AND fc."isActive" = TRUE
+      WHERE pc."productId" = p."id" AND fc."slug" = ${filter.categorySlug}
+    ))`);
   }
   if (filter.subcategorySlug) {
     conditions.push(Prisma.sql`s."slug" = ${filter.subcategorySlug}`);

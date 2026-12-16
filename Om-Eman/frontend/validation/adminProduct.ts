@@ -74,6 +74,9 @@ export const adminProductRowSchema = z.object({
     .string()
     .trim()
     .regex(PRODUCT_ID_PATTERN, "dashboard.validation.idFormat"),
+  categoryIds: z.array(
+    z.string().trim().regex(PRODUCT_ID_PATTERN, "dashboard.validation.idFormat"),
+  ),
   nameAr: z
     .string()
     .trim()

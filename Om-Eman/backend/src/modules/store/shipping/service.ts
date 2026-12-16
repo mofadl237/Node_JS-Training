@@ -1,9 +1,9 @@
 import { prisma } from "../../../config/prisma.js";
 import {
-  resolveShippingTariff,
-  listShippingAreas,
-  type IShippingArea,
-} from "../../../services/shipping.service.js";
+  listPricedShippingAreas,
+  resolveShippingPrice,
+} from "../../../services/shipping-price.service.js";
+import type { IShippingArea } from "../../../services/shipping.service.js";
 
 // Public shipping endpoints (B9): the configured delivery areas (for the
 // checkout address dropdowns) and a live quote for one governorate/city pair.
@@ -16,18 +16,20 @@ export interface IShippingQuoteResponse {
   etaMaxDays: number;
 }
 
-export { listShippingAreas, type IShippingArea };
+export const listShippingAreas = async (): Promise<IShippingArea[]> =>
+  listPricedShippingAreas(prisma);
+export type { IShippingArea };
 
 export class StoreShippingService {
   async quote(
     governorate: string,
     city: string,
   ): Promise<IShippingQuoteResponse> {
-    const tariff = await resolveShippingTariff(prisma, governorate, city);
+    const price = await resolveShippingPrice(prisma, governorate, city);
     return {
-      cost: tariff.baseCost.toString(),
-      etaMinDays: tariff.etaMinDays,
-      etaMaxDays: tariff.etaMaxDays,
+      cost: price.baseCost.toString(),
+      etaMinDays: price.etaMinDays,
+      etaMaxDays: price.etaMaxDays,
     };
   }
 }

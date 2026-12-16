@@ -47,7 +47,7 @@ const ProductCardBase = ({ product, locale, isBeamActive = false, isDemo = false
   const ctaLabel = isUnavailable ? t("soldOut") : needsChoice ? t("choosePackage") : isAdded ? t("addedToCart") : t("addToCart");
 
   return (
-    <GlowCard accent={accent} isBeamActive={isBeamActive} className="group h-full overflow-hidden">
+    <GlowCard accent={accent} isBeamActive={isBeamActive} className="group flex h-full flex-col overflow-hidden ring-1 ring-ink/5">
       <div className="relative aspect-square w-full bg-surface-2">
         <div ref={thumbRef} className="absolute inset-0">
           <StoreImage
@@ -67,9 +67,9 @@ const ProductCardBase = ({ product, locale, isBeamActive = false, isDemo = false
           {!product.inStock ? <Badge variant="soldOut">{t("soldOut")}</Badge> : null}
         </div>
       </div>
-      <div className="relative flex min-h-[11rem] flex-col p-3">
+      <div className="flex min-h-44 flex-1 flex-col p-2.5 sm:p-4">
         <p className="h-4 truncate text-xs text-ink-soft">{categoryName ?? "\u00a0"}</p>
-        <h3 className="mt-1 line-clamp-2 min-h-[2.75rem] font-display text-base leading-snug text-ink">
+        <h3 className="mt-1 line-clamp-2 min-h-11 font-display text-base leading-snug text-ink [overflow-wrap:anywhere] sm:text-lg">
           <Link href={productHref(product.slug)} className="after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-primary">
             {name}
           </Link>
@@ -78,11 +78,11 @@ const ProductCardBase = ({ product, locale, isBeamActive = false, isDemo = false
           {product.price.hasMultiplePackages ? t("priceFrom") : "\u00a0"}
         </p>
         <div className="mt-auto space-y-2 pt-1">
-          <PriceTag price={product.price.from} compareAt={product.price.compareAtFrom} />
+          <PriceTag price={product.price.from} compareAt={product.price.compareAtFrom} className="gap-1 text-sm sm:gap-2 sm:text-base" />
           {needsChoice ? (
             <Link
               href={productHref(product.slug)}
-              className="relative z-10 inline-flex h-9 w-full items-center justify-center gap-2 rounded-md bg-surface-2 px-4 text-sm font-semibold text-ink transition-all duration-150 hover:bg-primary/10 motion-safe:hover:-translate-y-0.5 motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transform-none motion-reduce:transition-none"
+              className="relative z-10 inline-flex min-h-11 w-full items-center justify-center rounded-md bg-surface-2 px-1 text-center text-xs font-semibold text-ink transition-all hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-primary motion-safe:active:scale-95 sm:text-sm"
             >
               {ctaLabel}
             </Link>
@@ -90,7 +90,7 @@ const ProductCardBase = ({ product, locale, isBeamActive = false, isDemo = false
             <Button
               variant={canAddDirect ? "primary" : "soft"}
               size="sm"
-              className="relative z-10 w-full motion-reduce:transform-none motion-reduce:transition-none"
+              className="relative z-10 h-auto min-h-11 w-full gap-1 px-1 text-xs sm:gap-2 sm:text-sm"
               disabled={!canAddDirect || isAdding || isAdded}
               onClick={onAdd}
               aria-label={ctaLabel}

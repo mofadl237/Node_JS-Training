@@ -10,6 +10,6 @@ export const headerNavLinkClass =
 export const headerNavLinkActiveClass = "bg-surface text-primary shadow-rest ring-ink/10";
 
 export const mobileNavLinkClass =
-  "group flex min-h-14 w-full items-center gap-3 rounded-lg px-2.5 py-2 text-ink ring-1 ring-transparent transition-all duration-150 ease-out hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
+  "group flex min-h-16 w-full items-center gap-3 rounded-lg bg-surface px-3 py-2 text-ink ring-1 ring-ink/5 transition-all duration-150 ease-out hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-safe:active:scale-[0.98]";
 
 export const headerSkeletonClass = "h-10 w-16 rounded-lg bg-surface/80 shadow-rest ring-1 ring-ink/10";

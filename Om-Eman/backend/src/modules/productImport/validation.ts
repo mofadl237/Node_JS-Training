@@ -20,6 +20,7 @@ const productPackageImportBaseSchema =
 const packageShape = productPackageImportBaseSchema.shape;
 
 export const productImportRowSchema = createProductSchema
+  .omit({ categoryIds: true })
   .extend({
     isFeatured: csvBoolean.optional(),
     sku: packageShape.sku.optional(),

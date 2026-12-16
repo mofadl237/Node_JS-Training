@@ -17,6 +17,8 @@ import FormFieldError from "./FormFieldError";
 import { FormSelect } from "./FormSelect";
 import { optionalTextValue } from "./optionalTextValue";
 import type { IProductFormLabels } from "./productFormLabels";
+import ProductCategoryMultiSelect from "./ProductCategoryMultiSelect";
+import ProductSubcategorySelect from "./ProductSubcategorySelect";
 
 const PRODUCT_TYPES: readonly TProductType[] = ["FINISHED", "PREDEFINED_BUNDLE"];
 
@@ -30,82 +32,39 @@ interface IProps {
   isEdit: boolean;
 }
 
-const subcategoryLabel = (subcategory: IAdminSubcategory, locale: TLocale): string =>
-  locale === "ar" ? subcategory.nameAr : (subcategory.nameEn ?? subcategory.nameAr);
-const categoryLabel = (category: IAdminCategory, locale: TLocale): string =>
-  locale === "ar" ? category.nameAr : (category.nameEn ?? category.nameAr);
-
 const ProductSettingsFields = ({ form, isBusy, subcategories, categories = [], locale, labels, isEdit }: IProps) => {
   const tRoot = useTranslations();
   const { errors, isSubmitted, touchedFields } = useFormState({ control: form.control });
-  const showSubcategoryError = Boolean(
-    (touchedFields.primarySubcategoryId || isSubmitted) && errors.primarySubcategoryId,
-  );
   const showBrandError = Boolean((touchedFields.brand || isSubmitted) && errors.brand);
   const productTypeValue = form.getValues("productType") ?? "FINISHED";
   const statusValue = form.getValues("status") ?? "DRAFT";
-  const selectedSubcategoryId = form.watch("primarySubcategoryId");
-  const categoryById = new Map(categories.map((c) => [c.id, c]));
-  const grouped = categories.map((category) => ({
-    category,
-    items: subcategories.filter((s) => s.categoryId === category.id),
-  })).filter((g) => g.items.length > 0);
-  const uncategorized = subcategories.filter((s) => !categoryById.has(s.categoryId));
 
   return (
     <div className={`grid gap-4 sm:grid-cols-2 ${FORM_SETTINGS_MOTION_CLASS}`}>
-      <div className="space-y-1.5 sm:col-span-2">
-        <label htmlFor="product-subcategory" className="block text-sm font-semibold text-ink">
-          {labels.fields.primarySubcategoryId}
-        </label>
-        <FormSelect
-          id="product-subcategory"
-          hasError={showSubcategoryError}
-          aria-invalid={showSubcategoryError}
-          aria-describedby={showSubcategoryError ? "product-subcategory-error" : undefined}
-          disabled={isBusy}
-          {...form.register("primarySubcategoryId")}
-        >
-          <option value="">{labels.selectSubcategory}</option>
-          {grouped.length > 0 ? grouped.map(({ category, items }) => (
-            <optgroup key={category.id} label={`${categoryLabel(category, locale)}${category.isActive ? "" : tRoot("dashboard.products.form.inactiveCategory")}`}>
-              {items.map((subcategory) => {
-                const disabled = !category.isActive || !subcategory.isActive;
-                const keepSelected = disabled && subcategory.id === selectedSubcategoryId;
-                return (
-                  <option key={subcategory.id} value={subcategory.id} disabled={disabled && !keepSelected}>
-                    {subcategoryLabel(subcategory, locale)}{!subcategory.isActive ? tRoot("dashboard.products.form.inactiveSubcategory") : ""}
-                  </option>
-                );
-              })}
-            </optgroup>
-          )) : subcategories.map((subcategory) => {
-            const category = categoryById.get(subcategory.categoryId);
-            const disabled = category ? !category.isActive || !subcategory.isActive : !subcategory.isActive;
-            const keepSelected = disabled && subcategory.id === selectedSubcategoryId;
-            return (
-              <option key={subcategory.id} value={subcategory.id} disabled={disabled && !keepSelected}>
-                {subcategoryLabel(subcategory, locale)}{disabled ? tRoot("dashboard.products.form.inactiveSubcategory") : ""}
-              </option>
-            );
-          })}
-          {uncategorized.length > 0 && grouped.length > 0 ? uncategorized.map((subcategory) => {
-            const disabled = !subcategory.isActive;
-            const keepSelected = disabled && subcategory.id === selectedSubcategoryId;
-            return (
-              <option key={subcategory.id} value={subcategory.id} disabled={disabled && !keepSelected}>
-                {subcategoryLabel(subcategory, locale)}{disabled ? tRoot("dashboard.products.form.inactiveSubcategory") : ""}
-              </option>
-            );
-          }) : null}
-        </FormSelect>
-        {showSubcategoryError ? (
-          <FormFieldError
-            id="product-subcategory-error"
-            message={tRoot(resolveProductFieldKey(errors.primarySubcategoryId))}
-          />
-        ) : null}
-      </div>
+      <ProductSubcategorySelect
+        form={form}
+        isBusy={isBusy}
+        subcategories={subcategories}
+        categories={categories}
+        locale={locale}
+        label={labels.fields.primarySubcategoryId}
+        placeholder={labels.selectSubcategory}
+      />
+      <ProductCategoryMultiSelect
+        form={form}
+        categories={categories}
+        subcategories={subcategories}
+        locale={locale}
+        disabled={isBusy}
+        label={labels.fields.categories}
+        hint={labels.categorySelectionHint}
+        searchLabel={labels.searchCategories}
+        emptyLabel={labels.noCategoriesFound}
+        requiredError={labels.categoriesRequired}
+        removeLabel={labels.removeCategory}
+        primaryLabel={labels.primaryCategory}
+        inactiveLabel={tRoot("dashboard.products.form.inactiveCategory")}
+      />
       <div className="space-y-1.5">
         <label htmlFor="product-type" className="block text-sm font-semibold text-ink">
           {labels.fields.productType}

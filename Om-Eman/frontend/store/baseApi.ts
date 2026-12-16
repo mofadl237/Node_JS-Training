@@ -42,6 +42,6 @@ export const unwrapEnvelope = <T>(envelope: IApiSuccess<T>): IUnwrapped<T> => ({
 export const baseApi = createApi({
   reducerPath: "api",
   baseQuery: baseQueryWithApiError,
-  tagTypes: ["Cart"],
+  tagTypes: ["Cart", "EgyptLocations"],
   endpoints: () => ({}),
 });

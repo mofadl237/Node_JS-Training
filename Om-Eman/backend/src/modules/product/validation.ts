@@ -3,6 +3,7 @@ import { cloudinaryUrlSchemaOptional } from "../../shared/cloudinary-url.js";
 
 export const createProductSchema = z.object({
   primarySubcategoryId: z.string().trim().min(1, "must not be empty"),
+  categoryIds: z.array(z.string().trim().min(1, "must not be empty")).min(1).optional(),
   nameAr: z.string().trim().min(1, "must not be empty"),
   nameEn: z.string().trim().min(1, "must not be empty").optional().nullable(),
   slug: z.string().trim().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "must be lowercase letters, numbers and hyphens only"),
@@ -22,6 +23,7 @@ export const createProductSchema = z.object({
 
 export const updateProductSchema = z.object({
   primarySubcategoryId: z.string().trim().min(1, "must not be empty").optional(),
+  categoryIds: z.array(z.string().trim().min(1, "must not be empty")).min(1).optional(),
   nameAr: z.string().trim().min(1, "must not be empty").optional(),
   nameEn: z.string().trim().min(1, "must not be empty").optional().nullable(),
   slug: z.string().trim().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "must be lowercase letters, numbers and hyphens only").optional(),

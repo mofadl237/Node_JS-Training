@@ -9,6 +9,7 @@ import { buildProductReadiness } from "@/lib/productReadiness";
 export const product = (overrides: Partial<IProductRow> = {}): IProductRow => ({
   id: "prod-123",
   primarySubcategoryId: "sub-123",
+  categoryIds: ["cat-123"],
   nameAr: "منتج",
   nameEn: "Product",
   slug: "product",

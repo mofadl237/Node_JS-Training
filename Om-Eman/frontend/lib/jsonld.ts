@@ -2,6 +2,7 @@ import type { IStoreSettings, IStorefrontProduct } from "@/interface";
 import { pickLocalized } from "./localized";
 import { toSafeExternalUrl } from "./links";
 import { productHref } from "./routes";
+import { productDescriptionText } from "./server/productDescription";
 
 interface IOrganizationProps {
   siteUrl: string;
@@ -104,7 +105,7 @@ export const buildProductJsonLd = ({
   name,
   currency,
 }: IBuildProductProps): Record<string, unknown> => {
-  const description = pickLocalized(locale, product.descriptionAr, product.descriptionEn);
+  const description = productDescriptionText(pickLocalized(locale, product.descriptionAr, product.descriptionEn));
   const images = product.images.map((image) => image.url).filter((url) => url.trim() !== "");
   const categoryName = pickLocalized(locale, product.category.nameAr, product.category.nameEn) ?? product.category.nameAr;
   const priceCurrency = currency?.trim() ?? "";

@@ -26,8 +26,8 @@ export const ProductPackageOption = ({ pkg, locale, productName, isSelected, onS
     <label
       htmlFor={inputId}
       className={cn(
-        "block cursor-pointer rounded-xl bg-surface p-4 shadow-rest transition-all duration-150",
-        isSelected ? "outline-2 outline-primary" : "hover:bg-surface-2",
+        "block h-full cursor-pointer rounded-lg border p-2.5 transition-colors duration-200 sm:p-3",
+        isSelected ? "border-primary bg-primary/5 ring-1 ring-primary" : "border-ink/10 hover:bg-surface-2",
         !isAvailable && "cursor-not-allowed opacity-60",
       )}
     >

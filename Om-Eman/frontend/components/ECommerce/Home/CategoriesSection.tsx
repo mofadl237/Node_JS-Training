@@ -1,6 +1,5 @@
 import { getLocale, getTranslations } from "next-intl/server";
-import { Stagger } from "@/components/Animation/Stagger";
-import { StaggerItem } from "@/components/Animation/StaggerItem";
+import StoreCarousel from "./StoreCarousel";
 import { SectionHeading } from "@/components/shared/SectionHeading";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { ErrorState } from "@/components/shared/ErrorState";
@@ -22,25 +21,24 @@ export const CategoriesSection = async () => {
   // 3- render
   return (
     <section id="categories" className="scroll-mt-20">
-      <div className="mx-auto max-w-6xl space-y-8 px-4">
+      <div className="mx-auto max-w-6xl space-y-3 px-4">
         <SectionHeading title={t("title")} subtitle={t("subtitle")} />
         {!result.ok ? (
           <ErrorState title={t("errorTitle")} body={t("errorBody")} />
         ) : result.data.length === 0 ? (
           <EmptyState title={t("emptyTitle")} body={t("emptyBody")} />
         ) : (
-          <Stagger className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <StoreCarousel kind="categories">
             {result.data.map((category, index) => (
-              <StaggerItem key={category.id}>
-                <CategoryCard
-                  category={category}
-                  locale={locale}
-                  accent={ACCENTS[index % ACCENTS.length]}
-                  fallbackImageUrl={getHomeCategoryImage(category.slug)}
-                />
-              </StaggerItem>
+              <CategoryCard
+                key={category.id}
+                category={category}
+                locale={locale}
+                accent={ACCENTS[index % ACCENTS.length]}
+                fallbackImageUrl={getHomeCategoryImage(category.slug)}
+              />
             ))}
-          </Stagger>
+          </StoreCarousel>
         )}
       </div>
     </section>

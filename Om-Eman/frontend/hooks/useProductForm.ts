@@ -38,8 +38,9 @@ export interface IUseProductFormResult {
   submit: (event?: BaseSyntheticEvent) => void;
 }
 
-const FIELD_FOCUS_ORDER: readonly FieldPath<TProductForm>[] = [
+const FIELD_FOCUS_ORDER: readonly (keyof TProductForm)[] = [
   "primarySubcategoryId",
+  "categoryIds",
   "nameAr",
   "slug",
   "nameEn",
@@ -68,11 +69,12 @@ export const useProductForm = ({
     mode: "onChange",
   });
   const { errorKey, setErrorKey, isShaking, triggerShake } = useProductFormErrors();
+  const { dirtyFields, isSubmitting } = form.formState;
 
   const submit = useCallback(
     (event?: BaseSyntheticEvent) => {
       event?.preventDefault();
-      if (form.formState.isSubmitting || createState.isLoading || updateState.isLoading) return;
+      if (isSubmitting || createState.isLoading || updateState.isLoading) return;
 
       setErrorKey(null);
       form.clearErrors();
@@ -83,7 +85,7 @@ export const useProductForm = ({
             if (productId) {
               await updateProduct({
                 id: productId,
-                body: buildProductUpdateBody(values, form.formState.dirtyFields),
+                body: buildProductUpdateBody(values, dirtyFields),
               }).unwrap();
             } else {
               await createProduct(buildProductCreateBody(values)).unwrap();
@@ -123,13 +125,13 @@ export const useProductForm = ({
         },
       )();
     },
-    [createProduct, createState.isLoading, form, productId, router, setErrorKey, tRoot, triggerShake, updateProduct, updateState.isLoading],
+    [createProduct, createState.isLoading, dirtyFields, form, isSubmitting, productId, router, setErrorKey, tRoot, triggerShake, updateProduct, updateState.isLoading],
   );
 
   return {
     form,
     errorKey,
-    isBusy: form.formState.isSubmitting || createState.isLoading || updateState.isLoading,
+    isBusy: isSubmitting || createState.isLoading || updateState.isLoading,
     isShaking,
     submit,
   };

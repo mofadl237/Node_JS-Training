@@ -17,25 +17,13 @@ const CheckoutAddressOptionalFields = ({ form }: IProps) => {
 
   return (
     <>
-      <CheckoutField
-        label={t("checkout.district")}
-        htmlFor="checkout-district"
-      >
-        <Input id="checkout-district" {...register("address.district")} />
-      </CheckoutField>
-      <CheckoutField
-        label={t("checkout.building")}
-        htmlFor="checkout-building"
-      >
+      <CheckoutField label={t("checkout.building")} htmlFor="checkout-building">
         <Input id="checkout-building" {...register("address.building")} />
       </CheckoutField>
       <CheckoutField label={t("checkout.floor")} htmlFor="checkout-floor">
         <Input id="checkout-floor" {...register("address.floor")} />
       </CheckoutField>
-      <CheckoutField
-        label={t("checkout.landmark")}
-        htmlFor="checkout-landmark"
-      >
+      <CheckoutField label={t("checkout.landmark")} htmlFor="checkout-landmark">
         <Input id="checkout-landmark" {...register("address.landmark")} />
       </CheckoutField>
     </>

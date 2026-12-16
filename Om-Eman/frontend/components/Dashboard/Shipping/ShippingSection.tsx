@@ -8,9 +8,10 @@ import ShippingContent from "./ShippingContent";
 interface IProps {
   locale: TLocale;
   canEdit: boolean;
+  canEditPricing: boolean;
 }
 
-const ShippingSection = async ({ locale, canEdit }: IProps) => {
+const ShippingSection = async ({ locale, canEdit, canEditPricing }: IProps) => {
   const [result, t] = await Promise.all([
     getAdminShippingOverview(),
     getTranslations({ locale }),
@@ -27,6 +28,7 @@ const ShippingSection = async ({ locale, canEdit }: IProps) => {
   return (
     <ShippingContent
       canEdit={canEdit}
+      canEditPricing={canEditPricing}
       carriers={result.data.carriers}
       tariffs={result.data.tariffs}
     />

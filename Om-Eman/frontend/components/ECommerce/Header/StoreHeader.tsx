@@ -12,7 +12,7 @@ export const StoreHeader = () => (
     />
     <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 px-4 py-2 sm:flex sm:h-[4.5rem] sm:gap-6 sm:py-0">
       <HeaderBrand className="col-start-1 row-start-1 min-w-0 sm:order-1" />
-      <HeaderNavLinks className="hidden sm:order-2 sm:flex" />
+      <HeaderNavLinks className="hidden lg:order-2 lg:flex" />
       <div className="col-span-2 row-start-2 min-w-0 sm:order-3 sm:flex-1">
         <SearchForm />
       </div>

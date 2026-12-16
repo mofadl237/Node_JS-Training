@@ -6,6 +6,7 @@ export type TProductFormDirtyFields = FieldNamesMarkedBoolean<TProductForm>;
 
 export const EMPTY_PRODUCT_FORM: TProductForm = {
   primarySubcategoryId: "",
+  categoryIds: [],
   nameAr: "",
   nameEn: null,
   slug: "",
@@ -19,6 +20,7 @@ export const EMPTY_PRODUCT_FORM: TProductForm = {
 
 export const productToFormValues = (product: IProductRow): TProductForm => ({
   primarySubcategoryId: product.primarySubcategoryId,
+  categoryIds: product.categoryIds,
   nameAr: product.nameAr,
   nameEn: product.nameEn,
   slug: product.slug,
@@ -32,6 +34,7 @@ export const productToFormValues = (product: IProductRow): TProductForm => ({
 
 export const buildProductCreateBody = (values: TProductForm): ICreateProductPayload => ({
   primarySubcategoryId: values.primarySubcategoryId,
+  categoryIds: values.categoryIds,
   nameAr: values.nameAr,
   nameEn: values.nameEn ?? null,
   slug: values.slug,
@@ -48,6 +51,7 @@ export const buildProductUpdateBody = (
 ): TProductUpdateForm => {
   const body: TProductUpdateForm = {};
   if (dirtyFields.primarySubcategoryId) body.primarySubcategoryId = values.primarySubcategoryId;
+  if (dirtyFields.categoryIds) body.categoryIds = values.categoryIds;
   if (dirtyFields.nameAr) body.nameAr = values.nameAr;
   if (dirtyFields.nameEn) body.nameEn = values.nameEn ?? null;
   if (dirtyFields.slug) body.slug = values.slug;

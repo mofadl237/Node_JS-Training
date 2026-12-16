@@ -5,6 +5,7 @@ export interface IModuleFieldMetadata {
   isOptional: boolean;
   hasDefault: boolean;
   isId: boolean;
+  isArray?: boolean;
   isPassword?: boolean;
   enumValues?: string[];
 }
@@ -3083,6 +3084,15 @@ export const moduleMetadata: IModuleMetadata[] = [
         "isId": false
       },
       {
+        "name": "categoryIds",
+        "type": "String",
+        "kind": "scalar",
+        "isOptional": false,
+        "hasDefault": false,
+        "isId": false,
+        "isArray": true
+      },
+      {
         "name": "nameAr",
         "type": "String",
         "kind": "scalar",
@@ -3239,6 +3249,15 @@ export const moduleMetadata: IModuleMetadata[] = [
         "isId": false
       },
       {
+        "name": "categoryIds",
+        "type": "String",
+        "kind": "scalar",
+        "isOptional": true,
+        "hasDefault": false,
+        "isId": false,
+        "isArray": true
+      },
+      {
         "name": "nameAr",
         "type": "String",
         "kind": "scalar",
@@ -3377,6 +3396,15 @@ export const moduleMetadata: IModuleMetadata[] = [
         "isOptional": false,
         "hasDefault": false,
         "isId": false
+      },
+      {
+        "name": "categoryIds",
+        "type": "String",
+        "kind": "scalar",
+        "isOptional": true,
+        "hasDefault": false,
+        "isId": false,
+        "isArray": true
       },
       {
         "name": "nameAr",

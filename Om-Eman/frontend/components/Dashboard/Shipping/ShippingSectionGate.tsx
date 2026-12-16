@@ -14,7 +14,13 @@ const ShippingSectionGate = async ({ params }: IProps) => {
   const safeLocale = isLocale(locale) ? locale : routing.defaultLocale;
   setRequestLocale(safeLocale);
   const employee = await requireEmployee();
-  return <ShippingSection locale={safeLocale} canEdit={canManageShipping(employee.role)} />;
+  return (
+    <ShippingSection
+      locale={safeLocale}
+      canEdit={canManageShipping(employee.role)}
+      canEditPricing={employee.role === "OWNER"}
+    />
+  );
 };
 
 export default ShippingSectionGate;

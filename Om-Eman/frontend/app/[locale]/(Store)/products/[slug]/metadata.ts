@@ -6,6 +6,7 @@ import { pickLocalized } from "@/lib/localized";
 import { productHref } from "@/lib/routes";
 import { buildMetadata } from "@/lib/seo";
 import { getStorefrontProduct } from "@/lib/server/storeQueries";
+import { productDescriptionText } from "@/lib/server/productDescription";
 import { isStoreProductSlug } from "@/lib/storeSlug";
 
 interface IProps {
@@ -31,7 +32,7 @@ export async function generateMetadata({ params }: IProps): Promise<Metadata> {
   const product = result.data;
   const name = pickLocalized(safeLocale, product.nameAr, product.nameEn) ?? product.nameAr;
   const description =
-    pickLocalized(safeLocale, product.descriptionAr, product.descriptionEn) ?? t("metaDescription", { name });
+    productDescriptionText(pickLocalized(safeLocale, product.descriptionAr, product.descriptionEn)) || t("metaDescription", { name });
 
   return buildMetadata({
     title: t("metaTitle", { name }),

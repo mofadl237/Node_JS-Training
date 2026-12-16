@@ -409,3 +409,9 @@ G0 ─► G1 ─► G2 ─► G3 ─► G4 ─► (G5) ─► (G6) ─► G7 ─
 **الإذن الحالي:** G0–G7.1 نُفذت تحت أوامر مالك منفصلة وموثّقة في `PROGRESS.md §§74–83`. G8 كان إذن مراجعة/توثيق فقط؛ لا إصلاحات كود، لا Bookings/Gates جديدة، لا قبول مالك، لا إطلاق إنتاج. Day 11 وD15 وكل أعمال الباك/الصور/النشر ما زالت مؤجلة.
 
 ⛔ STOP — GATE 8 COMPLETE — DAY 10 REVIEW & HANDOFF FINISHED — WITH OPEN SOURCE FINDINGS — NOT OWNER ACCEPTED — NOT PRODUCTION READY
+
+### 13.3 تحديث لاحق — تنفيذ الإسناد المتعدد (2026-12-14)
+
+الحالة `DEFERRED` أعلاه تصف قرار الفحص التاريخي فقط، وقد حلّ محلها طلب المالك الحالي بتنفيذ الميزة. أصبح المنتج يدعم عدة `Category` عبر `ProductCategory` دون نسخ Product، مع الإبقاء على `primarySubcategoryId` وإلزام ربط تصنيفه الأساسي. أُنجز Backend CRUD وMigration وStorefront وDashboard multi-select وAR/EN، وأضيفت اختبارات مركزة.
+
+تفاصيل التنفيذ والملفات ونتائج التحقق والحدود موثقة في [`MULTIPLE_PRODUCT_CATEGORIES.md`](./MULTIPLE_PRODUCT_CATEGORIES.md). الاختبار المتكامل نجح على قاعدة اختبار محلية معزولة؛ لم يُختبر المتصفح أو مسار البحث الحي، ولم تُستخدم قاعدة الإنتاج. هذا التحديث لا يغيّر سجلات Gates أو قبول G8/Day 14، ولا يعني جاهزية Production.

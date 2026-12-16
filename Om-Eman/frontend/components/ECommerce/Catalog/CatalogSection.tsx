@@ -9,18 +9,13 @@ import { buttonVariants } from "@/components/ui/Button";
 import { SITE_URL } from "@/lib/config";
 import { pickLocalized } from "@/lib/localized";
 import { getStoreCategories, getStoreProducts } from "@/lib/server/storeQueries";
-import type { INormalizedCatalogQuery } from "@/lib/catalogQuery";
+import { catalogParams, type INormalizedCatalogQuery } from "@/lib/catalogQuery";
 import { CatalogFilters } from "./CatalogFilters";
 
 interface IProps {
   locale: string;
   query: INormalizedCatalogQuery;
 }
-
-const allHref = (query: INormalizedCatalogQuery) => ({
-  pathname: "/products" as const,
-  query: { sort: query.sort, page: 1 },
-});
 
 export const CatalogSection = async ({ locale, query }: IProps) => {
   const [productsResult, categoriesResult, t] = await Promise.all([
@@ -61,7 +56,7 @@ export const CatalogSection = async ({ locale, query }: IProps) => {
     productsResult.meta!.page > productsResult.meta!.totalPages;
 
   return (
-    <section className="mx-auto max-w-6xl space-y-8 px-4 pb-16 pt-8">
+    <section className="mx-auto max-w-6xl space-y-5 px-3 pb-20 pt-5 sm:space-y-7 sm:px-4 sm:pt-8">
       <JsonLd data={breadcrumbLd} />
       <nav aria-label={t("breadcrumb")} className="text-sm text-ink-soft">
         <ol className="flex flex-wrap items-center gap-2">
@@ -101,9 +96,13 @@ export const CatalogSection = async ({ locale, query }: IProps) => {
         </ol>
       </nav>
 
-      <div className="space-y-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="font-display text-3xl text-ink md:text-4xl">{t("title")}</h1>
-        <p className="text-ink-soft">{t("subtitle")}</p>
+        {productsResult.ok && productsResult.meta ? (
+          <span role="status" className="rounded-full bg-primary/10 px-4 py-2 text-sm font-semibold text-primary">
+            {t("results", { count: productsResult.meta.total })}
+          </span>
+        ) : null}
       </div>
 
       <CatalogFilters locale={locale} query={query} categories={categories} categoriesError={!categoriesResult.ok} />
@@ -114,19 +113,20 @@ export const CatalogSection = async ({ locale, query }: IProps) => {
         <EmptyState
           title={t("outOfRangeTitle")}
           body={t("outOfRangeBody")}
-          action={<Link href={allHref(query)} className={buttonVariants()}>{t("backToResults")}</Link>}
+          action={<Link href={`/products?${catalogParams({ ...query, page: 1 })}`} className={buttonVariants()}>{t("backToResults")}</Link>}
         />
       ) : productsResult.data.length === 0 ? (
         <EmptyState
           title={t("emptyTitle")}
           body={t("emptyBody")}
-          action={<Link href={allHref(query)} className={buttonVariants({ variant: "soft" })}>{t("clearFilters")}</Link>}
+          action={<Link href="/products" className={buttonVariants({ variant: "soft" })}>{t("clearFilters")}</Link>}
         />
       ) : (
-        <div className="space-y-8">
+        <div id="products-grid" className="scroll-mt-32 space-y-6 motion-safe:animate-fade-up">
           <FeaturedGrid products={productsResult.data} locale={locale} />
           {productsResult.meta ? (
             <Pagination
+              anchor="products-grid"
               meta={productsResult.meta}
               labels={{
                 ariaLabel: t("title"),

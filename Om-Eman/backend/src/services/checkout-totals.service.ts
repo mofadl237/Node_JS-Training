@@ -2,7 +2,7 @@ import { Prisma } from "@prisma/client";
 import type { TCheckoutPaymentMethod } from "./checkout-contracts.js";
 import type { ITransactionClient } from "./document-number.service.js";
 import { resolveCoupon, type IResolvedCoupon } from "./coupon.service.js";
-import { resolveShippingTariff } from "./shipping.service.js";
+import { resolveShippingPrice } from "./shipping-price.service.js";
 import { loadShippingPricingConfig } from "./shipping-pricing-config.service.js";
 import { computeShippingPricing } from "./shipping-pricing.service.js";
 import { loadOnlinePaymentIncentivesConfig } from "./online-payment-incentives-config.service.js";
@@ -125,11 +125,7 @@ export async function computeCheckoutTotals(
   );
   const thresholdBasis = nonNegative(params.subtotal.minus(discountTotal));
 
-  const shipping = await resolveShippingTariff(
-    tx,
-    params.address.governorate,
-    params.address.city,
-  );
+  const shipping = await resolveShippingPrice(tx, params.address.governorate, params.address.city);
   const shippingConfig = await loadShippingPricingConfig(tx);
   const freeShipping = computeShippingPricing({
     originalShipping: shipping.baseCost,

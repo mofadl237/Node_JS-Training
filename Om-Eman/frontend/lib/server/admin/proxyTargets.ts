@@ -15,6 +15,11 @@ import { adminProductImageListSchema, adminProductImageRowSchema } from "@/valid
 import { adminShipmentActionResultSchema } from "@/validation/adminShipmentActions";
 import { adminShippingCarrierListSchema, adminShippingCarrierSchema } from "@/validation/adminShippingCarrier";
 import { adminShippingTariffListSchema, adminShippingTariffRowSchema } from "@/validation/adminShippingTariff";
+import {
+  adminGovernoratePriceResponseSchema,
+  adminShippingBaseResponseSchema,
+  adminShippingPricingStateSchema,
+} from "@/validation/adminShippingPricing";
 import { adminSubcategoryListSchema, adminSubcategorySchema } from "@/validation/adminSubcategory";
 import { adminCouponListSchema, adminCouponRowSchema } from "@/validation/adminCoupon";
 import {
@@ -43,6 +48,7 @@ export const adminReadTarget = (path: string): IAdminTargetSchema | null => {
   if (path === "/shipping-carriers" || path.startsWith("/shipping-carriers?")) {
     return { schema: adminShippingCarrierListSchema, metaSchema: adminPaginationMetaSchema };
   }
+  if (path === "/shipping-pricing") return { schema: adminShippingPricingStateSchema };
   if (path.startsWith("/shipping-tariffs/")) return { schema: adminShippingTariffRowSchema };
   if (path === "/shipping-tariffs" || path.startsWith("/shipping-tariffs?")) {
     return { schema: adminShippingTariffListSchema, metaSchema: adminPaginationMetaSchema };
@@ -101,6 +107,8 @@ export const adminWriteTarget = (path: string): IAdminTargetSchema | null => {
   if (path.startsWith("/promotions")) return { schema: adminPromotionRowSchema };
   if (path.startsWith("/coupons")) return { schema: adminCouponRowSchema };
   if (path.startsWith("/uploads/sign")) return { schema: adminUploadSignatureSchema };
+  if (path === "/shipping-pricing/base") return { schema: adminShippingBaseResponseSchema };
+  if (path.startsWith("/shipping-pricing/overrides/")) return { schema: adminGovernoratePriceResponseSchema };
   if (path.startsWith("/shipping-carriers")) return { schema: adminShippingCarrierSchema };
   if (path.startsWith("/shipping-tariffs")) return { schema: adminShippingTariffRowSchema };
   if (path.startsWith("/product-packages")) return { schema: adminPackageRowSchema };

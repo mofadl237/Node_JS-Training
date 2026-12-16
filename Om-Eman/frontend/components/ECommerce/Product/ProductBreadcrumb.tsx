@@ -37,7 +37,7 @@ export const ProductBreadcrumb = async ({ locale, slug, name, category, subcateg
     <div className="space-y-3">
       <JsonLd data={buildBreadcrumbJsonLd({ siteUrl: SITE_URL, locale, items })} />
       <nav aria-label={t("breadcrumb")} className="text-sm text-ink-soft">
-        <ol className="flex flex-wrap items-center gap-2">
+        <ol className="flex flex-wrap items-center gap-1.5 text-xs [overflow-wrap:anywhere] sm:text-sm">
           <li><Link href="/" className="hover:text-ink">{t("home")}</Link></li>
           <li aria-hidden="true">/</li>
           <li><Link href="/products" className="hover:text-ink">{t("title")}</Link></li>

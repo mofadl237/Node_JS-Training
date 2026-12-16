@@ -1,0 +1,18 @@
+@layer components {
+  .product-description {
+    & :is(h2, h3, h4, h5, h6) { @apply mb-2 mt-4 font-display text-lg font-semibold text-ink; }
+    & h2 { @apply text-xl; }
+    & :is(p, ul, ol, blockquote) { @apply mb-3; }
+    & :is(ul, ol) { @apply space-y-1 ps-6 marker:text-primary; }
+    & ul { @apply list-disc; }
+    & ol { @apply list-decimal; }
+    & :is(b, strong) { @apply font-bold text-ink; }
+    & :is(mark, .highlight) { @apply rounded-sm bg-accent/25 px-1 font-semibold text-ink; }
+    & :is(blockquote, .note) { @apply rounded-md border-s-4 border-primary bg-primary/5 p-3 text-ink; }
+    & .lead { @apply text-lg font-medium text-ink; }
+    & a { @apply font-semibold text-primary underline underline-offset-4 transition-colors hover:text-ink; }
+    & hr { @apply my-4 border-ink/15; }
+    & > :first-child { @apply mt-0; }
+    & > :last-child { @apply mb-0; }
+  }
+}

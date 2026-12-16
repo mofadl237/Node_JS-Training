@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, useRef } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, m } from "motion/react";
 import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -25,10 +26,11 @@ const MobileNavMenu = ({ id, isOpen, onClose }: IProps) => {
   useBodyScrollLock(isOpen);
   useDialogFocus({ isOpen, panelRef, initialFocusRef: closeButtonRef });
 
-  return (
+  if (typeof document === "undefined") return null;
+  return createPortal(
     <AnimatePresence>
       {isOpen ? (
-        <>
+        <m.div key="menu" className="fixed inset-0 z-[80] h-dvh lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
           <m.button
             type="button"
             aria-hidden="true"
@@ -38,7 +40,7 @@ const MobileNavMenu = ({ id, isOpen, onClose }: IProps) => {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="fixed inset-x-0 bottom-0 top-28 z-40 cursor-default bg-ink/25 backdrop-blur-sm sm:hidden"
+            className="absolute inset-0 cursor-default bg-ink/35 backdrop-blur-sm"
           />
           <m.div
             ref={panelRef}
@@ -46,16 +48,16 @@ const MobileNavMenu = ({ id, isOpen, onClose }: IProps) => {
             role="dialog"
             aria-modal="true"
             aria-label={t("menuTitle")}
-            initial={{ opacity: 0, y: -12 }}
+            initial={{ opacity: 0, y: 32 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
+            exit={{ opacity: 0, y: 32 }}
             transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-x-0 bottom-0 top-28 z-50 overflow-x-hidden overflow-y-auto overscroll-contain border-t border-ink/10 bg-paper/95 px-4 pb-8 pt-5 shadow-floating backdrop-blur-xl sm:hidden"
+            className="absolute inset-y-0 end-0 w-full max-w-md overflow-x-hidden overflow-y-auto overscroll-contain bg-paper px-4 pb-[max(2rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] shadow-floating"
           >
             <div className="mx-auto flex w-full max-w-md flex-col gap-6">
-              <div className="flex min-w-0 items-start justify-between gap-3">
+              <div className="sticky top-0 z-10 flex min-w-0 items-center justify-between gap-3 border-b border-ink/10 bg-paper py-3">
                 <div className="flex min-w-0 flex-col gap-1">
-                  <p className="truncate font-display text-lg font-bold text-ink">{t("menuTitle")}</p>
+                  <p className="truncate font-display text-2xl font-bold text-ink">{t("menuTitle")}</p>
                   <p className="truncate text-xs text-ink-soft">{t("brandTagline")}</p>
                 </div>
                 <button
@@ -64,23 +66,24 @@ const MobileNavMenu = ({ id, isOpen, onClose }: IProps) => {
                   onClick={onClose}
                   aria-label={t("closeMenu")}
                   title={t("closeMenu")}
-                  className={cn(headerControlClass, "shrink-0")}
+                  className={cn(headerControlClass, "size-12 shrink-0")}
                 >
                   <X aria-hidden="true" className="size-5" />
                 </button>
               </div>
-              <MobileNavItems onClose={onClose} />
-              <div className="flex items-center gap-2 border-t border-ink/10 pt-4" data-navbar-popover="">
+              <div className="flex items-center justify-end gap-3" data-navbar-popover="">
                 <Suspense fallback={<div className={headerSkeletonClass} aria-hidden="true" />}>
                   <LocaleSwitcher />
                 </Suspense>
                 <ThemeSwitcher />
               </div>
+              <MobileNavItems onClose={onClose} />
             </div>
           </m.div>
-        </>
+        </m.div>
       ) : null}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   );
 };
 

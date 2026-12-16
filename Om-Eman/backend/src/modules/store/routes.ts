@@ -12,6 +12,7 @@ import contentRouter from "./content/routes.js";
 import sitemapRouter from "./sitemap/routes.js";
 import shippingRouter from "./shipping/routes.js";
 import couponsRouter from "./coupons/routes.js";
+import locationsRouter from "../locations/router.js";
 
 // Public/customer-facing storefront API. Mounted under /api/store.
 // Dashboard endpoints live in the generated modules, not here.
@@ -30,5 +31,6 @@ router.use("/", contentRouter);
 router.use("/", sitemapRouter);
 router.use("/", shippingRouter);
 router.use("/", couponsRouter);
+router.use("/locations", locationsRouter);
 
 export default router;

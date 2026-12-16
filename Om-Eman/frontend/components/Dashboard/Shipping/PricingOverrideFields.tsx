@@ -1,0 +1,71 @@
+"use client";
+
+import { useState } from "react";
+import { useTranslations } from "next-intl";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/Button";
+import { useSaveAdminShippingOverrideMutation } from "@/store/dashboardShippingPricingEndpoints";
+import {
+  adminShippingOverridePayloadSchema,
+  adminShippingPricingStateSchema,
+} from "@/validation/adminShippingPricing";
+import PricingFormFields, { type IPricingFieldValues } from "./PricingFormFields";
+
+type TState = ReturnType<typeof adminShippingPricingStateSchema.parse>;
+type TOverride = TState["overrides"][number];
+type TBase = TState["base"];
+
+interface IProps {
+  locationId: string;
+  override: TOverride | undefined;
+  base: TBase;
+  canEdit: boolean;
+}
+
+const PricingOverrideFields = ({ locationId, override, base, canEdit }: IProps) => {
+  const t = useTranslations();
+  const [save, { isLoading }] = useSaveAdminShippingOverrideMutation();
+  const [values, setValues] = useState<IPricingFieldValues>({
+    baseCost: override?.baseCost ?? base?.baseCost ?? "",
+    etaMinDays: String(override?.etaMinDays ?? base?.etaMinDays ?? ""),
+    etaMaxDays: String(override?.etaMaxDays ?? base?.etaMaxDays ?? ""),
+    isActive: override?.isActive ?? true,
+    notes: "",
+  });
+
+  const handleSave = async () => {
+    const parsed = adminShippingOverridePayloadSchema.safeParse({
+      baseCost: values.baseCost,
+      etaMinDays: values.etaMinDays,
+      etaMaxDays: values.etaMaxDays,
+      isActive: values.isActive,
+    });
+    if (!parsed.success) {
+      toast.error(t("dashboard.validation.decimalFormat"));
+      return;
+    }
+    try {
+      await save({ locationId, body: parsed.data }).unwrap();
+      toast.success(t("dashboard.shipping.pricing.saved"));
+    } catch {
+      toast.error(t("dashboard.shipping.errorTitle"));
+    }
+  };
+
+  return (
+    <div className="mt-5 border-t border-ink/10 pt-5">
+      <PricingFormFields values={values} onChange={setValues} disabled={!canEdit || isLoading} />
+      {canEdit ? (
+        <Button type="button" className="mt-5" isLoading={isLoading} onClick={() => void handleSave()}>
+          {t("dashboard.shipping.pricing.saveOverride")}
+        </Button>
+      ) : (
+        <p className="mt-4 text-sm text-ink-soft">
+          {t("dashboard.shipping.pricing.ownerOnly")}
+        </p>
+      )}
+    </div>
+  );
+};
+
+export default PricingOverrideFields;

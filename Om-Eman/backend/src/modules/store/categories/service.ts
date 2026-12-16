@@ -35,9 +35,14 @@ interface ICountRow {
   count: bigint;
 }
 
+interface IExtraCountRow {
+  categoryId: string;
+  count: bigint;
+}
+
 export class StoreCategoriesService {
   async getTree(): Promise<IStoreCategoryNode[]> {
-    const [categories, counts] = await Promise.all([
+    const [categories, subcategoryCounts, extraCounts] = await Promise.all([
       prisma.category.findMany({
         where: { isActive: true },
         orderBy: { sortOrder: "asc" },
@@ -77,10 +82,29 @@ export class StoreCategoriesService {
         WHERE s."isActive" = TRUE
         GROUP BY s."id"
       `,
+      prisma.$queryRaw<IExtraCountRow[]>`
+        SELECT pc."categoryId", COUNT(*) AS "count"
+        FROM "ProductCategory" pc
+        JOIN "Product" p
+          ON p."id" = pc."productId"
+          AND p."status" = 'ACTIVE'
+          AND (p."publishedAt" IS NULL OR p."publishedAt" <= now())
+        JOIN "Subcategory" s ON s."id" = p."primarySubcategoryId" AND s."isActive"
+        JOIN "Category" c ON c."id" = s."categoryId" AND c."isActive"
+        WHERE pc."categoryId" <> s."categoryId"
+          AND EXISTS (
+            SELECT 1 FROM "ProductPackage" pk
+            WHERE pk."productId" = p."id" AND pk."isActive" AND pk."isPublished"
+          )
+        GROUP BY pc."categoryId"
+      `,
     ]);
 
     const countsBySubcategory = new Map(
-      counts.map((row) => [row.subcategoryId, Number(row.count)]),
+      subcategoryCounts.map((row) => [row.subcategoryId, Number(row.count)]),
+    );
+    const extrasByCategory = new Map(
+      extraCounts.map((row) => [row.categoryId, Number(row.count)]),
     );
 
     return categories.map((category) => {
@@ -105,7 +129,7 @@ export class StoreCategoriesService {
         sortOrder: category.sortOrder,
         productsCount: subcategories.reduce(
           (sum, subcategory) => sum + subcategory.productsCount,
-          0,
+          extrasByCategory.get(category.id) ?? 0,
         ),
         subcategories,
       };

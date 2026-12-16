@@ -8,6 +8,7 @@ export type {
 export interface IProductResponse {
   id: string;
   primarySubcategoryId: string;
+  categoryIds: string[];
   nameAr: string;
   nameEn: string | null;
   slug: string;

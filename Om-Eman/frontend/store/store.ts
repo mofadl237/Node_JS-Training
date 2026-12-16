@@ -2,6 +2,7 @@ import { configureStore } from "@reduxjs/toolkit";
 import { baseApi } from "./baseApi";
 import { dashboardApi } from "./dashboardApi";
 import "./dashboardPackageEndpoints";
+import "./egyptLocationsApi";
 
 export const store = configureStore({
   reducer: {

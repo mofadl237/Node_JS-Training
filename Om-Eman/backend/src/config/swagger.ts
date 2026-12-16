@@ -15,7 +15,12 @@ type TOpenApiResponses = Record<string, unknown>;
 
 // Models excluded from modules:generate (EXCLUDED_MODELS) have no live CRUD
 // routes, so their generated metadata must not leak into the API spec.
-const unmountedModules = new Set(["AuthAccount", "Session", "AuthVerificationToken"]);
+const unmountedModules = new Set([
+  "AuthAccount",
+  "Session",
+  "AuthVerificationToken",
+  "ProductCategory",
+]);
 const exposedMetadata = moduleMetadata.filter((meta) => !unmountedModules.has(meta.modelName));
 // Preserved action routers own these writes; the generic CRUD routes are not
 // mounted by modules:generate.
@@ -155,6 +160,13 @@ function fieldSchema(field: IModuleFieldMetadata): TOpenApiSchema {
       schema = {};
   }
 
+  if (field.isArray) {
+    return {
+      type: "array",
+      items: schema,
+      ...(field.isOptional ? { nullable: true } : {}),
+    };
+  }
   if (field.isOptional) schema.nullable = true;
   return schema;
 }

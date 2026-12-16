@@ -91,8 +91,20 @@ export const getAdminProductHasImage = async (
   return { ok: true, data: result.data.items.length > 0 };
 };
 
-export const getAdminCategories = (): Promise<TAdminResult<IAdminCategory[]>> =>
-  adminFetch<IAdminCategory[]>(
-    "categories?limit=100&sortBy=nameAr&sortOrder=asc",
-    adminCategoryListSchema,
-  );
+export const getAdminCategories = async (): Promise<TAdminResult<IAdminCategory[]>> => {
+  const categories: IAdminCategory[] = [];
+  let page = 1;
+
+  while (true) {
+    const result = await adminFetch(
+      `categories?page=${page}&limit=100&sortBy=nameAr&sortOrder=asc`,
+      adminCategoryListSchema,
+      adminPaginationMetaSchema,
+    );
+    if (!result.ok) return result;
+
+    categories.push(...result.data);
+    if (!result.meta?.hasNextPage) return { ok: true, data: categories };
+    page += 1;
+  }
+};

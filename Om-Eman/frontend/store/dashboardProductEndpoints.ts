@@ -38,6 +38,7 @@ export const ADMIN_API_TAG_TYPES = [
   "AdminPayments",
   "AdminCarriers",
   "AdminShippingTariffs",
+  "AdminShippingPricing",
   "AdminPromotions",
   "AdminCoupons",
 ] as const;

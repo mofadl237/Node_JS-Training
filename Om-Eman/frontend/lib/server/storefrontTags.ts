@@ -12,7 +12,7 @@ export const revalidateProductTags = (
   const productTags = slugs
     .filter((slug): slug is string => typeof slug === "string" && slug.length > 0)
     .map(storeProductTag);
-  revalidateStorefrontTags([STORE_PRODUCTS_TAG, ...productTags]);
+  revalidateStorefrontTags([STORE_PRODUCTS_TAG, STORE_CATEGORIES_TAG, ...productTags]);
 };
 
 export const revalidateCatalogTags = (): void =>

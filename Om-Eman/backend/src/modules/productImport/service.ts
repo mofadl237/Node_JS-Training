@@ -284,7 +284,7 @@ export class ProductImportService {
         : Promise.resolve([]),
       prisma.subcategory.findMany({
         where: { id: { in: subcategoryIds } },
-        select: { id: true },
+        select: { id: true, categoryId: true },
       }),
     ]);
 
@@ -295,8 +295,8 @@ export class ProductImportService {
         .map((item) => item.barcode)
         .filter((barcode): barcode is string => Boolean(barcode)),
     );
-    const existingSubcategoryIds = new Set(
-      existingSubcategories.map((item) => item.id),
+    const categoryBySubcategoryId = new Map(
+      existingSubcategories.map((item) => [item.id, item.categoryId]),
     );
 
     const ready: IProductImportCandidate[] = [];
@@ -307,7 +307,7 @@ export class ProductImportService {
       if (existingSlugs.has(candidate.data.slug)) {
         reasons.push(`slug "${candidate.data.slug}" already exists`);
       }
-      if (!existingSubcategoryIds.has(candidate.data.primarySubcategoryId)) {
+      if (!categoryBySubcategoryId.has(candidate.data.primarySubcategoryId)) {
         reasons.push(
           `primarySubcategoryId "${candidate.data.primarySubcategoryId}" does not exist`,
         );
@@ -336,9 +336,22 @@ export class ProductImportService {
 
     for (const candidate of ready) {
       try {
+        const categoryId = categoryBySubcategoryId.get(
+          candidate.data.primarySubcategoryId,
+        );
+        if (!categoryId) {
+          errors.push({
+            row: candidate.row,
+            message: `primarySubcategoryId "${candidate.data.primarySubcategoryId}" does not exist`,
+          });
+          continue;
+        }
         const created = await prisma.product.create({
           data: {
             ...buildProductData(candidate.data),
+            categoryLinks: {
+              create: { category: { connect: { id: categoryId } } },
+            },
             ...(candidate.packageData
               ? { packages: { create: candidate.packageData } }
               : {}),

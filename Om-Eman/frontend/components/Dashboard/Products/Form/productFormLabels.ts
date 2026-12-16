@@ -7,6 +7,12 @@ export interface IProductFormLabels {
   cancel: string;
   notice: string;
   selectSubcategory: string;
+  categorySelectionHint: string;
+  searchCategories: string;
+  noCategoriesFound: string;
+  categoriesRequired: string;
+  removeCategory: string;
+  primaryCategory: string;
   slugHint: string;
   slugChangeWarning: string;
   readOnlyHint: string;
@@ -17,6 +23,7 @@ export interface IProductFormLabels {
     descriptionAr: string;
     descriptionEn: string;
     primarySubcategoryId: string;
+    categories: string;
     productType: string;
     status: string;
     brand: string;
@@ -37,6 +44,12 @@ export const buildProductFormLabels = (t: TTranslate, isEdit: boolean): IProduct
   cancel: t("dashboard.products.form.cancel"),
   notice: t("dashboard.products.form.notice"),
   selectSubcategory: t("dashboard.products.form.selectSubcategory"),
+  categorySelectionHint: t("dashboard.products.form.categorySelectionHint"),
+  searchCategories: t("dashboard.products.form.searchCategories"),
+  noCategoriesFound: t("dashboard.products.form.noCategoriesFound"),
+  categoriesRequired: t("dashboard.products.form.categoriesRequired"),
+  removeCategory: t("dashboard.products.form.removeCategory"),
+  primaryCategory: t("dashboard.products.form.primaryCategory"),
   slugHint: t("dashboard.products.form.slugHint"),
   slugChangeWarning: t("dashboard.products.form.slugChangeWarning"),
   readOnlyHint: t("dashboard.products.form.readOnlyHint"),
@@ -47,6 +60,7 @@ export const buildProductFormLabels = (t: TTranslate, isEdit: boolean): IProduct
     descriptionAr: t("dashboard.products.fields.descriptionAr"),
     descriptionEn: t("dashboard.products.fields.descriptionEn"),
     primarySubcategoryId: t("dashboard.products.fields.primarySubcategoryId"),
+    categories: t("dashboard.products.fields.categories"),
     productType: t("dashboard.products.fields.productType"),
     status: t("dashboard.products.fields.status"),
     brand: t("dashboard.products.fields.brand"),
