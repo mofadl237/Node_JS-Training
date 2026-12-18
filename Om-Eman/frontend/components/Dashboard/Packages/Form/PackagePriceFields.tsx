@@ -3,10 +3,7 @@
 import { memo } from "react";
 import { useTranslations } from "next-intl";
 import { useFormState, type UseFormReturn } from "react-hook-form";
-import {
-  FORM_CONTROL_INTERACTION_CLASS,
-  FORM_SETTINGS_MOTION_CLASS,
-} from "@/components/Dashboard/Products/Form/formControlClass";
+import { FORM_CONTROL_INTERACTION_CLASS, FORM_SETTINGS_MOTION_CLASS } from "@/components/Dashboard/Products/Form/formControlClass";
 import FormFieldError from "@/components/Dashboard/Products/Form/FormFieldError";
 import { FormSelect } from "@/components/Dashboard/Products/Form/FormSelect";
 import { Input } from "@/components/ui/Input";
@@ -16,6 +13,7 @@ import { toIsoDateTime } from "@/lib/packageFormValues";
 import type { TPackageForm } from "@/validation/adminPackageForm";
 import type { IPackageFormLabels } from "../packageFormLabels";
 import MoneyInput from "./MoneyInput";
+import PackageCostField from "./PackageCostField";
 
 interface IProps {
   form: UseFormReturn<TPackageForm>;
@@ -114,7 +112,7 @@ const PackagePriceFields = ({ form, isBusy, labels, currency }: IProps) => {
             aria-invalid={showError("compareAtPrice")}
             aria-describedby={showError("compareAtPrice") ? errorId("compareAtPrice") : `${FIELD_IDS.compareAtPrice}-hint`}
             disabled={isBusy}
-            {...form.register("compareAtPrice", { setValueAs: normalizeDecimalInput })}
+            {...form.register("compareAtPrice", { setValueAs: (value) => normalizeDecimalInput(value) || null })}
           />
           <span className="whitespace-nowrap rounded-sm bg-surface-2 px-2 py-1 text-sm font-semibold tabular-nums text-ink">{currency}</span>
         </div>
@@ -125,6 +123,7 @@ const PackagePriceFields = ({ form, isBusy, labels, currency }: IProps) => {
         )}
         {showError("compareAtPrice") ? <FormFieldError id={errorId("compareAtPrice")} message={tRoot(resolvePackageFieldKey(errors.compareAtPrice))} /> : null}
       </div>
+      <PackageCostField form={form} isBusy={isBusy} currency={currency} />
       <div className="space-y-1.5 sm:col-span-2">
         <label htmlFor={FIELD_IDS.saleEndsAt} className="block text-sm font-semibold text-ink" dir="ltr">
           {labels.fields.saleEndsAt}

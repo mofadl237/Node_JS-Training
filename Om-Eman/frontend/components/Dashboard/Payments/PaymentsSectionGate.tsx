@@ -6,6 +6,7 @@ import { canReviewPayments } from "@/lib/dashboardRoles";
 import { isLocale } from "@/lib/locale";
 import { requireEmployee } from "@/lib/server/requireEmployee";
 import PaymentsQueueSection from "./PaymentsQueueSection";
+import { paymentPeriodSchema } from "@/validation/adminPaymentSummary";
 
 interface IProps {
   params: Promise<{ locale: string }>;
@@ -22,8 +23,12 @@ const PaymentsSectionGate = async ({ params, searchParams }: IProps) => {
     return <ErrorState title={t("dashboard.paymentQueue.forbiddenTitle")} body={t("dashboard.errors.forbidden")} />;
   }
 
-  const query = normalizeAdminPaymentQueueQuery(await searchParams);
-  return <PaymentsQueueSection locale={safeLocale} query={query} canManageDestinations={employee.role === "OWNER"} />;
+  const filters = await searchParams;
+  const query = normalizeAdminPaymentQueueQuery(filters);
+  const range = paymentPeriodSchema.safeParse({ from: filters.from || undefined, to: filters.to || undefined,
+    receiptPage: filters.receiptPage });
+  return <PaymentsQueueSection locale={safeLocale} query={query} period={range.success ? range.data : null}
+    canManageDestinations={employee.role === "OWNER"} />;
 };
 
 export default PaymentsSectionGate;

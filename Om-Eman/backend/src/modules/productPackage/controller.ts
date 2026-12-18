@@ -2,6 +2,10 @@ import type { NextFunction, Request, Response } from "express";
 import { ApiResponse } from "../../shared/response.js";
 import { ProductPackageService } from "./service.js";
 import type { IListProductPackageQuery } from "./types.js";
+import type { IAuthRequest } from "../../middlewares/auth.middleware.js";
+
+const visiblePackage = (req: IAuthRequest, row: Awaited<ReturnType<ProductPackageService["getById"]>>) =>
+  req.employee?.role === "OWNER" || req.employee?.role === "ADMIN" ? row : { ...row, costPrice: null };
 
 export class ProductPackageController {
   private readonly service: ProductPackageService;
@@ -35,7 +39,7 @@ export class ProductPackageController {
       return ApiResponse.paginated(
         res,
         "ProductPackage records fetched successfully",
-        result.items,
+        result.items.map((row) => visiblePackage(req, row)),
         result.meta,
       );
     } catch (error) {
@@ -52,7 +56,7 @@ export class ProductPackageController {
       const rawId = req.params["id"];
       const id = Array.isArray(rawId) ? (rawId[0] ?? "") : (rawId ?? "");
       const result = await this.service.getById(id);
-      return ApiResponse.ok(res, "ProductPackage fetched successfully", result);
+      return ApiResponse.ok(res, "ProductPackage fetched successfully", visiblePackage(req, result));
     } catch (error) {
       next(error);
     }

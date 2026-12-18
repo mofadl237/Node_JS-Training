@@ -40,6 +40,8 @@ export const ADMIN_PACKAGE_SORT_BY_VALUES = [
 
 export type TAdminPackageSortBy = (typeof ADMIN_PACKAGE_SORT_BY_VALUES)[number];
 
+const costPrice = z.string().trim().regex(/^\d{1,14}(?:\.\d{1,4})?$/, "dashboard.validation.decimalFormat").nullish();
+
 export const packageFormSchema = z
   .object({
     productId: z
@@ -53,6 +55,7 @@ export const packageFormSchema = z
     sizeValue: positiveDecimalSchema,
     sizeUnit: sizeUnitSchema,
     sellingPrice: positiveDecimalSchema,
+    costPrice,
     compareAtPrice: positiveDecimalSchema.optional().nullable(),
     saleEndsAt: z.string().datetime().optional().nullable(),
     stockStatus: stockStatusSchema,
@@ -74,6 +77,7 @@ export const packageUpdateFormSchema = z
     sizeValue: positiveDecimalSchema,
     sizeUnit: sizeUnitSchema,
     sellingPrice: positiveDecimalSchema,
+    costPrice,
     compareAtPrice: positiveDecimalSchema.nullable(),
     saleEndsAt: z.string().datetime().nullable(),
     stockStatus: stockStatusSchema,

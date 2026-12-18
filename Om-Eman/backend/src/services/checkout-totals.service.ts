@@ -13,6 +13,7 @@ import {
   type IOnlineIncentiveItem,
 } from "./online-payment-incentives.service.js";
 import { buildCheckoutIncentiveSnapshot } from "./checkout-incentive-snapshot.service.js";
+import { netSalesByItem } from "./checkout-net-sales.js";
 
 // Money rules for checkout: coupon discount, shipping tariff, tax rate, and
 // the grand total. Extracted from guest-checkout.service.ts so each file
@@ -52,6 +53,7 @@ async function readTaxRate(tx: ITransactionClient): Promise<number> {
 }
 
 export interface ICheckoutTotalsResult {
+  netSalesByItem: Prisma.Decimal[];
   subtotal: Prisma.Decimal;
   eligibleProductSubtotal: Prisma.Decimal;
   onlinePaymentProductDiscount: Prisma.Decimal;
@@ -165,6 +167,8 @@ export async function computeCheckoutTotals(
 
   return {
     subtotal: roundMoney(params.subtotal),
+    netSalesByItem: netSalesByItem(params.items, incentiveConfig.product.config?.eligibility ?? null,
+      onlineProduct.onlinePaymentProductDiscount, taxableSubtotal),
     eligibleProductSubtotal: onlineProduct.eligibleProductSubtotal,
     onlinePaymentProductDiscount:
       onlineProduct.onlinePaymentProductDiscount,

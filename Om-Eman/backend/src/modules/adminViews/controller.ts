@@ -3,6 +3,7 @@ import type { IAuthRequest } from "../../middlewares/auth.middleware.js";
 import { ApiResponse } from "../../shared/response.js";
 import { AdminViewsService } from "./service.js";
 import { getAdminPaymentSummary } from "./payment-summary.js";
+import type { IPaymentPeriod } from "./schemas/payment-summary.js";
 import type { IListAdminProductsQuery } from "./validation.js";
 import type { IListAdminOrdersQuery } from "./validation.js";
 
@@ -79,12 +80,12 @@ export class AdminViewsController {
   };
 
   getPaymentSummary = async (
-    _req: IAuthRequest,
+    req: IAuthRequest,
     res: Response,
     next: NextFunction,
   ): Promise<Response | void> => {
     try {
-      return ApiResponse.ok(res, "Collected payment totals fetched successfully", await getAdminPaymentSummary());
+      return ApiResponse.ok(res, "Collected payment totals fetched successfully", await getAdminPaymentSummary(req.query as unknown as IPaymentPeriod));
     } catch (error) {
       next(error);
     }

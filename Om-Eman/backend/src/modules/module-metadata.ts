@@ -4067,6 +4067,14 @@ export const moduleMetadata: IModuleMetadata[] = [
         "isId": false
       },
       {
+        "name": "costPrice",
+        "type": "Decimal",
+        "kind": "scalar",
+        "isOptional": true,
+        "hasDefault": false,
+        "isId": false
+      },
+      {
         "name": "compareAtPrice",
         "type": "Decimal",
         "kind": "scalar",
@@ -4210,6 +4218,14 @@ export const moduleMetadata: IModuleMetadata[] = [
         "isId": false
       },
       {
+        "name": "costPrice",
+        "type": "Decimal",
+        "kind": "scalar",
+        "isOptional": true,
+        "hasDefault": false,
+        "isId": false
+      },
+      {
         "name": "compareAtPrice",
         "type": "Decimal",
         "kind": "scalar",
@@ -4333,6 +4349,14 @@ export const moduleMetadata: IModuleMetadata[] = [
         "type": "Decimal",
         "kind": "scalar",
         "isOptional": false,
+        "hasDefault": false,
+        "isId": false
+      },
+      {
+        "name": "costPrice",
+        "type": "Decimal",
+        "kind": "scalar",
+        "isOptional": true,
         "hasDefault": false,
         "isId": false
       },

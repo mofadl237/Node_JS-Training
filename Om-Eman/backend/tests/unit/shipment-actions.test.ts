@@ -1,6 +1,7 @@
 import {
   EOrderStatus,
   EShipmentStatus,
+  Prisma,
 } from "@prisma/client";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -32,6 +33,7 @@ interface ITxOverrides {
   shipmentStatus?: EShipmentStatus;
   activeCount?: number;
   carrierMissing?: boolean;
+  online?: boolean;
 }
 
 function makeTx(overrides: ITxOverrides = {}) {
@@ -62,6 +64,8 @@ function makeTx(overrides: ITxOverrides = {}) {
       findUnique: vi.fn().mockResolvedValue({
         id: ORDER_ID,
         status: overrides.orderStatus ?? EOrderStatus.PREPARING,
+        grandTotal: new Prisma.Decimal("225.0000"),
+        payments: overrides.online ? [{ method: "ONLINE_TRANSFER", status: "CONFIRMED" }] : [{ method: "COD", status: "PENDING" }],
       }),
       update: vi.fn(),
     },
@@ -120,6 +124,11 @@ beforeEach(() => {
 });
 
 describe("createShipment", () => {
+  it("never collects cash again on a confirmed online payment", async () => {
+    useTx({ online: true });
+    await createShipment({ orderId: ORDER_ID, carrierId: CARRIER_ID, expectedCost: "75", codAmount: "225" }, actor);
+    expect(tx.shipment.create.mock.calls[0]?.[0].data.codAmount).toBeNull();
+  });
   it("creates a PENDING shipment with a server number, history and audit, without touching the order", async () => {
     useTx();
 
@@ -144,6 +153,7 @@ describe("createShipment", () => {
         orderId: ORDER_ID,
         carrierId: CARRIER_ID,
         expectedCost: expect.anything(),
+        codAmount: new Prisma.Decimal("225"),
       }),
       select: expect.any(Object),
     });

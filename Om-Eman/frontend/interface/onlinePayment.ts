@@ -28,6 +28,12 @@ export interface IOnlinePaymentDestinationsPayload {
   methods: IOnlinePaymentDestination[];
 }
 
+interface IReceiptOrder {
+  orderId: string;
+  orderNumber: string;
+  amount: string;
+}
+
 export interface IAdminPaymentSummary {
   cod: string;
   online: string;
@@ -36,4 +42,31 @@ export interface IAdminPaymentSummary {
   wallets: string;
   unclassified: string;
   currency: string;
+  total: string;
+  shipping: string;
+  tax: string;
+  sales: string;
+  cost: string;
+  profit: string;
+  partner: string;
+  owner: string;
+  outstanding: string;
+  receiptCount: number;
+  incomplete: number;
+  receipts: (IReceiptOrder & { method: "COD" | "ONLINE_TRANSFER"; at: string })[];
+  pending: (IReceiptOrder & { carrier: string; delivered: string; due: string })[];
+  products: {
+    sku: string;
+    name: string;
+    nameEn: string | null;
+    quantity: string;
+    unitPrice: string;
+    listPrice: string | null;
+    unitCost: string | null;
+    sales: string | null;
+    discounts: string | null;
+    profit: string | null;
+    partner: string | null;
+    owner: string | null;
+  }[];
 }

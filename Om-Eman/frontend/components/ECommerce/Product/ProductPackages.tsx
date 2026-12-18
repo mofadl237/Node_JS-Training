@@ -16,11 +16,11 @@ export const ProductPackages = ({ locale, packages, productName, selectedId, onS
   const t = useTranslations("productDetail");
 
   return (
-    <section className="space-y-3">
-      <h2 className="font-display text-xl text-ink">{t("packagesTitle")}</h2>
-      <ul className="grid gap-3 sm:grid-cols-2">
+    <section className="space-y-2.5">
+      <h2 className="font-display text-base text-ink">{t("packagesTitle")}</h2>
+      <ul className="grid grid-cols-2 gap-2">
         {packages.map((pkg) => (
-          <li key={pkg.id}>
+          <li key={pkg.id} className="min-w-0">
             <ProductPackageOption
               pkg={pkg}
               locale={locale}

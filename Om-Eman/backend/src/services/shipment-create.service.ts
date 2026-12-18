@@ -33,7 +33,10 @@ async function performCreate(
 
   const order = await tx.order.findUnique({
     where: { id: input.orderId },
-    select: { id: true, status: true },
+    select: {
+      id: true, status: true, grandTotal: true,
+      payments: { where: { status: { in: ["CONFIRMED", "PENDING"] } }, select: { method: true, status: true } },
+    },
   });
   if (!order) {
     throw new NotFoundError("Order not found", "ORDER_NOT_FOUND");
@@ -69,6 +72,8 @@ async function performCreate(
     );
   }
 
+  const collectOnDelivery = order.payments.some((payment) => payment.method === "COD" && payment.status === "PENDING")
+    && !order.payments.some((payment) => payment.status === "CONFIRMED");
   const shipmentNumber = await allocateDocumentNumber(tx, {
     documentType: "SHIPMENT",
     prefix: "SHP",
@@ -81,10 +86,7 @@ async function performCreate(
       carrierId: carrier.id,
       trackingNumber: input.trackingNumber ?? null,
       expectedCost: toDecimal(input.expectedCost),
-      codAmount:
-        input.codAmount === null || input.codAmount === undefined
-          ? null
-          : toDecimal(input.codAmount),
+      codAmount: collectOnDelivery ? order.grandTotal : null,
       etaMinDays: input.etaMinDays ?? null,
       etaMaxDays: input.etaMaxDays ?? null,
       notes: input.notes ?? null,

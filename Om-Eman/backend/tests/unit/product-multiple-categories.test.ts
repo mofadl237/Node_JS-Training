@@ -41,7 +41,8 @@ describe("multiple product categories", () => {
 
     expect(categoryIds).toMatchObject({ type: "String", isArray: true });
     expect(generator).toContain('"ProductCategory"');
-    expect(generator).toContain('SPECIALIZED_MODULE_MODELS = new Set(["Product"])');
+    expect(generator).toMatch(/SPECIALIZED_MODULE_MODELS = new Set\(\[[^\]]*"Product"/);
+    expect(generator).toMatch(/SPECIALIZED_MODULE_MODELS = new Set\(\[[^\]]*"ProductPackage"/);
   });
 
   it("backfills every legacy product from its primary subcategory", () => {

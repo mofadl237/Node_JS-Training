@@ -64,7 +64,11 @@ describe("dashboard payment actions", () => {
     expect(resolveAdminProxyTarget("GET", route, new URLSearchParams())).toMatchObject({ ok: true });
     expect(resolveAdminProxyTarget("POST", route, new URLSearchParams())).toMatchObject({ ok: false });
     const schema = adminReadTarget("/admin-views/payments/summary")?.schema;
-    const summary = { cod: "17.0000", online: "22.0000", bank: "2.0000", instapay: "15.0000", wallets: "5.0000", unclassified: "0", currency: "EGP" };
+    const summary = { cod: "17.0000", online: "22.0000", bank: "2.0000", instapay: "15.0000", wallets: "5.0000", unclassified: "0", currency: "EGP",
+      total: "39", shipping: "5", tax: "0", sales: "34", cost: "14", profit: "20", partner: "3", owner: "17",
+      outstanding: "0", incomplete: 0, receiptCount: 0, receipts: [], products: [], pending: [] };
+    expect(resolveAdminProxyTarget("GET", route, new URLSearchParams("from=2026-02-01&to=2026-01-01")).ok).toBe(false);
+    expect(resolveAdminProxyTarget("GET", route, new URLSearchParams("from=2026-02-01&to=2026-02-01")).ok).toBe(true);
     expect(schema?.safeParse(summary).success).toBe(true);
     expect(schema?.safeParse({ ...summary, cod: 17 }).success).toBe(false);
   });

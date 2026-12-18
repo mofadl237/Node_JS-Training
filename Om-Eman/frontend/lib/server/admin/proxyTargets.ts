@@ -36,7 +36,7 @@ export interface IAdminTargetSchema {
 export const adminDeleteResponseSchema = zod.undefined();
 
 export const adminReadTarget = (path: string): IAdminTargetSchema | null => {
-  if (path === "/admin-views/payments/summary") return { schema: adminPaymentSummarySchema };
+  if (path.split("?")[0] === "/admin-views/payments/summary") return { schema: adminPaymentSummarySchema };
   if (path === "/admin-views/orders" || path.startsWith("/admin-views/orders?")) {
     return { schema: adminOrderListSchema, metaSchema: adminPaginationMetaSchema };
   }

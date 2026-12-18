@@ -28,7 +28,7 @@ interface IEnum {
 const ROOT = process.cwd();
 const SCHEMA_PATH = path.join(ROOT, "prisma", "schema.prisma");
 const MODULES_PATH = path.join(ROOT, "src", "modules");
-const SPECIALIZED_MODULE_MODELS = new Set(["Product"]);
+const SPECIALIZED_MODULE_MODELS = new Set(["Product", "ProductPackage"]);
 const PRESERVED_MODULE_FOLDERS = new Set([
   ...Array.from(SPECIALIZED_MODULE_MODELS, lowerFirst),
   "auth",
@@ -321,10 +321,15 @@ function parseSchema(source: string): { models: IModel[]; enums: IEnum[] } {
   return { models, enums };
 }
 
+function internalSnapshot(model: IModel, field: IField): boolean {
+  return model.name === "OrderItem" && ["unitCostSnapshot", "listPriceSnapshot", "netSalesSnapshot"].includes(field.name);
+}
+
 function responseFields(model: IModel): IField[] {
   return model.fields.filter(
     (field) =>
       field.kind !== "relation" &&
+      !internalSnapshot(model, field) &&
       !field.isList &&
       !(passwordModels.has(model.name) && field.name === "passwordHash"),
   );
@@ -351,7 +356,7 @@ function sortableFields(model: IModel): IField[] {
 
 function createFields(model: IModel): IField[] {
   return model.fields.filter((field) => {
-    if (field.kind === "relation" || field.isList) return false;
+    if (field.kind === "relation" || field.isList || internalSnapshot(model, field)) return false;
     if (field.name === "createdAt" || field.name === "updatedAt") return false;
     if (field.name === "id" && field.hasDefault) return false;
     return true;
@@ -1883,6 +1888,7 @@ async function main(): Promise<void> {
     'import invoiceActionsRouter from "./invoiceActions/router.js";',
     'import adminViewsRouter from "./adminViews/router.js";',
     'import merchantSettingsRouter from "./merchantSettings/router.js";',
+    'import shippingPricingRouter from "./shippingPricing/router.js";',
   ];
   const mountLines: string[] = [
     'router.use("/auth", authRouter);',
@@ -1896,6 +1902,7 @@ async function main(): Promise<void> {
     'router.use("/invoices", invoiceActionsRouter);',
     'router.use("/admin-views", adminViewsRouter);',
     'router.use("/merchant-settings", merchantSettingsRouter);',
+    'router.use("/shipping-pricing", shippingPricingRouter);',
   ];
 
   for (const model of models) {

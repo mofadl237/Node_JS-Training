@@ -62,6 +62,7 @@ function application(
 
 function totals(): ICheckoutTotalsResult {
   return {
+    netSalesByItem: [money(200)],
     subtotal: money(200),
     eligibleProductSubtotal: money(200),
     onlinePaymentProductDiscount: money(0),
@@ -103,6 +104,8 @@ function item(overrides: Partial<IPreparedItem> = {}): IPreparedItem {
     skuSnapshot: "SKU-1",
     quantity: money(1),
     unitPrice: money(200),
+    unitCostSnapshot: money(120),
+    listPriceSnapshot: money(230),
     lineTotal: money(200),
     bundleSnapshot: null,
     ...overrides,

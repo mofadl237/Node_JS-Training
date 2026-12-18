@@ -8,6 +8,7 @@ import { resolveAdminErrorKey } from "@/lib/adminError";
 import type { TLocale } from "@/lib/locale";
 import { getAdminPayments } from "@/lib/server/adminOrderQueries";
 import type { TAdminPaymentListQuery } from "@/validation/adminPayments";
+import type { TPaymentPeriod } from "@/validation/adminPaymentSummary";
 import PaymentQueueCard from "./PaymentQueueCard";
 import PaymentsCollectedSummary from "./PaymentsCollectedSummary";
 import PaymentsQueueCount from "./PaymentsQueueCount";
@@ -16,10 +17,11 @@ import PaymentsQueueRefresh from "./PaymentsQueueRefresh";
 interface IProps {
   locale: TLocale;
   query: TAdminPaymentListQuery;
+  period: TPaymentPeriod | null;
   canManageDestinations: boolean;
 }
 
-const PaymentsQueueSection = async ({ locale, query, canManageDestinations }: IProps) => {
+const PaymentsQueueSection = async ({ locale, query, period, canManageDestinations }: IProps) => {
   const [result, t] = await Promise.all([getAdminPayments(query), getTranslations({ locale })]);
   const isOutOfRange = result.ok && result.meta && result.meta.total > 0 && result.meta.page > result.meta.totalPages;
   const total = result.ok ? result.meta?.total : undefined;
@@ -44,7 +46,8 @@ const PaymentsQueueSection = async ({ locale, query, canManageDestinations }: IP
           ) : null}
         </div>
       </header>
-      <PaymentsCollectedSummary locale={locale} />
+      <PaymentsCollectedSummary locale={locale} period={period} />
+      <h2 className="font-display text-xl text-ink">{t("dashboard.profit.queue")}</h2>
       {!result.ok ? (
         <ErrorState title={t("dashboard.paymentQueue.errorTitle")} body={t(resolveAdminErrorKey(result))} />
       ) : isOutOfRange ? (

@@ -7,6 +7,7 @@ import {
   validateQuery,
 } from "../../middlewares/validate.middleware.js";
 import { AdminViewsController } from "./controller.js";
+import { paymentPeriodSchema } from "./schemas/payment-summary.js";
 import {
   adminOrderIdParamSchema,
   listAdminOrdersQuerySchema,
@@ -46,6 +47,7 @@ router.get(
 router.get(
   "/payments/summary",
   authorize(EEmployeeRole.OWNER, EEmployeeRole.ADMIN),
+  validateQuery(paymentPeriodSchema),
   controller.getPaymentSummary,
 );
 

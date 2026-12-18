@@ -15,16 +15,18 @@ import ShipmentDetailsFields from "./ShipmentDetailsFields";
 interface IProps {
   orderId: string;
   codDefault: string | null;
+  grandTotal: string;
+  shipping: string;
 }
 
-const CreateShipmentDialog = ({ orderId, codDefault }: IProps) => {
+const CreateShipmentDialog = ({ orderId, codDefault, grandTotal, shipping }: IProps) => {
   // 1- state
   const t = useTranslations("dashboard.orders.shipments");
   const { isBusy, feedback, clearFeedback, create } = useShipmentActions();
   const [loadCarriers, carrierQuery] = useLazyGetAdminShippingCarriersQuery();
   const form = useForm<TShipmentCreateFormInput, unknown, TShipmentCreateForm>({
     resolver: zodResolver(adminShipmentCreateFormSchema),
-    defaultValues: initialShipmentForm(codDefault),
+    defaultValues: initialShipmentForm(codDefault, shipping),
   });
   const carriers = carrierQuery.data?.data.filter((carrier) => carrier.isActive) ?? [];
   const canSubmit = carrierQuery.isSuccess && !carrierQuery.isFetching && !carrierQuery.isError && carriers.length > 0;
@@ -34,7 +36,7 @@ const CreateShipmentDialog = ({ orderId, codDefault }: IProps) => {
   const handleLoad = () => { void loadCarriers(); };
   const handleOpen = () => {
     clearFeedback();
-    form.reset(initialShipmentForm(codDefault));
+    form.reset(initialShipmentForm(codDefault, shipping));
     handleLoad();
   };
   const handleConfirm = async () => {
@@ -47,7 +49,7 @@ const CreateShipmentDialog = ({ orderId, codDefault }: IProps) => {
       }
       clearFeedback();
       isSaved = await create(shipmentCreateBodyFromForm(orderId, isCod, values));
-      if (isSaved) form.reset(initialShipmentForm(codDefault));
+      if (isSaved) form.reset(initialShipmentForm(codDefault, shipping));
     })();
     return isSaved;
   };
@@ -57,6 +59,8 @@ const CreateShipmentDialog = ({ orderId, codDefault }: IProps) => {
     <OrderActionDialog size="lg" title={t("createTitle")} body={t("createBody")} actionLabel={t("create")}
       isBusy={isBusy} isConfirmDisabled={!canSubmit} onOpen={handleOpen} onConfirm={handleConfirm} feedback={feedback}>
       <div className="mt-4 space-y-3">
+        <p className="rounded-md bg-primary/10 p-3 font-semibold">{t("orderTotal", { grandTotal, shipping })}</p>
+        {!isCod && <p className="text-sm text-ink-soft">{t("noCollection")}</p>}
         <ShipmentCarrierField carriers={carriers} field={form.register("carrierId")} isBusy={isBusy}
           isLoading={carrierQuery.isFetching || carrierQuery.isUninitialized}
           loadError={carrierQuery.isError ? resolveAdminErrorKey(carrierQuery.error) : undefined}

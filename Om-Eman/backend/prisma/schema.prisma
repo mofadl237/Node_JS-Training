@@ -614,6 +614,7 @@ model ProductPackage {
   sizeValue    Decimal   @db.Decimal(18, 4)
   sizeUnit     ESizeUnit
   sellingPrice Decimal   @db.Decimal(18, 4)
+  costPrice    Decimal?  @db.Decimal(18, 4)
 
   // Display-only original price. sellingPrice is always what the customer pays.
   // When set, compareAtPrice must be greater than sellingPrice (SQL CHECK).
@@ -794,6 +795,9 @@ model OrderItem {
   skuSnapshot           String
   quantity              Decimal  @db.Decimal(18, 4)
   unitPrice             Decimal  @db.Decimal(18, 4)
+  unitCostSnapshot      Decimal? @db.Decimal(18, 4)
+  listPriceSnapshot     Decimal? @db.Decimal(18, 4)
+  netSalesSnapshot      Decimal? @db.Decimal(18, 4)
   discountAmount        Decimal  @default(0) @db.Decimal(18, 4)
   taxRateSnapshot       Decimal? @db.Decimal(9, 6)
   taxAmount             Decimal  @default(0) @db.Decimal(18, 4)

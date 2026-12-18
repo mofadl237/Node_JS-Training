@@ -20,7 +20,7 @@ import {
   type TAdminPaymentListQuery,
 } from "@/validation/adminPayments";
 import { adminShippingCarrierListSchema } from "@/validation/adminShippingCarrier";
-import { adminPaymentSummarySchema } from "@/validation/adminPaymentSummary";
+import { adminPaymentSummarySchema, type TPaymentPeriod } from "@/validation/adminPaymentSummary";
 import type { IAdminPaymentSummary } from "@/interface/onlinePayment";
 
 const CARRIERS_PATH =
@@ -52,8 +52,12 @@ export const getAdminOrder = (id: string): Promise<TAdminResult<IOrderView>> => 
   );
 };
 
-export const getAdminPaymentSummary = (): Promise<TAdminResult<IAdminPaymentSummary>> =>
-  adminFetch("admin-views/payments/summary", adminPaymentSummarySchema);
+export const getAdminPaymentSummary = (period: TPaymentPeriod): Promise<TAdminResult<IAdminPaymentSummary>> => {
+  const params = new URLSearchParams({ receiptPage: String(period.receiptPage) });
+  if (period.from) params.set("from", period.from);
+  if (period.to) params.set("to", period.to);
+  return adminFetch(`admin-views/payments/summary?${params}`, adminPaymentSummarySchema);
+};
 
 export const getAdminPayments = (
   query: TAdminPaymentListQuery,

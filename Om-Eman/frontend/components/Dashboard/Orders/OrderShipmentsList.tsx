@@ -13,9 +13,11 @@ interface IProps extends Pick<IOrderView, "order" | "shipments" | "payments"> {
 
 const OrderShipmentsList = async ({ locale, role, order, shipments, payments }: IProps) => {
   const t = await getTranslations({ locale, namespace: "dashboard.orders" });
-  const isCod = payments.some(({ method }) => method === "COD");
+  const isCod = payments.some(({ method, status }) => method === "COD" && status === "PENDING")
+    && !payments.some(({ status }) => status === "CONFIRMED");
   const createAction = canCreateShipment(role, order.status, shipments) ? (
-    <CreateShipmentDialog orderId={order.id} codDefault={isCod ? order.grandTotal : null} />
+    <CreateShipmentDialog orderId={order.id} codDefault={isCod ? order.grandTotal : null}
+      grandTotal={order.grandTotal} shipping={order.shippingTotal} />
   ) : null;
 
   return (

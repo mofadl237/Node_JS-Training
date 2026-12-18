@@ -15,6 +15,7 @@ export interface IProductPackageResponse {
   sizeValue: Prisma.Decimal;
   sizeUnit: ESizeUnit;
   sellingPrice: Prisma.Decimal;
+  costPrice: Prisma.Decimal | null;
   compareAtPrice: Prisma.Decimal | null;
   saleEndsAt: Date | null;
   stockStatus: EStockStatus;

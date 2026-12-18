@@ -27,7 +27,7 @@ const ShipmentDetailsFields = ({ form, isCod, isBusy }: IProps) => {
         required readOnly={isBusy} inputMode="decimal" dir="ltr" error={errors.expectedCost?.message} />
       {isCod ? (
         <OrderActionInput label={t("dashboard.orders.shipments.codAmountField", { currency })} field={register("codAmount")}
-          readOnly={isBusy} inputMode="decimal" dir="ltr" error={errors.codAmount?.message}
+          readOnly inputMode="decimal" dir="ltr" error={errors.codAmount?.message}
           hint={t("dashboard.orders.shipments.codPrefillHint")} />
       ) : null}
       <OrderActionInput label={t("dashboard.orders.shipments.etaMinField")} field={register("etaMinDays")}

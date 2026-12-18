@@ -17,6 +17,8 @@ export interface ICheckoutPackageRow {
   nameAr: string | null;
   nameEn: string | null;
   sellingPrice: Prisma.Decimal;
+  costPrice: Prisma.Decimal | null;
+  compareAtPrice: Prisma.Decimal | null;
   isActive: boolean;
   isPublished: boolean;
   stockStatus: EStockStatus;
@@ -45,6 +47,8 @@ export interface IPreparedItem {
   skuSnapshot: string;
   quantity: Prisma.Decimal;
   unitPrice: Prisma.Decimal;
+  unitCostSnapshot: Prisma.Decimal | null;
+  listPriceSnapshot: Prisma.Decimal;
   lineTotal: Prisma.Decimal;
   bundleSnapshot: Prisma.InputJsonValue | null;
 }
@@ -69,6 +73,8 @@ export async function loadCheckoutPackages(
       nameAr: true,
       nameEn: true,
       sellingPrice: true,
+      costPrice: true,
+      compareAtPrice: true,
       isActive: true,
       isPublished: true,
       stockStatus: true,
@@ -169,6 +175,8 @@ export function prepareCheckoutItems(
       skuSnapshot: pkg.sku,
       quantity,
       unitPrice,
+      unitCostSnapshot: pkg.costPrice,
+      listPriceSnapshot: pkg.compareAtPrice ?? unitPrice,
       lineTotal,
       bundleSnapshot,
     } satisfies IPreparedItem;

@@ -48,6 +48,7 @@ export const adminPackageRowSchema = z.object({
   sizeValue: decimalStringSchema,
   sizeUnit: z.enum(["G", "KG", "ML", "L", "PIECE", "PACK", "OTHER"]),
   sellingPrice: decimalStringSchema,
+  costPrice: decimalStringSchema.nullish(),
   compareAtPrice: decimalStringSchema.nullable(),
   saleEndsAt: z.string().datetime().nullable(),
   stockStatus: z.enum(["IN_STOCK", "OUT_OF_STOCK"]),

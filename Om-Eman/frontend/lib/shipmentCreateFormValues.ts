@@ -1,9 +1,9 @@
 import type { TShipmentCreateForm, TShipmentCreateFormInput } from "@/validation/adminShipmentCreateForm";
 import type { TAdminShipmentCreateBody } from "@/validation/adminShipmentActions";
 
-export const initialShipmentForm = (codDefault: string | null): TShipmentCreateFormInput => ({
+export const initialShipmentForm = (codDefault: string | null, shipping = ""): TShipmentCreateFormInput => ({
   carrierId: "",
-  expectedCost: "",
+  expectedCost: shipping,
   codAmount: codDefault ?? "",
   etaMinDays: "",
   etaMaxDays: "",

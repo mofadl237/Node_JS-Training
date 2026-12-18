@@ -12,6 +12,7 @@ export interface IAdminPackageRow {
   sizeValue: string;
   sizeUnit: TPackageSizeUnit;
   sellingPrice: string;
+  costPrice?: string | null;
   compareAtPrice: string | null;
   saleEndsAt: string | null;
   stockStatus: TPackageStockStatus;
@@ -71,6 +72,7 @@ export interface ICreatePackagePayload {
   sizeValue: string;
   sizeUnit: TPackageSizeUnit;
   sellingPrice: string;
+  costPrice?: string | null;
   compareAtPrice?: string | null;
   saleEndsAt?: string | null;
   stockStatus: TPackageStockStatus;
@@ -87,6 +89,7 @@ export interface IUpdatePackagePayload {
   sizeValue: string;
   sizeUnit: TPackageSizeUnit;
   sellingPrice: string;
+  costPrice?: string | null;
   compareAtPrice: string | null;
   saleEndsAt: string | null;
   stockStatus: TPackageStockStatus;

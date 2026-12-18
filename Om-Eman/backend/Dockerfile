@@ -64,7 +64,7 @@ COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/data ./data
 
 USER node
-CMD ["sh", "-ec", "if [ -d prisma/migrations ]; then npx prisma migrate deploy --config prisma7.config.ts; fi; exec node dist/deployment/shipping-startup.js"]
+CMD ["sh", "-ec", "if [ -d prisma/migrations ]; then npx prisma migrate deploy --config prisma7.config.ts; fi; exec node dist/deployment/shipping-startup.js --payments"]
 
 
 # ==========================================
@@ -108,5 +108,5 @@ USER node
 
 EXPOSE 3000
 
-ENTRYPOINT ["sh", "-ec", "node dist/deployment/shipping-startup.js && exec \"$@\"", "--"]
+ENTRYPOINT ["sh", "-ec", "node dist/deployment/shipping-startup.js --payments && exec \"$@\"", "--"]
 CMD ["node", "dist/server.js"]

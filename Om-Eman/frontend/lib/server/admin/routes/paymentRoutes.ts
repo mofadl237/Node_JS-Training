@@ -1,4 +1,5 @@
 import { adminPaymentIdSchema } from "@/validation/adminOrderCommon";
+import { paymentPeriodSchema } from "@/validation/adminPaymentSummary";
 import {
   adminPaymentConfirmBodySchema,
   adminPaymentListQuerySchema,
@@ -28,7 +29,10 @@ export const paymentRoutes: readonly IAdminProxyRoute[] = [
   {
     method: "GET",
     segments: ["admin-views", "payments", "summary"],
-    parseQuery: parseEmptyQuery,
+    parseQuery: (params) => {
+      const result = paymentPeriodSchema.safeParse(Object.fromEntries(params));
+      return result.success ? params : null;
+    },
   },
   {
     method: "GET",

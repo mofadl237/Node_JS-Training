@@ -6,9 +6,11 @@ import {
 } from "@prisma/client";
 import { prisma } from "../config/prisma.js";
 import { env } from "../config/env.js";
+import { logger } from "../utils/logger/index.js";
 import {
   allocateDocumentNumber,
 } from "./document-number.service.js";
+import { sendNewOrderNotification } from "./order-notification-email.js";
 import {
   loadCheckoutPackages,
   prepareCheckoutItems,
@@ -48,7 +50,7 @@ export async function createGuestOrder(
   const quote = input.quoteId ? validateCheckoutQuotePreflight(input.quoteId, input.paymentMethod) : null;
   const proofFolder = await verifyCheckoutProof(input);
   const paymentStatus = proofFolder ? EPaymentStatus.PROOF_UPLOADED : EPaymentStatus.PENDING;
-  return prisma.$transaction(async (tx) => {
+  const transactionResult = await prisma.$transaction(async (tx) => {
     if (proofFolder) await claimCheckoutProof(tx, proofFolder);
     const savedDestinations = input.paymentMethod === "ONLINE_TRANSFER" ? await tx.systemSetting.findUnique({
       where: { key: ONLINE_PAYMENT_DESTINATIONS_KEY }, select: { value: true },
@@ -147,7 +149,7 @@ export async function createGuestOrder(
         clientIp: input.clientIp ?? null,
         clientUserAgent: input.clientUserAgent ?? null,
         items: {
-          create: preparedItems.map((item) => ({
+          create: preparedItems.map((item, index) => ({
             productId: item.productId,
             productPackageId: item.productPackageId,
             productNameArSnapshot: item.productNameArSnapshot,
@@ -157,6 +159,9 @@ export async function createGuestOrder(
             skuSnapshot: item.skuSnapshot,
             quantity: item.quantity,
             unitPrice: item.unitPrice,
+            unitCostSnapshot: item.unitCostSnapshot,
+            listPriceSnapshot: item.listPriceSnapshot,
+            netSalesSnapshot: totals.netSalesByItem[index]!,
             lineTotal: item.lineTotal,
             ...(item.bundleSnapshot !== null
               ? { bundleSnapshot: item.bundleSnapshot }
@@ -222,7 +227,7 @@ export async function createGuestOrder(
       });
     }
 
-    return {
+    const result = {
       orderId: order.id,
       orderNumber,
       trackingToken,
@@ -239,5 +244,36 @@ export async function createGuestOrder(
         currency: env.DEFAULT_CURRENCY,
       },
     };
+
+    return {
+      result,
+      notification: {
+        orderNumber,
+        orderId: order.id,
+        customerName: [input.firstName, input.lastName].filter(Boolean).join(" ") || input.recipientName,
+        phone,
+        email: input.email,
+        address: input.address,
+        recipientName: input.recipientName,
+        items: preparedItems.map((item) => ({
+          name: item.productNameArSnapshot ?? item.productNameEnSnapshot ?? item.skuSnapshot,
+          quantity: item.quantity.toNumber(),
+          unitPrice: item.unitPrice.toFixed(4),
+          lineTotal: item.lineTotal.toFixed(4),
+        })),
+        totals: result.totals,
+        paymentMethod: input.paymentMethod,
+        customerNotes: input.customerNotes,
+      },
+    };
   });
+
+  void sendNewOrderNotification(transactionResult.notification).catch((error) => {
+    logger.warn("Order notification email failed", {
+      orderNumber: transactionResult.result.orderNumber,
+      error: error instanceof Error ? error.message : String(error),
+    });
+  });
+
+  return transactionResult.result;
 }

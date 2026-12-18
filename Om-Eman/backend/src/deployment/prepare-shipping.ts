@@ -9,7 +9,7 @@ const migration = new URL(
   "../../prisma/migrations-manual/20261214_egypt_locations_shipping_pricing.sql", import.meta.url,
 );
 
-async function connect(connectionString: string): Promise<Client> {
+export async function connect(connectionString: string): Promise<Client> {
   for (let attempt = 1; ; attempt++) {
     const db = new Client({ connectionString, connectionTimeoutMillis: 5000 });
     try {

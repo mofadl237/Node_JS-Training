@@ -13,6 +13,7 @@ const FIELD_FOCUS_ORDER: readonly FieldPath<TPackageForm>[] = [
   "sizeValue",
   "sizeUnit",
   "sellingPrice",
+  "costPrice",
   "compareAtPrice",
   "saleEndsAt",
   "stockStatus",

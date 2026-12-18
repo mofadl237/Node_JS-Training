@@ -78,6 +78,9 @@ async function performSettlement(
   const { payment, orderPaymentStatus } =
     await confirmCodPaymentInTransaction(tx, shipment.orderId, actor);
 
+  if (!payment.amount.equals(codCollected)) {
+    throw new ConflictError("Shipment and payment totals differ", "COD_AMOUNT_MISMATCH");
+  }
   const updated = await tx.shipment.update({
     where: { id: shipment.id },
     data: {

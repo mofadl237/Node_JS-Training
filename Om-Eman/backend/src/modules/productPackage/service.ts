@@ -23,6 +23,7 @@ const selectProductPackage = {
   sizeValue: true,
   sizeUnit: true,
   sellingPrice: true,
+  costPrice: true,
   compareAtPrice: true,
   saleEndsAt: true,
   stockStatus: true,
