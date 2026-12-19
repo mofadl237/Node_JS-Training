@@ -54,6 +54,14 @@ const CheckoutContent = ({ cart, onlinePaymentOptions, onOrderPlaced }: IProps) 
     paymentMethod,
     onlinePaymentMethodId,
   });
+  const onlinePreview = useCheckoutQuote({
+    governorate,
+    city,
+    items,
+    couponCode,
+    paymentMethod: "ONLINE_TRANSFER",
+    onlinePaymentMethodId: onlinePaymentMethodId ?? onlinePaymentOptions[0]?.id,
+  });
   const activeStep = !governorate || !city ? 0 : quote ? 2 : 1;
   const proofFile = proofSelection && proofSelection.quoteId === quote?.quoteId ? proofSelection.file : null;
   const displayedQuoteErrorKey = isExpired
@@ -78,7 +86,14 @@ const CheckoutContent = ({ cart, onlinePaymentOptions, onOrderPlaced }: IProps) 
           <CheckoutStepper activeStep={activeStep} />
           <CheckoutItems lines={cart.lines} />
           <CheckoutAddressForm form={form} />
-          <CheckoutPaymentMethod form={form} isDisabled={isSubmitting} onlinePaymentOptions={onlinePaymentOptions} />
+          <CheckoutPaymentMethod
+            form={form}
+            isDisabled={isSubmitting}
+            onlinePaymentOptions={onlinePaymentOptions}
+            currentQuote={quote}
+            onlinePreviewQuote={onlinePreview.quote}
+            isPreviewLoading={onlinePreview.isLoading}
+          />
           {paymentMethod === "ONLINE_TRANSFER" ? <CheckoutOnlineProofFields key={quote?.quoteId} quote={quote}
             methodId={onlinePaymentMethodId} disabled={isSubmitting} onFileChange={(file) => setProofSelection(file && quote ? { file, quoteId: quote.quoteId } : null)} onReferenceChange={setTransactionReference} /> : null}
         </div>

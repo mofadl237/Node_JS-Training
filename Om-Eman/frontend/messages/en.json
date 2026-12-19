@@ -430,7 +430,16 @@
       "unexpected": "Something unexpected happened during checkout.",
       "networkUnclear": "We cannot confirm whether your order was submitted. Please wait and contact us before retrying.",
       "receiptStorageFailed": "Your order was submitted, but we could not save the receipt in this browser. Contact us immediately and do not submit again."
-    }
+    },
+    "paymentMethodHint": "Choose a payment method. We show your savings before you place the order.",
+    "paymentCodHint": "Pay the courier on delivery.",
+    "paymentOnlineHint": "Transfer online and upload the receipt to confirm your order.",
+    "onlineSaveBadge": "Save {amount}",
+    "onlineDiscountProducts": "Save {amount} on products with online payment.",
+    "onlineDiscountShipping": "Save {amount} on shipping with online payment.",
+    "onlineDiscountBoth": "Save {amount} on products + shipping with online payment.",
+    "onlineDiscountCalculating": "Calculating online payment discount for your address and cart...",
+    "onlineDiscountEncourage": "Choose online payment to lower your final total before confirming."
   },
   "orderSuccess": {
     "metaTitle": "Order submitted | Om Eman",
@@ -2015,21 +2024,69 @@
     "home": "Home",
     "breadcrumb": "FAQ",
     "title": "Frequently asked questions",
-    "subtitle": "Short answers about browsing Om Eman products and contacting the store.",
+    "subtitle": "Clear answers about quality, orders, payment, shipping, and returns at Om Eman.",
     "metaTitle": "FAQ | Om Eman",
-    "metaDescription": "Short answers about browsing Om Eman products and contacting the store.",
+    "metaDescription": "Clear answers about quality, orders, payment, shipping, and returns at Om Eman.",
     "items": {
-      "products": {
-        "question": "What can I browse in the store?",
-        "answer": "You can browse the products listed on the products page."
+      "quality": {
+        "question": "How can I be sure of the quality of products from Om Eman?",
+        "answer": "We carefully select our products and show each product’s specifications and quality grade on its page. We do not make claims about origin, authenticity, or quality grade unless based on reliable information available to us."
+      },
+      "originalFirstGrade": {
+        "question": "Are all products original and first grade?",
+        "answer": "Not all products are necessarily the same grade, and we make that clear. We carry products of different quality grades depending on the item and source, and we make sure the description reflects the actual product, not just a marketing label."
+      },
+      "photosMatch": {
+        "question": "Will the product I receive be the same as in the photos?",
+        "answer": "We try to make the photos and description as close as possible to the actual product. Natural products such as herbs and spices may vary slightly in colour or grain size depending on harvest and source, without necessarily indicating a difference in quality."
+      },
+      "fresh": {
+        "question": "Are the products fresh?",
+        "answer": "We store products in conditions suitable to their nature and take care with packaging to preserve their quality, aroma, and properties as much as possible."
+      },
+      "returnDifferentQuality": {
+        "question": "Can I return a product if I am not happy with its quality?",
+        "answer": "Yes. If the product differs from the specifications shown on the site, you can request a return within 48 hours of delivery. We refund the full product value, and return shipping costs are split equally between us and you, according to the returns policy."
+      },
+      "wrongItemShipping": {
+        "question": "Who pays return shipping if the product is different from what I ordered?",
+        "answer": "If you receive a different product, or if we made a mistake, we cover the full return shipping cost."
+      },
+      "openedPackage": {
+        "question": "Can products be returned after opening the package?",
+        "answer": "If there is a quality problem or the product differs from the description, contact us before taking any action and we will review the case and agree on the right solution. Changing your mind after opening food or herbal packages is subject to the product’s nature, condition, and food-safety requirements."
+      },
+      "returnNoReason": {
+        "question": "Can I return a product without a reason?",
+        "answer": "Your right to return is preserved if the product is still in its original condition and food or herbal packages have not been opened. If you change your mind for reasons unrelated to quality or an error on our side, you pay the full return shipping cost, and the product value is refunded after we receive and inspect it."
+      },
+      "paymentMethods": {
+        "question": "What payment methods are available?",
+        "answer": "You can currently pay on delivery (cash on delivery), and we will announce any additional payment methods when available."
+      },
+      "governorates": {
+        "question": "Do you deliver to all governorates in Egypt?",
+        "answer": "We accept orders for shipping to the governorates and areas covered by our available shipping providers, and you can see the estimated shipping cost during checkout."
+      },
+      "tracking": {
+        "question": "How can I track my order?",
+        "answer": "After the order is prepared and shipped, we provide shipment details or an available tracking method so you can check your order status."
+      },
+      "editCancel": {
+        "question": "Can I edit or cancel my order after confirming it?",
+        "answer": "You can contact us as soon as possible to request an edit or cancellation. Whether we can apply it depends on the order stage, especially if the shipment has already been prepared or handed to the shipping provider."
+      },
+      "wholesale": {
+        "question": "Do you offer wholesale prices for restaurants and traders?",
+        "answer": "We welcome working with restaurants, traders, and businesses. Contact us with the items and quantities you need so we can review suitable prices and offers."
       },
       "contact": {
-        "question": "How can I contact Om Eman?",
-        "answer": "The contact links available in the footer are the supported way to get in touch."
+        "question": "How can I contact customer service?",
+        "answer": "You can reach us through the contact links shown on the site, and we will help with questions about products, orders, shipping, and returns."
       },
-      "wishlist": {
-        "question": "Can I save products to a wishlist?",
-        "answer": "No. Saving is not active yet; the wishlist page is informational only."
+      "whyOmEman": {
+        "question": "Why choose Om Eman?",
+        "answer": "We aim to offer a buying experience built on trust before the sale: clear descriptions, attention to quality, honest dealing, and making sure every customer knows exactly what they are buying."
       }
     }
   },

@@ -5,58 +5,129 @@ import { useTranslations } from "next-intl";
 import CheckoutFocusSection from "@/components/ECommerce/Checkout/CheckoutFocusSection";
 import { useWatch, type UseFormReturn } from "react-hook-form";
 import { resolveCheckoutFieldErrorKey } from "@/lib/checkoutFieldError";
+import { cn } from "@/lib/utils";
 import type { TCheckoutForm } from "@/validation/checkout";
 import type { IOnlinePaymentOption } from "@/interface/onlinePayment";
+import type { ICheckoutQuote } from "@/interface";
 import OnlinePaymentChannelPicker from "./OnlinePaymentChannelPicker";
 
 interface IProps {
   form: UseFormReturn<TCheckoutForm>;
   isDisabled: boolean;
   onlinePaymentOptions: IOnlinePaymentOption[];
+  currentQuote: ICheckoutQuote | null;
+  onlinePreviewQuote: ICheckoutQuote | null;
+  isPreviewLoading: boolean;
 }
 
-const CheckoutPaymentMethod = ({ form, isDisabled, onlinePaymentOptions }: IProps) => {
+type TIncentiveKind = "products" | "shipping" | "both";
+
+function toNum(value: string | undefined): number {
+  const n = Number(value ?? "0");
+  return Number.isFinite(n) ? n : 0;
+}
+
+function formatEgp(value: number, currency: string): string {
+  const fixed = Math.abs(value % 1) < 0.0001 ? value.toFixed(0) : value.toFixed(2);
+  return fixed + " " + currency;
+}
+
+function resolveIncentiveKind(product: number, shipping: number): TIncentiveKind | null {
+  if (product > 0 && shipping > 0) return "both";
+  if (product > 0) return "products";
+  if (shipping > 0) return "shipping";
+  return null;
+}
+
+function incentiveLabel(t: ReturnType<typeof useTranslations>, kind: TIncentiveKind, amount: number, currency: string): string {
+  const amountText = formatEgp(amount, currency);
+  if (kind === "both") return t("checkout.onlineDiscountBoth", { amount: amountText });
+  if (kind === "products") return t("checkout.onlineDiscountProducts", { amount: amountText });
+  return t("checkout.onlineDiscountShipping", { amount: amountText });
+}
+
+function governorateReady(form: UseFormReturn<TCheckoutForm>): boolean {
+  const values = form.getValues();
+  return values.address.governorate.trim().length >= 2 && values.address.city.trim().length >= 2;
+}
+
+const CheckoutPaymentMethod = ({
+  form,
+  isDisabled,
+  onlinePaymentOptions,
+  currentQuote,
+  onlinePreviewQuote,
+  isPreviewLoading,
+}: IProps) => {
   const t = useTranslations();
   const { register, formState } = form;
   const paymentField = register("paymentMethod");
   const paymentMethod = useWatch({ control: form.control, name: "paymentMethod" });
+  const hasOnline = onlinePaymentOptions.length > 0;
+
+  const preview = onlinePreviewQuote;
+  const productDiscount = toNum(preview?.onlinePaymentProductDiscount);
+  const shippingDiscount = toNum(preview?.onlinePaymentShippingDiscount);
+  const totalDiscount = productDiscount + shippingDiscount;
+  const kind = resolveIncentiveKind(productDiscount, shippingDiscount);
+  const showLoading = hasOnline && !preview && isPreviewLoading && governorateReady(form);
+  const codTotal = toNum(currentQuote?.grandTotal);
+  const onlineTotal = toNum(onlinePreviewQuote?.grandTotal);
+  const savingsVsCurrent = codTotal > 0 && onlineTotal > 0 ? Math.max(0, codTotal - onlineTotal) : totalDiscount;
+  const currency = t("common.currencyEgp");
 
   return (
     <CheckoutFocusSection id="checkout-payment">
       <fieldset
         className="space-y-3"
-        aria-describedby={
-          formState.errors.paymentMethod ? "checkout-payment-error" : undefined
-        }
+        aria-describedby={formState.errors.paymentMethod ? "checkout-payment-error" : undefined}
       >
-        <legend className="font-display text-xl text-ink">
-          {t("checkout.paymentMethodTitle")}
-        </legend>
+        <legend className="font-display text-xl text-ink">{t("checkout.paymentMethodTitle")}</legend>
+        <p className="text-sm text-ink-soft">{t("checkout.paymentMethodHint")}</p>
         <div className="grid gap-2 sm:grid-cols-2">
-          <label className="flex items-center gap-2 rounded-md bg-paper p-3 text-ink">
+          <label className={cn("flex items-start gap-2 rounded-xl border p-3 text-ink transition-colors", paymentMethod === "COD" ? "border-ink/20 bg-paper" : "border-ink/10 bg-paper/70")}>
             <input
               type="radio"
               value="COD"
               disabled={isDisabled}
-              className="size-4 accent-primary focus-visible:outline-2 focus-visible:outline-primary"
+              className="mt-0.5 size-4 accent-primary focus-visible:outline-2 focus-visible:outline-primary"
               {...paymentField}
             />
-            <span className="text-sm font-semibold">
-              {t("checkout.paymentCod")}
+            <span className="min-w-0">
+              <span className="block text-sm font-semibold">{t("checkout.paymentCod")}</span>
+              <span className="mt-1 block text-xs text-ink-soft">{t("checkout.paymentCodHint")}</span>
             </span>
           </label>
-          {onlinePaymentOptions.length > 0 ? <label className="flex items-center gap-2 rounded-md bg-paper p-3 text-ink">
-            <input
-              type="radio"
-              value="ONLINE_TRANSFER"
-              disabled={isDisabled}
-              className="size-4 accent-primary focus-visible:outline-2 focus-visible:outline-primary"
-              {...paymentField}
-            />
-            <span className="text-sm font-semibold">
-              {t("checkout.paymentOnline")}
-            </span>
-          </label> : null}
+
+          {hasOnline ? (
+            <label className={cn("relative flex items-start gap-2 rounded-xl border p-3 text-ink transition-colors", paymentMethod === "ONLINE_TRANSFER" ? "border-primary bg-primary/5 ring-1 ring-primary" : "border-primary/25 bg-paper")}>
+              <input
+                type="radio"
+                value="ONLINE_TRANSFER"
+                disabled={isDisabled}
+                className="mt-0.5 size-4 accent-primary focus-visible:outline-2 focus-visible:outline-primary"
+                {...paymentField}
+              />
+              <span className="min-w-0">
+                <span className="flex flex-wrap items-center gap-2">
+                  <span className="text-sm font-semibold">{t("checkout.paymentOnline")}</span>
+                  {kind ? (
+                    <span className="inline-flex rounded-full bg-success/10 px-2 py-0.5 text-[11px] font-semibold text-success">
+                      {t("checkout.onlineSaveBadge", { amount: formatEgp(savingsVsCurrent > 0 ? savingsVsCurrent : totalDiscount, currency) })}
+                    </span>
+                  ) : null}
+                </span>
+                <span className="mt-1 block text-xs text-ink-soft">
+                  {showLoading
+                    ? t("checkout.onlineDiscountCalculating")
+                    : kind
+                      ? incentiveLabel(t, kind, totalDiscount, currency)
+                      : t("checkout.paymentOnlineHint")}
+                </span>
+                {kind ? <span className="mt-1 block text-[11px] text-success">{t("checkout.onlineDiscountEncourage")}</span> : null}
+              </span>
+            </label>
+          ) : null}
         </div>
       </fieldset>
       {paymentMethod === "ONLINE_TRANSFER" ? (
