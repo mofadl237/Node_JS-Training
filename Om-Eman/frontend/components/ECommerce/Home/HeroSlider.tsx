@@ -1,43 +1,45 @@
 "use client";
 
-import { memo } from "react";
-import { m, useReducedMotion } from "motion/react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import HeroControls from "@/components/ECommerce/Home/HeroControls";
 import { StoreImage } from "@/components/shared/StoreImage";
-import { useRotatingIndex } from "@/hooks/useRotatingIndex";
+import { useStoreCarousel } from "@/hooks/useStoreCarousel";
 import { HERO_SLIDES } from "@/lib/brandAssets";
 
-const SLIDE_INTERVAL_MS = 3600;
+const SLIDE_INTERVAL_MS = 6500;
 
 const HeroSlider = () => {
+  // 1- state
   const t = useTranslations("home.hero");
-  const reduceMotion = useReducedMotion();
-  const activeIndex = useRotatingIndex(HERO_SLIDES.length, SLIDE_INTERVAL_MS);
+  const rtl = useLocale() === "ar";
+  const { trackRef, page, goTo, paused, reduced, toggle } = useStoreCarousel(
+    SLIDE_INTERVAL_MS, rtl, HERO_SLIDES.length,
+  );
 
+  // 3- render
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden bg-ink">
-      {HERO_SLIDES.map((slide, index) => (
-        <m.div
-          key={slide}
-          initial={false}
-          animate={{ opacity: index === activeIndex ? 1 : 0 }}
-          transition={{ duration: reduceMotion ? 0 : 0.18, ease: "easeOut" }}
-          className="absolute inset-0"
+    <div role="group" aria-label={t("gallery")} className="order-first min-w-0 md:order-last">
+      <div className="relative rounded-lg border border-accent/50 p-1 shadow-floating md:p-1.5">
+        <div
+          ref={trackRef}
+          className="flex cursor-grab snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-[1rem] select-none [scrollbar-width:none] active:cursor-grabbing [&::-webkit-scrollbar]:hidden"
         >
-          <StoreImage
-            src={slide}
-            alt={t("imageAlt")}
-            sizes="100vw"
-            preload={index === 0}
-            className="object-cover object-center"
-          />
-        </m.div>
-      ))}
-      <div className="absolute inset-0 bg-gradient-to-t from-ink/60 via-ink/15 to-ink/5" />
-      <div className="absolute -start-24 top-10 size-64 rounded-full bg-primary/10 blur-3xl" />
-      <div className="absolute -end-20 bottom-10 size-72 rounded-full bg-accent/10 blur-3xl" />
+          {HERO_SLIDES.map(({ id, src }, index) => (
+            <div key={id} aria-hidden={index !== page} className="relative aspect-video w-full shrink-0 snap-start">
+              <StoreImage
+                src={src}
+                alt={t(`slides.${id}`)}
+                sizes="(min-width: 1600px) 820px, (min-width: 768px) 52vw, 96vw"
+                preload={index === 0}
+                className="object-cover"
+              />
+            </div>
+          ))}
+        </div>
+      </div>
+      <HeroControls page={page} goTo={goTo} paused={paused} toggle={toggle} reduced={reduced} />
     </div>
   );
 };
 
-export default memo(HeroSlider);
+export default HeroSlider;

@@ -1,5 +1,6 @@
 "use client";
 
+import { Info } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { IStorefrontPackage } from "@/interface";
 import { ProductPackageOption } from "./ProductPackageOption";
@@ -31,6 +32,12 @@ export const ProductPackages = ({ locale, packages, productName, selectedId, onS
           </li>
         ))}
       </ul>
+      {packages.length > 0 && (
+        <p className="flex items-start gap-2 rounded-md bg-surface-2 px-3 py-2 text-sm leading-relaxed text-ink">
+          <Info aria-hidden className="mt-0.5 size-4 shrink-0 text-primary" />
+          {t("packageNotice")}
+        </p>
+      )}
     </section>
   );
 };

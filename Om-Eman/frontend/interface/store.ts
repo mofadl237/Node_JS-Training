@@ -79,6 +79,12 @@ export interface IStoreSocial {
   youtube: string | null;
 }
 
+export interface IStoreOnlineProductDiscount {
+  minOrderSubtotal: string | null;
+  discountType: "PERCENTAGE" | "FIXED_AMOUNT";
+  discountValue: string;
+}
+
 export interface IStoreSettings {
   onlinePaymentOptions?: IOnlinePaymentOption[];
   currency: string;
@@ -86,6 +92,7 @@ export interface IStoreSettings {
   // Free-shipping threshold from settings; null when the store has not
   // configured it (the frontend must not display a fake threshold).
   freeShippingThreshold: string | null;
+  onlineProductDiscount?: IStoreOnlineProductDiscount | null;
   contact: IStoreContact;
   social: IStoreSocial;
 }

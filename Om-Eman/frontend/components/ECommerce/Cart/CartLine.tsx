@@ -38,10 +38,8 @@ const CartLine = ({ line, isBusy, onQuantityChange, onRemove }: IProps) => {
     );
   }
 
-  const name =
-    locale === "ar"
-      ? item.nameAr ?? item.productNameAr
-      : item.productNameEn ?? item.productNameAr;
+  const name = locale === "ar" ? item.productNameAr : item.productNameEn || item.productNameAr;
+  const packageName = item.nameAr?.trim();
   const size = [item.sizeValue, item.sizeUnit].filter(Boolean).join(" ");
   const disabled = isBusy || !item.isAvailable || !hasValidQuantity;
 
@@ -60,7 +58,12 @@ const CartLine = ({ line, isBusy, onQuantityChange, onRemove }: IProps) => {
             <Link href={productHref(item.productSlug)} className="font-semibold text-ink hover:text-primary">
               {name}
             </Link>
-            <p className="text-sm text-ink-soft">{size}</p>
+            <p className="text-sm text-ink-soft">
+              {packageName && packageName !== name && packageName !== size && (
+                <><bdi>{packageName}</bdi> · </>
+              )}
+              {size}
+            </p>
           </div>
           {item.isAvailable ? null : <Badge variant="soldOut">{t("unavailable")}</Badge>}
         </div>

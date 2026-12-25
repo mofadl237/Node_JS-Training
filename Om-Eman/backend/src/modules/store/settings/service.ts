@@ -3,6 +3,7 @@ import { env } from "../../../config/env.js";
 import { getOnlinePaymentOptions, type IOnlinePaymentChannel } from "../../../config/online-payment.js";
 import { ONLINE_PAYMENT_DESTINATIONS_KEY } from "../../../shared/managed-settings.js";
 import { parseShippingPricingConfig } from "../../../services/shipping-pricing-config.service.js";
+import { parseOnlinePaymentIncentivesConfig } from "../../../services/online-payment-incentives-config.service.js";
 
 // Public store settings (B5). SystemSetting rows are internal, so this endpoint
 // exposes a hard-coded whitelist only - the customer never sees anything else
@@ -24,12 +25,19 @@ export interface IStoreSocial {
   youtube: string | null;
 }
 
+export interface IStoreOnlineProductDiscount {
+  minOrderSubtotal: string | null;
+  discountType: "PERCENTAGE" | "FIXED_AMOUNT";
+  discountValue: string;
+}
+
 export interface IStoreSettings {
   currency: string;
   taxRate: number | null;
   // Free-shipping threshold from settings; null when the store has not
   // configured it (the frontend must not display a fake threshold).
   freeShippingThreshold: string | null;
+  onlineProductDiscount: IStoreOnlineProductDiscount | null;
   contact: IStoreContact;
   social: IStoreSocial;
   onlinePaymentChannels: IOnlinePaymentChannel[];
@@ -47,6 +55,7 @@ const SETTING_KEYS = [
   "STORE_CONTACT",
   "STORE_SOCIAL",
   ONLINE_PAYMENT_DESTINATIONS_KEY,
+  "ONLINE_PAYMENT_INCENTIVES",
 ] as const;
 
 function readNumber(value: unknown, field: string): number | null {
@@ -65,6 +74,20 @@ function readFreeShippingThreshold(value: unknown): string | null {
   return parsed.thresholdAmount === null
     ? null
     : parsed.thresholdAmount.toFixed(4);
+}
+
+function readOnlineProductDiscount(value: unknown): IStoreOnlineProductDiscount | null {
+  const parsed = parseOnlinePaymentIncentivesConfig(value);
+  if (parsed.product.status !== "OK" || !parsed.product.config) return null;
+  const config = parsed.product.config;
+  const now = new Date();
+  if (config.startsAt && now < config.startsAt) return null;
+  if (config.endsAt && now >= config.endsAt) return null;
+  return {
+    minOrderSubtotal: config.minOrderSubtotal ? config.minOrderSubtotal.toFixed(4) : null,
+    discountType: config.type,
+    discountValue: config.value.toFixed(4),
+  };
 }
 
 function readStringMap(
@@ -121,6 +144,9 @@ export class StoreSettingsService {
       onlinePaymentOptions,
       freeShippingThreshold: readFreeShippingThreshold(
         byKey.get("FREE_SHIPPING_THRESHOLD"),
+      ),
+      onlineProductDiscount: readOnlineProductDiscount(
+        byKey.get("ONLINE_PAYMENT_INCENTIVES"),
       ),
       contact: {
         whatsapp: contact.whatsapp ?? null,

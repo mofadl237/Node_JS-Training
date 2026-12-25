@@ -82,9 +82,18 @@
     "metaDescription": "Om Eman store for natural spices and herbs — clear prices and delivery to your door.",
     "ogImageAlt": "Om Eman identity on a wooden background",
     "hero": {
-      "title": "Natural spices and herbs for your home",
+      "eyebrow": "Om Eman Spices",
+      "title": "A taste of home",
+      "highlight": "in every pinch",
+      "description": "From cumin for your morning ful to spice blends for mahshi, get your favourite herbs and spices delivered to your door.",
       "cta": "Shop now",
-      "imageAlt": "Om Eman identity on a wooden background"
+      "gallery": "Om Eman collections and offers",
+      "slides": {
+        "spices": "Om Eman kabsa and liver spice blends alongside rosemary and dried rose buds",
+        "essentials": "The essentials bundle with black pepper, cumin, coriander and more",
+        "blends": "Special spice blends for mahshi, hawawshi, kofta, chicken and more",
+        "opening": "Opening offer: 5% off with code NEW5%"
+      }
     },
     "trust": {
       "cod": "Cash on delivery",
@@ -144,6 +153,7 @@
     "showImage": "Show image {index} of {name}",
     "descriptionTitle": "Product description",
     "packagesTitle": "Available packages",
+    "packageNotice": "The product may weigh up to 7 g more or less than the weight shown for the selected size.",
     "bundleTitle": "Bundle contents",
     "relatedTitle": "Related products",
     "size": "{value} {unit}",
@@ -268,7 +278,11 @@
         "network": "The connection failed. Please try again in a moment.",
         "unexpected": "The cart could not be merged. Please try again."
       }
-    }
+    },
+    "onlineDiscountRemaining": "Add {amount} {currency} more to reach {min} {currency} and get {discount} off with online payment.",
+    "onlineDiscountReady": "Online payment discount is ready ({discount}) — you save about {saving} {currency} when paying online.",
+    "freeShippingRemaining": "Add {amount} {currency} more to get free shipping (threshold {threshold} {currency}).",
+    "freeShippingReached": "Your order qualifies for free shipping."
   },
   "price": {
     "savedPercent": "You saved {percent}%"

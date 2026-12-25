@@ -17,15 +17,18 @@ import CartLine from "./CartLine";
 import CartState from "./CartState";
 import CartSummary from "./CartSummary";
 
+import type { IStoreOnlineProductDiscount } from "@/interface/store";
+
 interface IProps {
   freeShippingThreshold: string | null;
+  onlineProductDiscount: IStoreOnlineProductDiscount | null;
 }
 
 const subscribeNoop = () => () => undefined;
 const getClientSnapshot = () => true;
 const getServerSnapshot = () => false;
 
-const CartDrawer = ({ freeShippingThreshold }: IProps) => {
+const CartDrawer = ({ freeShippingThreshold, onlineProductDiscount }: IProps) => {
   const t = useTranslations("cart");
   const token = useCartToken();
   const hasHydrated = useSyncExternalStore(subscribeNoop, getClientSnapshot, getServerSnapshot);
@@ -83,6 +86,7 @@ const CartDrawer = ({ freeShippingThreshold }: IProps) => {
           subtotal={data.subtotal}
           itemsCount={data.itemsCount}
           freeShippingThreshold={freeShippingThreshold}
+          onlineProductDiscount={onlineProductDiscount}
           showCheckout={hasHydrated && token !== undefined && !isLoading && !error && data !== undefined && data.itemsCount > 0}
         />
       </div>

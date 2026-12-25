@@ -8,7 +8,7 @@ import { getFeaturedProducts, getStoreProducts } from "@/lib/server/storeQueries
 import { FeaturedGrid } from "./FeaturedGrid";
 import StoreCarousel from "./StoreCarousel";
 
-const PAGE_SIZE = 4;
+const PAGE_SIZE = 3;
 
 export const FeaturedSection = async () => {
   const [featured, latest, locale, t] = await Promise.all([

@@ -92,7 +92,8 @@ export const BRAND_ASSETS = {
 } as const;
 
 export const HERO_SLIDES = [
-  "/hero/2.jpg",
-  "/hero/3.jpg",
-  "/hero/\u0644\u0627\u0641\u062a\u0629 \u0639\u0631\u0648\u0636 \u0627\u0644\u0628\u062f\u0627\u064a\u0629 \u0644\u0623\u0639\u0634\u0627\u0628 \u0623\u0645 \u0625\u064a\u0645\u0627\u0646-1.png",
+  { id: "spices", src: "/assets/hero/spices.webp" },
+  { id: "essentials", src: "/assets/hero/essentials.webp" },
+  { id: "blends", src: "/assets/hero/blends.webp" },
+  { id: "opening", src: "/assets/hero/opening.webp" },
 ] as const;

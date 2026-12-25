@@ -1,0 +1,44 @@
+.store-hero {
+  --hero-cream: light-dark(var(--color-surface), var(--color-ink));
+  --hero-gold: color-mix(in srgb, var(--color-accent) 65%, var(--hero-cream));
+  background-image:
+    radial-gradient(ellipse at 70% 90%, color-mix(in srgb, var(--color-primary) 20%, transparent), transparent 65%),
+    radial-gradient(ellipse at 20% 25%, color-mix(in srgb, var(--color-accent) 10%, transparent), transparent 55%);
+}
+
+.store-hero .hero-shop {
+  background-image: linear-gradient(115deg, var(--hero-gold), color-mix(in srgb, var(--hero-gold) 70%, var(--hero-cream)), var(--hero-gold));
+  box-shadow:
+    inset 0 1px 1px var(--hero-cream),
+    0 3px 0 var(--color-accent),
+    0 10px 32px color-mix(in srgb, var(--color-accent) 24%, transparent);
+}
+
+.store-hero .hero-shop:is(:hover, :focus-visible) {
+  box-shadow:
+    inset 0 1px 1px var(--hero-cream),
+    0 4px 0 var(--color-accent),
+    0 12px 42px color-mix(in srgb, var(--color-accent) 40%, transparent);
+}
+
+@media (width < 48rem) and (height < 46rem) {
+  .store-hero h1 { font-size: 2.375rem; margin-top: 0.25rem; }
+  .store-hero h1 + p { margin-top: 1rem; font-size: 0.9375rem; line-height: 1.5; }
+  .store-hero .hero-shop { margin-top: 1rem; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-shop::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent 36%, var(--hero-cream), transparent 64%);
+    opacity: 0.5;
+    animation: hero-shine 5s ease-in-out 1s infinite backwards;
+  }
+
+  @keyframes hero-shine {
+    0%, 72% { transform: translateX(-100%) skewX(-20deg); }
+    100% { transform: translateX(100%) skewX(-20deg); }
+  }
+}

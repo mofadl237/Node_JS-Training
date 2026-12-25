@@ -42,7 +42,7 @@ export const buildProductCreateBody = (values: TProductForm): ICreateProductPayl
   descriptionEn: values.descriptionEn ?? null,
   productType: values.productType ?? "FINISHED",
   brand: values.brand ?? null,
-  isFeatured: values.isFeatured ?? false,
+  isFeatured: values.isFeatured ?? true,
 });
 
 export const buildProductUpdateBody = (
