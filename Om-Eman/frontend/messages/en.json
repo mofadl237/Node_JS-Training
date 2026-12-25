@@ -153,7 +153,7 @@
     "showImage": "Show image {index} of {name}",
     "descriptionTitle": "Product description",
     "packagesTitle": "Available packages",
-    "packageNotice": "The product may weigh up to 7 g more or less than the weight shown for the selected size.",
+    "packageNotice": "The product may weigh slightly more or less than the weight shown for the selected size.",
     "bundleTitle": "Bundle contents",
     "relatedTitle": "Related products",
     "size": "{value} {unit}",
