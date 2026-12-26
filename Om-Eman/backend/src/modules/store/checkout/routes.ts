@@ -1,6 +1,6 @@
 import { Router } from "express";
 import rateLimit from "express-rate-limit";
-import { optionalCustomer } from "../../../middlewares/customer-auth.middleware.js";
+import { authenticateCustomer, optionalCustomer } from "../../../middlewares/customer-auth.middleware.js";
 import { validateBody } from "../../../middlewares/validate.middleware.js";
 import { StoreCheckoutController } from "./controller.js";
 import { checkoutQuoteSchema, guestCheckoutSchema } from "./validation.js";
@@ -45,6 +45,7 @@ router.post(
 router.post(
   "/checkout",
   checkoutLimiter,
+  (req, res, next) => req.headers.authorization ? authenticateCustomer(req, res, next) : next(),
   validateBody(guestCheckoutSchema),
   controller.checkout,
 );

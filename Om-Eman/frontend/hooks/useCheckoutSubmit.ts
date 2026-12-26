@@ -5,6 +5,7 @@ import type { BaseSyntheticEvent } from "react";
 import type { UseFormReturn } from "react-hook-form";
 import type { ICheckoutQuote, ICheckoutResult } from "@/interface";
 import { useAppDispatch } from "@/hooks/useAppDispatch";
+import { useAuthLocale } from "@/hooks/useAuthLocale";
 import { cartApi, type IStoreCart } from "@/store/cartApi";
 import { isApiError } from "@/lib/apiError";
 import { clearCartToken, readCartToken } from "@/lib/cartToken";
@@ -38,6 +39,7 @@ export const useCheckoutSubmit = ({
   onSuccess,
 }: IProps) => {
   const dispatch = useAppDispatch();
+  const locale = useAuthLocale() ?? "ar";
   const [placeOrder, { isLoading }] = usePlaceOrderMutation();
   const inFlight = useRef(false);
   const [isPending, setIsPending] = useState(false);
@@ -105,7 +107,7 @@ export const useCheckoutSubmit = ({
               payload.proofImageUrl = upload.secureUrl;
               payload.transactionReference = transactionReference.trim() || undefined;
             }
-            const checkoutResult = await placeOrder(payload).unwrap();
+            const checkoutResult = await placeOrder({ ...payload, locale }).unwrap();
             onSuccess(checkoutResult);
             clearCartToken();
             dispatch(cartApi.util.resetApiState());
@@ -130,6 +132,7 @@ export const useCheckoutSubmit = ({
       dispatch,
       form,
       hasInvalidItems,
+      locale,
       onSuccess,
       placeOrder,
       proofFile,

@@ -32,8 +32,10 @@ const AccountSection = () => {
     <div className="space-y-6">
       <div className="animate-fade-up space-y-2">
         <span className="block h-px w-32 rounded-full bg-gradient-to-r from-primary via-accent to-glow rtl:bg-gradient-to-l" aria-hidden="true" />
-        <h1 className="font-display text-3xl text-ink">{t("title")}</h1>
-        <p className="max-w-2xl text-ink-soft">{t("subtitle")}</p>
+        <h1 className="font-display text-3xl font-bold text-ink [overflow-wrap:anywhere] sm:text-4xl">
+          {status === "authenticated" && customer?.firstName ? t("welcome", { name: customer.firstName }) : t("title")}
+        </h1>
+        {status === "authenticated" && <p className="text-ink-soft">{t("overview")}</p>}
       </div>
       <AccountState
         customer={customer}

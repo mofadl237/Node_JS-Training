@@ -11,6 +11,7 @@ import {
   allocateDocumentNumber,
 } from "./document-number.service.js";
 import { sendNewOrderNotification } from "./order-notification-email.js";
+import { ACCOUNT_CHECKOUT, notifyCustomerOrder, type ICheckoutAccount } from "./customer-order-email.js";
 import {
   loadCheckoutPackages,
   prepareCheckoutItems,
@@ -46,6 +47,7 @@ import type {
 // services; this file only orchestrates the transaction.
 export async function createGuestOrder(
   input: IGuestCheckoutInput,
+  account?: ICheckoutAccount,
 ): Promise<IGuestCheckoutResult> {
   const quote = input.quoteId ? validateCheckoutQuotePreflight(input.quoteId, input.paymentMethod) : null;
   const proofFolder = await verifyCheckoutProof(input);
@@ -58,12 +60,15 @@ export async function createGuestOrder(
     const paymentInstructions = resolveCheckoutPaymentInstructions(input, savedDestinations?.value);
     const phone = normalizePhone(input.phone);
 
-    let customer = await tx.customer.findUnique({ where: { phone } });
-    if (customer && !customer.isGuest) {
-      // A registered customer is checking out with the same phone: attach the
-      // order to the real account instead of creating a duplicate.
-    } else if (!customer) {
+    let customer = account
+      ? await tx.customer.findUniqueOrThrow({
+          where: { id: account.customerId, isGuest: false, status: "ACTIVE" },
+          select: { id: true },
+        })
+      : await tx.customer.findUnique({ where: { phone }, select: { id: true } });
+    if (!customer) {
       customer = await tx.customer.create({
+        select: { id: true },
         data: {
           phone,
           isGuest: true,
@@ -212,6 +217,15 @@ export async function createGuestOrder(
       },
     });
 
+    if (account) {
+      await tx.auditLog.create({
+        data: {
+          action: ACCOUNT_CHECKOUT, module: "orders", entityType: "Order", entityId: order.id,
+          actorCustomerId: account.customerId, newValues: { locale: account.locale },
+        },
+      });
+    }
+
     if (proofFolder && order.payments[0]) {
       await writeProofAudit(tx, {
         action: "PROOF_SUBMITTED", result: "SUCCESS", reason: "CHECKOUT_PROOF_SUBMITTED",
@@ -267,6 +281,8 @@ export async function createGuestOrder(
       },
     };
   });
+
+  if (account) notifyCustomerOrder(transactionResult.result.orderId, "RECEIVED");
 
   void sendNewOrderNotification(transactionResult.notification).catch((error) => {
     logger.warn("Order notification email failed", {

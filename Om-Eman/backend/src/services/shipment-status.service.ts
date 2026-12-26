@@ -1,5 +1,6 @@
 import { EOrderStatus, EShipmentStatus, Prisma } from "@prisma/client";
 import { prisma } from "../config/prisma.js";
+import { notifyCustomerOrder } from "./customer-order-email.js";
 import { ConflictError, NotFoundError } from "../shared/errors.js";
 import type { ITransactionClient } from "./document-number.service.js";
 import { changeOrderStatus } from "./order-status.service.js";
@@ -163,7 +164,9 @@ export async function changeShipmentStatus(
   input: IChangeShipmentStatusInput,
   actor: IShipmentActor,
 ): Promise<IShipmentStatusResult> {
-  return prisma.$transaction((tx) =>
+  const result = await prisma.$transaction((tx) =>
     performStatus(tx, shipmentId, input, actor),
   );
+  notifyCustomerOrder(result.shipment.orderId, `SHIPMENT_${result.shipment.status}`);
+  return result;
 }

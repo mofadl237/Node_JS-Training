@@ -58,12 +58,12 @@ const MobileNavItems = ({ onClose }: IProps) => {
       icon: PackageSearch,
       isActive: isNavPathActive(pathname, TRACK_HREF),
     },
-    // {
-    //   href: ACCOUNT_HREF,
-    //   label: t("account"),
-    //   icon: UserRound,
-    //   isActive: isNavPathActive(pathname, ACCOUNT_HREF),
-    // },
+    {
+      href: ACCOUNT_HREF,
+      label: t("account"),
+      icon: UserRound,
+      isActive: isNavPathActive(pathname, ACCOUNT_HREF),
+    },
     {
       href: CART_HREF,
       label: t("cart"),

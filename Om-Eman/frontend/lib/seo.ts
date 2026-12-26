@@ -4,10 +4,10 @@ import type { TLocale } from "@/lib/locale";
 
 export const BRAND_NAME = "Om Eman";
 
-interface ISeoImage {
+export interface ISeoImage {
   url: string;
-  width: number;
-  height: number;
+  width?: number;
+  height?: number;
   alt: string;
 }
 
@@ -24,6 +24,9 @@ const OTHER_LOCALE: Record<TLocale, TLocale> = { ar: "en", en: "ar" };
 const OG_LOCALE: Record<TLocale, string> = { ar: "ar_EG", en: "en_US" };
 const DEFAULT_LOCALE: TLocale = "ar";
 
+export const localizedSiteUrl = (locale: string, path: string): string =>
+  `${SITE_URL.replace(/\/+$/, "")}/${locale}${path}`;
+
 export const buildMetadata = ({
   title,
   description,
@@ -32,20 +35,20 @@ export const buildMetadata = ({
   isNoIndex = false,
   ogImage,
 }: IBuildMetadataProps): Metadata => {
-  const canonicalPath = `/${locale}${path}`;
+  const canonicalUrl = localizedSiteUrl(locale, path);
   const otherLocale = OTHER_LOCALE[locale];
-  const arabicUrl = `${SITE_URL}/ar${path}`;
-  const defaultUrl = `${SITE_URL}/${DEFAULT_LOCALE}${path}`;
+  const arabicUrl = localizedSiteUrl("ar", path);
+  const defaultUrl = localizedSiteUrl(DEFAULT_LOCALE, path);
 
   return {
     title,
     description,
     robots: isNoIndex ? { index: false, follow: false } : undefined,
     alternates: {
-      canonical: `${SITE_URL}${canonicalPath}`,
+      canonical: canonicalUrl,
       languages: {
-        [locale]: `${SITE_URL}${canonicalPath}`,
-        [otherLocale]: `${SITE_URL}/${otherLocale}${path}`,
+        [locale]: canonicalUrl,
+        [otherLocale]: localizedSiteUrl(otherLocale, path),
         "ar-EG": arabicUrl,
         "x-default": defaultUrl,
       },
@@ -53,7 +56,7 @@ export const buildMetadata = ({
     openGraph: {
       title,
       description,
-      url: `${SITE_URL}${canonicalPath}`,
+      url: canonicalUrl,
       siteName: BRAND_NAME,
       locale: OG_LOCALE[locale],
       alternateLocale: [OG_LOCALE[otherLocale]],

@@ -2,6 +2,8 @@ import type { IApiError } from "@/interface/api";
 import { isApiError } from "./apiError";
 
 const CHECKOUT_ERROR_KEYS: Record<string, string> = {
+  SESSION_INVALID: "account.errors.sessionInvalid",
+  TOKEN_MISSING: "account.errors.sessionInvalid",
   VALIDATION_ERROR: "checkout.errors.validation",
   REQUEST_FAILED: "checkout.errors.requestFailed",
   CHECKOUT_EMPTY: "checkout.errors.emptyCart",

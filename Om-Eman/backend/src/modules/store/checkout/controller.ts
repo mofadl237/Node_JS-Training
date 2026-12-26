@@ -1,4 +1,4 @@
-import type { NextFunction, Request, Response } from "express";
+import type { NextFunction, Response } from "express";
 import { ApiResponse } from "../../../shared/response.js";
 import { InternalServerError } from "../../../shared/errors.js";
 import type { ICustomerAuthRequest } from "../../../middlewares/customer-auth.middleware.js";
@@ -33,7 +33,7 @@ export class StoreCheckoutController {
   };
 
   checkout = async (
-    req: Request,
+    req: ICustomerAuthRequest,
     res: Response,
     next: NextFunction,
   ): Promise<Response | void> => {
@@ -43,7 +43,10 @@ export class StoreCheckoutController {
         // Never trust a client-supplied IP: take it from the request.
         clientIp: req.ip,
         clientUserAgent: req.headers["user-agent"],
-      });
+      }, req.customer ? {
+        customerId: req.customer.id,
+        locale: req.acceptsLanguages("ar", "en") === "en" ? "en" : "ar",
+      } : undefined);
       return ApiResponse.created(
         res,
         "Order placed successfully",

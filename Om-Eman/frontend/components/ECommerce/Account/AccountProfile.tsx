@@ -22,7 +22,7 @@ const AccountProfile = ({ customer, isLoggingOut, onLogout }: IProps) => {
   const isVerified = Boolean(customer.emailVerifiedAt);
 
   return (
-    <GlowCard accent="card-1" isBeamActive className={ACCOUNT_GLOW_CARD_CLASS}>
+    <GlowCard accent="card-1" className={ACCOUNT_GLOW_CARD_CLASS}>
       <section aria-labelledby="account-profile-title" className="relative z-10">
         <div className="animate-fade-up flex flex-wrap items-center justify-between gap-3">
           <h2 id="account-profile-title" className="font-display text-xl text-ink">
@@ -30,14 +30,14 @@ const AccountProfile = ({ customer, isLoggingOut, onLogout }: IProps) => {
           </h2>
           <AccountStatusPill isVerified={isVerified} />
         </div>
-        <AccountProfileDetails customer={customer} isVerified={isVerified} />
+        <AccountProfileDetails customer={customer} />
         <AccountQuickLinks />
         <Button
           type="button"
           variant="soft"
           onClick={onLogout}
           isLoading={isLoggingOut}
-          className="animate-fade-up [animation-delay:360ms] mt-6 transition-all duration-200 hover:shadow-hover"
+          className="animate-fade-up mt-5 w-full bg-surface/60 text-danger transition-all duration-200 hover:bg-danger/10 hover:shadow-hover [animation-delay:360ms]"
         >
           <LogOut aria-hidden className="size-4" />
           {t("actions.logout")}

@@ -7,6 +7,7 @@ import { productHref } from "@/lib/routes";
 import { buildMetadata } from "@/lib/seo";
 import { getStorefrontProduct } from "@/lib/server/storeQueries";
 import { productDescriptionText } from "@/lib/server/productDescription";
+import { productShareImage } from "@/lib/server/productShareImage";
 import { isStoreProductSlug } from "@/lib/storeSlug";
 
 interface IProps {
@@ -31,13 +32,14 @@ export async function generateMetadata({ params }: IProps): Promise<Metadata> {
 
   const product = result.data;
   const name = pickLocalized(safeLocale, product.nameAr, product.nameEn) ?? product.nameAr;
-  const description =
-    productDescriptionText(pickLocalized(safeLocale, product.descriptionAr, product.descriptionEn)) || t("metaDescription", { name });
+  const text = productDescriptionText(pickLocalized(safeLocale, product.descriptionAr, product.descriptionEn));
+  const description = text || t("metaDescription", { name });
 
   return buildMetadata({
     title: t("metaTitle", { name }),
-    description,
-    path: productHref(slug),
+    description: description.length > 180 ? `${description.slice(0, 179).replace(/\s+\S*$/, "")}…` : description,
+    path: productHref(product.slug),
     locale: safeLocale,
+    ogImage: productShareImage(product.images, safeLocale, name),
   });
 }

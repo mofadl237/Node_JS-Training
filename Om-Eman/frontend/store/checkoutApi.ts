@@ -1,5 +1,6 @@
 import { baseApi, unwrapEnvelope } from "./baseApi";
 import type { IApiSuccess } from "@/interface/api";
+import type { TLocale } from "@/lib/locale";
 import type {
   ICheckoutQuote,
   ICheckoutQuotePayload,
@@ -24,10 +25,11 @@ export const checkoutApi = baseApi.injectEndpoints({
       transformResponse: (response: IApiSuccess<ICheckoutQuote>) =>
         checkoutQuoteResultSchema.parse(unwrapEnvelope(response).data),
     }),
-    placeOrder: build.mutation<ICheckoutResult, IGuestCheckoutPayload>({
-      query: (payload) => ({
+    placeOrder: build.mutation<ICheckoutResult, IGuestCheckoutPayload & { locale?: TLocale }>({
+      query: ({ locale, ...payload }) => ({
         url: "/store/checkout",
         method: "POST",
+        headers: { "Accept-Language": locale ?? "ar" },
         body: guestCheckoutSchema.parse(payload),
       }),
       transformResponse: (response: IApiSuccess<ICheckoutResult>) =>

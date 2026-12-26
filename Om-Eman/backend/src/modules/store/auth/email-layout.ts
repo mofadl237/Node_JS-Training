@@ -22,6 +22,7 @@ export interface IEmailLayoutInput {
   heading: string;
   greeting: string;
   paragraphs: readonly string[];
+  summary?: { title: string; detail: string; total: string };
   ctaLabel: string;
   ctaUrl: string;
   fallbackLabel: string;
@@ -54,6 +55,11 @@ export function renderEmailLayout(input: IEmailLayoutInput): string {
   const body = [
     paragraph(input.greeting, COLORS.ink, 16),
     ...input.paragraphs.map((text) => paragraph(text, COLORS.ink, 16)),
+    input.summary ? `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+      <tr><td bgcolor="${COLORS.surface2}" style="padding:18px;border-radius:12px;border-top:3px solid ${COLORS.accent};line-height:1.8;">
+      <strong style="color:${COLORS.primary};">${escapeHtml(input.summary.title)}</strong>
+      <p style="font-size:14px;color:${COLORS.inkSoft};margin:8px 0;">${escapeHtml(input.summary.detail)}</p>
+      <strong style="color:${COLORS.ink};">${escapeHtml(input.summary.total)}</strong></td></tr></table>` : "",
     button(input.ctaLabel, input.ctaUrl),
     paragraph(input.fallbackLabel, COLORS.inkSoft, 13),
     `<p dir="ltr" style="margin:0 0 20px;padding:12px;background:${COLORS.surface2};border-radius:6px;font-size:12px;line-height:1.6;color:${COLORS.ink};word-break:break-all;text-align:left;"><a href="${url}" style="color:${COLORS.primary};text-decoration:underline;">${url}</a></p>`,
@@ -94,6 +100,7 @@ export function renderEmailText(input: IEmailLayoutInput): string {
     input.greeting,
     "",
     ...input.paragraphs.flatMap((text) => [text, ""]),
+    ...(input.summary ? [input.summary.title, input.summary.detail, input.summary.total, ""] : []),
     `${input.ctaLabel}:`,
     input.ctaUrl,
     "",

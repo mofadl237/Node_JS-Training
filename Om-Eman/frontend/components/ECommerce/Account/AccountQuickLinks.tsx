@@ -25,7 +25,7 @@ const AccountQuickLinks = () => {
       <h3 id="account-quick-links-title" className="text-sm font-semibold text-ink-soft">
         {t("quickLinksTitle")}
       </h3>
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-2 sm:grid-cols-3 lg:grid-cols-1">
         {links.map(({ href, label, icon: Icon, delay }) => (
           <Link key={href} href={href} className={cn(linkClass, "animate-fade-up", delay)}>
             <Icon aria-hidden="true" className="size-4 text-primary transition-transform duration-200 group-hover:scale-110" />

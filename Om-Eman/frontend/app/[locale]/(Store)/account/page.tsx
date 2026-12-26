@@ -14,7 +14,7 @@ export default async function AccountPage({ params }: IProps) {
   setRequestLocale(locale);
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-8">
+    <div className="mx-auto max-w-6xl px-4 pt-6 pb-24 sm:pt-10">
       <Suspense fallback={<AccountSkeleton />}>
         <AccountSection />
       </Suspense>

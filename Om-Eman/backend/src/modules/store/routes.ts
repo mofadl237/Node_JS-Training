@@ -1,5 +1,6 @@
 import { Router } from "express";
 import authRouter from "./auth/routes.js";
+import accountOrdersRouter from "./accountOrders/routes.js";
 import checkoutRouter from "./checkout/routes.js";
 import trackRouter from "./track/routes.js";
 import cartRouter from "./cart/routes.js";
@@ -19,6 +20,7 @@ import locationsRouter from "../locations/router.js";
 const router = Router();
 
 router.use("/auth", authRouter);
+router.use("/account/orders", accountOrdersRouter);
 router.use("/", checkoutRouter);
 router.use("/", trackRouter);
 router.use("/", cartRouter);

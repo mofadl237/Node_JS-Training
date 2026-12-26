@@ -7,12 +7,15 @@ import { FeaturedGrid } from "@/components/ECommerce/Home/FeaturedGrid";
 import { SITE_URL } from "@/lib/config";
 import { buildProductJsonLd } from "@/lib/jsonld";
 import { pickLocalized } from "@/lib/localized";
+import { productHref } from "@/lib/routes";
+import { localizedSiteUrl } from "@/lib/seo";
 import { getStorefrontProduct, getStoreSettings } from "@/lib/server/storeQueries";
 import { BundleContents } from "./BundleContents";
 import { ProductBreadcrumb } from "./ProductBreadcrumb";
 import { ProductGallery } from "./ProductGallery";
 import ProductDescription from "./ProductDescription";
 import { ProductPackageSelector } from "./ProductPackageSelector";
+import ProductShare from "./ProductShare";
 
 interface IProps {
   locale: string;
@@ -37,6 +40,7 @@ export const ProductDetails = async ({ locale, slug }: IProps) => {
   const description = pickLocalized(locale, product.descriptionAr, product.descriptionEn);
   const currency = settingsResult.ok ? settingsResult.data.currency : null;
   const productLd = buildProductJsonLd({ siteUrl: SITE_URL, locale, product, name, currency });
+  const shareUrl = localizedSiteUrl(locale, productHref(product.slug));
 
   return (
     <section className="mx-auto max-w-6xl space-y-5 px-3 pb-20 pt-4 sm:space-y-8 sm:px-4 sm:pt-8">
@@ -66,6 +70,7 @@ export const ProductDetails = async ({ locale, slug }: IProps) => {
             <Badge variant="accent" className="w-fit tracking-[0.18em]">
               {t("premium")}
             </Badge>
+            <ProductShare key={shareUrl} name={name} url={shareUrl} />
           </div>
           <ProductPackageSelector key={product.slug} locale={locale} packages={product.packages} productName={name} />
           {product.bundleComponents.length > 0 ? (

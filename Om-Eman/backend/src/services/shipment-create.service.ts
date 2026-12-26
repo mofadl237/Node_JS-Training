@@ -1,5 +1,6 @@
 import { EOrderStatus, EShipmentStatus } from "@prisma/client";
 import { prisma } from "../config/prisma.js";
+import { notifyCustomerOrder } from "./customer-order-email.js";
 import { ConflictError, NotFoundError } from "../shared/errors.js";
 import type { ITransactionClient } from "./document-number.service.js";
 import { allocateDocumentNumber } from "./document-number.service.js";
@@ -131,5 +132,7 @@ export async function createShipment(
   input: ICreateShipmentActionInput,
   actor: IShipmentActor,
 ): Promise<ICreateShipmentResult> {
-  return prisma.$transaction((tx) => performCreate(tx, input, actor));
+  const result = await prisma.$transaction((tx) => performCreate(tx, input, actor));
+  notifyCustomerOrder(result.shipment.orderId, "SHIPMENT_PENDING");
+  return result;
 }

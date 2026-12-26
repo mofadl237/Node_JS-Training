@@ -4,6 +4,7 @@ import { memo } from "react";
 import { useTranslations } from "next-intl";
 import { Shake } from "@/components/Animation/Shake";
 import AccountProfile from "@/components/ECommerce/Account/AccountProfile";
+import AccountOrders from "@/components/ECommerce/Account/Orders/AccountOrders";
 import { ACCOUNT_CARD_CLASS } from "@/components/ECommerce/Account/accountStyles";
 import AccountSkeleton from "@/components/Skelton/AccountSkeleton";
 import { buttonVariants } from "@/components/ui/Button";
@@ -46,6 +47,7 @@ const AccountState = ({
   }
 
   if (status === "error") {
+    const expired = errorKey === "account.errors.sessionInvalid" || errorKey === "account.errors.tokenMissing";
     return (
       <div role="alert" className="animate-fade-up [animation-delay:60ms]">
         <Shake isShaking={Boolean(errorKey)}>
@@ -53,11 +55,13 @@ const AccountState = ({
             title={t("title")}
             body={errorKey ? tRoot(errorKey) : t("errors.unexpected")}
             className={ACCOUNT_CARD_CLASS}
-            action={
+            action={expired ? (
+              <Link href={ACCOUNT_LOGIN_HREF} className={buttonVariants()}>{t("login.title")}</Link>
+            ) : (
               <Button type="button" variant="soft" onClick={onRetry}>
                 {tRoot("errors.retry")}
               </Button>
-            }
+            )}
           />
         </Shake>
       </div>
@@ -87,7 +91,8 @@ const AccountState = ({
   }
 
   return customer ? (
-    <div className="animate-fade-up [animation-delay:120ms]">
+    <div className="animate-fade-up grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <AccountOrders key={customer.id} customerId={customer.id} />
       <AccountProfile customer={customer} isLoggingOut={isLoggingOut} onLogout={onLogout} />
     </div>
   ) : null;

@@ -1,11 +1,11 @@
 "use client";
 
 import { memo } from "react";
-import { ChevronRight, HelpCircle, Store, type LucideIcon } from "lucide-react";
+import { ChevronRight, HelpCircle, Store, UserRound, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { isNavPathActive } from "@/lib/navActive";
-import { FAQ_HREF, PRODUCTS_HREF } from "@/lib/routes";
+import { ACCOUNT_HREF, FAQ_HREF, PRODUCTS_HREF } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 import { headerNavLinkActiveClass, headerNavLinkClass } from "./headerStyles";
 
@@ -30,6 +30,12 @@ const HeaderNavLinks = ({ className }: IProps) => {
       label: t("shop"),
       icon: Store,
       isActive: isNavPathActive(pathname, PRODUCTS_HREF),
+    },
+    {
+      href: ACCOUNT_HREF,
+      label: t("account"),
+      icon: UserRound,
+      isActive: isNavPathActive(pathname, ACCOUNT_HREF),
     },
     {
       href: FAQ_HREF,

@@ -1,6 +1,7 @@
 import { EOrderStatus, Prisma } from "@prisma/client";
 import type { Order } from "@prisma/client";
 import { prisma } from "../config/prisma.js";
+import { notifyCustomerOrder } from "./customer-order-email.js";
 import {
   BadRequestError,
   ConflictError,
@@ -205,5 +206,7 @@ export async function changeOrderStatus(
   if (options.tx) {
     return performChange(options.tx, input, options);
   }
-  return prisma.$transaction((tx) => performChange(tx, input, options));
+  const result = await prisma.$transaction((tx) => performChange(tx, input, options));
+  if (result.changed) notifyCustomerOrder(result.order.id, result.toStatus);
+  return result;
 }
