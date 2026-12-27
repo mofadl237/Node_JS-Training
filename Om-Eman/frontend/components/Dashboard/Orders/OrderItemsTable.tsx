@@ -33,7 +33,6 @@ const OrderItemsTable = async ({ locale, items }: IProps) => {
                   <TH>{t("items.quantity")}</TH>
                   <TH>{t("items.unitPrice")}</TH>
                   <TH>{t("items.discount")}</TH>
-                  <TH>{t("items.tax")}</TH>
                   <TH>{t("items.lineTotal")}</TH>
                 </TR>
               </THead>
@@ -57,9 +56,6 @@ const OrderItemsTable = async ({ locale, items }: IProps) => {
                       </TD>
                       <TD className="whitespace-nowrap">
                         {formatPriceAmount(item.discountAmount)} {currency}
-                      </TD>
-                      <TD className="whitespace-nowrap">
-                        {formatPriceAmount(item.taxAmount)} {currency}
                       </TD>
                       <TD className="whitespace-nowrap font-semibold">
                         {formatPriceAmount(item.lineTotal)} {currency}

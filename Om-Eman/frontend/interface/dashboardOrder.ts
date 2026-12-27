@@ -44,6 +44,7 @@ export interface IOrderCustomer {
 }
 
 export interface IOrderSummary {
+  branchMode?: "pickup" | "delivery" | null;
   id: string;
   orderNumber: string;
   status: TOrderStatus;
@@ -58,14 +59,15 @@ export interface IOrderSummary {
   subtotal: string;
   discountTotal: string;
   shippingTotal: string;
-  taxTotal: string;
+  taxTotal?: string;
   grandTotal: string;
   originalShippingTotal: string;
   couponDiscount: string;
+  shippingCouponDiscount?: string;
   onlinePaymentProductDiscount: string;
   onlinePaymentShippingDiscount: string;
   freeShippingDiscount: string;
-  taxableSubtotal: string;
+  taxableSubtotal?: string;
   totalSavings: string;
   pricingConfigVersion: string | null;
   pricingSnapshotAt: string | null;
@@ -76,6 +78,7 @@ export interface IOrderSummary {
 }
 
 export interface IOrderView {
+  gift?: { url: string; qr: string };
   order: IOrderSummary;
   customer: IOrderCustomer;
   items: IOrderItem[];
@@ -88,6 +91,7 @@ export interface IOrderView {
 }
 
 export interface IOrderListRow {
+  branchMode?: "pickup" | "delivery" | null;
   id: string;
   orderNumber: string;
   status: TOrderStatus;

@@ -20,7 +20,6 @@ const OrderBreakdown = ({ order }: IProps) => {
     { label: "subtotal", value: order.subtotal },
     { label: "discount", value: order.discountTotal, hide: Number(order.discountTotal) === 0 },
     { label: "shipping", value: order.shippingTotal },
-    { label: "tax", value: order.taxTotal, hide: Number(order.taxTotal) === 0 },
     { label: "grandTotal", value: order.grandTotal },
   ];
 

@@ -14,7 +14,8 @@ export type TIncentiveReasonCode =
   | "MIN_ORDER"
   | "NO_ELIGIBLE_ITEMS"
   | "NOT_ALL_ITEMS_ELIGIBLE"
-  | "FREE_SHIPPING_WINS";
+  | "FREE_SHIPPING_WINS"
+  | "SHIPPING_COUPON_WINS";
 
 export type TCouponReasonCode = "APPLIED" | "NONE";
 
@@ -31,6 +32,7 @@ export interface IOnlineIncentiveApplication {
 }
 
 export interface ICouponIncentiveApplication {
+  shippingMode?: "AMOUNT_OFF" | "SET_PRICE" | "PERCENT_OFF" | null;
   applied: boolean;
   reasonCode: TCouponReasonCode;
   discountType: TOrderIncentiveType | null;

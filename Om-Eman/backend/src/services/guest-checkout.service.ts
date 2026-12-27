@@ -11,6 +11,7 @@ import {
   allocateDocumentNumber,
 } from "./document-number.service.js";
 import { sendNewOrderNotification } from "./order-notification-email.js";
+import { reserveInvoiceContact } from "./invoice-contact.js";
 import { ACCOUNT_CHECKOUT, notifyCustomerOrder, type ICheckoutAccount } from "./customer-order-email.js";
 import {
   loadCheckoutPackages,
@@ -26,6 +27,8 @@ import {
 } from "./checkout-quote.service.js";
 import { generateOpaqueToken } from "../utils/secure-token.js";
 import { normalizePhone } from "../utils/phone.js";
+import { isFamilyCode } from "./family-reward.js";
+import { BadRequestError } from "../shared/errors.js";
 import { ONLINE_PAYMENT_DESTINATIONS_KEY } from "../shared/managed-settings.js";
 import { checkoutDestinationFingerprint, resolveCheckoutPaymentInstructions } from "./checkout-payment-channel.js";
 import { claimCheckoutProof, verifyCheckoutProof } from "./checkout-proof.service.js";
@@ -53,6 +56,10 @@ export async function createGuestOrder(
   const proofFolder = await verifyCheckoutProof(input);
   const paymentStatus = proofFolder ? EPaymentStatus.PROOF_UPLOADED : EPaymentStatus.PENDING;
   const transactionResult = await prisma.$transaction(async (tx) => {
+    if (isFamilyCode(input.couponCode)) {
+      if (!account) throw new BadRequestError("Sign in to use your reward", "COUPON_NOT_FOR_CUSTOMER");
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`family:${account.customerId}`}))`;
+    }
     if (proofFolder) await claimCheckoutProof(tx, proofFolder);
     const savedDestinations = input.paymentMethod === "ONLINE_TRANSFER" ? await tx.systemSetting.findUnique({
       where: { key: ONLINE_PAYMENT_DESTINATIONS_KEY }, select: { value: true },
@@ -83,6 +90,7 @@ export async function createGuestOrder(
     const { preparedItems, subtotal } = prepareCheckoutItems(input.items, packages);
 
     const totals = await computeCheckoutTotals(tx, {
+      lockCoupon: true,
       couponCode: input.couponCode,
       customerId: customer.id,
       subtotal,
@@ -138,6 +146,7 @@ export async function createGuestOrder(
         taxTotal,
         grandTotal,
         originalShippingTotal: originalShipping,
+        shippingCouponDiscount: totals.shippingCouponDiscount,
         couponDiscount,
         onlinePaymentProductDiscount,
         onlinePaymentShippingDiscount,
@@ -198,7 +207,8 @@ export async function createGuestOrder(
                   discountAmount: coupon.discount,
                   rulesSnapshot: {
                     couponCode: input.couponCode ?? null,
-                    discountType: "ORDER_LEVEL",
+                    discountType: coupon.shippingMode ? "SHIPPING" : "ORDER_LEVEL",
+                    shippingMode: coupon.shippingMode,
                     couponDiscountType: coupon.discountType,
                     configuredValue: coupon.configuredValue.toFixed(4),
                     discountBase: coupon.discountBase.toFixed(4),
@@ -217,6 +227,7 @@ export async function createGuestOrder(
       },
     });
 
+    await reserveInvoiceContact(tx, order.id, customer.id, input.recipientName, account?.email ?? input.email);
     if (account) {
       await tx.auditLog.create({
         data: {
@@ -253,7 +264,6 @@ export async function createGuestOrder(
         subtotal: subtotal.toFixed(4),
         discountTotal: discountTotal.toFixed(4),
         shippingTotal: shippingTotal.toFixed(4),
-        taxTotal: taxTotal.toFixed(4),
         grandTotal: grandTotal.toFixed(4),
         currency: env.DEFAULT_CURRENCY,
       },

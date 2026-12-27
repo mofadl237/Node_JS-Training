@@ -8,6 +8,7 @@ import { ThemeSwitcher } from "@/components/shared/ThemeSwitcher";
 import type { IEmployee, ISheetTriggerProps } from "@/interface";
 import DashboardBreadcrumb from "./DashboardBreadcrumb";
 import EmployeeMenu from "./EmployeeMenu";
+import NewOrdersBadge from "./NewOrdersBadge";
 
 interface IProps {
   employee: IEmployee;
@@ -28,9 +29,10 @@ const Topbar = ({ employee, menuTriggerProps }: IProps) => {
           {...menuTriggerProps}
           type="button"
           aria-label={t("openNavigation")}
-          className="grid size-10 shrink-0 place-items-center rounded-sm bg-surface text-ink shadow-rest md:hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          className="relative grid size-10 shrink-0 place-items-center rounded-sm bg-surface text-ink shadow-rest lg:hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           <Menu aria-hidden="true" className="size-5" />
+          <NewOrdersBadge collapsed />
         </button>
         <div className="min-w-0 flex-1">
           <DashboardBreadcrumb />

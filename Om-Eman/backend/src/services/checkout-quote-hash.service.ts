@@ -75,6 +75,8 @@ export function buildCheckoutQuoteResultHash(
     onlinePaymentProductDiscount:
       totals.onlinePaymentProductDiscount.toFixed(4),
     couponDiscount: totals.couponDiscount.toFixed(4),
+    shippingCouponDiscount: totals.shippingCouponDiscount.toFixed(4),
+    shippingCouponSkipped: totals.shippingCouponSkipped,
     discountTotal: totals.discountTotal.toFixed(4),
     originalShipping: totals.originalShipping.toFixed(4),
     onlinePaymentShippingDiscount:
@@ -138,6 +140,7 @@ export function buildCheckoutQuoteResultHash(
       ? {
           promotionId: totals.coupon.promotionId,
           couponId: totals.coupon.couponId,
+          shippingMode: totals.coupon.shippingMode,
           discountType: totals.coupon.discountType,
           configuredValue: totals.coupon.configuredValue.toFixed(4),
           discount: totals.coupon.discount.toFixed(4),

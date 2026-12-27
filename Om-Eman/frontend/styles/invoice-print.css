@@ -1,9 +1,31 @@
 @media print {
+  body[data-print-gift] * { visibility: hidden; }
+  body[data-print-gift] [data-gift-label], body[data-print-gift] [data-gift-label] * { visibility: visible; }
+  body[data-print-gift] [data-gift-label] {
+    position: absolute;
+    inset: 0 auto auto 0;
+    inline-size: 52mm;
+    padding: 3mm;
+    background: white;
+    color: black;
+    break-inside: avoid;
+  }
+  body[data-print-gift] [data-gift-label] img { width: 46mm; height: 46mm; }
+  body[data-print-gift] *:has([data-gift-label]) { display: contents !important; }
+  body[data-print-gift] *:not(:has([data-gift-label])):not([data-gift-label]):not([data-gift-label] *) { display: none !important; }
   body:has([data-invoice-print]) {
     color-scheme: light;
     background: Canvas;
     color: CanvasText;
   }
+  body:has([data-invoice-print]) *:has([data-invoice-print]) { display: contents !important; }
+  body:has([data-invoice-print]) *:not(:has([data-invoice-print])):not([data-invoice-print]):not([data-invoice-print] *),
+  [data-invoice-print] [data-print-controls] { display: none !important; }
+  [data-invoice-print] { page: invoice; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  [data-invoice-print] article { padding: 3mm; }
+  [data-invoice-print] tr, [data-invoice-print] header { break-inside: avoid; }
+  [data-invoice-print] table { width: 100%; table-layout: fixed; }
+  [data-invoice-print] th, [data-invoice-print] td { padding: 2mm; overflow-wrap: anywhere; }
 
   .animate-page-in:has([data-invoice-print]) {
     animation: none;
@@ -14,3 +36,5 @@
     display: none;
   }
 }
+
+@page invoice { size: A4 portrait; margin: 13mm; }

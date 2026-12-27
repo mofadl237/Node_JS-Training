@@ -53,7 +53,12 @@ export interface IAdminPaymentSummary {
   outstanding: string;
   receiptCount: number;
   incomplete: number;
-  receipts: (IReceiptOrder & { method: "COD" | "ONLINE_TRANSFER"; at: string })[];
+  expenses: string;
+  purchases: string;
+  externalSales: string;
+  externalProfit: string;
+  externalPartner: string;
+  receipts: (IReceiptOrder & { method: "COD" | "PICKUP" | "BULK" | "ONLINE_TRANSFER"; at: string })[];
   pending: (IReceiptOrder & { carrier: string; delivered: string; due: string })[];
   products: {
     sku: string;

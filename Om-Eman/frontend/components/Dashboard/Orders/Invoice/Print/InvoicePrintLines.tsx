@@ -25,12 +25,12 @@ const InvoicePrintLines = async ({ locale, lines, isVoid }: IProps) => {
             <colgroup>
               <col className={styles.descriptionColumn} />
               <col className={styles.quantityColumn} />
-              <col span={4} />
+              <col span={3} />
             </colgroup>
             <thead>
               {isVoid ? (
                 <tr className={styles.repeatedVoid}>
-                  <th colSpan={6}>{t("dashboard.orders.invoice.print.voidStamp")}</th>
+                  <th colSpan={5}>{t("dashboard.orders.invoice.print.voidStamp")}</th>
                 </tr>
               ) : null}
               <tr>
@@ -38,7 +38,6 @@ const InvoicePrintLines = async ({ locale, lines, isVoid }: IProps) => {
                 <th scope="col">{t("dashboard.orders.invoice.lineQuantity")}</th>
                 <th scope="col">{t("dashboard.orders.invoice.lineUnitPrice")} ({currency})</th>
                 <th scope="col">{t("dashboard.orders.invoice.discount")} ({currency})</th>
-                <th scope="col">{t("dashboard.orders.invoice.tax")} ({currency})</th>
                 <th scope="col">{t("dashboard.orders.invoice.lineTotal")} ({currency})</th>
               </tr>
             </thead>
@@ -52,7 +51,6 @@ const InvoicePrintLines = async ({ locale, lines, isVoid }: IProps) => {
                   <td><bdi dir="ltr">{line.quantity}</bdi></td>
                   <td><bdi dir="ltr">{line.unitPrice}</bdi></td>
                   <td><bdi dir="ltr">{line.discountAmount}</bdi></td>
-                  <td><bdi dir="ltr">{line.taxAmount}</bdi></td>
                   <td><bdi dir="ltr">{line.lineTotal}</bdi></td>
                 </tr>
               ))}

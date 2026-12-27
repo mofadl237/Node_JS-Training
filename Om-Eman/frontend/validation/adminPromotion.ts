@@ -36,6 +36,7 @@ export const PROMOTION_TYPES = [
 ] as const;
 
 export const DISCOUNT_TYPES = ["FIXED", "PERCENTAGE"] as const;
+export const SHIPPING_MODES = ["AMOUNT_OFF", "SET_PRICE", "PERCENT_OFF"] as const;
 
 export const promotionDecimalTextSchema = z
   .string()
@@ -63,6 +64,7 @@ export const adminPromotionQuerySchema = z
   .strict();
 
 export const adminPromotionRowSchema = z.object({
+  shippingMode: z.enum(SHIPPING_MODES).nullish(),
   id: z.string().trim().regex(PRODUCT_ID_PATTERN, "dashboard.validation.idFormat"),
   name: z
     .string()

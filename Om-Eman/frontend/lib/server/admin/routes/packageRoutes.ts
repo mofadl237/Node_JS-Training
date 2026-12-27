@@ -25,6 +25,7 @@ const parsePackageUpdateBody = (body: unknown): unknown | null => {
 };
 
 export const packageRoutes: readonly IAdminProxyRoute[] = [
+  { method: "DELETE", segments: ["product-packages", ":id"], parseQuery: parseEmptyQuery, idSchema: adminPackageIdSchema },
   {
     method: "GET",
     segments: ["product-packages"],

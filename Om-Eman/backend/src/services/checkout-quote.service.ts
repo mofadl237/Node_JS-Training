@@ -75,7 +75,7 @@ function buildAppliedIncentives(
       reasonCode: "APPLIED",
       discountType: totals.coupon.discountType,
       configuredValue: totals.coupon.configuredValue.toFixed(4),
-      appliedAmount: totals.couponDiscount.toFixed(4),
+      appliedAmount: totals.coupon.discount.toFixed(4),
     });
   }
   if (totals.freeShippingApplied) {
@@ -144,6 +144,8 @@ export async function getCheckoutQuote(
     onlinePaymentProductDiscount:
       totals.onlinePaymentProductDiscount.toFixed(4),
     couponDiscount: totals.couponDiscount.toFixed(4),
+    shippingCouponDiscount: totals.shippingCouponDiscount.toFixed(4),
+    shippingCouponSkipped: totals.shippingCouponSkipped,
     discountTotal: totals.discountTotal.toFixed(4),
     originalShipping: totals.originalShipping.toFixed(4),
     onlinePaymentShippingDiscount:
@@ -153,9 +155,6 @@ export async function getCheckoutQuote(
     effectiveShipping: totals.effectiveShipping.toFixed(4),
     freeShippingApplied: totals.freeShippingApplied,
     freeShippingReason: totals.freeShippingReason,
-    taxableSubtotal: totals.taxableSubtotal.toFixed(4),
-    taxRateSnapshot: totals.taxRateSnapshot,
-    taxTotal: totals.taxTotal.toFixed(4),
     grandTotal: totals.grandTotal.toFixed(4),
     totalSavings: totals.totalSavings.toFixed(4),
     appliedIncentives: buildAppliedIncentives(totals),

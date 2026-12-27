@@ -16,6 +16,7 @@ const incentiveReasonValues = [
   "NO_ELIGIBLE_ITEMS",
   "NOT_ALL_ITEMS_ELIGIBLE",
   "FREE_SHIPPING_WINS",
+  "SHIPPING_COUPON_WINS",
 ] as const;
 
 const couponReasonValues = ["APPLIED", "NONE"] as const;
@@ -36,9 +37,10 @@ const onlineApplicationSchema = z.object({
 });
 
 const couponApplicationSchema = z.object({
+  shippingMode: z.enum(["AMOUNT_OFF", "SET_PRICE", "PERCENT_OFF"]).nullish(),
   applied: z.boolean(),
   reasonCode: z.enum(couponReasonValues),
-  discountType: z.enum(incentiveTypeValues).nullable(),
+  discountType: z.enum([...incentiveTypeValues, "FIXED"]).nullable().transform((value) => value === "FIXED" ? "FIXED_AMOUNT" : value),
   configuredValue: z.string().nullable(),
   appliedAmount: z.string(),
   eligibilitySubtotal: z.string().nullable(),

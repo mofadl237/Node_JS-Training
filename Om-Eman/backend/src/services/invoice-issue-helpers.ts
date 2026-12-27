@@ -1,6 +1,5 @@
 import { Prisma } from "@prisma/client";
 import { BadRequestError } from "../shared/errors.js";
-import type { ITransactionClient } from "./document-number.service.js";
 
 export interface IAddressSnapshotRecord {
   recipientName: string;
@@ -50,19 +49,6 @@ export function customerNameOf(
     );
   }
   return name;
-}
-
-export async function readTaxRate(
-  tx: ITransactionClient,
-): Promise<Prisma.Decimal | null> {
-  const setting = await tx.systemSetting.findUnique({
-    where: { key: "TAX_RATE" },
-    select: { value: true },
-  });
-  const raw = setting?.value as { rate?: unknown } | null | undefined;
-  if (typeof raw?.rate !== "number" || !Number.isFinite(raw.rate)) return null;
-  if (raw.rate < 0 || raw.rate > 1) return null;
-  return new Prisma.Decimal(raw.rate);
 }
 
 export function lineDescription(

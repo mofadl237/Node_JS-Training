@@ -22,7 +22,7 @@ export const canManageCommerceSettings = (role: TEmployeeRole): boolean =>
   canAccess(role, { roles: COMMERCE_SETTINGS_ROLES });
 
 const ORDER_VIEW_ROLES: readonly TEmployeeRole[] = ["OWNER", "ADMIN", "STAFF"];
-const ORDER_WRITE_ROLES: readonly TEmployeeRole[] = ["OWNER", "ADMIN"];
+const ORDER_WRITE_ROLES: readonly TEmployeeRole[] = ["OWNER", "ADMIN", "STAFF"];
 const PAYMENT_REVIEW_ROLES: readonly TEmployeeRole[] = ["OWNER", "ADMIN"];
 
 export const canViewOrders = (role: TEmployeeRole): boolean =>
@@ -35,7 +35,9 @@ export const canManageShipments = (role: TEmployeeRole): boolean =>
   canAccess(role, { roles: ORDER_WRITE_ROLES });
 
 export const canManageInvoices = (role: TEmployeeRole): boolean =>
-  canAccess(role, { roles: ORDER_WRITE_ROLES });
+  canAccess(role, { roles: PAYMENT_REVIEW_ROLES });
+
+export const canSeeFinances = (role: TEmployeeRole): boolean => role === "OWNER";
 
 export const canReviewPayments = (role: TEmployeeRole): boolean =>
   canAccess(role, { roles: PAYMENT_REVIEW_ROLES });

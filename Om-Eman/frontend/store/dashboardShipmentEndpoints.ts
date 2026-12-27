@@ -14,6 +14,7 @@ import {
   adminShipmentActionResultSchema,
   adminShipmentCreateBodySchema,
   adminShipmentStatusBodySchema,
+  shipmentCostSchema,
   type TAdminShipmentActionResult,
 } from "@/validation/adminShipmentActions";
 import { dashboardApi } from "./dashboardApi";
@@ -21,11 +22,19 @@ import { dashboardApi } from "./dashboardApi";
 const CARRIERS_URL =
   "/api/admin/shipping-carriers?isActive=true&page=1&limit=100&sortBy=name&sortOrder=asc";
 
-const shipmentUrl = (id: string, action: "status" | "cod-settlement"): string =>
+const shipmentUrl = (id: string, action: "status" | "cod-settlement" | "actual-cost"): string =>
   `/api/admin/shipments/${encodeURIComponent(id)}/${action}`;
 
 const dashboardShipmentApi = dashboardApi.injectEndpoints({
   endpoints: (build) => ({
+    recordShipmentCost: build.mutation<IUnwrapped<TAdminShipmentActionResult>, { id: string; actualCost: string }>({
+      queryFn: ({ id, actualCost }) => {
+        const parsed = shipmentCostSchema.safeParse({ actualCost });
+        if (!parsed.success || !adminShipmentIdSchema.safeParse(id).success) return dashboardValidationError();
+        return requestAdmin({ url: shipmentUrl(id, "actual-cost"), method: "POST", body: parsed.data, schema: adminShipmentActionResultSchema });
+      },
+      invalidatesTags: ["AdminOrders", "AdminOrder", "AdminPayments"],
+    }),
     getAdminShippingCarriers: build.query<IUnwrapped<IShippingCarrier[]>, void>({
       queryFn: () =>
         requestAdmin({
@@ -89,6 +98,7 @@ const dashboardShipmentApi = dashboardApi.injectEndpoints({
 });
 
 export const {
+  useRecordShipmentCostMutation,
   useChangeAdminShipmentStatusMutation,
   useCreateAdminShipmentMutation,
   useGetAdminShippingCarriersQuery,

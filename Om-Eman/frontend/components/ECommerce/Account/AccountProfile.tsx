@@ -6,6 +6,7 @@ import { LogOut } from "lucide-react";
 import AccountProfileDetails from "@/components/ECommerce/Account/AccountProfileDetails";
 import AccountQuickLinks from "@/components/ECommerce/Account/AccountQuickLinks";
 import AccountStatusPill from "@/components/ECommerce/Account/AccountStatusPill";
+import OfferPreference from "./OfferPreference";
 import { ACCOUNT_GLOW_CARD_CLASS } from "@/components/ECommerce/Account/accountStyles";
 import { GlowCard } from "@/components/shared/GlowCard";
 import { Button } from "@/components/ui/Button";
@@ -31,6 +32,7 @@ const AccountProfile = ({ customer, isLoggingOut, onLogout }: IProps) => {
           <AccountStatusPill isVerified={isVerified} />
         </div>
         <AccountProfileDetails customer={customer} />
+        {isVerified && <OfferPreference enabled={Boolean(customer.marketingConsent)} />}
         <AccountQuickLinks />
         <Button
           type="button"

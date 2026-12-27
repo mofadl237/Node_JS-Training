@@ -71,7 +71,6 @@ export const checkoutQuoteSchema = z
   .strict();
 
 export const checkoutMoneyStringSchema = z.string().regex(/^-?\d+\.\d{4}$/);
-export const checkoutTaxRateStringSchema = z.string().regex(/^\d+\.\d{6}$/);
 
 export const appliedCheckoutIncentiveSchema = z
   .object({
@@ -102,6 +101,8 @@ export const checkoutQuoteResultSchema = z
     eligibleProductSubtotal: checkoutMoneyStringSchema,
     onlinePaymentProductDiscount: checkoutMoneyStringSchema,
     couponDiscount: checkoutMoneyStringSchema,
+    shippingCouponDiscount: checkoutMoneyStringSchema.optional(),
+    shippingCouponSkipped: z.boolean().optional(),
     discountTotal: checkoutMoneyStringSchema,
     originalShipping: checkoutMoneyStringSchema,
     onlinePaymentShippingDiscount: checkoutMoneyStringSchema,
@@ -110,9 +111,6 @@ export const checkoutQuoteResultSchema = z
     effectiveShipping: checkoutMoneyStringSchema,
     freeShippingApplied: z.boolean(),
     freeShippingReason: z.string().nullable(),
-    taxableSubtotal: checkoutMoneyStringSchema,
-    taxRateSnapshot: checkoutTaxRateStringSchema,
-    taxTotal: checkoutMoneyStringSchema,
     grandTotal: checkoutMoneyStringSchema,
     totalSavings: checkoutMoneyStringSchema,
     appliedIncentives: z.array(appliedCheckoutIncentiveSchema),
@@ -123,7 +121,6 @@ export const orderTotalsSchema = z.object({
   subtotal: decimalStringSchema,
   discountTotal: decimalStringSchema,
   shippingTotal: decimalStringSchema,
-  taxTotal: decimalStringSchema,
   grandTotal: decimalStringSchema,
   currency: z.string().trim().min(3).max(8),
 });

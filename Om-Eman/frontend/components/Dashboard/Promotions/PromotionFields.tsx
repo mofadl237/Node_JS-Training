@@ -1,8 +1,10 @@
 "use client";
 
-import type { UseFormReturn } from "react-hook-form";
+import { useWatch, type UseFormReturn } from "react-hook-form";
 import { useTranslations } from "next-intl";
 import { Input } from "@/components/ui/Input";
+import { SHIPPING_MODES } from "@/validation/adminPromotion";
+import { normalizeDecimalInput } from "@/lib/normalizeDigits";
 import type { TPromotionForm } from "@/validation/adminPromotionForm";
 import { FormCheckbox } from "../Products/Form/FormCheckbox";
 import FormFieldError from "../Products/Form/FormFieldError";
@@ -17,7 +19,9 @@ interface IProps {
 const PromotionFields = ({ form, isBusy }: IProps) => {
   const t = useTranslations();
   const errors = form.formState.errors;
-  const discountType = form.watch("discountType");
+  const discountType = useWatch({ control: form.control, name: "discountType" });
+  const shipping = discountType !== "PERCENTAGE" && discountType !== "FIXED";
+  const fixedPrice = discountType === "SET_PRICE";
 
   return (
     <div className="grid gap-4 sm:grid-cols-2">
@@ -39,17 +43,25 @@ const PromotionFields = ({ form, isBusy }: IProps) => {
 
       <label className="block text-sm font-medium text-ink">
         {t("dashboard.promotions.fields.discountType")}
-        <FormSelect className="mt-1" disabled={isBusy} {...form.register("discountType")}>
-          <option value="PERCENTAGE">{t("dashboard.promotions.discountTypes.percentage")}</option>
-          <option value="FIXED">{t("dashboard.promotions.discountTypes.fixed")}</option>
+        <FormSelect className="mt-1" disabled={isBusy} {...form.register("discountType", {
+          onChange: (event) => { if (event.target.value === "SET_PRICE") form.setValue("maxDiscountAmount", ""); },
+        })}>
+          <optgroup label={t("dashboard.promotions.shipping.products")}>
+            <option value="PERCENTAGE">{t("dashboard.promotions.discountTypes.percentage")}</option>
+            <option value="FIXED">{t("dashboard.promotions.discountTypes.fixed")}</option>
+          </optgroup>
+          <optgroup label={t("dashboard.promotions.shipping.title")}>
+            {SHIPPING_MODES.map((mode) => <option key={mode} value={mode}>{t(`dashboard.promotions.shipping.${mode}`)}</option>)}
+          </optgroup>
         </FormSelect>
       </label>
 
       <label className="block text-sm font-medium text-ink">
-        {t("dashboard.promotions.fields.value")}
-        <Input inputMode="decimal" dir="ltr" className="mt-1" disabled={isBusy} {...form.register("value")} />
+        {t(fixedPrice ? "dashboard.promotions.shipping.finalPrice" : "dashboard.promotions.fields.value")}
+        <Input inputMode="decimal" dir="ltr" className="mt-1" disabled={isBusy} {...form.register("value", { setValueAs: normalizeDecimalInput })} />
         <span className="mt-1 block text-xs text-ink-soft">
-          {t(discountType === "PERCENTAGE" ? "dashboard.promotions.hints.percentValue" : "dashboard.promotions.hints.fixedValue")}
+          {shipping ? t(`dashboard.promotions.shipping.hints.${discountType}`) :
+            t(discountType === "PERCENTAGE" ? "dashboard.promotions.hints.percentValue" : "dashboard.promotions.hints.fixedValue")}
         </span>
         {errors.value ? (
           <FormFieldError id="promotion-value-error" message={t(errors.value.message ?? "dashboard.validation.decimalFormat")} />
@@ -58,15 +70,18 @@ const PromotionFields = ({ form, isBusy }: IProps) => {
 
       <label className="block text-sm font-medium text-ink">
         {t("dashboard.promotions.fields.minOrderValue")}
-        <Input inputMode="decimal" dir="ltr" className="mt-1" disabled={isBusy} {...form.register("minOrderValue")} />
+        <Input inputMode="decimal" dir="ltr" className="mt-1" disabled={isBusy} {...form.register("minOrderValue", { setValueAs: normalizeDecimalInput })} />
+        {errors.minOrderValue && <FormFieldError id="promotion-min-error" message={t("dashboard.validation.decimalFormat")} />}
         <span className="mt-1 block text-xs text-ink-soft">{t("dashboard.promotions.hints.optional")}</span>
       </label>
 
-      <label className="block text-sm font-medium text-ink">
+      {shipping && <p className="rounded-md bg-card-2 p-3 text-sm leading-6 sm:col-span-2">{t("dashboard.promotions.shipping.rule")}</p>}
+      {!fixedPrice && <label className="block text-sm font-medium text-ink">
         {t("dashboard.promotions.fields.maxDiscountAmount")}
-        <Input inputMode="decimal" dir="ltr" className="mt-1" disabled={isBusy} {...form.register("maxDiscountAmount")} />
+        <Input inputMode="decimal" dir="ltr" className="mt-1" disabled={isBusy} {...form.register("maxDiscountAmount", { setValueAs: normalizeDecimalInput })} />
         <span className="mt-1 block text-xs text-ink-soft">{t("dashboard.promotions.hints.optional")}</span>
-      </label>
+        {errors.maxDiscountAmount && <FormFieldError id="promotion-max-error" message={t("dashboard.validation.decimalFormat")} />}
+      </label>}
 
       <label className="block text-sm font-medium text-ink">
         {t("dashboard.promotions.fields.startsAt")}

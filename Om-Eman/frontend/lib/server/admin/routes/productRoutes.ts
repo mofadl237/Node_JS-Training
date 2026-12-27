@@ -28,6 +28,7 @@ const parseProductUpdateBody = (body: unknown): unknown | null => {
 };
 
 export const productRoutes: readonly IAdminProxyRoute[] = [
+  { method: "DELETE", segments: ["products", ":id"], parseQuery: parseEmptyQuery, idSchema: adminProductIdSchema },
   {
     method: "GET",
     segments: ["products"],

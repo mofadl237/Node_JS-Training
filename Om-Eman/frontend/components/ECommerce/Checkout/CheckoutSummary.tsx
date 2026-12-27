@@ -74,6 +74,12 @@ const CheckoutSummary = ({
                 <dd><PriceTag price={quote.originalShipping} /></dd>
               </div>
             ) : null}
+            {quote?.shippingCouponDiscount && quote.shippingCouponDiscount !== "0.0000" && (
+              <div className="flex items-center justify-between gap-3 rounded-sm bg-success/10 px-2 py-2 text-success">
+                <dt>{t("checkout.shippingCouponDiscount")}</dt>
+                <dd><PriceTag price={`-${quote.shippingCouponDiscount}`} /></dd>
+              </div>
+            )}
             {quote && quote.onlinePaymentShippingDiscount !== "0.0000" ? (
               <div className="flex items-center justify-between gap-3 py-2">
                 <dt className="text-ink-soft">{t("checkout.onlineShippingDiscount")}</dt>
@@ -102,10 +108,6 @@ const CheckoutSummary = ({
             </div>
             {quote ? (
               <>
-                <div className="flex items-center justify-between gap-3 py-2">
-                  <dt className="text-ink-soft">{t("checkout.tax")}</dt>
-                  <dd><PriceTag price={quote.taxTotal} /></dd>
-                </div>
                 <div className="flex items-center justify-between gap-3 py-2">
                   <dt className="text-ink-soft">{t("checkout.totalSavings")}</dt>
                   <dd><PriceTag price={quote.totalSavings} /></dd>

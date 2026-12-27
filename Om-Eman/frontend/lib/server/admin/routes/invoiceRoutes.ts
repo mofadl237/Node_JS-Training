@@ -17,6 +17,8 @@ const parseVoidBody = (body: unknown): unknown | null => {
 };
 
 export const invoiceRoutes: readonly IAdminProxyRoute[] = [
+  { method: "GET", segments: ["invoices", ":id", "delivery"], parseQuery: parseEmptyQuery, idSchema: adminInvoiceIdSchema },
+  { method: "POST", segments: ["invoices", ":id", "retry-delivery"], parseQuery: parseEmptyQuery, idSchema: adminInvoiceIdSchema },
   {
     method: "POST",
     segments: ["invoices"],

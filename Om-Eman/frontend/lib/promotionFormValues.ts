@@ -51,7 +51,7 @@ export const promotionToFormValues = (row: IPromotionRow): TPromotionForm => ({
   ...EMPTY_PROMOTION_FORM,
   name: row.name,
   description: row.description ?? EMPTY_DESCRIPTION,
-  discountType: row.discountType,
+  discountType: row.shippingMode ?? row.discountType,
   value: row.value,
   maxDiscountAmount: row.maxDiscountAmount ?? "",
   minOrderValue: row.minOrderValue ?? "",
@@ -63,15 +63,24 @@ export const promotionToFormValues = (row: IPromotionRow): TPromotionForm => ({
   isActive: row.isActive,
 });
 
+const discountFields = (values: TPromotionForm) => {
+  const type = values.discountType;
+  const shippingMode = type === "FIXED" || type === "PERCENTAGE" ? null : type;
+  return {
+    shippingMode,
+    discountType: type === "PERCENTAGE" || type === "PERCENT_OFF" ? "PERCENTAGE" : "FIXED",
+    value: normalizeDecimalInput(values.value),
+    maxDiscountAmount: type === "SET_PRICE" ? null : nullableDecimal(values.maxDiscountAmount),
+  } as const;
+};
+
 export const buildPromotionCreateBody = (
   values: TPromotionForm,
 ): IPromotionCreatePayload => ({
   name: text(values.name),
   description: nullableText(text(values.description)),
   promotionType: "COUPON",
-  discountType: values.discountType,
-  value: normalizeDecimalInput(values.value),
-  maxDiscountAmount: nullableDecimal(values.maxDiscountAmount),
+  ...discountFields(values),
   minOrderValue: nullableDecimal(values.minOrderValue),
   startsAt: cairoLocalInputToUtc(values.startsAt) ?? "",
   endsAt: isoOrNull(values.endsAt),
@@ -85,9 +94,7 @@ export const buildPromotionUpdateBody = (
 ): IPromotionUpdatePayload => ({
   name: text(values.name),
   description: nullableText(text(values.description)),
-  discountType: values.discountType,
-  value: normalizeDecimalInput(values.value),
-  maxDiscountAmount: nullableDecimal(values.maxDiscountAmount),
+  ...discountFields(values),
   minOrderValue: nullableDecimal(values.minOrderValue),
   startsAt: cairoLocalInputToUtc(values.startsAt) ?? "",
   endsAt: isoOrNull(values.endsAt),

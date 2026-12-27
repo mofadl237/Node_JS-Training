@@ -8,6 +8,7 @@ import {
 } from "./common.js";
 
 export const adminOrderListItemSchema = z.object({
+  branchMode: z.enum(["pickup", "delivery"]).nullish(),
   id: z.string(),
   orderNumber: z.string(),
   status: z.enum(orderStatusValues),

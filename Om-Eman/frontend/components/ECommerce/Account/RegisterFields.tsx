@@ -105,6 +105,10 @@ const RegisterFields = ({ form, busy, errorKey, devToken, sentTo, onSubmit }: IP
         />
         <AccountFieldError id="register-password-error" message={showFieldError("password") ? fieldMessage : undefined} />
       </AccountFormField>
+      <label className="flex cursor-pointer items-start gap-2 text-sm leading-6">
+        <input type="checkbox" disabled={busy} className="mt-1 size-4 shrink-0 accent-primary" {...form.register("marketingConsent")} />
+        {t("offers.join")}
+      </label>
       <Button type="submit" isLoading={busy} disabled={!isValid} className="w-full transition-all duration-200 hover:shadow-hover">
         {t("register.submit")}
       </Button>

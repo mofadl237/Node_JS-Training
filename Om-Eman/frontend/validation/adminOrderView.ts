@@ -24,6 +24,7 @@ export const adminOrderCustomerSchema = z.object({
 });
 
 export const adminOrderSummarySchema = z.object({
+  branchMode: z.enum(["pickup", "delivery"]).nullish(),
   id: z.string(),
   orderNumber: z.string(),
   status: z.enum(ORDER_STATUS_VALUES),
@@ -38,14 +39,13 @@ export const adminOrderSummarySchema = z.object({
   subtotal: z.string(),
   discountTotal: z.string(),
   shippingTotal: z.string(),
-  taxTotal: z.string(),
   grandTotal: z.string(),
   originalShippingTotal: z.string(),
   couponDiscount: z.string(),
+  shippingCouponDiscount: z.string().optional(),
   onlinePaymentProductDiscount: z.string(),
   onlinePaymentShippingDiscount: z.string(),
   freeShippingDiscount: z.string(),
-  taxableSubtotal: z.string(),
   totalSavings: z.string(),
   pricingConfigVersion: z.string().nullable(),
   pricingSnapshotAt: adminIsoDateTimeSchema.nullable(),
@@ -56,6 +56,9 @@ export const adminOrderSummarySchema = z.object({
 });
 
 export const adminOrderViewSchema = z.object({
+  gift: z.object({
+    url: z.url({ protocol: /^https?$/ }), qr: z.string().max(200000).regex(/^data:image\/png;base64,[\w+/]+=*$/),
+  }).optional(),
   order: adminOrderSummarySchema,
   customer: adminOrderCustomerSchema,
   items: z.array(adminOrderItemSchema),

@@ -88,8 +88,9 @@ const PromotionsContent = ({ locale, canEdit, promotions, coupons }: IProps) => 
         />
       ) : null}
       {couponDialog ? (
-        <CouponDialog
-          promotionId={couponDialog.promotionId}
+          <CouponDialog
+            shippingMode={promotions.find((row) => row.id === couponDialog.promotionId)?.shippingMode}
+            promotionId={couponDialog.promotionId}
           coupon={couponDialog.coupon}
           onClose={() => setCouponDialog(null)}
         />

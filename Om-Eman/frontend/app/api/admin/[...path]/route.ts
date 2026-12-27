@@ -33,7 +33,7 @@ export const GET = async (request: NextRequest, context: IContext): Promise<Resp
   const targetSchema = adminReadTarget(target.path);
   if (!targetSchema) return adminErrorResponse(500, "ROUTE_NOT_ALLOWED");
   const result = await adminFetch(target.path, targetSchema.schema, targetSchema.metaSchema);
-  return adminProxyResultResponse(result, target.path);
+  return adminProxyResultResponse(result, target.path, true);
 };
 
 const handleWrite = async (
@@ -84,6 +84,8 @@ export const PATCH = (request: NextRequest, context: IContext): Promise<Response
 export const DELETE = async (request: NextRequest, context: IContext): Promise<Response> => {
   const { path } = await context.params;
   const deletableResources = new Set([
+    "products",
+    "product-packages",
     "product-images",
     "promotions",
     "coupons",
@@ -109,5 +111,8 @@ export const DELETE = async (request: NextRequest, context: IContext): Promise<R
     { method: "DELETE" },
   );
   await revalidateAdminWrite(result, target.path, state);
+  if (!result.ok && result.code === "CATALOG_IN_BUNDLE" && result.message) {
+    return Response.json({ success: false, code: result.code, message: result.message.slice(0, 200) }, { status: 409 });
+  }
   return adminProxyDeletedResponse(result, target.path);
 };

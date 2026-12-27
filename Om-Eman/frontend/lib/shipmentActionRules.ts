@@ -1,5 +1,5 @@
 import type { IOrderPayment, IOrderSummary, IShipmentView, TEmployeeRole, TShipmentStatus } from "@/interface";
-import { canManageShipments } from "./dashboardRoles";
+import { canManageShipments, canReviewPayments } from "./dashboardRoles";
 import { isActiveShipmentStatus } from "./orderActionRules";
 
 const SHIPMENT_TRANSITIONS: Record<TShipmentStatus, readonly TShipmentStatus[]> = {
@@ -23,14 +23,15 @@ export const canCreateShipment = (
 export const nextShipmentStatuses = (
   role: TEmployeeRole,
   status: TShipmentStatus,
-): readonly TShipmentStatus[] => canManageShipments(role) ? SHIPMENT_TRANSITIONS[status] : [];
+): readonly TShipmentStatus[] => canManageShipments(role)
+  ? SHIPMENT_TRANSITIONS[status].filter((next) => role !== "STAFF" || next !== "CANCELED") : [];
 
 export const canSettleShipmentCod = (
   role: TEmployeeRole,
   shipment: Pick<IShipmentView, "status" | "codAmount" | "codSettledAt">,
   orderPaymentStatus: IOrderSummary["paymentStatus"],
   payments: readonly Pick<IOrderPayment, "method" | "status">[],
-): boolean => canManageShipments(role) &&
+): boolean => canReviewPayments(role) &&
   shipment.status === "DELIVERED" && shipment.codAmount !== null && shipment.codSettledAt === null &&
   (orderPaymentStatus === "PENDING" || orderPaymentStatus === "PROOF_UPLOADED") &&
   payments.some(({ method, status }) => method === "COD" && status === "PENDING");

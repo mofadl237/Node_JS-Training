@@ -6,6 +6,7 @@ try {
   console.info("Shipping ready:", result);
   if (process.argv.includes("--payments")) {
     await preparePayments();
+    await import("./prepare-operations.js");
     console.info("Payment profit snapshots ready");
   }
 } catch (error) {

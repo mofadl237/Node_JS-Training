@@ -1,6 +1,9 @@
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { IEmployee } from "@/interface";
+import { canSeeFinances } from "@/lib/dashboardRoles";
+import MonthlyOverview from "../Overview/MonthlyOverview";
+import NewOrdersBadge from "./NewOrdersBadge";
 
 interface IProps {
   employee: IEmployee;
@@ -9,7 +12,6 @@ interface IProps {
 const DashboardOverview = ({ employee }: IProps) => {
   // 1- state
   const t = useTranslations("dashboard.overview");
-  const tRole = useTranslations("dashboard.roles");
 
   // 2- handlers
 
@@ -21,27 +23,16 @@ const DashboardOverview = ({ employee }: IProps) => {
         <h1 className="font-display text-2xl font-bold text-ink sm:text-3xl">
           {t("welcome", { name: employee.fullName })}
         </h1>
-        <p className="text-sm text-ink-soft">{t("subtitle")}</p>
       </header>
 
-      <div className="grid gap-4 md:grid-cols-2">
-        <article className="rounded-lg bg-surface p-5 shadow-rest">
-          <p className="text-xs font-semibold uppercase tracking-wide text-ink-soft">
-            {t("roleLabel")}
-          </p>
-          <p className="mt-2 font-display text-lg font-bold text-ink">{tRole(employee.role)}</p>
-        </article>
-        <article className="rounded-lg bg-surface p-5 shadow-rest">
-          <p className="font-display text-lg font-bold text-ink">{t("availabilityTitle")}</p>
-          <p className="mt-2 text-sm leading-relaxed text-ink-soft">{t("availabilityBody")}</p>
-          <Link
-            href="/"
-            className="mt-4 inline-flex h-9 items-center rounded-sm bg-surface-2 px-4 text-sm font-semibold text-ink hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-          >
-            {t("storeLink")}
-          </Link>
-        </article>
+      <div className="flex flex-wrap items-center gap-3 text-sm font-semibold">
+        <Link href="/dashboard/orders?status=RECEIVED" className="inline-flex min-h-11 items-center gap-3 rounded-full bg-surface px-5 text-primary shadow-rest transition-shadow hover:shadow-hover">
+          {t("newOrders")} <NewOrdersBadge />
+        </Link>
+        <Link href="/dashboard/orders" className="p-2 hover:text-primary">{t("allOrders")}</Link>
+        <Link href="/" className="ms-auto p-2 text-ink-soft hover:text-primary">{t("storeLink")}</Link>
       </div>
+      {canSeeFinances(employee.role) && <MonthlyOverview />}
     </section>
   );
 };

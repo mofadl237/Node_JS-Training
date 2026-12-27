@@ -1,5 +1,6 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "../../config/prisma.js";
+import { deleteCatalogItem } from "../../services/catalog-delete.service.js";
 import { NotFoundError, ValidationError } from "../../shared/errors.js";
 import { resolvePagination, toPaginatedResult } from "../../shared/pagination.js";
 import { deriveProductSearchFields } from "../../utils/product-search-fields.js";
@@ -317,7 +318,7 @@ export class ProductService {
     });
   }
 
-  async remove(id: string): Promise<void> {
-    await prisma.product.delete({ where: { id } });
+  async remove(id: string, employeeId: string): Promise<void> {
+    await deleteCatalogItem("Product", id, employeeId);
   }
 }

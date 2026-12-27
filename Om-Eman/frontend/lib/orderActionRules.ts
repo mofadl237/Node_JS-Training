@@ -43,6 +43,7 @@ export const buildOrderActionRules = (
 
   return context.allowedNextStatuses.flatMap<IOrderActionRule>((status) => {
     if (!isManualOrderStatus(status)) return [];
+    if (context.role === "STAFF" && status !== "CONFIRMED" && status !== "PREPARING") return [];
     if (context.hasShipments && (status === "DELIVERED" || status === "FAILED_DELIVERY")) {
       return [];
     }

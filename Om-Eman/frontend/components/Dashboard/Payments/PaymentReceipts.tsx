@@ -43,7 +43,7 @@ const PaymentReceipts = async ({ data, locale, period }: IProps) => {
           {data.receipts.map((item) => (
             <li key={`${item.orderId}-${item.at}`} className={row}>
               <div>
-                <Link className={link} href={`/dashboard/orders/${item.orderId}`}>{item.orderNumber}</Link> · {t(item.method)}
+                <Link className={link} href={item.method === "BULK" ? "/dashboard/inventory" : `/dashboard/orders/${item.orderId}`}>{item.orderNumber}</Link> · {t(item.method)}
                 <time className="block text-ink-soft" dateTime={item.at}>{time.format(new Date(item.at))}</time>
               </div>
               <OrderMoney amount={item.amount} currency={data.currency} />

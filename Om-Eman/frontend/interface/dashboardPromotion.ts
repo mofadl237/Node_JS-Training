@@ -6,8 +6,10 @@ export type TPromotionType =
   | "FREE_SHIPPING";
 
 export type TDiscountType = "FIXED" | "PERCENTAGE";
+export type TShippingCouponMode = "AMOUNT_OFF" | "SET_PRICE" | "PERCENT_OFF";
 
 export interface IPromotionRow {
+  shippingMode?: TShippingCouponMode | null;
   id: string;
   name: string;
   description: string | null;
@@ -61,6 +63,7 @@ export interface ICouponListArgs {
 }
 
 export interface IPromotionCreatePayload {
+  shippingMode?: TShippingCouponMode | null;
   name: string;
   description?: string | null;
   promotionType: TPromotionType;

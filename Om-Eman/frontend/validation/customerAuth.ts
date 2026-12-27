@@ -18,6 +18,7 @@ const phoneSchema = z
   .regex(/^\+?[\d\s()-]{8,20}$/);
 
 export const registerCustomerSchema = z.object({
+  marketingConsent: z.boolean().optional(),
   email: emailSchema,
   password: passwordSchema,
   firstName: z.string().trim().min(1).max(60).optional(),
@@ -48,6 +49,7 @@ export const resetPasswordSchema = z.object({
 });
 
 export const storeCustomerSchema = z.object({
+  marketingConsent: z.boolean().optional(),
   id: z.string().min(1),
   email: z.string().email().nullable(),
   phone: z.string().nullable(),

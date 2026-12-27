@@ -28,6 +28,7 @@ export const adminOrderListQuerySchema = adminOrderListQueryBaseSchema.refine(
 );
 
 export const adminOrderListRowSchema = z.object({
+  branchMode: z.enum(["pickup", "delivery"]).nullish(),
   id: z.string(),
   orderNumber: z.string(),
   status: z.enum(ORDER_STATUS_VALUES),

@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { IDashboardNavLink } from "@/interface";
 import { cn } from "@/lib/utils";
+import NewOrdersBadge from "./NewOrdersBadge";
 
 interface IProps {
   link: IDashboardNavLink;
@@ -23,7 +24,7 @@ const SidebarItem = ({ link, isActive, isCollapsed, onNavigate }: IProps) => {
 
   // 3- render
   return (
-    <li>
+    <li className="relative">
       <Link
         href={link.href}
         onClick={onNavigate}
@@ -37,6 +38,7 @@ const SidebarItem = ({ link, isActive, isCollapsed, onNavigate }: IProps) => {
       >
         <Icon aria-hidden="true" className="size-5 shrink-0" />
         {isCollapsed ? null : <span className="truncate">{label}</span>}
+        {link.id === "orders" && <NewOrdersBadge collapsed={isCollapsed} />}
       </Link>
     </li>
   );

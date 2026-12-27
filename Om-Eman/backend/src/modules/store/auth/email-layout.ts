@@ -1,16 +1,17 @@
 import type { TAuthLocale } from "./types.js";
+import { env } from "../../../config/env.js";
 
 // Email clients ignore external CSS and CSS variables, so the brand palette
-// (mirrors the storefront "zafran" theme tokens) is inlined here on purpose.
+// (mirrors the storefront "attar" theme tokens) is inlined here on purpose.
 const COLORS = {
-  paper: "#fbf4e6",
-  surface: "#fffbf2",
-  surface2: "#f3e7ce",
-  ink: "#2b1a12",
-  inkSoft: "#6e574a",
-  primary: "#b8451f",
-  onPrimary: "#fff6ea",
-  accent: "#e0a100",
+  paper: "#f6f3e8",
+  surface: "#fcfaf1",
+  surface2: "#e7e7d6",
+  ink: "#1f2a1c",
+  inkSoft: "#5c6b57",
+  primary: "#3f6b3a",
+  onPrimary: "#f4f8ee",
+  accent: "#c9822b",
 } as const;
 
 const FONT_STACK = "Tahoma, 'Segoe UI', Arial, sans-serif";
@@ -28,6 +29,7 @@ export interface IEmailLayoutInput {
   fallbackLabel: string;
   notes: readonly string[];
   footer: string;
+  unsubscribeUrl?: string;
 }
 
 export function escapeHtml(value: string): string {
@@ -64,6 +66,7 @@ export function renderEmailLayout(input: IEmailLayoutInput): string {
     paragraph(input.fallbackLabel, COLORS.inkSoft, 13),
     `<p dir="ltr" style="margin:0 0 20px;padding:12px;background:${COLORS.surface2};border-radius:6px;font-size:12px;line-height:1.6;color:${COLORS.ink};word-break:break-all;text-align:left;"><a href="${url}" style="color:${COLORS.primary};text-decoration:underline;">${url}</a></p>`,
     ...input.notes.map((text) => paragraph(text, COLORS.inkSoft, 13)),
+    input.unsubscribeUrl ? `<a href="${escapeHtml(input.unsubscribeUrl)}" style="font-size:14px;color:${COLORS.primary}">إلغاء اشتراك رسائل العروض</a>` : "",
   ].join("");
 
   return `<!DOCTYPE html>
@@ -79,7 +82,7 @@ export function renderEmailLayout(input: IEmailLayoutInput): string {
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:${COLORS.paper};">
 <tr><td align="center" style="padding:24px 12px;">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:560px;background:${COLORS.surface};border-radius:12px;overflow:hidden;font-family:${FONT_STACK};direction:${dir};text-align:${align};">
-<tr><td style="background:${COLORS.primary};padding:20px 28px;text-align:${align};"><span style="font-size:22px;font-weight:bold;color:${COLORS.onPrimary};">${escapeHtml(input.brand)}</span></td></tr>
+<tr><td style="background:${COLORS.primary};padding:20px 28px;text-align:${align};"><img src="${escapeHtml(env.FRONTEND_URL)}/logo.png" alt="" width="62" height="62" style="vertical-align:middle;border-radius:50%;margin:0 8px;"><span style="font-size:22px;font-weight:bold;color:${COLORS.onPrimary};">${escapeHtml(input.brand)}</span></td></tr>
 <tr><td style="height:4px;background:${COLORS.accent};font-size:0;line-height:0;">&nbsp;</td></tr>
 <tr><td style="padding:28px;text-align:${align};">
 <h1 style="margin:0 0 20px;font-size:22px;line-height:1.5;color:${COLORS.ink};">${escapeHtml(input.heading)}</h1>
@@ -105,6 +108,7 @@ export function renderEmailText(input: IEmailLayoutInput): string {
     input.ctaUrl,
     "",
     ...input.notes.flatMap((text) => [text, ""]),
+    ...(input.unsubscribeUrl ? [`إلغاء الاشتراك: ${input.unsubscribeUrl}`] : []),
     "--",
     input.footer,
   ].join("\n");

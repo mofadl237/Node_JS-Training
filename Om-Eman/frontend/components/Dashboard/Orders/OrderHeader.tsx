@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import OrderStatusBadge from "./OrderStatusBadge";
 import PaymentStatusBadge from "./PaymentStatusBadge";
 import OrderWhatsAppLink from "./OrderWhatsAppLink";
+import BranchBadge from "./Branch/BranchBadge";
 
 interface IProps {
   locale: TLocale;
@@ -38,6 +39,7 @@ const OrderHeader = async ({ locale, order, showPaymentStatus, phone, items }: I
         <div className="space-y-1">
           <p className="text-sm text-ink-soft">{t("detail.orderNumber")}</p>
           <h1 className="font-display text-3xl text-ink" dir="ltr">{order.orderNumber}</h1>
+          <BranchBadge branchMode={order.branchMode} />
           <p className="text-sm text-ink-soft">
             {t("detail.placedAt")}: {formatCairoDateTime(order.placedAt, locale)}
           </p>

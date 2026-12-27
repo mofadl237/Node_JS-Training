@@ -1,6 +1,8 @@
 import { EOrderStatus, EShipmentStatus } from "@prisma/client";
 import { prisma } from "../config/prisma.js";
 import { notifyCustomerOrder } from "./customer-order-email.js";
+import { issueInvoiceInTransaction } from "./invoice-issue.service.js";
+import { dispatchInvoice } from "./invoice-delivery.js";
 import { ConflictError, NotFoundError } from "../shared/errors.js";
 import type { ITransactionClient } from "./document-number.service.js";
 import { allocateDocumentNumber } from "./document-number.service.js";
@@ -63,7 +65,7 @@ async function performCreate(
   }
 
   const carrier = await tx.shippingCarrier.findUnique({
-    where: { id: input.carrierId },
+    where: { id: input.carrierId, isActive: true },
     select: { id: true },
   });
   if (!carrier) {
@@ -132,7 +134,14 @@ export async function createShipment(
   input: ICreateShipmentActionInput,
   actor: IShipmentActor,
 ): Promise<ICreateShipmentResult> {
-  const result = await prisma.$transaction((tx) => performCreate(tx, input, actor));
+  const { result, invoice } = await prisma.$transaction(async (tx) => {
+    const result = await performCreate(tx, input, actor);
+    const invoice = input.issueInvoice
+      ? await issueInvoiceInTransaction(tx, input.orderId, actor)
+      : null;
+    return { result, invoice };
+  });
+  if (invoice) dispatchInvoice(invoice.id);
   notifyCustomerOrder(result.shipment.orderId, "SHIPMENT_PENDING");
   return result;
 }

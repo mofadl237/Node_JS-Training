@@ -31,7 +31,8 @@ export interface ICheckoutPackageRow {
   };
   bundleComponents: {
     quantity: Prisma.Decimal;
-    componentPackage: { sku: string; nameAr: string | null; sellingPrice: Prisma.Decimal };
+    componentPackage: { sku: string; nameAr: string | null; sellingPrice: Prisma.Decimal;
+      product: { nameAr: string; nameEn: string | null } };
   }[];
 }
 
@@ -94,6 +95,7 @@ export async function loadCheckoutPackages(
             select: {
               sku: true,
               nameAr: true,
+              product: { select: { nameAr: true, nameEn: true } },
               sellingPrice: true,
             },
           },
@@ -157,6 +159,8 @@ export function prepareCheckoutItems(
             components: pkg.bundleComponents.map((component) => ({
               sku: component.componentPackage.sku,
               nameAr: component.componentPackage.nameAr,
+              productAr: component.componentPackage.product.nameAr,
+              productEn: component.componentPackage.product.nameEn,
               quantity: component.quantity.toString(),
               unitPrice: component.componentPackage.sellingPrice.toString(),
             })),

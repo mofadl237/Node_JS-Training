@@ -79,6 +79,8 @@ export interface ICheckoutQuote {
   eligibleProductSubtotal: string;
   onlinePaymentProductDiscount: string;
   couponDiscount: string;
+  shippingCouponDiscount?: string;
+  shippingCouponSkipped?: boolean;
   discountTotal: string;
   originalShipping: string;
   onlinePaymentShippingDiscount: string;
@@ -87,9 +89,6 @@ export interface ICheckoutQuote {
   effectiveShipping: string;
   freeShippingApplied: boolean;
   freeShippingReason: string | null;
-  taxableSubtotal: string;
-  taxRateSnapshot: string;
-  taxTotal: string;
   grandTotal: string;
   totalSavings: string;
   appliedIncentives: IAppliedCheckoutIncentive[];
@@ -99,7 +98,7 @@ export interface IOrderTotals {
   subtotal: string;
   discountTotal: string;
   shippingTotal: string;
-  taxTotal: string;
+  taxTotal?: string;
   grandTotal: string;
   currency: string;
 }
@@ -144,11 +143,16 @@ export interface IShippingQuote {
 }
 
 export interface ICouponPreviewPayload {
+  address?: ICheckoutQuoteAddress;
+  paymentMethod?: TCheckoutPaymentMethod;
   couponCode: string;
   items: ICheckoutItem[];
 }
 
 export interface ICouponPreview {
+  shippingDiscount?: string;
+  effectiveShipping?: string;
+  shippingCouponSkipped?: boolean;
   valid: boolean;
   couponCode: string;
   discountType: string;

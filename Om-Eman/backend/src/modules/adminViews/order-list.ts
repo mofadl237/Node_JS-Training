@@ -1,5 +1,6 @@
 import type { Prisma } from "@prisma/client";
 import { prisma } from "../../config/prisma.js";
+import { branchSources } from "./branch-source.js";
 import {
   resolvePagination,
   toPaginatedResult,
@@ -90,8 +91,10 @@ export async function listAdminOrders(query: IListAdminOrdersQuery) {
     prisma.order.count({ where }),
   ]);
 
+  const sources = await branchSources(items.map((item) => item.id));
   const mapped = items.map((item) => ({
     id: item.id,
+    branchMode: sources.get(item.id) ?? null,
     orderNumber: item.orderNumber,
     status: item.status,
     paymentStatus: item.paymentStatus,

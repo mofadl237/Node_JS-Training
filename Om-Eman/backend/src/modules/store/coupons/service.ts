@@ -2,7 +2,9 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "../../../config/prisma.js";
 import { resolveCoupon } from "../../../services/coupon.service.js";
 import type { ITransactionClient } from "../../../services/document-number.service.js";
-import type { IValidateCouponResponse } from "./validation.js";
+import type { IValidateCouponInput, IValidateCouponResponse } from "./validation.js";
+import { loadCheckoutPackages, prepareCheckoutItems } from "../../../services/checkout-items.service.js";
+import { computeCheckoutTotals } from "../../../services/checkout-totals.service.js";
 
 // Public coupon preview (B8): validates a code against a proposed cart and
 // returns the discount WITHOUT writing anything (no redemption, no usage
@@ -15,12 +17,24 @@ import type { IValidateCouponResponse } from "./validation.js";
 
 export class StoreCouponsService {
   async validate(
-    input: {
-      couponCode: string;
-      items: { productPackageId: string; quantity: number }[];
-    },
+    input: IValidateCouponInput,
     customerId: string,
   ): Promise<IValidateCouponResponse> {
+    if (input.address) {
+      const packages = await loadCheckoutPackages(prisma, input.items);
+      const { preparedItems, subtotal } = prepareCheckoutItems(input.items, packages);
+      const totals = await computeCheckoutTotals(prisma, {
+        couponCode: input.couponCode, customerId, subtotal, items: preparedItems,
+        paymentMethod: input.paymentMethod ?? "COD", address: { ...input.address, street: "" },
+      });
+      return {
+        valid: Boolean(totals.coupon), couponCode: input.couponCode,
+        discountType: totals.coupon?.discountType ?? "FIXED", discount: totals.couponDiscount.toFixed(4),
+        subtotal: subtotal.toFixed(4), discountedSubtotal: totals.taxableSubtotal.toFixed(4),
+        shippingDiscount: totals.shippingCouponDiscount.toFixed(4), effectiveShipping: totals.effectiveShipping.toFixed(4),
+        shippingCouponSkipped: totals.shippingCouponSkipped,
+      };
+    }
     const packageIds = input.items.map((item) => item.productPackageId);
     const packages = await prisma.productPackage.findMany({
       where: { id: { in: packageIds } },

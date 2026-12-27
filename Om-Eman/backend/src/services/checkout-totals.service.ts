@@ -14,6 +14,7 @@ import {
 } from "./online-payment-incentives.service.js";
 import { buildCheckoutIncentiveSnapshot } from "./checkout-incentive-snapshot.service.js";
 import { netSalesByItem } from "./checkout-net-sales.js";
+import { chooseShippingOffer } from "./shipping-coupon.js";
 
 // Money rules for checkout: coupon discount, shipping tariff, tax rate, and
 // the grand total. Extracted from guest-checkout.service.ts so each file
@@ -23,7 +24,6 @@ export interface IOrderTotals {
   subtotal: string;
   discountTotal: string;
   shippingTotal: string;
-  taxTotal: string;
   grandTotal: string;
   currency: string;
 }
@@ -40,19 +40,9 @@ export interface IAddressSnapshotInput {
   longitude?: number;
 }
 
-// Reads the single tax rate from SystemSetting. Missing setting = no tax;
-// the MVP never invents a rate.
-async function readTaxRate(tx: ITransactionClient): Promise<number> {
-  const setting = await tx.systemSetting.findUnique({
-    where: { key: "TAX_RATE" },
-    select: { value: true },
-  });
-  const raw = setting?.value as { rate?: unknown } | null | undefined;
-  const rate = typeof raw?.rate === "number" ? raw.rate : 0;
-  return Math.max(0, Math.min(rate, 1));
-}
-
 export interface ICheckoutTotalsResult {
+  shippingCouponDiscount: Prisma.Decimal;
+  shippingCouponSkipped: boolean;
   netSalesByItem: Prisma.Decimal[];
   subtotal: Prisma.Decimal;
   eligibleProductSubtotal: Prisma.Decimal;
@@ -99,6 +89,7 @@ export async function computeCheckoutTotals(
     items: readonly IOnlineIncentiveItem[];
     paymentMethod: TCheckoutPaymentMethod;
     now?: Date;
+    lockCoupon?: boolean;
   },
 ): Promise<ICheckoutTotalsResult> {
   const now = params.now ?? new Date();
@@ -114,20 +105,20 @@ export async function computeCheckoutTotals(
   const couponBase = nonNegative(
     params.subtotal.minus(onlineProduct.onlinePaymentProductDiscount),
   );
-  const coupon = await resolveCoupon(
+  const shipping = await resolveShippingPrice(tx, params.address.governorate, params.address.city);
+  const requested = await resolveCoupon(
     tx,
     params.couponCode,
     params.customerId,
     params.subtotal,
-    { discountBase: couponBase },
+    { discountBase: couponBase, shippingBase: shipping.baseCost, lockUsage: Boolean(params.lockCoupon) },
   );
-  const couponDiscount = coupon?.discount ?? new Prisma.Decimal(0);
+  const couponDiscount = requested && !requested.shippingMode ? requested.discount : new Prisma.Decimal(0);
   const discountTotal = onlineProduct.onlinePaymentProductDiscount.add(
     couponDiscount,
   );
   const thresholdBasis = nonNegative(params.subtotal.minus(discountTotal));
 
-  const shipping = await resolveShippingPrice(tx, params.address.governorate, params.address.city);
   const shippingConfig = await loadShippingPricingConfig(tx);
   const freeShipping = computeShippingPricing({
     originalShipping: shipping.baseCost,
@@ -135,7 +126,7 @@ export async function computeCheckoutTotals(
     items: params.items,
     config: shippingConfig,
   });
-  const onlineShipping = computeOnlineShippingIncentive({
+  const automatic = computeOnlineShippingIncentive({
     paymentMethod: params.paymentMethod,
     subtotal: params.subtotal,
     originalShipping: freeShipping.originalShipping,
@@ -144,23 +135,21 @@ export async function computeCheckoutTotals(
     config: incentiveConfig,
     now,
   });
-  const shippingDiscountTotal = freeShipping.freeShippingDiscount
+  const { coupon, onlineShipping, shippingCouponDiscount, shippingCouponSkipped } = chooseShippingOffer(requested, automatic, freeShipping.freeShippingApplied);
+  const shippingDiscountTotal = freeShipping.freeShippingDiscount.add(shippingCouponDiscount)
     .add(onlineShipping.onlinePaymentShippingDiscount)
     .toDecimalPlaces(4, Prisma.Decimal.ROUND_HALF_UP);
   const effectiveShipping = nonNegative(
     freeShipping.originalShipping.minus(shippingDiscountTotal),
   );
 
-  const taxRate = await readTaxRate(tx);
   const shippingPricingFingerprint = JSON.stringify({
     thresholdAmount: shippingConfig.thresholdAmount?.toFixed(4) ?? null,
     productFreeShipping: shippingConfig.productFreeShipping,
   });
   const taxableSubtotal = thresholdBasis;
-  const taxTotal = roundMoney(taxableSubtotal.mul(taxRate));
-  const grandTotal = roundMoney(
-    taxableSubtotal.add(taxTotal).add(effectiveShipping),
-  );
+  const taxTotal = new Prisma.Decimal(0);
+  const grandTotal = roundMoney(thresholdBasis.add(effectiveShipping));
   const totalSavings = roundMoney(
     discountTotal.add(shippingDiscountTotal),
   );
@@ -173,6 +162,8 @@ export async function computeCheckoutTotals(
     onlinePaymentProductDiscount:
       onlineProduct.onlinePaymentProductDiscount,
     couponDiscount,
+    shippingCouponDiscount,
+    shippingCouponSkipped,
     discountTotal,
     originalShipping: freeShipping.originalShipping,
     onlinePaymentShippingDiscount:
@@ -184,7 +175,7 @@ export async function computeCheckoutTotals(
     freeShippingApplied: freeShipping.freeShippingApplied,
     freeShippingReason: freeShipping.freeShippingReason,
     taxableSubtotal,
-    taxRateSnapshot: taxRate.toFixed(6),
+    taxRateSnapshot: taxTotal.toFixed(6),
     taxTotal,
     grandTotal,
     totalSavings,

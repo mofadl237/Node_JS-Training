@@ -1,6 +1,6 @@
 import type { NextFunction, Response } from "express";
 import type { IAuthRequest } from "../../middlewares/auth.middleware.js";
-import { ConflictError } from "../../shared/errors.js";
+import { ConflictError, ForbiddenError } from "../../shared/errors.js";
 import { ApiResponse } from "../../shared/response.js";
 import { changeOrderStatus } from "../../services/order-status.service.js";
 import { isManualOrderStatusAllowed } from "../../utils/order-transitions.js";
@@ -16,6 +16,9 @@ export class OrderActionsController {
       const rawId = req.params["id"];
       const id = Array.isArray(rawId) ? (rawId[0] ?? "") : (rawId ?? "");
       const body: IChangeOrderStatusBody = req.body;
+      if (req.employee?.role === "STAFF" && !["CONFIRMED", "PREPARING"].includes(body.status)) {
+        throw new ForbiddenError("Restricted order action", "FORBIDDEN");
+      }
 
       if (!isManualOrderStatusAllowed(body.status)) {
         throw new ConflictError(
@@ -34,10 +37,13 @@ export class OrderActionsController {
         userAgent: req.get("user-agent") ?? null,
       });
 
+      const { orderNumber, status, paymentStatus, placedAt, confirmedAt, preparedAt, shippedAt,
+        deliveredAt, canceledAt, cancelReason, grandTotal, updatedAt } = result.order;
       return ApiResponse.ok(
         res,
         "Order status updated successfully",
-        result.order,
+        { id, orderNumber, status, paymentStatus, placedAt, confirmedAt, preparedAt, shippedAt,
+          deliveredAt, canceledAt, cancelReason, grandTotal, updatedAt },
       );
     } catch (error) {
       next(error);

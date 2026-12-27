@@ -48,6 +48,8 @@ export interface ICheckoutQuoteResult {
   eligibleProductSubtotal: string;
   onlinePaymentProductDiscount: string;
   couponDiscount: string;
+  shippingCouponDiscount: string;
+  shippingCouponSkipped: boolean;
   discountTotal: string;
   originalShipping: string;
   onlinePaymentShippingDiscount: string;
@@ -56,9 +58,6 @@ export interface ICheckoutQuoteResult {
   effectiveShipping: string;
   freeShippingApplied: boolean;
   freeShippingReason: string | null;
-  taxableSubtotal: string;
-  taxRateSnapshot: string;
-  taxTotal: string;
   grandTotal: string;
   totalSavings: string;
   appliedIncentives: IAppliedCheckoutIncentive[];

@@ -20,6 +20,7 @@ export const registerSchema = z.object({
   firstName: z.string().trim().min(1).max(60).optional(),
   lastName: z.string().trim().max(60).optional(),
   phone: phoneSchema.optional(),
+  marketingConsent: z.boolean().optional(),
   locale: localeSchema,
 });
 

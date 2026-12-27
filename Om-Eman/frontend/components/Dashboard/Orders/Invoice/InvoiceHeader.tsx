@@ -13,7 +13,7 @@ interface IProps {
 
 const InvoiceHeader = async ({ locale, invoice, showEmail }: IProps) => {
   const t = await getTranslations({ locale, namespace: "dashboard.orders" });
-  const missing = t("notAvailable");
+  const roles = await getTranslations({ locale, namespace: "dashboard.roles" });
 
   return (
     <header className="space-y-3">
@@ -29,7 +29,8 @@ const InvoiceHeader = async ({ locale, invoice, showEmail }: IProps) => {
       <OrderDetailFields fields={[
         { label: t("invoice.issuedAt"), value: formatCairoDateTime(invoice.issuedAt, locale) },
         { label: t("invoice.sellerName"), value: invoice.sellerName },
-        { label: t("invoice.sellerTaxNumber"), value: invoice.sellerTaxNumber ?? missing, dir: "ltr" },
+        { label: t("invoice.approvedBy"), value: invoice.approverName
+          ? `${invoice.approverName}${invoice.approverRole ? ` · ${roles(invoice.approverRole)}` : ""}` : t("notAvailable") },
         { label: t("invoice.customerName"), value: invoice.customerName },
         { label: t("invoice.customerPhone"), value: invoice.customerPhone, dir: "ltr" },
         ...(showEmail && invoice.customerEmail ? [

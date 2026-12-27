@@ -6,7 +6,7 @@ import OrderMoney from "../OrderMoney";
 
 interface IProps {
   locale: TLocale;
-  invoice: Pick<IInvoiceView, "subtotal" | "discountTotal" | "shippingTotal" | "taxTotal" | "taxRateSnapshot" | "grandTotal">;
+  invoice: Pick<IInvoiceView, "subtotal" | "discountTotal" | "shippingTotal" | "grandTotal">;
 }
 
 const InvoiceTotals = async ({ locale, invoice }: IProps) => {
@@ -21,8 +21,6 @@ const InvoiceTotals = async ({ locale, invoice }: IProps) => {
         { label: t("dashboard.orders.invoice.subtotal"), value: money(invoice.subtotal) },
         { label: t("dashboard.orders.invoice.discount"), value: money(invoice.discountTotal) },
         { label: t("dashboard.orders.invoice.shipping"), value: money(invoice.shippingTotal) },
-        { label: t("dashboard.orders.invoice.tax"), value: money(invoice.taxTotal) },
-        { label: t("dashboard.orders.invoice.taxRate"), value: invoice.taxRateSnapshot ?? t("dashboard.orders.notAvailable"), dir: "ltr" },
         { label: t("dashboard.orders.invoice.grandTotal"), value: money(invoice.grandTotal) },
       ]} />
     </div>

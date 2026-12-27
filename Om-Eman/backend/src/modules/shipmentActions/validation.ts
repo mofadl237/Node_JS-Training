@@ -3,6 +3,10 @@ import { shipmentIdParamSchema } from "../shipment/validation.js";
 
 export { shipmentIdParamSchema };
 
+export const actualCostSchema = z.strictObject({
+  actualCost: z.string().regex(/^\d{1,14}(?:\.\d{1,4})?$/),
+});
+
 const nonNegativeAmount = z
   .union([
     z.string().trim().regex(/^\d+(?:\.\d+)?$/, "must be a non-negative decimal"),
@@ -33,6 +37,7 @@ export const createShipmentActionSchema = z
       .optional()
       .nullable(),
     expectedCost: nonNegativeAmount,
+    issueInvoice: z.boolean().optional(),
     codAmount: nonNegativeAmount.optional().nullable(),
     etaMinDays: z.coerce.number().int().min(0).optional().nullable(),
     etaMaxDays: z.coerce.number().int().min(0).optional().nullable(),

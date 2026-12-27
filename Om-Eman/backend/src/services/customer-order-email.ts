@@ -11,6 +11,7 @@ export const ACCOUNT_CHECKOUT = "CUSTOMER_ACCOUNT_CHECKOUT";
 
 export interface ICheckoutAccount {
   customerId: string;
+  email: string | null;
   locale: TAuthLocale;
 }
 

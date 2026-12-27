@@ -3,6 +3,7 @@ import type { TLocale } from "@/lib/locale";
 export type TCustomerStatus = "ACTIVE" | "BLOCKED" | "MERGED";
 
 export interface IStoreCustomer {
+  marketingConsent?: boolean;
   id: string;
   email: string | null;
   phone: string | null;
@@ -24,6 +25,7 @@ export interface ICustomerMessageResponse {
 }
 
 export interface IRegisterCustomerPayload {
+  marketingConsent?: boolean;
   email: string;
   password: string;
   firstName?: string;

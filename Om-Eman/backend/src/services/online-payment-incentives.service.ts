@@ -20,7 +20,8 @@ export type TOnlineIncentiveReason =
   | "MIN_ORDER"
   | "NO_ELIGIBLE_ITEMS"
   | "NOT_ALL_ITEMS_ELIGIBLE"
-  | "FREE_SHIPPING_WINS";
+  | "FREE_SHIPPING_WINS"
+  | "SHIPPING_COUPON_WINS";
 
 export interface IOnlineIncentiveItem extends IShippingPricingItem {
   lineTotal: Prisma.Decimal;

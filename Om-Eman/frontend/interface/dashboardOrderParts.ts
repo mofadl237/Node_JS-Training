@@ -33,8 +33,8 @@ export interface IOrderItem {
   quantity: string;
   unitPrice: string;
   discountAmount: string;
-  taxRateSnapshot: string | null;
-  taxAmount: string;
+  taxRateSnapshot?: string | null;
+  taxAmount?: string;
   lineTotal: string;
   createdAt: string;
   updatedAt: string;
@@ -97,8 +97,8 @@ export interface IInvoiceLine {
   quantity: string;
   unitPrice: string;
   discountAmount: string;
-  taxRate: string | null;
-  taxAmount: string;
+  taxRate?: string | null;
+  taxAmount?: string;
   lineTotal: string;
 }
 
@@ -108,16 +108,18 @@ export interface IInvoiceView {
   status: TInvoiceStatus;
   issuedAt: string;
   sellerName: string;
-  sellerTaxNumber: string | null;
+  approverName?: string | null;
+  approverRole?: "OWNER" | "ADMIN" | "STAFF" | null;
+  sellerTaxNumber?: string | null;
   customerName: string;
   customerPhone: string;
   customerEmail: string | null;
   subtotal: string;
   discountTotal: string;
   shippingTotal: string;
-  taxTotal: string;
+  taxTotal?: string;
   grandTotal: string;
-  taxRateSnapshot: string | null;
+  taxRateSnapshot?: string | null;
   notes: string | null;
   voidedAt: string | null;
   voidReason: string | null;

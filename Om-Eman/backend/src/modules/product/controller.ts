@@ -1,4 +1,5 @@
 import type { NextFunction, Request, Response } from "express";
+import type { IAuthRequest } from "../../middlewares/auth.middleware.js";
 import { ApiResponse } from "../../shared/response.js";
 import { ProductService } from "./service.js";
 import type { IListProductQuery } from "./types.js";
@@ -74,15 +75,15 @@ export class ProductController {
   };
 
   remove = async (
-    req: Request,
+    req: IAuthRequest,
     res: Response,
     next: NextFunction,
   ): Promise<Response | void> => {
     try {
       const rawId = req.params["id"];
       const id = Array.isArray(rawId) ? (rawId[0] ?? "") : (rawId ?? "");
-      await this.service.remove(id);
-      return ApiResponse.ok(res, "Product deleted successfully");
+      await this.service.remove(id, req.employee!.id);
+      return ApiResponse.ok(res, "Product deleted successfully", null);
     } catch (error) {
       next(error);
     }

@@ -88,7 +88,7 @@ const OrderIncentiveCard = async ({ locale, incentive }: IProps) => {
         ))}
         <div className="space-y-1 rounded-sm border border-ink/10 p-3 text-sm">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="font-semibold text-ink">{t("incentive.coupon")}</p>
+            <p className="font-semibold text-ink">{incentive.coupon.shippingMode ? tRoot(`dashboard.promotions.shipping.${incentive.coupon.shippingMode}`) : t("incentive.coupon")}</p>
             <Badge variant={incentive.coupon.applied ? "accent" : "neutral"}>
               {t(`incentive.couponReason.${incentive.coupon.reasonCode}`)}
             </Badge>

@@ -24,7 +24,7 @@ const accountOrder = trackedOrderSchema.pick({
 }).extend({
   paymentMethod: z.enum(["COD", "ONLINE_TRANSFER"]).nullable(),
   subtotal: decimalStringSchema, discountTotal: decimalStringSchema,
-  shippingTotal: decimalStringSchema, taxTotal: decimalStringSchema, grandTotal: decimalStringSchema,
+  shippingTotal: decimalStringSchema, grandTotal: decimalStringSchema,
   currency: z.string().min(1),
   history: z.array(z.object({ toStatus: trackedOrderSchema.shape.status, createdAt: z.iso.datetime() })),
   shipment: shipment.nullable(),

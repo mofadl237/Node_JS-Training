@@ -72,7 +72,7 @@ const Sidebar = ({ employee, isCollapsed = false, onToggle, onNavigate, classNam
         ) : null}
       </div>
 
-      <nav aria-label={t("navigationLabel")} className="min-w-0 flex-1">
+      <nav aria-label={t("navigationLabel")} className="min-h-0 min-w-0 flex-1 overflow-y-auto p-1">
         <ul className="space-y-1">
           {links.map((link) => (
             <SidebarItem

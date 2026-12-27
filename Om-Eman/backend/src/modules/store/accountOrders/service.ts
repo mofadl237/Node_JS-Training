@@ -6,7 +6,7 @@ const FINAL_STATUSES: EOrderStatus[] = ["CANCELED", "DELIVERED"];
 const PAGE_SIZE = 5;
 const selectOrder = {
   orderNumber: true, status: true, placedAt: true, deliveredAt: true, paymentStatus: true,
-  subtotal: true, shippingTotal: true, discountTotal: true, taxTotal: true, grandTotal: true,
+  subtotal: true, shippingTotal: true, discountTotal: true, grandTotal: true,
   payments: { orderBy: { createdAt: "desc" }, take: 1, select: { method: true } },
   statusHistory: {
     select: { toStatus: true, createdAt: true }, orderBy: { createdAt: "asc" },
@@ -40,7 +40,7 @@ function publicOrder(order: TAccountOrder) {
     paymentMethod: order.payments[0]?.method ?? null,
     placedAt: order.placedAt, deliveredAt: order.deliveredAt,
     subtotal: order.subtotal.toFixed(4), shippingTotal: order.shippingTotal.toFixed(4),
-    taxTotal: order.taxTotal.toFixed(4), discountTotal: order.discountTotal.toFixed(4),
+    discountTotal: order.discountTotal.toFixed(4),
     grandTotal: order.grandTotal.toFixed(4), currency: env.DEFAULT_CURRENCY,
     history: order.statusHistory,
     shipment: shipment ? {

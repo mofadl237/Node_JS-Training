@@ -53,7 +53,7 @@ const InvoicePrintSection = async ({ params }: IProps) => {
       body={t("dashboard.orders.invoice.print.unavailableBody")} action={back} />;
   }
 
-  return <InvoicePrintLayout locale={locale} invoice={invoice} backHref={backHref} />;
+  return <InvoicePrintLayout locale={locale} invoice={invoice} backHref={backHref} gift={result.data.gift} />;
 };
 
 export default InvoicePrintSection;

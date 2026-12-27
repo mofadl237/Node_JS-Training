@@ -65,11 +65,11 @@ export const captureAdminWriteRevalidationState = async (
   method: string,
   path: string,
 ): Promise<IAdminWriteRevalidationState> => {
-  if (path.startsWith("/products/") && method === "PATCH") {
+  if (path.startsWith("/products/") && (method === "PATCH" || method === "DELETE")) {
     const result = await adminFetch(path, adminProductRowSchema);
     return { previousSlug: result.ok ? result.data.slug : undefined };
   }
-  if (path.startsWith("/product-packages/") && method === "PATCH") {
+  if (path.startsWith("/product-packages/") && (method === "PATCH" || method === "DELETE")) {
     return {
       previousProductId: await readRowProductId(path, productIdFromPackageResult),
     };
@@ -93,7 +93,7 @@ export const revalidateAdminWrite = async (
     return;
   }
   if (path.startsWith("/merchant-settings")) return;
-  if (isOrderOperationPath(path)) return;
+  if (isOrderOperationPath(path) || path.startsWith("/operations/")) return;
   if (path.startsWith("/promotions") || path.startsWith("/coupons")) return;
   if (isShippingTariffPath(path)) return;
 

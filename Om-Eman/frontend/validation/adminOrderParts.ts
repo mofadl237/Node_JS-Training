@@ -34,8 +34,6 @@ export const adminOrderItemSchema = z.object({
   quantity: z.string(),
   unitPrice: z.string(),
   discountAmount: z.string(),
-  taxRateSnapshot: z.string().nullable(),
-  taxAmount: z.string(),
   lineTotal: z.string(),
   createdAt: adminIsoDateTimeSchema,
   updatedAt: adminIsoDateTimeSchema,

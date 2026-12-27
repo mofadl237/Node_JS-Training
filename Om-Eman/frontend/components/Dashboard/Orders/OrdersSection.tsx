@@ -9,6 +9,9 @@ import { buildAdminOrdersPath } from "@/lib/adminOrdersQuery";
 import { resolveAdminErrorKey } from "@/lib/adminError";
 import type { TLocale } from "@/lib/locale";
 import { getAdminOrders } from "@/lib/server/adminOrderQueries";
+import { requireEmployee } from "@/lib/server/requireEmployee";
+import { canManageOrders } from "@/lib/dashboardRoles";
+import BranchOrderPanel from "./Branch/BranchOrderPanel";
 import type { TAdminOrderListQuery } from "@/validation/adminOrderList";
 import OrdersCards from "./OrdersCards";
 import OrdersTable from "./OrdersTable";
@@ -23,10 +26,11 @@ interface IProps {
 const ORDERS_PATH = "/dashboard/orders";
 
 const OrdersSection = async ({ locale, query }: IProps) => {
-  const [result, tRoot, tOrders] = await Promise.all([
+  const [result, tRoot, tOrders, employee] = await Promise.all([
     getAdminOrders(query),
     getTranslations({ locale }),
     getTranslations({ locale, namespace: "dashboard.orders" }),
+    requireEmployee(),
   ]);
 
   if (!result.ok) {
@@ -104,6 +108,7 @@ const OrdersSection = async ({ locale, query }: IProps) => {
         <h1 className="font-display text-3xl text-ink">{tOrders("title")}</h1>
         <p className="text-ink-soft">{tOrders("subtitle")}</p>
       </header>
+      {canManageOrders(employee.role) && <BranchOrderPanel />}
       <OrdersToolbar key={`${queryKey}:toolbar`} query={query} labels={toolbarLabels} />
       {content}
     </div>
@@ -111,4 +116,3 @@ const OrdersSection = async ({ locale, query }: IProps) => {
 };
 
 export default OrdersSection;
-

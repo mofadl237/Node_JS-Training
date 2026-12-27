@@ -28,6 +28,9 @@ import { adminProductStatusSchema } from "@/validation/adminProductStatus";
 
 export const ADMIN_API_TAG_TYPES = [
   "AdminSession",
+  "AdminStock",
+  "AdminTeam",
+  "AdminExpenses",
   "AdminProducts",
   "AdminPackages",
   "AdminImages",

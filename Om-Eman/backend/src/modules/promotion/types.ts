@@ -10,6 +10,7 @@ export interface IPromotionResponse {
   name: string;
   description: string | null;
   promotionType: EPromotionType;
+  shippingMode: string | null;
   discountType: EDiscountType;
   value: Prisma.Decimal;
   maxDiscountAmount: Prisma.Decimal | null;

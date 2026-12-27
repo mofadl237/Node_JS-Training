@@ -5,6 +5,8 @@ import {
 } from "@prisma/client";
 import { prisma } from "../config/prisma.js";
 import { env } from "../config/env.js";
+import { dispatchInvoice, queueInvoice } from "./invoice-delivery.js";
+import { readInvoiceContact } from "./invoice-contact.js";
 import {
   BadRequestError,
   ConflictError,
@@ -16,7 +18,6 @@ import {
   addressJson,
   buildInvoiceLines,
   customerNameOf,
-  readTaxRate,
   type IAddressSnapshotRecord,
 } from "./invoice-issue-helpers.js";
 import {
@@ -25,7 +26,7 @@ import {
   type IInvoiceActor,
 } from "./invoice-action-shared.js";
 
-async function performIssue(
+export async function issueInvoiceInTransaction(
   tx: ITransactionClient,
   orderId: string,
   actor: IInvoiceActor,
@@ -41,6 +42,7 @@ async function performIssue(
     where: { id: orderId },
     select: {
       id: true,
+      customerId: true,
       status: true,
       paymentStatus: true,
       subtotal: true,
@@ -92,9 +94,18 @@ async function performIssue(
       "ORDER_NOT_INVOICEABLE",
     );
   }
-  if (order.paymentStatus !== EPaymentStatus.CONFIRMED) {
+  const paid = order.paymentStatus === EPaymentStatus.CONFIRMED;
+  const cod = !paid && await tx.payment.findFirst({
+    where: { orderId, method: "COD", status: "PENDING", amount: order.grandTotal }, select: { id: true },
+  });
+  const beforeShipment = order.status === "PREPARING" && order.paymentStatus !== EPaymentStatus.CANCELED;
+  const shippedCod = cod && await tx.shipment.findFirst({
+    where: { orderId, codAmount: order.grandTotal, codSettledAt: null, status: { notIn: ["FAILED", "CANCELED"] } },
+    select: { id: true },
+  });
+  if (!paid && !beforeShipment && !shippedCod) {
     throw new ConflictError(
-      "The order payment must be confirmed before invoicing",
+      "Confirm payment or start preparing the order before invoicing",
       "INVOICE_PAYMENT_NOT_CONFIRMED",
     );
   }
@@ -106,8 +117,9 @@ async function performIssue(
   }
 
   const address = order.addressSnapshot as IAddressSnapshotRecord | null;
-  const customerName = customerNameOf(order.customer, address);
-  const customerPhone = order.customer.phone ?? address?.phone ?? "";
+  const contact = await readInvoiceContact(tx, orderId);
+  const customerName = contact?.name || address?.recipientName || customerNameOf(order.customer, address);
+  const customerPhone = address?.phone ?? order.customer.phone ?? "";
   if (!customerPhone) {
     throw new BadRequestError(
       "The order has no customer phone to print on the invoice",
@@ -119,7 +131,6 @@ async function performIssue(
     documentType: "INVOICE",
     prefix: "INV",
   });
-  const taxRateSnapshot = await readTaxRate(tx);
   const now = new Date();
 
   const invoice = await tx.invoice.create({
@@ -130,18 +141,16 @@ async function performIssue(
       issuedAt: now,
       issuedByEmployeeId: actor.employeeId,
       sellerName: env.APP_NAME,
-      sellerTaxNumber: null,
       customerName,
       customerPhone,
-      customerEmail: order.customer.email ?? null,
+      customerEmail: contact ? contact.email : order.customer.email,
       ...(address ? { addressSnapshot: addressJson(address) } : {}),
       subtotal: order.subtotal,
       discountTotal: order.discountTotal,
       shippingTotal: order.shippingTotal,
       taxTotal: order.taxTotal,
       grandTotal: order.grandTotal,
-      taxRateSnapshot,
-      notes: null,
+      notes: paid ? null : cod ? "الدفع عند الاستلام · الفاتورة ليست إيصال سداد" : "لم يتأكد الدفع بعد · الفاتورة ليست إيصال سداد",
     },
     select: selectInvoice,
   });
@@ -172,6 +181,7 @@ async function performIssue(
     },
   });
 
+  await queueInvoice(tx, order.customerId, invoice);
   return invoice;
 }
 
@@ -180,18 +190,12 @@ export async function issueInvoice(
   actor: IInvoiceActor,
 ) {
   try {
-    return await prisma.$transaction((tx) =>
-      performIssue(tx, orderId, actor),
-    );
+    const invoice = await prisma.$transaction((tx) => issueInvoiceInTransaction(tx, orderId, actor));
+    dispatchInvoice(invoice.id);
+    return invoice;
   } catch (error) {
-    if (
-      error instanceof Prisma.PrismaClientKnownRequestError &&
-      error.code === "P2002"
-    ) {
-      throw new ConflictError(
-        "An ISSUED invoice already exists for this order",
-        "INVOICE_ALREADY_ISSUED",
-      );
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+      throw new ConflictError("An ISSUED invoice already exists for this order", "INVOICE_ALREADY_ISSUED");
     }
     throw error;
   }

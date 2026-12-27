@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { Shake } from "@/components/Animation/Shake";
 import { Button } from "@/components/ui/Button";
 import { useRouter } from "@/i18n/navigation";
-import type { ICouponRow } from "@/interface";
+import type { ICouponRow, IPromotionRow } from "@/interface";
 import { resolveAdminErrorKey } from "@/lib/adminError";
 import {
   buildCouponCreateBody,
@@ -28,11 +28,12 @@ import CouponFields from "./CouponFields";
 
 interface IProps {
   promotionId: string;
+  shippingMode?: IPromotionRow["shippingMode"];
   coupon: ICouponRow | null;
   onClose: () => void;
 }
 
-const CouponDialog = ({ promotionId, coupon, onClose }: IProps) => {
+const CouponDialog = ({ promotionId, shippingMode, coupon, onClose }: IProps) => {
   const t = useTranslations();
   const router = useRouter();
   const titleId = useId();
@@ -85,6 +86,7 @@ const CouponDialog = ({ promotionId, coupon, onClose }: IProps) => {
             <h2 id={titleId} className="font-display text-xl text-ink">
               {t(isEdit ? "dashboard.promotions.dialogEditCoupon" : "dashboard.promotions.dialogCreateCoupon")}
             </h2>
+            {shippingMode && <p className="mt-2 rounded-md bg-card-2 p-3 text-sm font-semibold">{t(`dashboard.promotions.shipping.${shippingMode}`)}</p>}
             <form className="mt-4 space-y-4" onSubmit={(event) => void onSubmit(event)}>
               <CouponFields form={form} isBusy={isBusy} />
               <div className="flex justify-end gap-2">

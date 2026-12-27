@@ -5,6 +5,7 @@ import { Link } from "@/i18n/navigation";
 import type { TProductStatus } from "@/interface";
 import { cn } from "@/lib/utils";
 import ProductActionContent from "./ProductActionContent";
+import CatalogDeleteDialog from "./CatalogDeleteDialog";
 import {
   PRODUCT_ACTION_GROUP_CLASS,
   PRODUCT_ACTION_SCROLLER_CLASS,
@@ -15,13 +16,14 @@ import type { IProductStatusActionLabels } from "./productStatusActionLabels";
 
 interface IProps {
   id: string;
+  name: string;
   status: TProductStatus;
   publishedAt?: string | null;
   editLabel: string;
   statusLabels: IProductStatusActionLabels;
 }
 
-const ProductRowActions = ({ id, status, publishedAt, editLabel, statusLabels }: IProps) => (
+const ProductRowActions = ({ id, name, status, publishedAt, editLabel, statusLabels }: IProps) => (
   <div className={PRODUCT_ACTION_SCROLLER_CLASS}>
     <div className={PRODUCT_ACTION_GROUP_CLASS}>
       <Link
@@ -33,6 +35,7 @@ const ProductRowActions = ({ id, status, publishedAt, editLabel, statusLabels }:
         <ProductActionContent icon={Pencil} label={editLabel} />
       </Link>
       <ProductStatusAction id={id} status={status} publishedAt={publishedAt} labels={statusLabels} />
+      <CatalogDeleteDialog id={id} kind="product" name={name} />
     </div>
   </div>
 );

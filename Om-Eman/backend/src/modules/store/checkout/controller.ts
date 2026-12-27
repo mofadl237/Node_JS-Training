@@ -45,6 +45,7 @@ export class StoreCheckoutController {
         clientUserAgent: req.headers["user-agent"],
       }, req.customer ? {
         customerId: req.customer.id,
+        email: req.customer.email,
         locale: req.acceptsLanguages("ar", "en") === "en" ? "en" : "ar",
       } : undefined);
       return ApiResponse.created(

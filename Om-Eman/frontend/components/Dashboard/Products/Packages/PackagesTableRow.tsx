@@ -38,7 +38,7 @@ const PackagesTableRow = ({ row, rowIndex, locale, labels, canEdit }: IProps) =>
       <TD className="whitespace-nowrap text-ink tabular-nums">
         {row.compareAtPrice && <del className="me-2 text-xs text-ink-soft">{formatPriceAmount(row.compareAtPrice)}</del>}
         {formatPriceAmount(row.sellingPrice)} {labels.currency}
-        {canEdit && <p className="text-xs text-ink-soft">{t("unitCost")}: {row.costPrice ? `${row.costPrice} ${labels.currency}` : t("unknown")}</p>}
+        {canEdit && row.costPrice != null && <p className="text-xs text-ink-soft">{t("unitCost")}: {row.costPrice} {labels.currency}</p>}
       </TD>
       <TD>
         <div className="flex flex-wrap items-center gap-1.5">

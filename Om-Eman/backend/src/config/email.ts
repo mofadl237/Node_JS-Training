@@ -43,6 +43,7 @@ export async function sendEmail(message: IEmailMessage): Promise<boolean> {
       subject: message.subject,
       text: message.text,
       html: message.html,
+      ...(message.attachments && { attachments: message.attachments }),
     });
 
     logger.info("Email sent", {

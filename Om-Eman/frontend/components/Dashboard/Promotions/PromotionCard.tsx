@@ -41,7 +41,9 @@ const PromotionCard = ({
   const t = useTranslations();
   const value = formatDecimalText(promotion.value);
   const discountText =
-    promotion.discountType === "PERCENTAGE"
+    promotion.shippingMode === "SET_PRICE"
+      ? t("dashboard.promotions.shipping.priceLabel", { value, currency: t("common.currencyEgp") })
+      : promotion.discountType === "PERCENTAGE"
       ? t("dashboard.promotions.discountPercent", { value })
       : t("dashboard.promotions.discountFixed", {
           value,
@@ -66,6 +68,7 @@ const PromotionCard = ({
         <div className="min-w-0 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="text-lg font-semibold text-ink">{promotion.name}</h2>
+            {promotion.shippingMode && <Badge variant="accent">{t(`dashboard.promotions.shipping.${promotion.shippingMode}`)}</Badge>}
             <Badge variant={promotion.isActive ? "outline" : "soldOut"}>
               {t(promotion.isActive ? "dashboard.promotions.active" : "dashboard.promotions.inactive")}
             </Badge>

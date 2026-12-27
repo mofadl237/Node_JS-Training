@@ -88,7 +88,6 @@ export interface IStoreOnlineProductDiscount {
 export interface IStoreSettings {
   onlinePaymentOptions?: IOnlinePaymentOption[];
   currency: string;
-  taxRate: number | null;
   // Free-shipping threshold from settings; null when the store has not
   // configured it (the frontend must not display a fake threshold).
   freeShippingThreshold: string | null;

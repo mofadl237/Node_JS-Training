@@ -7,6 +7,7 @@ export interface IStoreCustomer {
   firstName: string | null;
   lastName: string | null;
   isGuest: boolean;
+  marketingConsent: boolean;
   emailVerifiedAt: string | Date | null;
   status: ECustomerStatus;
 }

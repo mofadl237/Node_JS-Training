@@ -11,6 +11,7 @@ export interface ICreateShipmentActionInput {
   carrierId: string;
   trackingNumber?: string | null | undefined;
   expectedCost: string | number | Prisma.Decimal;
+  issueInvoice?: boolean | undefined;
   codAmount?: string | number | Prisma.Decimal | null | undefined;
   etaMinDays?: number | null | undefined;
   etaMaxDays?: number | null | undefined;

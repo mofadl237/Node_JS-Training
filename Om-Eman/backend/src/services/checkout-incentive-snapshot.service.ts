@@ -52,9 +52,10 @@ export function buildCheckoutIncentiveSnapshot(
         reasonCode: "APPLIED",
         couponId: input.coupon.couponId,
         promotionId: input.coupon.promotionId,
-        discountType: input.coupon.discountType,
+        discountType: input.coupon.discountType === "FIXED" ? "FIXED_AMOUNT" : input.coupon.discountType,
+        shippingMode: input.coupon.shippingMode,
         configuredValue: input.coupon.configuredValue.toFixed(4),
-        appliedAmount: input.couponDiscount.toFixed(4),
+        appliedAmount: input.coupon.discount.toFixed(4),
         eligibilitySubtotal: input.subtotal.toFixed(4),
         discountBase: input.coupon.discountBase.toFixed(4),
       }
@@ -79,6 +80,7 @@ export function buildCheckoutIncentiveSnapshot(
     onlinePaymentProductDiscount:
       input.onlinePaymentProductDiscount.toFixed(4),
     couponDiscount: input.couponDiscount.toFixed(4),
+    shippingCouponDiscount: input.coupon?.shippingMode ? input.coupon.discount.toFixed(4) : "0.0000",
     onlinePaymentShippingDiscount:
       input.onlinePaymentShippingDiscount.toFixed(4),
     freeShippingApplied: input.freeShippingApplied,

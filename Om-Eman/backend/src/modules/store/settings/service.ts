@@ -33,7 +33,6 @@ export interface IStoreOnlineProductDiscount {
 
 export interface IStoreSettings {
   currency: string;
-  taxRate: number | null;
   // Free-shipping threshold from settings; null when the store has not
   // configured it (the frontend must not display a fake threshold).
   freeShippingThreshold: string | null;
@@ -50,19 +49,12 @@ interface ISettingRow {
 }
 
 const SETTING_KEYS = [
-  "TAX_RATE",
   "FREE_SHIPPING_THRESHOLD",
   "STORE_CONTACT",
   "STORE_SOCIAL",
   ONLINE_PAYMENT_DESTINATIONS_KEY,
   "ONLINE_PAYMENT_INCENTIVES",
 ] as const;
-
-function readNumber(value: unknown, field: string): number | null {
-  if (value === null || typeof value !== "object") return null;
-  const rate = (value as Record<string, unknown>)[field];
-  return typeof rate === "number" ? rate : null;
-}
 
 // Uses the checkout engine's own parser so the storefront can only announce a
 // threshold the checkout actually applies (disabled/invalid => null).
@@ -133,13 +125,11 @@ export class StoreSettingsService {
       "youtube",
     ]);
 
-    const taxRate = readNumber(byKey.get("TAX_RATE"), "rate");
     const onlinePaymentOptions = getOnlinePaymentOptions(byKey.get(ONLINE_PAYMENT_DESTINATIONS_KEY))
       .map(({ id, channel, label }) => ({ id, channel, label }));
 
     return {
       currency: env.DEFAULT_CURRENCY,
-      taxRate,
       onlinePaymentChannels: [...new Set(onlinePaymentOptions.map(({ channel }) => channel))],
       onlinePaymentOptions,
       freeShippingThreshold: readFreeShippingThreshold(

@@ -14,6 +14,7 @@ import OrderStatusBadge from "./OrderStatusBadge";
 import PaymentStatusBadge from "./PaymentStatusBadge";
 import ShipmentStatusBadge from "./ShipmentStatusBadge";
 import OrderWhatsAppLink from "./OrderWhatsAppLink";
+import BranchBadge from "./Branch/BranchBadge";
 
 interface IProps {
   order: IOrderListRow;
@@ -32,6 +33,7 @@ const OrderRow = ({ order, locale, rowIndex, labels }: IProps) => {
     <TR className="dashboard-order-row motion-safe:animate-fade-up active:bg-surface-2/80" style={{ animationDelay }}>
       <TD>
         <span className="font-semibold" dir="ltr">{order.orderNumber}</span>
+        <BranchBadge branchMode={order.branchMode} />
       </TD>
       <TD>
         <div className="space-y-1">

@@ -1,4 +1,4 @@
-import { CreditCard, FileText, LayoutDashboard, MapPinned, Package, ShoppingCart, SlidersHorizontal, TicketPercent, Users } from "lucide-react";
+import { CreditCard, FileText, LayoutDashboard, Mail, MapPinned, Package, ReceiptText, ShoppingCart, SlidersHorizontal, TicketPercent, Users, Warehouse } from "lucide-react";
 import type { IDashboardNavLink } from "@/interface";
 
 export const dashboardNavLinks: readonly IDashboardNavLink[] = [
@@ -57,6 +57,22 @@ export const dashboardNavLinks: readonly IDashboardNavLink[] = [
     icon: ShoppingCart,
     roles: ["OWNER", "ADMIN", "STAFF"],
     isAvailable: true,
+  },
+  {
+    id: "expenses", href: "/dashboard/expenses", labelKey: "dashboard.nav.expenses", icon: ReceiptText,
+    roles: ["OWNER"], isAvailable: true,
+  },
+  {
+    id: "inventory", href: "/dashboard/inventory", labelKey: "dashboard.nav.inventory", icon: Warehouse,
+    roles: ["OWNER"], isAvailable: true,
+  },
+  {
+    id: "campaigns", href: "/dashboard/campaigns", labelKey: "dashboard.nav.campaigns", icon: Mail,
+    roles: ["OWNER"], isAvailable: true,
+  },
+  {
+    id: "employees", href: "/dashboard/employees", labelKey: "dashboard.nav.employees", icon: Users,
+    roles: ["OWNER"], isAvailable: true,
   },
   {
     id: "customers",

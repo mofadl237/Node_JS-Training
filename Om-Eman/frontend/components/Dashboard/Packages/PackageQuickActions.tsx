@@ -4,6 +4,7 @@ import { memo, useCallback } from "react";
 import { useTranslations } from "next-intl";
 import { Button, buttonVariants } from "@/components/ui/Button";
 import Dialog from "@/components/ui/Dialog";
+import CatalogDeleteDialog from "@/components/Dashboard/Products/CatalogDeleteDialog";
 import { Link } from "@/i18n/navigation";
 import type { IAdminPackageRow } from "@/interface";
 import { cn } from "@/lib/utils";
@@ -69,6 +70,7 @@ const PackageQuickActions = ({ row, canEdit, labels }: IProps) => {
       >
         {stockLabel}
       </Button>
+      <CatalogDeleteDialog kind="package" id={row.id} name={row.sku} />
       {isVisible ? (
         <Dialog
           title={labels.confirmHideTitle}

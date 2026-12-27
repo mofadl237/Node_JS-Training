@@ -1,6 +1,7 @@
 import { z } from "zod";
 import {
   DISCOUNT_TYPES,
+  SHIPPING_MODES,
   PROMOTION_TYPES,
   promotionDecimalTextSchema,
 } from "./adminPromotion";
@@ -38,11 +39,11 @@ export const adminPromotionFormSchema = z
       .string()
       .trim()
       .max(PROMOTION_DESCRIPTION_MAX, "dashboard.validation.tooLong"),
-    discountType: z.enum(DISCOUNT_TYPES),
+    discountType: z.enum([...DISCOUNT_TYPES, ...SHIPPING_MODES]),
     value: z
       .string()
       .trim()
-      .regex(POSITIVE_DECIMAL_PATTERN, "dashboard.validation.decimalFormat"),
+      .regex(/^\d{1,14}(?:\.\d{1,4})?$/, "dashboard.validation.decimalFormat"),
     maxDiscountAmount: z
       .string()
       .trim()
@@ -68,6 +69,12 @@ export const adminPromotionFormSchema = z
   })
   .strict()
   .superRefine((values, context) => {
+    if (values.discountType !== "SET_PRICE" && !POSITIVE_DECIMAL_PATTERN.test(values.value)) {
+      context.addIssue({ code: "custom", path: ["value"], message: "dashboard.validation.decimalFormat" });
+    }
+    if (["PERCENT_OFF", "PERCENTAGE"].includes(values.discountType) && Number(values.value) > 100) {
+      context.addIssue({ code: "custom", path: ["value"], message: "dashboard.promotions.shipping.percentLimit" });
+    }
     if (!values.startsAt || !values.endsAt) return;
     if (new Date(values.endsAt).getTime() < new Date(values.startsAt).getTime()) {
       context.addIssue({
@@ -97,6 +104,7 @@ export const adminPromotionCreatePayloadSchema = z
       .optional()
       .nullable(),
     promotionType: z.enum(PROMOTION_TYPES),
+    shippingMode: z.enum(SHIPPING_MODES).nullish(),
     discountType: z.enum(DISCOUNT_TYPES),
     value: promotionDecimalTextSchema,
     maxDiscountAmount: nullableDecimal,

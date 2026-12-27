@@ -15,7 +15,9 @@ import {
 import { incentiveSnapshotSchema } from "./order-incentive.js";
 
 export const adminOrderViewDataSchema = z.object({
+  gift: z.object({ url: z.url(), qr: z.string().startsWith("data:image/png;base64,") }).optional(),
   order: z.object({
+    branchMode: z.enum(["pickup", "delivery"]).nullish(),
     id: z.string(),
     orderNumber: z.string(),
     status: z.enum(orderStatusValues),
@@ -30,14 +32,13 @@ export const adminOrderViewDataSchema = z.object({
     subtotal: z.string(),
     discountTotal: z.string(),
     shippingTotal: z.string(),
-    taxTotal: z.string(),
     grandTotal: z.string(),
     originalShippingTotal: z.string(),
     couponDiscount: z.string(),
+    shippingCouponDiscount: z.string(),
     onlinePaymentProductDiscount: z.string(),
     onlinePaymentShippingDiscount: z.string(),
     freeShippingDiscount: z.string(),
-    taxableSubtotal: z.string(),
     totalSavings: z.string(),
     pricingConfigVersion: z.string().nullable(),
     pricingSnapshotAt: isoDateTime.nullable(),

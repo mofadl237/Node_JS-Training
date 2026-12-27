@@ -14,6 +14,7 @@ import type { TPackageForm } from "@/validation/adminPackageForm";
 import type { IPackageFormLabels } from "../packageFormLabels";
 import MoneyInput from "./MoneyInput";
 import PackageCostField from "./PackageCostField";
+import { useGetEmployeeSessionQuery } from "@/store/dashboardApi";
 
 interface IProps {
   form: UseFormReturn<TPackageForm>;
@@ -36,6 +37,7 @@ const SIZE_UNITS = ["G", "KG", "ML", "L", "PIECE", "PACK", "OTHER"] as const;
 
 const PackagePriceFields = ({ form, isBusy, labels, currency }: IProps) => {
   const tRoot = useTranslations();
+  const session = useGetEmployeeSessionQuery();
   const { errors, isSubmitted, touchedFields } = useFormState({ control: form.control });
   const showError = (field: TPriceField): boolean =>
     Boolean((touchedFields[field] || isSubmitted) && errors[field]);
@@ -123,7 +125,7 @@ const PackagePriceFields = ({ form, isBusy, labels, currency }: IProps) => {
         )}
         {showError("compareAtPrice") ? <FormFieldError id={errorId("compareAtPrice")} message={tRoot(resolvePackageFieldKey(errors.compareAtPrice))} /> : null}
       </div>
-      <PackageCostField form={form} isBusy={isBusy} currency={currency} />
+      {session.data?.data.role === "OWNER" && <PackageCostField form={form} isBusy={isBusy} currency={currency} />}
       <div className="space-y-1.5 sm:col-span-2">
         <label htmlFor={FIELD_IDS.saleEndsAt} className="block text-sm font-semibold text-ink" dir="ltr">
           {labels.fields.saleEndsAt}

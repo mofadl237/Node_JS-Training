@@ -22,14 +22,13 @@ const OrderTotalsCard = async ({ locale, order }: IProps) => {
   const rows = [
     { label: t("totals.subtotal"), value: money(order.subtotal) },
     { label: t("totals.couponDiscount"), value: money(order.couponDiscount) },
+    ...(Number(order.shippingCouponDiscount) > 0 ? [{ label: tRoot("checkout.shippingCouponDiscount"), value: money(order.shippingCouponDiscount ?? "0") }] : []),
     { label: t("totals.onlineProductDiscount"), value: money(order.onlinePaymentProductDiscount) },
     { label: t("totals.onlineShippingDiscount"), value: money(order.onlinePaymentShippingDiscount) },
     { label: t("totals.freeShippingDiscount"), value: money(order.freeShippingDiscount) },
     { label: t("totals.discountTotal"), value: money(order.discountTotal) },
     { label: t("totals.originalShipping"), value: money(order.originalShippingTotal) },
     { label: t("totals.shipping"), value: money(order.shippingTotal) },
-    { label: t("totals.taxableSubtotal"), value: money(order.taxableSubtotal) },
-    { label: t("totals.tax"), value: money(order.taxTotal) },
     { label: t("totals.savings"), value: money(order.totalSavings) },
   ];
 

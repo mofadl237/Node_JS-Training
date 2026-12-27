@@ -3,4 +3,5 @@ export interface IEmailMessage {
   subject: string;
   text: string;
   html?: string;
+  attachments?: { filename: string; content: Buffer; contentType: "application/pdf" }[];
 }

@@ -43,7 +43,7 @@ const PaymentsCollectedSummary = async ({ locale, period }: IProps) => {
             </p>
           )}
           <dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            {(["total", "sales", "shipping", "tax", "cost", "profit", "partner", "owner"] as const).map((field) => (
+            {(["total", "sales", "shipping", "cost", "profit", "partner", "owner", "expenses", "purchases", "externalSales", "externalPartner"] as const).map((field) => (
               <div key={field} className="min-w-0 rounded-md bg-surface-2 p-4 transition-shadow hover:shadow-rest data-[highlight=true]:bg-primary/10"
                 data-highlight={field === "partner" || field === "owner"}>
                 <dt className="text-sm text-ink-soft">{t(field)}</dt>

@@ -9,6 +9,7 @@ import {
 
 export const SHIPMENT_TRACKING_MAX = 200;
 export const COD_SETTLEMENT_REFERENCE_MAX = 200;
+export const shipmentCostSchema = z.strictObject({ actualCost: z.string().regex(/^\d{1,14}(?:\.\d{1,4})?$/) });
 
 export const adminShipmentCreateBodySchema = z
   .object({
@@ -22,6 +23,7 @@ export const adminShipmentCreateBodySchema = z
       .optional()
       .nullable(),
     expectedCost: adminNonNegativeAmountSchema,
+    issueInvoice: z.boolean().optional(),
     codAmount: adminNonNegativeAmountSchema.optional().nullable(),
     etaMinDays: z.coerce.number().int().min(0).optional().nullable(),
     etaMaxDays: z.coerce.number().int().min(0).optional().nullable(),

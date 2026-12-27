@@ -34,6 +34,7 @@ const SELECT_CUSTOMER = {
   firstName: true,
   lastName: true,
   isGuest: true,
+  marketingConsent: true,
   emailVerifiedAt: true,
   status: true,
 } as const;
@@ -64,6 +65,7 @@ function toStoreCustomer(row: {
   firstName: string | null;
   lastName: string | null;
   isGuest: boolean;
+  marketingConsent: boolean;
   emailVerifiedAt: Date | null;
   status: ECustomerStatus;
 }): IStoreCustomer {
@@ -101,6 +103,7 @@ export class StoreAuthService {
     firstName?: string;
     lastName?: string;
     phone?: string;
+    marketingConsent?: boolean;
     locale?: TAuthLocale | undefined;
   }): Promise<IMessageResponse> {
     const existing = await prisma.customer.findFirst({
@@ -139,6 +142,7 @@ export class StoreAuthService {
         where: { id: existing.id },
         data: {
           passwordHash,
+          marketingConsent: dto.marketingConsent ?? false,
           firstName: dto.firstName ?? null,
           lastName: dto.lastName ?? null,
           ...(phone !== null ? { phone } : {}),
@@ -150,6 +154,7 @@ export class StoreAuthService {
         data: {
           email: dto.email,
           passwordHash,
+          marketingConsent: dto.marketingConsent ?? false,
           firstName: dto.firstName ?? null,
           lastName: dto.lastName ?? null,
           phone,

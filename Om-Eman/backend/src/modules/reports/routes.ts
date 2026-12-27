@@ -7,7 +7,7 @@ import { ReportsController } from "./controller.js";
 const router = Router();
 const controller = new ReportsController();
 
-router.use(authenticate, authorize(EEmployeeRole.OWNER, EEmployeeRole.ADMIN));
+router.use(authenticate, authorize(EEmployeeRole.OWNER));
 
 router.get("/sales-daily", controller.salesDaily);
 router.get("/top-products", controller.topProducts);

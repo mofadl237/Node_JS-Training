@@ -30,7 +30,7 @@ const PaymentsQueueSection = async ({ locale, query, period, canManageDestinatio
     <div className="space-y-6">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
-          <h1 className="font-display text-3xl text-ink">{t("dashboard.paymentQueue.title")}</h1>
+          <h1 className="font-display text-3xl text-ink">{t(canManageDestinations ? "dashboard.paymentQueue.title" : "dashboard.profit.queue")}</h1>
           <p className="text-ink-soft">{t("dashboard.paymentQueue.subtitle")}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -46,7 +46,7 @@ const PaymentsQueueSection = async ({ locale, query, period, canManageDestinatio
           ) : null}
         </div>
       </header>
-      <PaymentsCollectedSummary locale={locale} period={period} />
+      {canManageDestinations && <PaymentsCollectedSummary locale={locale} period={period} />}
       <h2 className="font-display text-xl text-ink">{t("dashboard.profit.queue")}</h2>
       {!result.ok ? (
         <ErrorState title={t("dashboard.paymentQueue.errorTitle")} body={t(resolveAdminErrorKey(result))} />

@@ -40,12 +40,13 @@ const CheckoutCoupon = ({
     onCouponChange(undefined);
   };
 
+  const shippingApplied = Boolean(quote?.shippingCouponDiscount && quote.shippingCouponDiscount !== "0.0000");
   const hasAppliedCoupon =
     Boolean(couponCode) &&
     Boolean(quote) &&
-    Boolean(quote && quote.couponDiscount !== "0.0000");
+    Boolean(quote && (shippingApplied || quote.couponDiscount !== "0.0000"));
   const appliedCouponCode = couponCode ?? "";
-  const appliedCouponDiscount = quote?.couponDiscount ?? "0.0000";
+  const appliedCouponDiscount = (shippingApplied ? quote?.shippingCouponDiscount : quote?.couponDiscount) ?? "0.0000";
 
   return (
     <CheckoutFocusSection id="checkout-coupon" className="space-y-3">
@@ -83,9 +84,10 @@ const CheckoutCoupon = ({
             {t(quoteErrorKey)}
           </p>
         ) : null}
+        {couponCode && quote?.shippingCouponSkipped && <p className="text-sm text-ink-soft">{t("checkout.shippingCouponSkipped")}</p>}
         {hasAppliedCoupon ? (
           <p id="checkout-coupon-success" className="text-sm text-success">
-            {t("checkout.couponApplied", {
+            {t(shippingApplied ? "checkout.shippingCouponApplied" : "checkout.couponApplied", {
               code: appliedCouponCode,
               discount: appliedCouponDiscount,
               currency: tCommon("currencyEgp"),

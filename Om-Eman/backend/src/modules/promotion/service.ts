@@ -14,6 +14,7 @@ const selectPromotion = {
   name: true,
   description: true,
   promotionType: true,
+  shippingMode: true,
   discountType: true,
   value: true,
   maxDiscountAmount: true,

@@ -49,9 +49,11 @@ export interface IContactPhone {
   isWhatsApp?: boolean;
 }
 
+export const OWNER_WHATSAPP_CONTACT = "01554491132";
+
 export const CONTACT_PHONES: IContactPhone[] = [
   { display: "01033563649", labelKey: "phonePrimary" },
-  { display: "01554491132", labelKey: "phoneSecondary" },
+  { display: OWNER_WHATSAPP_CONTACT, labelKey: "phoneSecondary" },
 ];
 
 /** Explicit WhatsApp contact override (E.164/local, normalized by M-8). null = none configured. */

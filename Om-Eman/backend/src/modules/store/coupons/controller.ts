@@ -15,7 +15,7 @@ export class StoreCouponsController {
     try {
       const input = req.body as IValidateCouponInput;
       const result = await this.service.validate(
-        { couponCode: input.couponCode, items: input.items },
+        input,
         req.customer?.id ?? "",
       );
       return ApiResponse.ok(res, "Coupon validated successfully", result);

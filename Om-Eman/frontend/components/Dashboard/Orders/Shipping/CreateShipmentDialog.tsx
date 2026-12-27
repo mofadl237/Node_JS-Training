@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useShipmentActions } from "@/hooks/useShipmentActions";
@@ -17,11 +18,13 @@ interface IProps {
   codDefault: string | null;
   grandTotal: string;
   shipping: string;
+  allowInvoice: boolean;
 }
 
-const CreateShipmentDialog = ({ orderId, codDefault, grandTotal, shipping }: IProps) => {
+const CreateShipmentDialog = ({ orderId, codDefault, grandTotal, shipping, allowInvoice }: IProps) => {
   // 1- state
   const t = useTranslations("dashboard.orders.shipments");
+  const [issueInvoice, setIssueInvoice] = useState(allowInvoice);
   const { isBusy, feedback, clearFeedback, create } = useShipmentActions();
   const [loadCarriers, carrierQuery] = useLazyGetAdminShippingCarriersQuery();
   const form = useForm<TShipmentCreateFormInput, unknown, TShipmentCreateForm>({
@@ -35,6 +38,7 @@ const CreateShipmentDialog = ({ orderId, codDefault, grandTotal, shipping }: IPr
   // 2- handlers
   const handleLoad = () => { void loadCarriers(); };
   const handleOpen = () => {
+    setIssueInvoice(allowInvoice);
     clearFeedback();
     form.reset(initialShipmentForm(codDefault, shipping));
     handleLoad();
@@ -48,7 +52,7 @@ const CreateShipmentDialog = ({ orderId, codDefault, grandTotal, shipping }: IPr
         return;
       }
       clearFeedback();
-      isSaved = await create(shipmentCreateBodyFromForm(orderId, isCod, values));
+      isSaved = await create({ ...shipmentCreateBodyFromForm(orderId, isCod, values), issueInvoice: allowInvoice && issueInvoice });
       if (isSaved) form.reset(initialShipmentForm(codDefault, shipping));
     })();
     return isSaved;
@@ -66,6 +70,13 @@ const CreateShipmentDialog = ({ orderId, codDefault, grandTotal, shipping }: IPr
           loadError={carrierQuery.isError ? resolveAdminErrorKey(carrierQuery.error) : undefined}
           fieldError={form.formState.errors.carrierId?.message} onRetry={handleLoad} />
         <ShipmentDetailsFields form={form} isCod={isCod} isBusy={isBusy} />
+        {allowInvoice && (
+          <label className="flex cursor-pointer items-start gap-3 rounded-md bg-card-1 p-3 text-sm">
+            <input type="checkbox" checked={issueInvoice} disabled={isBusy} className="size-5 shrink-0 accent-primary"
+              onChange={(event) => setIssueInvoice(event.target.checked)} />
+            <span><strong className="block">{t("issueInvoice")}</strong>{t("issueHint")}</span>
+          </label>
+        )}
       </div>
     </OrderActionDialog>
   );

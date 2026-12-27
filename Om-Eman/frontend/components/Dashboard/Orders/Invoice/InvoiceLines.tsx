@@ -34,8 +34,6 @@ const InvoiceLines = async ({ locale, lines }: IProps) => {
                 { label: t("dashboard.orders.invoice.lineQuantity"), value: line.quantity, dir: "ltr" },
                 { label: t("dashboard.orders.invoice.lineUnitPrice"), value: money(line.unitPrice) },
                 { label: t("dashboard.orders.invoice.discount"), value: money(line.discountAmount) },
-                { label: t("dashboard.orders.invoice.taxRate"), value: line.taxRate ?? t("dashboard.orders.notAvailable"), dir: "ltr" },
-                { label: t("dashboard.orders.invoice.tax"), value: money(line.taxAmount) },
                 { label: t("dashboard.orders.invoice.lineTotal"), value: money(line.lineTotal) },
               ]} />
             </li>

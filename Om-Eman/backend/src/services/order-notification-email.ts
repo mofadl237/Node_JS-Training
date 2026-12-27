@@ -3,7 +3,7 @@ import { env } from "../config/env.js";
 import { renderEmailLayout, renderEmailText } from "../modules/store/auth/email-layout.js";
 import type { IGuestCheckoutInput, IGuestCheckoutResult } from "./checkout-contracts.js";
 
-const NOTIFY_TO = "mfl5096@gmail.com";
+const NOTIFY_TO = "mfdl5096@gmail.com";
 
 export interface INotifyItem {
   name: string;
@@ -65,7 +65,6 @@ export async function sendNewOrderNotification(
     `الإجمالي الفرعي: ${input.totals.subtotal} ${input.totals.currency}`,
     `الخصم: ${input.totals.discountTotal} ${input.totals.currency}`,
     `الشحن: ${input.totals.shippingTotal} ${input.totals.currency}`,
-    `الضريبة: ${input.totals.taxTotal} ${input.totals.currency}`,
     `الإجمالي: ${input.totals.grandTotal} ${input.totals.currency}`,
   ];
 

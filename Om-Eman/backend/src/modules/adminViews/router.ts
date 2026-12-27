@@ -7,6 +7,9 @@ import {
   validateQuery,
 } from "../../middlewares/validate.middleware.js";
 import { AdminViewsController } from "./controller.js";
+import { prisma } from "../../config/prisma.js";
+import { ApiResponse } from "../../shared/response.js";
+import { getOverview, overviewQuery } from "./overview.js";
 import { paymentPeriodSchema } from "./schemas/payment-summary.js";
 import {
   adminOrderIdParamSchema,
@@ -25,6 +28,16 @@ router.use(
     EEmployeeRole.STAFF,
   ),
 );
+
+router.get("/new-orders", async (_req, res) => {
+  const count = await prisma.order.count({ where: { status: "RECEIVED" } });
+  return ApiResponse.ok(res.set("Cache-Control", "private, no-store"), "New orders", { count });
+});
+
+router.get("/overview", authorize(EEmployeeRole.OWNER), validateQuery(overviewQuery), async (req, res) => {
+  const { month } = overviewQuery.parse(req.query);
+  return ApiResponse.ok(res.set("Cache-Control", "private, no-store"), "Monthly overview", await getOverview(month));
+});
 
 router.get(
   "/orders",
@@ -46,7 +59,7 @@ router.get(
 
 router.get(
   "/payments/summary",
-  authorize(EEmployeeRole.OWNER, EEmployeeRole.ADMIN),
+  authorize(EEmployeeRole.OWNER),
   validateQuery(paymentPeriodSchema),
   controller.getPaymentSummary,
 );

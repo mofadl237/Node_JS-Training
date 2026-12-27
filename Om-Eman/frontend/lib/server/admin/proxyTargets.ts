@@ -3,6 +3,8 @@ import { z as zod } from "zod";
 import type { IPaginationMeta } from "@/interface";
 import { adminCategoryListSchema, adminCategoryRowSchema } from "@/validation/adminCategory";
 import { adminInvoiceActionResultSchema } from "@/validation/adminInvoiceActions";
+import { invoiceDeliverySchema } from "@/validation/adminInvoiceDelivery";
+import { campaignSummarySchema } from "@/validation/adminCampaign";
 import { adminMerchantSettingListSchema, adminMerchantSettingStateSchema, adminMerchantSettingWriteResultSchema } from "@/validation/adminMerchantSettings";
 import { adminOrderActionResultSchema } from "@/validation/adminOrderActions";
 import { adminOrderListSchema } from "@/validation/adminOrderList";
@@ -11,6 +13,9 @@ import { adminPackageListSchema, adminPackageRowSchema } from "@/validation/admi
 import { adminPaginationMetaSchema, adminProductListSchema, adminProductRowSchema } from "@/validation/adminProduct";
 import { adminPaymentListSchema, adminPaymentReviewResultSchema } from "@/validation/adminPayments";
 import { adminPaymentSummarySchema } from "@/validation/adminPaymentSummary";
+import { adminOverviewSchema, costResultSchema, newOrdersSchema } from "@/validation/adminOverview";
+import { entrySchema, expensesSchema, inventorySchema, memberSchema, teamSchema } from "@/validation/adminOperations";
+import { branchOptionsSchema, branchQuoteSchema, branchResultSchema } from "@/validation/adminBranchOrder";
 import { adminProductImageListSchema, adminProductImageRowSchema } from "@/validation/adminProductImage";
 import { adminShipmentActionResultSchema } from "@/validation/adminShipmentActions";
 import { adminShippingCarrierListSchema, adminShippingCarrierSchema } from "@/validation/adminShippingCarrier";
@@ -33,9 +38,17 @@ export interface IAdminTargetSchema {
   metaSchema?: z.ZodType<IPaginationMeta>;
 }
 
-export const adminDeleteResponseSchema = zod.undefined();
+export const adminDeleteResponseSchema = zod.null().optional();
 
 export const adminReadTarget = (path: string): IAdminTargetSchema | null => {
+  if (path === "/operations/campaigns") return { schema: campaignSummarySchema };
+  if (path === "/operations/team") return { schema: teamSchema };
+  if (path.startsWith("/operations/expenses?")) return { schema: expensesSchema };
+  if (path.startsWith("/operations/inventory?")) return { schema: inventorySchema };
+  if (/^\/invoices\/[^/]+\/delivery$/.test(path)) return { schema: invoiceDeliverySchema };
+  if (path.split("?")[0] === "/orders/branch/packages") return { schema: branchOptionsSchema };
+  if (path === "/admin-views/new-orders") return { schema: newOrdersSchema };
+  if (path.split("?")[0] === "/admin-views/overview") return { schema: adminOverviewSchema };
   if (path.split("?")[0] === "/admin-views/payments/summary") return { schema: adminPaymentSummarySchema };
   if (path === "/admin-views/orders" || path.startsWith("/admin-views/orders?")) {
     return { schema: adminOrderListSchema, metaSchema: adminPaginationMetaSchema };
@@ -86,10 +99,17 @@ export const adminReadTarget = (path: string): IAdminTargetSchema | null => {
 
 const ORDER_STATUS_PATTERN = /^\/orders\/[^/]+\/status$/;
 const PAYMENT_ACTION_PATTERN = /^\/payments\/[^/]+\/(?:confirm|reject)$/;
-const SHIPMENT_ACTION_PATTERN = /^\/shipments\/[^/]+\/(?:status|cod-settlement)$/;
+const SHIPMENT_ACTION_PATTERN = /^\/shipments\/[^/]+\/(?:status|cod-settlement|actual-cost)$/;
 const INVOICE_VOID_PATTERN = /^\/invoices\/[^/]+\/void$/;
 
 export const adminWriteTarget = (path: string): IAdminTargetSchema | null => {
+  if (path === "/operations/reconcile") return { schema: costResultSchema };
+  if (path === "/operations/campaigns") return { schema: entrySchema };
+  if (path === "/operations/team") return { schema: memberSchema };
+  if (["/operations/expenses", "/operations/expenses/void", "/operations/inventory"].includes(path)) return { schema: entrySchema };
+  if (/^\/invoices\/[^/]+\/retry-delivery$/.test(path)) return { schema: invoiceDeliverySchema };
+  if (path === "/orders/branch/quote") return { schema: branchQuoteSchema };
+  if (path === "/orders/branch/create") return { schema: branchResultSchema };
   if (ORDER_STATUS_PATTERN.test(path)) return { schema: adminOrderActionResultSchema };
   if (PAYMENT_ACTION_PATTERN.test(path)) return { schema: adminPaymentReviewResultSchema };
   if (path === "/shipments" || SHIPMENT_ACTION_PATTERN.test(path)) {

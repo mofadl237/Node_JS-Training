@@ -3,6 +3,7 @@ import {
   adminCodSettlementBodySchema,
   adminShipmentCreateBodySchema,
   adminShipmentStatusBodySchema,
+  shipmentCostSchema,
 } from "@/validation/adminShipmentActions";
 import type { IAdminProxyRoute } from "../routeTypes";
 import { parseEmptyQuery } from "../routeTypes";
@@ -23,6 +24,10 @@ const parseCodSettlementBody = (body: unknown): unknown | null => {
 };
 
 export const shipmentRoutes: readonly IAdminProxyRoute[] = [
+  {
+    method: "POST", segments: ["shipments", ":id", "actual-cost"], parseQuery: parseEmptyQuery,
+    parseBody: (body) => shipmentCostSchema.safeParse(body).data ?? null, idSchema: adminShipmentIdSchema,
+  },
   {
     method: "POST",
     segments: ["shipments"],

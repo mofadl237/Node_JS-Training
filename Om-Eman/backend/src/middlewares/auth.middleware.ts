@@ -4,6 +4,7 @@ import type { EEmployeeRole } from "@prisma/client";
 import { prisma } from "../config/prisma.js";
 import { UnauthorizedError } from "../shared/errors.js";
 import { verifyToken } from "../utils/jwt.js";
+import { checkEmployeeAccess } from "./employee-access.js";
 
 export interface IAuthRequest extends Request {
   employee?: {
@@ -49,6 +50,7 @@ export async function authenticate(
       );
     }
 
+    checkEmployeeAccess(employee.role, req.method, req.originalUrl);
     req.employee = {
       id: employee.id,
       email: employee.email,

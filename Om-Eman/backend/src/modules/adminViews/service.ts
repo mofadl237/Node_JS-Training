@@ -5,6 +5,8 @@ import { mapOrderView } from "./order-mapper.js";
 import { orderViewSelect, paymentViewSelect } from "./order-select.js";
 import { listAdminProducts } from "./product-list.js";
 import { listAdminOrders } from "./order-list.js";
+import { branchSources } from "./branch-source.js";
+import { giftQr, giftUrl } from "../../services/order-gift.js";
 import type {
   IAdminOrderViewData,
   IListAdminOrdersQuery,
@@ -35,7 +37,18 @@ export class AdminViewsService {
         })
       : [];
 
-    return mapOrderView(order, payments);
+    const view = mapOrderView(order, payments);
+    if (order.status !== "CANCELED") {
+      const qr = await giftQr(order.giftCode);
+      view.gift = { url: giftUrl(order.giftCode), qr: `data:image/png;base64,${qr.toString("base64")}` };
+    }
+    if (!canReadPayments) {
+      view.invoice = null;
+      view.customer.email = null;
+      view.allowedNextStatuses = view.allowedNextStatuses.filter((status) => status === "CONFIRMED" || status === "PREPARING");
+    }
+    view.order.branchMode = (await branchSources([id])).get(id) ?? null;
+    return view;
   }
 
   async listOrders(query: IListAdminOrdersQuery) {

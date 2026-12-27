@@ -13,6 +13,7 @@ import OrderStatusBadge from "./OrderStatusBadge";
 import PaymentStatusBadge from "./PaymentStatusBadge";
 import ShipmentStatusBadge from "./ShipmentStatusBadge";
 import OrderWhatsAppLink from "./OrderWhatsAppLink";
+import BranchBadge from "./Branch/BranchBadge";
 
 interface IProps {
   order: IOrderListRow;
@@ -34,6 +35,7 @@ const OrderCard = ({ order, locale, rowIndex, labels }: IProps) => {
       <div className="flex items-start justify-between gap-3">
         <div className="space-y-1">
           <p className="font-display text-lg text-ink" dir="ltr">{order.orderNumber}</p>
+          <BranchBadge branchMode={order.branchMode} />
           <p className="text-sm text-ink-soft">{formatCairoDateTime(order.placedAt, locale)}</p>
         </div>
         <OrderStatusBadge status={order.status} label={labels.status[order.status]} />

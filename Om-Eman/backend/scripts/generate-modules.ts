@@ -28,7 +28,7 @@ interface IEnum {
 const ROOT = process.cwd();
 const SCHEMA_PATH = path.join(ROOT, "prisma", "schema.prisma");
 const MODULES_PATH = path.join(ROOT, "src", "modules");
-const SPECIALIZED_MODULE_MODELS = new Set(["Product", "ProductPackage"]);
+const SPECIALIZED_MODULE_MODELS = new Set(["Product", "ProductPackage", "Promotion"]);
 const PRESERVED_MODULE_FOLDERS = new Set([
   ...Array.from(SPECIALIZED_MODULE_MODELS, lowerFirst),
   "auth",
@@ -37,6 +37,8 @@ const PRESERVED_MODULE_FOLDERS = new Set([
   "reports",
   "uploads",
   "orderActions",
+  "operations",
+  "campaigns",
   "paymentActions",
   "shipmentActions",
   "invoiceActions",
@@ -56,6 +58,11 @@ const EXCLUDED_MODELS = new Set([
   "LocationDataset",
   "Location",
   "ShippingPricingConfig",
+  "StockMovement",
+  "StockBalance",
+  "OperatingExpense",
+  "MailCampaign",
+  "MailRecipient",
   "GovernorateShippingPrice",
 ]);
 
@@ -1883,6 +1890,7 @@ async function main(): Promise<void> {
     'import reportsRouter from "./reports/routes.js";',
     'import uploadsRouter from "./uploads/routes.js";',
     'import orderActionsRouter from "./orderActions/router.js";',
+    'import operationsRouter from "./operations/router.js";',
     'import paymentActionsRouter from "./paymentActions/router.js";',
     'import shipmentActionsRouter from "./shipmentActions/router.js";',
     'import invoiceActionsRouter from "./invoiceActions/router.js";',
@@ -1897,6 +1905,7 @@ async function main(): Promise<void> {
     'router.use("/reports", reportsRouter);',
     'router.use("/uploads", uploadsRouter);',
     'router.use("/orders", orderActionsRouter);',
+    'router.use("/operations", operationsRouter);',
     'router.use("/payments", paymentActionsRouter);',
     'router.use("/shipments", shipmentActionsRouter);',
     'router.use("/invoices", invoiceActionsRouter);',

@@ -101,12 +101,6 @@ const OrderSuccess = ({ placedOrder, savedInSession = true }: IProps) => {
             {totals.shippingTotal} {totals.currency}
           </dd>
         </div>
-        <div className="rounded-md bg-paper p-3">
-          <dt className="text-ink-soft">{t("tax")}</dt>
-          <dd className="font-semibold text-ink">
-            {totals.taxTotal} {totals.currency}
-          </dd>
-        </div>
         <div className="rounded-md bg-primary/10 p-3 sm:col-span-2">
           <dt className="text-ink-soft">{t("grandTotal")}</dt>
           <dd className="font-display text-xl text-ink">

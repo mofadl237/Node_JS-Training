@@ -60,6 +60,7 @@ const ProductRow = ({ product, rowIndex, locale, labels, canEdit }: IProps) => {
         <TD className={DASHBOARD_TABLE_ACTION_CELL_CLASS}>
           <ProductRowActions
             id={product.id}
+            name={name}
             status={product.status}
             publishedAt={product.publishedAt}
             editLabel={labels.edit}

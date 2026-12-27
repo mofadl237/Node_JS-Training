@@ -5,6 +5,7 @@ import { env } from "./config/env.js";
 import prisma from "./config/prisma.js";
 import { logger } from "./utils/logger/index.js";
 import { isEmailConfigured } from "./config/email.js";
+import { drainCampaigns } from "./modules/campaigns/worker.js";
 
 const server = http.createServer(app);
 
@@ -17,6 +18,7 @@ async function start(): Promise<void> {
   await prisma.$connect();
   logger.info("Database connection established");
   logger.info("Email delivery", { enabled: isEmailConfigured });
+  if (isEmailConfigured) setInterval(() => void drainCampaigns(), 60000).unref();
 
   server.listen(env.PORT, () => {
     logger.info(`Om Eman API listening on port ${env.PORT}`, {

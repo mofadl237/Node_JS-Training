@@ -8,15 +8,17 @@ import ShipmentStatusBadge from "../ShipmentStatusBadge";
 import CodSettlementDialog from "./CodSettlementDialog";
 import ShipmentStatusStepper from "./ShipmentStatusStepper";
 import ShipmentTimeline from "./ShipmentTimeline";
+import ShipmentCostDialog from "./ShipmentCostDialog";
 
 interface IProps {
   locale: TLocale;
   shipment: IShipmentView;
   nextStatuses: readonly TShipmentStatus[];
   canSettle: boolean;
+  canEditCost: boolean;
 }
 
-const ShipmentCard = async ({ locale, shipment, nextStatuses, canSettle }: IProps) => {
+const ShipmentCard = async ({ locale, shipment, nextStatuses, canSettle, canEditCost }: IProps) => {
   const t = await getTranslations({ locale });
   const missing = t("dashboard.orders.notAvailable");
   const currency = t("common.currencyEgp");
@@ -55,6 +57,7 @@ const ShipmentCard = async ({ locale, shipment, nextStatuses, canSettle }: IProp
         ] : []),
       ]} />
       {shipment.notes ? <p className="break-words text-ink-soft">{shipment.notes}</p> : null}
+      {canEditCost && <ShipmentCostDialog id={shipment.id} cost={shipment.actualCost ?? shipment.expectedCost ?? ""} />}
       <ShipmentTimeline entries={shipment.statusHistory} locale={locale} />
       {nextStatuses.length ? <ShipmentStatusStepper shipmentId={shipment.id} nextStatuses={nextStatuses} /> : null}
       {canSettle && shipment.codAmount !== null ? (

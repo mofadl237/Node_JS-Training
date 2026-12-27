@@ -1,7 +1,8 @@
 import { z } from "zod";
-import { cloudinaryUrlSchemaOptional } from "../../shared/cloudinary-url.js";
+import { shippingModeSchema } from "../../services/shipping-coupon.js";
 
 export const createPromotionSchema = z.object({
+  shippingMode: shippingModeSchema.nullish(),
   name: z.string().trim().min(1, "must not be empty"),
   description: z.string().trim().min(1, "must not be empty").optional().nullable(),
   promotionType: z.enum(["PRODUCT_DISCOUNT", "CATEGORY_DISCOUNT", "STOREWIDE_DISCOUNT", "COUPON", "FREE_SHIPPING"]),
@@ -22,6 +23,7 @@ export const createPromotionSchema = z.object({
 });
 
 export const updatePromotionSchema = z.object({
+  shippingMode: shippingModeSchema.nullish(),
   name: z.string().trim().min(1, "must not be empty").optional(),
   description: z.string().trim().min(1, "must not be empty").optional().nullable(),
   promotionType: z.enum(["PRODUCT_DISCOUNT", "CATEGORY_DISCOUNT", "STOREWIDE_DISCOUNT", "COUPON", "FREE_SHIPPING"]).optional(),
