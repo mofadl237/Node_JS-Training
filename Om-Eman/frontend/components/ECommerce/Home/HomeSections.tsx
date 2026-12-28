@@ -7,6 +7,7 @@ import { HomeTrust } from "./HomeTrust";
 import { BannerSection } from "./BannerSection";
 import { CategoriesSection } from "./CategoriesSection";
 import { FeaturedSection } from "./FeaturedSection";
+import { NewsletterSection } from "./NewsletterSection";
 
 const TrustSkeletonInline = () => (
   <div className="mx-auto max-w-6xl px-4">
@@ -34,6 +35,9 @@ export const HomeSections = () => (
       <Suspense fallback={<FeaturedSkeleton />}>
         <FeaturedSection />
       </Suspense>
+    </div>
+    <div className="animate-fade-up [animation-delay:400ms] motion-reduce:animation-none">
+      <NewsletterSection />
     </div>
   </div>
 );

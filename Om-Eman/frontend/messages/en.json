@@ -262,6 +262,22 @@
       "errorBody": "Please try again in a moment.",
       "emptyTitle": "No featured products yet",
       "emptyBody": "Featured products will appear here once they are added."
+    },
+    "newsletter": {
+      "eyebrow": "Deals & goodies",
+      "title": "Be the first to know",
+      "subtitle": "Drop your email and get our new arrivals and offers before anyone else.",
+      "label": "Your email",
+      "placeholder": "Type your email here",
+      "cta": "Count me in",
+      "submitting": "One sec...",
+      "success": "You're in!",
+      "successSub": "We'll send you our best offers and new picks.",
+      "error": "Something went wrong. Try again.",
+      "note": "No spam. Unsubscribe anytime.",
+      "perk1": "Exclusive offers",
+      "perk2": "New arrivals first",
+      "perk3": "Early discounts"
     }
   },
   "product": {

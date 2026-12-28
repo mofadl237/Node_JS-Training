@@ -49,6 +49,27 @@ router.patch("/offers", authenticateCustomer, validateBody(z.strictObject({ enab
       data: { marketingConsent: req.body.enabled }, select: { marketingConsent: true } });
     return ApiResponse.ok(res, "Email preferences updated", data);
   });
+router.post("/newsletter", authLimiter, validateBody(z.strictObject({ email: z.string().trim().email().toLowerCase().max(254) })), async (req, res) => {
+  const email = req.body.email;
+  const updated = await prisma.customer.updateMany({
+    where: { email: { equals: email, mode: "insensitive" } },
+    data: { marketingConsent: true },
+  });
+  if (updated.count === 0) {
+    try {
+      await prisma.customer.create({ data: { email, marketingConsent: true, isGuest: true, status: "ACTIVE" } });
+    } catch (error) {
+      const code = (error as { code?: string } | null)?.code;
+      if (code === "P2002") {
+        await prisma.customer.updateMany({ where: { email: { equals: email, mode: "insensitive" } }, data: { marketingConsent: true } });
+      } else {
+        throw error;
+      }
+    }
+  }
+  return ApiResponse.ok(res, "Subscribed", { subscribed: true });
+});
+
 router.post("/unsubscribe", authLimiter, validateBody(z.strictObject({ code: z.uuid() })), async (req, res) => {
   const customer = await prisma.customer.findUnique({ where: { unsubscribeCode: req.body.code }, select: { email: true } });
   if (customer?.email) await prisma.customer.updateMany({ where: { email: { equals: customer.email, mode: "insensitive" } },
