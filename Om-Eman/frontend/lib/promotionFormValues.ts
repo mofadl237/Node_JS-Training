@@ -42,8 +42,9 @@ export const EMPTY_PROMOTION_FORM: TPromotionForm = {
   isActive: true,
 };
 
-export const createPromotionFormValues = (): TPromotionForm => ({
+export const createPromotionFormValues = (discountType: TPromotionForm["discountType"] = "PERCENTAGE"): TPromotionForm => ({
   ...EMPTY_PROMOTION_FORM,
+  discountType,
   startsAt: utcToCairoLocalInput(new Date().toISOString()),
 });
 

@@ -29,9 +29,10 @@ import PromotionFields from "./PromotionFields";
 interface IProps {
   promotion: IPromotionRow | null;
   onClose: () => void;
+  shippingOnly?: boolean;
 }
 
-const PromotionDialog = ({ promotion, onClose }: IProps) => {
+const PromotionDialog = ({ promotion, onClose, shippingOnly = false }: IProps) => {
   const t = useTranslations();
   const router = useRouter();
   const titleId = useId();
@@ -44,7 +45,7 @@ const PromotionDialog = ({ promotion, onClose }: IProps) => {
     resolver: zodResolver(adminPromotionFormSchema) as Resolver<TPromotionForm>,
     defaultValues: promotion
       ? promotionToFormValues(promotion)
-      : createPromotionFormValues(),
+      : createPromotionFormValues(shippingOnly ? "AMOUNT_OFF" : "PERCENTAGE"),
   });
 
   const onSubmit = form.handleSubmit(async (values) => {
@@ -84,11 +85,11 @@ const PromotionDialog = ({ promotion, onClose }: IProps) => {
             className="w-full max-w-2xl rounded-md border border-ink/10 bg-paper p-5 shadow-floating"
           >
             <h2 id={titleId} className="font-display text-xl text-ink">
-              {t(isEdit ? "dashboard.promotions.dialogEditPromotion" : "dashboard.promotions.dialogCreatePromotion")}
+              {t(isEdit ? "dashboard.promotions.dialogEditPromotion" : shippingOnly ? "dashboard.promotions.shipping.dialogCreate" : "dashboard.promotions.dialogCreatePromotion")}
             </h2>
             <p className="mt-1 text-sm text-ink-soft">{t("dashboard.promotions.dialogNote")}</p>
             <form className="mt-4 space-y-4" onSubmit={(event) => void onSubmit(event)}>
-              <PromotionFields form={form} isBusy={isBusy} />
+              <PromotionFields form={form} isBusy={isBusy} shippingOnly={shippingOnly} />
               <div className="flex justify-end gap-2">
                 <Button type="button" variant="soft" onClick={onClose}>
                   {t("dashboard.promotions.cancel")}

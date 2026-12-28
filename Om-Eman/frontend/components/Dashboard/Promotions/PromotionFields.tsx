@@ -14,9 +14,10 @@ import { FormTextarea } from "../Products/Form/FormTextarea";
 interface IProps {
   form: UseFormReturn<TPromotionForm>;
   isBusy: boolean;
+  shippingOnly?: boolean;
 }
 
-const PromotionFields = ({ form, isBusy }: IProps) => {
+const PromotionFields = ({ form, isBusy, shippingOnly = false }: IProps) => {
   const t = useTranslations();
   const errors = form.formState.errors;
   const discountType = useWatch({ control: form.control, name: "discountType" });
@@ -46,10 +47,12 @@ const PromotionFields = ({ form, isBusy }: IProps) => {
         <FormSelect className="mt-1" disabled={isBusy} {...form.register("discountType", {
           onChange: (event) => { if (event.target.value === "SET_PRICE") form.setValue("maxDiscountAmount", ""); },
         })}>
-          <optgroup label={t("dashboard.promotions.shipping.products")}>
-            <option value="PERCENTAGE">{t("dashboard.promotions.discountTypes.percentage")}</option>
-            <option value="FIXED">{t("dashboard.promotions.discountTypes.fixed")}</option>
-          </optgroup>
+          {!shippingOnly ? (
+            <optgroup label={t("dashboard.promotions.shipping.products")}>
+              <option value="PERCENTAGE">{t("dashboard.promotions.discountTypes.percentage")}</option>
+              <option value="FIXED">{t("dashboard.promotions.discountTypes.fixed")}</option>
+            </optgroup>
+          ) : null}
           <optgroup label={t("dashboard.promotions.shipping.title")}>
             {SHIPPING_MODES.map((mode) => <option key={mode} value={mode}>{t(`dashboard.promotions.shipping.${mode}`)}</option>)}
           </optgroup>
