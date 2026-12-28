@@ -36,8 +36,8 @@ export const HomeSections = () => (
         <FeaturedSection />
       </Suspense>
     </div>
-    <div className="animate-fade-up [animation-delay:400ms] motion-reduce:animation-none">
+    {/* <div className="animate-fade-up [animation-delay:400ms] motion-reduce:animation-none">
       <NewsletterSection />
-    </div>
+    </div> */}
   </div>
 );
