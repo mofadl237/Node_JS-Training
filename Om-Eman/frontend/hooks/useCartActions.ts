@@ -4,6 +4,7 @@ import { useCallback, useState } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { resolveCartErrorKey } from "@/lib/cartError";
+import { feedback } from "@/lib/storeFeedback";
 import { useRemoveCartItemMutation, useUpdateCartItemMutation } from "@/store/cartApi";
 
 interface IResult {
@@ -26,6 +27,7 @@ export const useCartActions = (token: string | undefined): IResult => {
       setErrorKey(null);
       try {
         await updateCartItem({ guestToken: token, itemId, quantity }).unwrap();
+        feedback("quantity");
         toast.success(t("updateSuccess"));
       } catch (error: unknown) {
         const key = resolveCartErrorKey(error, "updateFailed");
@@ -42,6 +44,7 @@ export const useCartActions = (token: string | undefined): IResult => {
       setErrorKey(null);
       try {
         await removeCartItem({ guestToken: token, itemId }).unwrap();
+        feedback("remove");
         toast.success(t("removeSuccess"));
       } catch (error: unknown) {
         const key = resolveCartErrorKey(error, "removeFailed");

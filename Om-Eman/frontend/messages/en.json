@@ -267,6 +267,10 @@
       "eyebrow": "Deals & goodies",
       "pin": "Enter the 6-digit code we emailed you within 10 minutes.", "confirm": "Confirm subscription",
       "back": "Request another code", "wrongCode": "Check your code or request another one.",
+      "invalidEmail": "Enter a complete email address.",
+      "reused": "Your last code is still valid. Check your inbox or spam folder, or request another code after a minute.",
+      "unavailable": "We could not send a confirmation code right now. Please try again later.",
+      "tooMany": "Too many attempts. Please try again in 15 minutes.",
       "title": "Be the first to know",
       "subtitle": "Drop your email and get our new arrivals and offers before anyone else.",
       "label": "Your email",
@@ -1545,10 +1549,12 @@
     "operations": {
       "campaigns": {
         "intro": "Write and preview your offer. Each verified subscriber receives a separate personalised email.",
-        "audience": "Offer subscribers: {count}",
+        "subscriberLabel": "Confirmed offer subscribers",
+        "configured": "Email configured",
+        "loadFailed": "Could not refresh subscribers and history. You can still compose and preview your message. Refresh before sending.",
         "refresh": "Refresh",
         "smtp": "Set up email on the server before sending.",
-        "empty": "No subscribers yet. Customers can opt in at registration or from their account.",
+        "empty": "No confirmed subscribers yet. Customers can confirm a code from the homepage or enable offers in their verified account.",
         "history": "Recent campaigns",
         "noHistory": "No campaigns sent yet.",
         "total": "Recipients",
@@ -2690,7 +2696,6 @@
     "browseCta": "Browse products"
   },
   "common": {
-    "enableFeedback": "Enable sounds and vibration", "muteFeedback": "Mute sounds and vibration",
     "backToTop": "Back to top",
     "currencyEgp": "EGP",
     "loading": "Loading"

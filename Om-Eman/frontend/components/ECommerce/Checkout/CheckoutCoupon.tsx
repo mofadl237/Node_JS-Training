@@ -1,6 +1,7 @@
 "use client";
 
-import { memo, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
+import { feedback } from "@/lib/storeFeedback";
 import { useTranslations } from "next-intl";
 import { Shake } from "@/components/Animation/Shake";
 import CheckoutField from "@/components/ECommerce/Checkout/CheckoutField";
@@ -47,6 +48,14 @@ const CheckoutCoupon = ({
     Boolean(quote && (shippingApplied || quote.couponDiscount !== "0.0000"));
   const appliedCouponCode = couponCode ?? "";
   const appliedCouponDiscount = (shippingApplied ? quote?.shippingCouponDiscount : quote?.couponDiscount) ?? "0.0000";
+  const heard = useRef("");
+  useEffect(() => {
+    if (!couponCode) heard.current = "";
+    if (!couponCode || !hasAppliedCoupon || isQuoteLoading || quoteErrorKey || heard.current === couponCode) return;
+    if (!(Number(appliedCouponDiscount) > 0)) return;
+    heard.current = couponCode;
+    feedback("coupon");
+  }, [couponCode, hasAppliedCoupon, isQuoteLoading, quoteErrorKey, appliedCouponDiscount]);
 
   return (
     <CheckoutFocusSection id="checkout-coupon" className="space-y-3">

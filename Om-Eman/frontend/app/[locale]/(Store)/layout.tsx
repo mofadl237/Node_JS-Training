@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { ScrollEffects } from "@/components/Animation/ScrollEffects";
 import { SkipLink } from "@/components/ECommerce/SkipLink";
 import { StoreHeader } from "@/components/ECommerce/Header/StoreHeader";
+import StoreSounds from "@/components/ECommerce/StoreSounds";
 import { StoreFooter } from "@/components/ECommerce/Footer/StoreFooter";
 import { WhatsAppFab } from "@/components/ECommerce/WhatsAppFab";
 import { StoreJsonLd } from "@/components/ECommerce/StoreJsonLd";
@@ -13,6 +14,7 @@ export default function StoreLayout({ children }: { children: ReactNode }) {
   return (
     <>
       <SkipLink />
+      <StoreSounds />
       <StoreHeader />
       <main id="main-content" tabIndex={-1}>
         {children}

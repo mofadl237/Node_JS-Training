@@ -50,7 +50,11 @@ router.patch("/offers", authenticateCustomer, validateBody(z.strictObject({ enab
       data: { marketingConsent: req.body.enabled }, select: { marketingConsent: true } });
     return ApiResponse.ok(res, "Email preferences updated", data);
   });
-router.post("/newsletter", authLimiter, validateBody(newsletterSchema), async (req, res) => {
+const newsletterLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, limit: 15, standardHeaders: "draft-7", legacyHeaders: false,
+  message: { success: false, code: "TOO_MANY_REQUESTS", message: "Try again later" },
+});
+router.post("/newsletter", newsletterLimiter, validateBody(newsletterSchema), async (req, res) => {
   return ApiResponse.ok(res, "Newsletter", await newsletter(req.body));
 });
 

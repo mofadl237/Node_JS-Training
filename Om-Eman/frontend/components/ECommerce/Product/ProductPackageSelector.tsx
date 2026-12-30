@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { pickLocalized } from "@/lib/localized";
+import { feedback } from "@/lib/storeFeedback";
 import type { IStorefrontPackage, IStorefrontBundleComponent } from "@/interface";
 import { BundleContents } from "./BundleContents";
 import { ProductAddToCart } from "./ProductAddToCart";
@@ -35,7 +36,7 @@ export const ProductPackageSelector = ({ locale, packages, productName, componen
         packages={packages}
         productName={productName}
         selectedId={selectedId}
-        onSelect={setSelectedId}
+        onSelect={id => { setSelectedId(id); feedback("package"); }}
       />
       <ProductAddToCart
         productPackageId={selected?.id ?? null}

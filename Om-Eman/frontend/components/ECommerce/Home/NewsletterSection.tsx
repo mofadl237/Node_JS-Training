@@ -28,21 +28,19 @@ export const NewsletterSection = () => {
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const value = email.trim();
-    if (!value) return;
+    if (!value || status === "loading") return;
     setStatus("loading");
     setMessage("");
-    try {
-      if (!await subscribeNewsletter(value, code)) {
-        setCode("");
-        setStatus("idle");
-        return;
-      }
+    const result = await subscribeNewsletter(value, code);
+    setMessage(t(result));
+    if (result === "pin" || result === "reused") {
+      setCode("");
+      setStatus("idle");
+    } else if (result === "success") {
       setStatus("success");
-      setMessage(t("success"));
       setEmail("");
-    } catch {
+    } else {
       setStatus("error");
-      setMessage(t(code === null ? "error" : "wrongCode"));
     }
   };
 
@@ -227,11 +225,11 @@ export const NewsletterSection = () => {
                     </div>
 
                     {code !== null && <label className="grid gap-2 text-sm text-ink motion-safe:animate-page-in">
-                      {t("pin")}
+                      <span role="status">{status === "idle" && message ? message : t("pin")}</span>
                       <input required inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code}
                         disabled={status === "loading"} onChange={e => setCode(e.target.value)}
                         className="rounded-xl border border-primary/30 bg-paper p-3 text-center tracking-widest" />
-                      <button type="button" disabled={status === "loading"} onClick={() => { setCode(null); setStatus("idle"); }}>{t("back")}</button>
+                      <button type="button" disabled={status === "loading"} onClick={() => { setCode(null); setStatus("idle"); setMessage(""); }}>{t("back")}</button>
                     </label>}
                     <m.button
                       type="submit"

@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { StoreImage } from "@/components/shared/StoreImage";
 import { pickLocalized } from "@/lib/localized";
 import { cn } from "@/lib/utils";
+import { feedback, primeSound } from "@/lib/storeFeedback";
 import type { IStorefrontImage } from "@/interface";
 
 interface IProps {
@@ -66,10 +67,13 @@ export const ProductGallery = ({ images, locale, name, fallbackLabel }: IProps) 
     return () => window.clearTimeout(timer);
   }, [running, selected, ordered.length, select]);
 
-  const move = (step: number) => {
+  const choose = (index: number) => {
     setPlaying(false);
-    select((selected + step + ordered.length) % ordered.length);
+    primeSound();
+    if (index !== selected) feedback("photo");
+    select(index);
   };
+  const move = (step: number) => choose((selected + step + ordered.length) % ordered.length);
 
   const onSwipe = (event: TouchEvent) => {
     const origin = start.current;
@@ -83,7 +87,7 @@ export const ProductGallery = ({ images, locale, name, fallbackLabel }: IProps) 
   };
 
   return (
-    <div className="min-w-0 space-y-3 lg:sticky lg:top-24" role="region" aria-label={t("gallery")}
+    <div data-gallery className="min-w-0 space-y-3 lg:sticky lg:top-24" role="region" aria-label={t("gallery")}
       onFocus={event => { if (event.target.matches(":focus-visible")) setPlaying(false); }}
       onKeyDown={event => {
         if (!hasChoices || !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
@@ -138,7 +142,7 @@ export const ProductGallery = ({ images, locale, name, fallbackLabel }: IProps) 
             <button
               key={`${image.url}-${index}`}
               type="button"
-              onClick={() => { setPlaying(false); select(index); }}
+              onClick={() => choose(index)}
               aria-label={t("showImage", { index: index + 1, name })}
               aria-pressed={selected === index}
               className={cn(

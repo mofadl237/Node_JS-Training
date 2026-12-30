@@ -5,7 +5,7 @@ import { env } from "../../../config/env.js";
 import { sendEmail, isEmailConfigured } from "../../../config/email.js";
 import { ConflictError, ValidationError } from "../../../shared/errors.js";
 
-export const newsletterSchema = z.strictObject({ email: z.email().max(254).toLowerCase(), code: z.string().regex(/^\d{6}$/).optional() });
+export const newsletterSchema = z.strictObject({ email: z.string().trim().email().max(254).toLowerCase(), code: z.string().regex(/^\d{6}$/).optional() });
 const hash = (email: string, code: string) => createHmac("sha256", env.JWT_SECRET).update(`newsletter:${email}:${code}`).digest("hex");
 
 export async function newsletter({ email, code }: z.infer<typeof newsletterSchema>) {
@@ -16,7 +16,8 @@ export async function newsletter({ email, code }: z.infer<typeof newsletterSchem
     const changed = await prisma.$executeRaw`INSERT INTO "NewsletterConfirmation" (email,digest,expires)
       VALUES (${email},${digest},now()+interval '10 minutes') ON CONFLICT (email) DO UPDATE
       SET digest=excluded.digest,expires=excluded.expires,attempts=0 WHERE "NewsletterConfirmation".expires < now()+interval '9 minutes'`;
-    if (changed && !await sendEmail({ to: email, subject: "تأكيد الاشتراك في عروض أم إيمان",
+    if (!changed) return { subscribed: false, reused: true };
+    if (!await sendEmail({ to: email, subject: "تأكيد الاشتراك في عروض أم إيمان",
       text: `كود اشتراكك في عروض أم إيمان: ${pin} صالح لمدة ١٠ دقايق. لو مش إنت اللي طلبته تجاهل الرسالة.` })) {
       await prisma.$executeRaw`UPDATE "NewsletterConfirmation" SET expires=now() WHERE email=${email} AND digest=${digest}`;
       throw new ConflictError("Email unavailable", "SMTP_UNAVAILABLE");

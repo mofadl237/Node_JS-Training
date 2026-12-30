@@ -1,25 +1,10 @@
-type TCue = "tap" | "fly" | "cart" | "payment" | "success" | "error";
-const key = "oe-feedback-muted";
+type TCue = "tap" | "fly" | "cart" | "payment" | "success" | "error" | "quantity" | "remove"
+  | "photo" | "package" | "coupon" | "open" | "close" | "checkout";
 let audio: AudioContext | undefined;
-let muted = false;
 let lastError = -1000;
 
-export function readMute() {
-  try { muted = localStorage.getItem(key) === "1"; } catch { /* Private browsing */ }
-  return muted;
-}
-
-export function setMute(value: boolean) {
-  muted = value;
-  try { localStorage.setItem(key, value ? "1" : "0"); } catch { /* Session only */ }
-  if (muted && audio) {
-    void audio.close().catch(() => undefined);
-    audio = undefined;
-  }
-}
-
 export function primeSound() {
-  if (muted || typeof AudioContext === "undefined") return;
+  if (typeof AudioContext === "undefined") return;
   try {
     audio ??= new AudioContext();
     if (audio.state === "suspended") void audio.resume().catch(() => undefined);
@@ -41,7 +26,7 @@ function note(ctx: AudioContext, hz: number, delay: number, duration: number, vo
 }
 
 export function feedback(cue: TCue) {
-  if (muted || typeof window === "undefined" || document.hidden) return;
+  if (typeof window === "undefined" || document.hidden) return;
   try {
     if (cue === "error") {
       if (performance.now() - lastError < 600) return;
@@ -52,6 +37,18 @@ export function feedback(cue: TCue) {
     if (!ctx || ctx.state === "closed") return;
     switch (cue) {
       case "tap": return note(ctx, 880, 0, 0.09, 0.025, 1046);
+      case "open": return note(ctx, 392, 0, 0.17, 0.04, 659);
+      case "close": return note(ctx, 659, 0, 0.14, 0.035, 392);
+      case "photo": return note(ctx, 280, 0, 0.18, 0.03, 560);
+      case "package": return note(ctx, 587, 0, 0.16, 0.045, 740);
+      case "quantity": return note(ctx, 988, 0, 0.13, 0.035, 1175);
+      case "remove": return note(ctx, 494, 0, 0.21, 0.04, 247);
+      case "checkout":
+        note(ctx, 440, 0, 0.19, 0.04);
+        return note(ctx, 659, 0.08, 0.24, 0.04);
+      case "coupon":
+        [659, 988, 1318].forEach((hz, i) => note(ctx, hz, i * 0.07, 0.27, 0.04));
+        return;
       case "fly": return note(ctx, 240, 0, 0.46, 0.07, 1030);
       case "error": return note(ctx, 330, 0, 0.2, 0.05, 220);
       case "payment": case "cart": case "success": {
