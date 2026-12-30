@@ -14,6 +14,7 @@ export function useGalleryActions(productId: string, enabled: boolean, ids: stri
   const [working, setWorking] = useState(false);
   const running = useRef(false);
   const selected = ids.filter(id => selection.includes(id));
+  const visibleIds = ids.join(",");
   const sync = useCallback(async (manual = false) => {
     if (!enabled || running.current) return;
     running.current = true;
@@ -21,10 +22,12 @@ export function useGalleryActions(productId: string, enabled: boolean, ids: stri
     try {
       const result = await requestAdmin({ url: "/api/admin/product-images/sync", method: "POST", body: { productId }, schema: imageSyncResult });
       if ("error" in result) { toast.error(t("syncFailed")); return; }
-      if (result.data.data.removed) router.refresh();
+      const { removed, remainingIds } = result.data.data;
+      const remaining = new Set(remainingIds);
+      if (removed || (remainingIds && visibleIds.split(",").some(id => !remaining.has(id)))) router.refresh();
       if (manual) toast.success(t("synced", { count: result.data.data.removed }));
     } finally { running.current = false; setWorking(false); }
-  }, [enabled, productId, router, t]);
+  }, [enabled, productId, router, t, visibleIds]);
   useEffect(() => {
     if (!enabled) return;
     const focus = () => void sync();

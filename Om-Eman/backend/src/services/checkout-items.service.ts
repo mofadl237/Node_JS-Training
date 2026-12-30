@@ -64,7 +64,7 @@ export async function loadCheckoutPackages(
   tx: ITransactionClient,
   items: readonly ICheckoutItemInput[],
 ): Promise<ICheckoutPackageRow[]> {
-  return tx.productPackage.findMany({
+  const packages = await tx.productPackage.findMany({
     where: {
       id: { in: items.map((item) => item.productPackageId) },
     },
@@ -80,16 +80,17 @@ export async function loadCheckoutPackages(
       isPublished: true,
       stockStatus: true,
       productId: true,
+      bundleSlot: true,
       product: {
         select: {
           nameAr: true,
           nameEn: true,
           productType: true,
           primarySubcategory: { select: { id: true, categoryId: true } },
-        },
-      },
-      bundleComponents: {
-        select: {
+          bundleComponents: {
+            orderBy: { sortOrder: "asc" },
+            select: {
+          bundleSlot: true,
           quantity: true,
           componentPackage: {
             select: {
@@ -99,10 +100,15 @@ export async function loadCheckoutPackages(
               sellingPrice: true,
             },
           },
+            },
+          },
         },
       },
     },
   });
+  return packages.map(({ bundleSlot, product: { bundleComponents, ...product }, ...pkg }) => ({
+    ...pkg, product, bundleComponents: bundleComponents.filter(part => part.bundleSlot === bundleSlot),
+  }));
 }
 
 // Validates every requested package (saleable AND in stock) and builds the

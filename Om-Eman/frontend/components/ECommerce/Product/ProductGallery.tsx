@@ -1,6 +1,8 @@
 "use client";
 
-import { useRef, useState, type TouchEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type TouchEvent } from "react";
+import { AnimatePresence, m, useReducedMotion } from "motion/react";
+import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { StoreImage } from "@/components/shared/StoreImage";
 import { pickLocalized } from "@/lib/localized";
@@ -15,17 +17,25 @@ interface IProps {
 }
 
 const SIZES = "(min-width: 1152px) 540px, (min-width: 1024px) 50vw, 100vw";
+const control = "grid size-11 place-items-center rounded-full bg-paper/90 text-ink shadow-rest transition hover:bg-primary hover:text-on-primary focus-visible:outline-2 focus-visible:outline-primary motion-safe:active:scale-90";
 
 export const ProductGallery = ({ images, locale, name, fallbackLabel }: IProps) => {
   const t = useTranslations("productDetail");
   const [selected, setSelected] = useState(0);
+  const reduce = useReducedMotion();
+  const [playing, setPlaying] = useState<boolean | null>(null);
+  const [hovered, setHovered] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const frame = useRef<HTMLDivElement>(null);
   const thumbnails = useRef<HTMLDivElement>(null);
   const start = useRef<{ x: number; y: number } | null>(null);
   const ordered = [...images].sort((a, b) => Number(b.isPrimary) - Number(a.isPrimary));
   const current = ordered[selected] ?? ordered[0];
   const hasChoices = ordered.length > 1;
+  const autoplay = playing ?? !reduce;
+  const running = hasChoices && autoplay && visible && !hovered;
 
-  const select = (index: number) => {
+  const select = useCallback((index: number) => {
     setSelected(index);
     const strip = thumbnails.current;
     const item = strip?.children[index];
@@ -33,6 +43,32 @@ export const ProductGallery = ({ images, locale, name, fallbackLabel }: IProps) 
     const rect = item.getBoundingClientRect();
     const track = strip.getBoundingClientRect();
     strip.scrollBy({ left: rect.left - track.left + (rect.width - track.width) / 2 });
+  }, []);
+
+  useEffect(() => {
+    const node = frame.current;
+    if (!node || !hasChoices) return;
+    let onScreen = true;
+    const update = () => setVisible(onScreen && !document.hidden);
+    const observer = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver(([entry]) => {
+      onScreen = !!entry?.isIntersecting;
+      update();
+    });
+    observer?.observe(node);
+    update();
+    document.addEventListener("visibilitychange", update);
+    return () => { observer?.disconnect(); document.removeEventListener("visibilitychange", update); };
+  }, [hasChoices]);
+
+  useEffect(() => {
+    if (!running) return;
+    const timer = window.setTimeout(() => select((selected + 1) % ordered.length), 5000);
+    return () => window.clearTimeout(timer);
+  }, [running, selected, ordered.length, select]);
+
+  const move = (step: number) => {
+    setPlaying(false);
+    select((selected + step + ordered.length) % ordered.length);
   };
 
   const onSwipe = (event: TouchEvent) => {
@@ -43,19 +79,31 @@ export const ProductGallery = ({ images, locale, name, fallbackLabel }: IProps) 
     const distance = touch.clientX - origin.x;
     if (Math.abs(distance) < 44 || Math.abs(distance) < Math.abs(touch.clientY - origin.y)) return;
     const step = (distance > 0) === (locale === "ar") ? 1 : -1;
-    select((selected + step + ordered.length) % ordered.length);
+    move(step);
   };
 
   return (
-    <div className="min-w-0 space-y-3 lg:sticky lg:top-24">
+    <div className="min-w-0 space-y-3 lg:sticky lg:top-24" role="region" aria-label={t("gallery")}
+      onFocus={event => { if (event.target.matches(":focus-visible")) setPlaying(false); }}
+      onKeyDown={event => {
+        if (!hasChoices || !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+        event.preventDefault();
+        move((event.key === "ArrowLeft") === (locale === "ar") ? 1 : -1);
+      }}>
       <div
+        ref={frame}
+        onPointerEnter={event => { if (event.pointerType === "mouse") setHovered(true); }}
+        onPointerLeave={() => setHovered(false)}
         className="relative aspect-square max-h-[58svh] w-full touch-pan-y touch-pinch-zoom overflow-hidden rounded-xl bg-surface shadow-rest ring-1 ring-ink/10"
         onTouchStart={({ touches }) => {
           start.current = touches.length === 1 ? { x: touches[0].clientX, y: touches[0].clientY } : null;
         }}
         onTouchEnd={onSwipe}
       >
-        <div key={current?.url} className="absolute inset-0 motion-safe:animate-fade-up">
+        <AnimatePresence initial={false}>
+        <m.div key={current?.url ?? "fallback"} className="absolute inset-0"
+          initial={{ opacity: 0, scale: 1.035 }} animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0 }} transition={{ duration: reduce ? 0 : 0.45, ease: "easeOut" }}>
           <StoreImage
             src={current?.url ?? null}
             alt={current ? pickLocalized(locale, current.altAr, current.altEn) ?? name : fallbackLabel}
@@ -64,11 +112,19 @@ export const ProductGallery = ({ images, locale, name, fallbackLabel }: IProps) 
             fallbackLabel={fallbackLabel}
             preload={selected === 0}
           />
-        </div>
+        </m.div>
+        </AnimatePresence>
         {hasChoices ? (
-          <span dir="ltr" aria-live="polite" className="absolute bottom-3 end-3 rounded-full bg-paper/90 px-3 py-1 text-xs font-semibold tabular-nums text-ink shadow-rest">
-            {selected + 1} / {ordered.length}
-          </span>
+          <div className="absolute inset-x-3 bottom-3 flex items-center gap-2">
+            <button className={control} type="button" aria-label={t("previousPhoto")} onClick={() => move(-1)}><ChevronLeft className="rtl:rotate-180" /></button>
+            <button className={control} type="button" aria-label={t(autoplay ? "pausePhotos" : "playPhotos")} onClick={() => { setHovered(false); setPlaying(!autoplay); }}>
+              {autoplay ? <Pause size={17} /> : <Play size={17} />}
+            </button>
+            <button className={control} type="button" aria-label={t("nextPhoto")} onClick={() => move(1)}><ChevronRight className="rtl:rotate-180" /></button>
+            <span dir="ltr" aria-live={running ? "off" : "polite"} className="ms-auto rounded-full bg-paper/90 px-3 py-1 text-xs font-semibold tabular-nums text-ink shadow-rest">
+              {selected + 1} / {ordered.length}
+            </span>
+          </div>
         ) : null}
       </div>
       {hasChoices ? (
@@ -82,7 +138,7 @@ export const ProductGallery = ({ images, locale, name, fallbackLabel }: IProps) 
             <button
               key={`${image.url}-${index}`}
               type="button"
-              onClick={() => select(index)}
+              onClick={() => { setPlaying(false); select(index); }}
               aria-label={t("showImage", { index: index + 1, name })}
               aria-pressed={selected === index}
               className={cn(

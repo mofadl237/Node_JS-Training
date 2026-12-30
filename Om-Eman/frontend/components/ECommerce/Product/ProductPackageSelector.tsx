@@ -2,7 +2,8 @@
 
 import { useRef, useState } from "react";
 import { pickLocalized } from "@/lib/localized";
-import type { IStorefrontPackage } from "@/interface";
+import type { IStorefrontPackage, IStorefrontBundleComponent } from "@/interface";
+import { BundleContents } from "./BundleContents";
 import { ProductAddToCart } from "./ProductAddToCart";
 import { ProductPackages } from "./ProductPackages";
 
@@ -10,16 +11,19 @@ interface IProps {
   locale: string;
   packages: IStorefrontPackage[];
   productName: string;
+  components?: IStorefrontBundleComponent[];
 }
 
 const firstAvailableId = (packages: IStorefrontPackage[]): string | null =>
   packages.find((pkg) => pkg.stockStatus === "IN_STOCK")?.id ?? null;
 
-export const ProductPackageSelector = ({ locale, packages, productName }: IProps) => {
+export const ProductPackageSelector = ({ locale, packages, productName, components = [] }: IProps) => {
   const sourceRef = useRef<HTMLDivElement | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(() => firstAvailableId(packages));
   const selected = packages.find((pkg) => pkg.id === selectedId) ?? null;
   const canAdd = selected?.stockStatus === "IN_STOCK";
+  const slot = selected?.bundleSlot ?? packages[0]?.bundleSlot ?? 1;
+  const contents = components.filter(row => (row.bundleSlot ?? 1) === slot);
   const packageName = selected
     ? pickLocalized(locale, selected.nameAr, selected.nameEn) ?? productName
     : productName;
@@ -39,6 +43,7 @@ export const ProductPackageSelector = ({ locale, packages, productName }: IProps
         canAdd={canAdd}
         packageName={packageName}
       />
+      {contents.length > 0 && <BundleContents key={slot} components={contents} />}
     </div>
   );
 };

@@ -3,6 +3,7 @@ export type TPackageStockStatus = "IN_STOCK" | "OUT_OF_STOCK";
 export type TPackageSortOrder = "asc" | "desc";
 
 export interface IAdminPackageRow {
+  bundleSlot?: number;
   id: string;
   productId: string;
   sku: string;

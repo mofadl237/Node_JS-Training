@@ -12,6 +12,7 @@ import { clearCartToken, readCartToken } from "@/lib/cartToken";
 import { resolveCheckoutSubmitErrorKey } from "@/lib/checkoutError";
 import { cartLinesToCheckoutItems, toCheckoutPayload } from "@/lib/checkoutForm";
 import { usePlaceOrderMutation } from "@/store/checkoutApi";
+import { feedback, primeSound } from "@/lib/storeFeedback";
 import { uploadProofImage } from "@/lib/proofUpload";
 import type { TCheckoutForm } from "@/validation/checkout";
 
@@ -44,7 +45,7 @@ export const useCheckoutSubmit = ({
   const inFlight = useRef(false);
   const [isPending, setIsPending] = useState(false);
   const [isLocked, setIsLocked] = useState(false);
-  const [errorKey, setErrorKey] = useState<string | undefined>(undefined);
+  const [errorKey, setError] = useState<string | undefined>(undefined);
 
   const release = useCallback(() => {
     inFlight.current = false;
@@ -56,6 +57,11 @@ export const useCheckoutSubmit = ({
     (event?: BaseSyntheticEvent) => {
       event?.preventDefault();
       if (inFlight.current) return;
+      primeSound();
+      const setErrorKey = (key: string | undefined) => {
+        if (key) feedback("error");
+        setError(key);
+      };
 
       inFlight.current = true;
       setIsLocked(true);
@@ -108,6 +114,7 @@ export const useCheckoutSubmit = ({
               payload.transactionReference = transactionReference.trim() || undefined;
             }
             const checkoutResult = await placeOrder({ ...payload, locale }).unwrap();
+            feedback("success");
             onSuccess(checkoutResult);
             clearCartToken();
             dispatch(cartApi.util.resetApiState());

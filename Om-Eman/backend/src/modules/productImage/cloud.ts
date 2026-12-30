@@ -80,5 +80,7 @@ export async function reconcileImages(productId?: string) {
     for (const [id, rows] of groups) removed += await removeMissing(id, rows);
     if (photos.length < 50) break;
   }
-  return { removed };
+  if (!productId) return { removed };
+  const remaining = await prisma.productImage.findMany({ where: { productId }, select: { id: true } });
+  return { removed, remainingIds: remaining.map(row => row.id) };
 }

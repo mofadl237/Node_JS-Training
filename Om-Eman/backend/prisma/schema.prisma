@@ -659,6 +659,7 @@ model ProductPackage {
   nameEn       String?
   sizeValue    Decimal   @db.Decimal(18, 4)
   sizeUnit     ESizeUnit
+  bundleSlot   Int       @default(1)
   sellingPrice Decimal   @db.Decimal(18, 4)
   costPrice    Decimal?  @db.Decimal(18, 4)
 
@@ -697,6 +698,7 @@ model ProductPackage {
 model ProductBundleComponent {
   id                 String   @id @default(cuid())
   bundleProductId    String
+  bundleSlot         Int      @default(1)
   componentPackageId String
   quantity           Decimal  @db.Decimal(18, 4)
   sortOrder          Int      @default(0)
@@ -706,7 +708,7 @@ model ProductBundleComponent {
   bundleProduct    Product        @relation("BundleParentProduct", fields: [bundleProductId], references: [id], onDelete: Cascade)
   componentPackage ProductPackage @relation("BundleComponentPackage", fields: [componentPackageId], references: [id], onDelete: Restrict)
 
-  @@unique([bundleProductId, componentPackageId])
+  @@unique([bundleProductId, componentPackageId, bundleSlot], map: "bundle_component_per_size")
   @@index([componentPackageId])
 }
 

@@ -22,6 +22,8 @@ export class StoreSitemapService {
       prisma.product.findMany({
         where: {
           status: "ACTIVE",
+          primarySubcategory: { isActive: true, category: { isActive: true } },
+          packages: { some: { isActive: true, isPublished: true } },
           OR: [{ publishedAt: null }, { publishedAt: { lte: new Date() } }],
         },
         select: { slug: true, updatedAt: true },

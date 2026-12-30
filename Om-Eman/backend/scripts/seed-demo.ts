@@ -183,7 +183,7 @@ async function seedBundle(): Promise<void> {
       fail(`component ${component.packageSku} belongs to a bundle; nested bundles are forbidden`);
     }
     await prisma.productBundleComponent.upsert({
-      where: { bundleProductId_componentPackageId: { bundleProductId: bundle.id, componentPackageId: pkg.id } },
+      where: { bundleProductId_componentPackageId_bundleSlot: { bundleProductId: bundle.id, componentPackageId: pkg.id, bundleSlot: 1 } },
       update: { quantity: component.quantity },
       create: { bundleProductId: bundle.id, componentPackageId: pkg.id, quantity: component.quantity },
     });

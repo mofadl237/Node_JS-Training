@@ -16,6 +16,7 @@ import type {
 } from "./types.js";
 
 const selectProductPackage = {
+  bundleSlot: true,
   id: true,
   productId: true,
   sku: true,
@@ -120,7 +121,7 @@ export class ProductPackageService {
       (dto.costPrice !== undefined && (dto.costPrice === null ? existing.costPrice !== null : !existing.costPrice?.eq(dto.costPrice))) ||
       (dto.compareAtPrice !== undefined && (dto.compareAtPrice === null ? existing.compareAtPrice !== null : !existing.compareAtPrice?.eq(dto.compareAtPrice)));
     const prices = product.productType === "PREDEFINED_BUNDLE" && pricingChanged
-      ? await priceBundle(tx, existing.productId, sale) : {};
+      ? await priceBundle(tx, existing.productId, sale, true, existing.bundleSlot) : {};
     const merged = { ...existing, ...dto, ...prices } as IUpdateProductPackageInput;
     const validation = updateProductPackageBaseSchema.superRefine((value, ctx) => {
       refineProductPackageValues(merged, ctx);

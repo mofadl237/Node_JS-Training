@@ -36,7 +36,7 @@ export async function getGift(code: string) {
       items: { orderBy: { id: "asc" }, select: {
         productNameArSnapshot: true, productNameEnSnapshot: true, packageNameArSnapshot: true, packageNameEnSnapshot: true,
         quantity: true, unitPrice: true, lineTotal: true, bundleSnapshot: true,
-        product: { select: { productType: true, bundleComponents: { orderBy: { sortOrder: "asc" },
+        product: { select: { productType: true, bundleComponents: { where: { bundleSlot: 1 }, orderBy: { sortOrder: "asc" },
           select: { componentPackage: { select: { sku: true, product: { select: { nameAr: true, nameEn: true } } } } } } } },
       } },
     },

@@ -142,6 +142,7 @@ export function pricePer100(
 }
 
 export interface IStorefrontPackage {
+  bundleSlot?: number;
   id: string;
   sku: string;
   nameAr: string | null;
@@ -170,6 +171,7 @@ export interface IStorefrontProduct {
   images: { url: string; altAr: string | null; altEn: string | null; isPrimary: boolean }[];
   packages: IStorefrontPackage[];
   bundleComponents: {
+    bundleSlot?: number;
     quantity: string;
     sortOrder: number;
     componentPackage: {

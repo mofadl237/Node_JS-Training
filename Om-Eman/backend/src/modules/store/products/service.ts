@@ -50,6 +50,7 @@ export class StoreProductService {
             nameEn: true,
             sizeValue: true,
             sizeUnit: true,
+            bundleSlot: true,
             sellingPrice: true,
             compareAtPrice: true,
             saleEndsAt: true,
@@ -59,6 +60,7 @@ export class StoreProductService {
         },
         bundleComponents: {
           select: {
+            bundleSlot: true,
             quantity: true,
             sortOrder: true,
             componentPackage: {
@@ -114,6 +116,7 @@ export class StoreProductService {
       updatedAt: product.updatedAt.toISOString(),
       images: product.images,
       packages: product.packages.map((pkg) => ({
+        bundleSlot: pkg.bundleSlot,
         id: pkg.id,
         sku: pkg.sku,
         nameAr: pkg.nameAr,
@@ -129,6 +132,7 @@ export class StoreProductService {
         pricePer100g: pricePer100(pkg.sizeValue, pkg.sizeUnit, pkg.sellingPrice),
       })),
       bundleComponents: product.bundleComponents.map((component) => ({
+        bundleSlot: component.bundleSlot,
         quantity: component.quantity.toString(),
         sortOrder: component.sortOrder,
         componentPackage: {

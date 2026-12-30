@@ -1,6 +1,7 @@
 "use client";
+import { feedback, primeSound } from "@/lib/storeFeedback";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import CheckoutAddressForm from "@/components/ECommerce/Checkout/CheckoutAddressForm";
 import CheckoutCoupon from "@/components/ECommerce/Checkout/CheckoutCoupon";
@@ -69,6 +70,9 @@ const CheckoutContent = ({ cart, onlinePaymentOptions, onOrderPlaced }: IProps) 
   const displayedQuoteErrorKey = isExpired
     ? "checkout.errors.quoteExpired"
     : quoteErrorKey;
+  useEffect(() => {
+    if (quoteErrorKey) feedback("error");
+  }, [quoteErrorKey]);
   const { submit, isSubmitting, isLocked, errorKey } =
     useCheckoutSubmit({
       form,
@@ -81,7 +85,13 @@ const CheckoutContent = ({ cart, onlinePaymentOptions, onOrderPlaced }: IProps) 
     });
 
   return (
-    <form onSubmit={submit} noValidate className="space-y-6">
+    <form onSubmit={submit} noValidate className="space-y-6" onChange={event => {
+      const field = event.target;
+      if (field instanceof HTMLInputElement && field.type === "radio") {
+        primeSound();
+        feedback("payment");
+      }
+    }}>
       {hasInvalidItems || form.formState.errors.items ? <p role="alert" className="text-sm text-danger">{t("checkout.errors.invalidQuantity")}</p> : null}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="space-y-6">

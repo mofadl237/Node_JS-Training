@@ -35,6 +35,7 @@ export const adminPackageQuerySchema = z
   .strict();
 
 export const adminPackageRowSchema = z.object({
+  bundleSlot: z.number().int().optional(),
   id: adminPackageIdSchema,
   productId: adminPackageIdSchema,
   sku: z

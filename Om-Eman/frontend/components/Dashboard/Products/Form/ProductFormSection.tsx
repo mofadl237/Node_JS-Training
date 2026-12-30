@@ -125,8 +125,9 @@ const ProductFormSection = async ({ locale, productId, bundle, owner }: IProps) 
       active="details"
       readiness={readiness}
     >
-      {parts && (parts.ok ? <CatalogBuilder key={productId} bundle owner={owner} bundleId={productId}
-        initial={parts.data} price={data.packages[0]?.sellingPrice ?? ""} /> : <p role="alert">{t("builder.failed")}</p>)}
+      {parts && (parts.ok ? <CatalogBuilder key={`${productId}:${data.packages.map(p => p.updatedAt).join()}`} bundle owner={owner} bundleId={productId}
+        initial={parts.data} price={data.packages.find(p => p.bundleSlot !== 2)?.sellingPrice ?? ""}
+        secondPrice={data.packages.find(p => p.bundleSlot === 2)?.sellingPrice ?? ""} /> : <p role="alert">{t("builder.failed")}</p>)}
       <ProductForm
         productId={productId}
         defaultValues={defaultValues}

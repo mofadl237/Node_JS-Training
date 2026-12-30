@@ -10,19 +10,23 @@ import { sizeUnits, type TPart } from "@/validation/catalogBuild";
 import { bundleSavings, bundleTotal } from "@/lib/bundleTotal";
 import { packageMargin } from "@/lib/packageMargin";
 import PartsPicker from "./PartsPicker";
+import AdditionalSize from "./AdditionalSize";
 
 interface IProps {
+  secondPrice?: string;
   owner: boolean; bundle: boolean; bundleId?: string; price?: string; initial?: TPart[];
   categories?: IAdminCategory[]; subcategories?: IAdminSubcategory[];
 }
-export default function CatalogBuilder({ owner, bundle, bundleId, price, initial, categories, subcategories }: IProps) {
+export default function CatalogBuilder({ owner, bundle, bundleId, price, secondPrice, initial, categories, subcategories }: IProps) {
   const t = useTranslations();
   const locale = useLocale();
-  const [rows, change] = useState(initial ?? []);
+  const [rows, change] = useState(() => initial?.filter(p => p.bundleSlot !== 2) ?? []);
+  const [second, setSecond] = useState<TPart[] | null>(() => secondPrice ? initial?.filter(p => p.bundleSlot === 2) ?? [] : null);
+  const [extraIds, setExtraIds] = useState<string[]>([]);
   const [sale, setSale] = useState(price ?? "");
   const [cost, setCost] = useState("");
   const [list, setList] = useState("");
-  const { busy, submit } = useCatalogBuild(bundle, bundleId, rows);
+  const { busy, submit } = useCatalogBuild(bundle, bundleId, rows, second);
   const unitCost = bundle && owner ? bundleTotal(rows, "cost") : cost;
   const original = bundle ? bundleTotal(rows, "original") : list;
   const savings = bundle ? bundleSavings(original, sale) : null;
@@ -60,6 +64,7 @@ export default function CatalogBuilder({ owner, bundle, bundleId, price, initial
           </div>
         </details>
       </>}
+      {second && <h3 className="font-bold text-primary">{t("builder.small")}</h3>}
       {bundle ? <PartsPicker owner={owner} rows={rows} change={change} /> : <div className="flex items-end gap-2">
         <label className="flex-1">{t("builder.size")}<Input required name="size" inputMode="decimal" /></label>
         <select name="unit" aria-label={t("builder.size")} defaultValue="G" className="rounded-xl bg-paper p-3">
@@ -87,8 +92,15 @@ export default function CatalogBuilder({ owner, bundle, bundleId, price, initial
           <dd className="font-bold text-primary"><bdi>{preview[key]}</bdi> {currency}</dd></div>)}
       </dl>}
       {low && <p role="alert" className="text-danger">{t("builder.low")}</p>}
+      {extraIds.map((id, i) => <AdditionalSize key={id} owner={owner} index={i + 2} remove={() => setExtraIds(extraIds.filter(key => key !== id))} />)}
+      {second && <AdditionalSize owner={owner} index={2} bundle={{ rows: second, change: setSecond, price: secondPrice ?? "" }}
+        {...(!secondPrice ? { remove: () => setSecond(null) } : {})} />}
+      {!second && extraIds.length < 19 && <Button type="button" variant="soft" onClick={() => {
+        if (bundle) setSecond(rows.map(p => ({ ...p })));
+        else setExtraIds([...extraIds, crypto.randomUUID()]);
+      }}>{t(bundle ? "builder.addLarge" : "builder.addSize")}</Button>}
       {!bundleId && (owner || bundle ? <label><input name="publish" type="checkbox" /> {t("builder.publish")}</label> : <p>{t("builder.draft")}</p>)}
-      <Button type="submit" isLoading={busy} disabled={busy || low || (bundle && !rows.length)}>{t("builder.save")}</Button>
+      <Button type="submit" isLoading={busy} disabled={busy || low || (bundle && !rows.length) || second?.length === 0}>{t("builder.save")}</Button>
     </fieldset>
   </form>;
 }

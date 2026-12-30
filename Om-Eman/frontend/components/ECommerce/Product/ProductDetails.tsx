@@ -10,7 +10,6 @@ import { pickLocalized } from "@/lib/localized";
 import { productHref } from "@/lib/routes";
 import { localizedSiteUrl } from "@/lib/seo";
 import { getStorefrontProduct, getStoreSettings } from "@/lib/server/storeQueries";
-import { BundleContents } from "./BundleContents";
 import { ProductBreadcrumb } from "./ProductBreadcrumb";
 import { ProductGallery } from "./ProductGallery";
 import ProductDescription from "./ProductDescription";
@@ -72,10 +71,7 @@ export const ProductDetails = async ({ locale, slug }: IProps) => {
             </Badge>
             <ProductShare key={shareUrl} name={name} url={shareUrl} />
           </div>
-          <ProductPackageSelector key={product.slug} locale={locale} packages={product.packages} productName={name} />
-          {product.bundleComponents.length > 0 ? (
-            <BundleContents components={product.bundleComponents} />
-          ) : null}
+          <ProductPackageSelector key={product.slug} locale={locale} packages={product.packages} productName={name} components={product.bundleComponents} />
           {description ? <ProductDescription description={description} /> : null}
         </div>
       </div>

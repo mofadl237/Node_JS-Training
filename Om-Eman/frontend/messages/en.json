@@ -294,6 +294,7 @@
     "choosePackageHint": "Choose a package on the product page"
   },
   "productDetail": {
+    "previousPhoto": "Previous photo", "nextPhoto": "Next photo", "pausePhotos": "Pause slideshow", "playPhotos": "Play slideshow",
     "title": "Product details",
     "description": "Browse natural and herbal product details from Om Eman store.",
     "premium": "PREMIUM",
@@ -950,6 +951,9 @@
     }
   },
   "builder": {
+    "invalidList": "Original price must exceed the selling price. Leave it blank if there is no discount.",
+    "addSize": "+ Add another package", "packNumber": "Package {index}", "duplicateSize": "Duplicate size. Change the weight or unit.",
+    "addLarge": "+ Copy contents to a customizable large size", "small": "Small bundle", "large": "Large bundle",
     "bundleLink": "Customize bundle link (optional)",
     "lineCost": "Line cost", "originalTotal": "Total original price", "bundleCost": "Bundle cost",
     "saving": "Customer saves {amount} {currency} ({percent}%) off original prices",
@@ -2686,6 +2690,7 @@
     "browseCta": "Browse products"
   },
   "common": {
+    "enableFeedback": "Enable sounds and vibration", "muteFeedback": "Mute sounds and vibration",
     "backToTop": "Back to top",
     "currencyEgp": "EGP",
     "loading": "Loading"

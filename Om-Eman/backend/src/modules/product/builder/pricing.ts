@@ -8,8 +8,8 @@ export function assertFloor(sale: Prisma.Decimal, cost: Prisma.Decimal | null) {
   if (cost && sale.lt(cost)) throw new ValidationError("Price below cost", "BELOW_COST");
 }
 
-export async function priceBundle(tx: ITx, bundleProductId: string, sale: Prisma.Decimal, strict = true) {
-  const rows = await tx.productBundleComponent.findMany({ where: { bundleProductId },
+export async function priceBundle(tx: ITx, bundleProductId: string, sale: Prisma.Decimal, strict = true, bundleSlot = 1) {
+  const rows = await tx.productBundleComponent.findMany({ where: { bundleProductId, bundleSlot },
     select: { quantity: true, componentPackage: { select: {
       sellingPrice: true, compareAtPrice: true, costPrice: true, product: { select: { productType: true } },
     } } } });
@@ -33,10 +33,11 @@ export async function priceBundle(tx: ITx, bundleProductId: string, sale: Prisma
 }
 
 export async function refreshBundle(tx: ITx, productId: string, strict = true) {
-  const pkg = await tx.productPackage.findFirst({ where: { productId } });
-  if (!pkg) return;
-  const prices = await priceBundle(tx, productId, pkg.sellingPrice, strict || pkg.costPrice !== null);
-  await tx.productPackage.update({ where: { id: pkg.id }, data: prices });
+  const packages = await tx.productPackage.findMany({ where: { productId } });
+  for (const pkg of packages) {
+    const prices = await priceBundle(tx, productId, pkg.sellingPrice, strict || pkg.costPrice !== null, pkg.bundleSlot);
+    await tx.productPackage.update({ where: { id: pkg.id }, data: prices });
+  }
 }
 
 export async function refreshDependents(tx: ITx, ids: string[], except?: string) {

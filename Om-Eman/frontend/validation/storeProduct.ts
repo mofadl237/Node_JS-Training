@@ -55,6 +55,7 @@ export const storefrontProductSchema = z.object({
   ),
   packages: z.array(
     z.object({
+      bundleSlot: z.number().int().optional(),
       id: z.string().min(1),
       sku: z.string().min(1),
       nameAr: z.string().nullable(),
@@ -70,6 +71,7 @@ export const storefrontProductSchema = z.object({
   ),
   bundleComponents: z.array(
     z.object({
+      bundleSlot: z.number().int().optional(),
       quantity: decimalString,
       sortOrder: z.number().int(),
       componentPackage: z.object({

@@ -1,4 +1,5 @@
 "use client";
+import { feedback } from "@/lib/storeFeedback";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
@@ -72,11 +73,15 @@ export const useAddToCart = ({ productPackageId, sourceRef, canAdd }: IOptions):
       addedTimer.current = window.setTimeout(() => setIsAdded(false), ADDED_FEEDBACK_MS);
 
       const source = sourceRef.current;
-      if (source) flyToCart({ source, onArrive: bounceCartTarget });
-      else bounceCartTarget();
+      const arrive = () => { bounceCartTarget(); feedback("cart"); };
+      if (source) {
+        if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) feedback("fly");
+        flyToCart({ source, onArrive: arrive });
+      } else arrive();
       toast.success(t("addedToCart"));
     } catch {
       setHasError(true);
+      feedback("error");
       toast.error(t("addToCartError"));
     } finally {
       inFlight.current = false;

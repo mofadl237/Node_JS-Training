@@ -12,6 +12,7 @@ export interface IStorefrontImage extends IStoreProductImageSnapshot {
 }
 
 export interface IStorefrontPackage {
+  bundleSlot?: number;
   id: string;
   sku: string;
   nameAr: string | null;
@@ -26,6 +27,7 @@ export interface IStorefrontPackage {
 }
 
 export interface IStorefrontBundleComponent {
+  bundleSlot?: number;
   quantity: string;
   sortOrder: number;
   componentPackage: {

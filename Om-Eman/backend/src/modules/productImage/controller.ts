@@ -83,7 +83,7 @@ export class ProductImageController {
       const rawId = req.params["id"];
       const id = Array.isArray(rawId) ? (rawId[0] ?? "") : (rawId ?? "");
       await this.service.remove(id);
-      return ApiResponse.ok(res, "ProductImage deleted successfully");
+      return ApiResponse.ok(res, "ProductImage deleted successfully", null);
     } catch (error) {
       next(error);
     }

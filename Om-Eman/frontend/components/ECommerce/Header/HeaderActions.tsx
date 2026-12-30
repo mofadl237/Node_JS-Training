@@ -7,6 +7,7 @@ import { LocaleSwitcher } from "@/components/shared/LocaleSwitcher";
 import MobileNavMenu from "./MobileNavMenu";
 import { ThemeSwitcher } from "@/components/shared/ThemeSwitcher";
 import { CartLink } from "./CartLink";
+import FeedbackToggle from "./FeedbackToggle";
 import { cn } from "@/lib/utils";
 import { headerControlClass, headerSkeletonClass } from "./headerStyles";
 
@@ -54,6 +55,7 @@ const HeaderActions = ({ className }: IProps) => {
         </Suspense>
         <ThemeSwitcher />
       </div>
+      <FeedbackToggle />
       <CartLink />
       <button
         ref={triggerRef}
