@@ -14,7 +14,7 @@ export class UploadsController {
   ): Promise<Response | void> => {
     try {
       const input = req.body as IUploadSignInput;
-      const result = this.service.signCatalogAsset(input.kind);
+      const result = this.service.signCatalogAsset(input.kind, input.fingerprint);
       return ApiResponse.created(res, "Upload signature created", result);
     } catch (error) {
       next(error);

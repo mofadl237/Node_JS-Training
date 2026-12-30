@@ -20,13 +20,15 @@ async function deliver(job: IJob) {
   });
   if (!row) return "SKIPPED";
   const { campaign, customer, email } = row;
-  if (!customer.marketingConsent || customer.status !== "ACTIVE" || customer.isGuest ||
-    !customer.emailVerifiedAt || customer.email?.trim().toLowerCase() !== email) return "SKIPPED";
-  const latest = customer.orders[0];
+  if (!customer.marketingConsent || customer.status !== "ACTIVE" || customer.email?.trim().toLowerCase() !== email) return "SKIPPED";
+  const verifiedAccount = !customer.isGuest && !!customer.emailVerifiedAt;
+  if (!verifiedAccount && !(await prisma.$queryRaw<unknown[]>`SELECT 1 FROM "NewsletterConfirmation"
+    WHERE email=${email} AND subscriber=${job.customerId}`).length) return "SKIPPED";
+  const latest = verifiedAccount ? customer.orders[0] : undefined;
   const unsubscribeUrl = `${env.FRONTEND_URL}/ar/unsubscribe#${customer.unsubscribeCode}`;
   const layout: IEmailLayoutInput = {
     locale: "ar", brand: "عطارة أم إيمان", heading: campaign.heading, preheader: campaign.subject,
-    greeting: customer.firstName ? `أهلًا يا ${customer.firstName}،` : "أهلًا بيك في عيلة أم إيمان،",
+    greeting: verifiedAccount && customer.firstName ? `أهلًا يا ${customer.firstName}،` : "أهلًا بيك في عيلة أم إيمان،",
     paragraphs: campaign.body.split(/\r?\n/).filter(Boolean), ctaLabel: campaign.buttonLabel,
     ctaUrl: campaign.personalized && latest ? giftUrl(latest.giftCode) : `${env.FRONTEND_URL}${campaign.path}`,
     fallbackLabel: "لو الزر ما فتحش، ده الرابط:", notes: [], unsubscribeUrl,

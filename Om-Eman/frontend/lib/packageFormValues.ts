@@ -52,7 +52,7 @@ export const EMPTY_PACKAGE_FORM: TPackageForm = {
   nameAr: "",
   nameEn: "",
   sizeValue: "",
-  sizeUnit: "PIECE",
+  sizeUnit: "G",
   sellingPrice: "",
   costPrice: null,
   compareAtPrice: "",

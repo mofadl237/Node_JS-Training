@@ -16,6 +16,7 @@ export const shippingQuoteQuerySchema = z.object({
     .min(2)
     .max(60)
     .regex(AREA_NAME_PATTERN, "city name is invalid"),
+  district: z.string().trim().max(60).optional(),
 });
 
 export type IShippingQuoteQuery = z.infer<typeof shippingQuoteQuerySchema>;

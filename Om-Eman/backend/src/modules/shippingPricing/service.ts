@@ -71,7 +71,7 @@ export async function getShippingPricingState(): Promise<IShippingPricingStateRe
   });
   const overrides = config
     ? await prisma.governorateShippingPrice.findMany({
-        where: { configId: config.id },
+        where: { configId: config.id, location: { datasetId: dataset.id, isActive: true } },
         include: {
           location: { select: { id: true, nameAr: true, nameEn: true } },
         },
@@ -169,13 +169,13 @@ export async function saveGovernorateShippingPrice(
       where: {
         id: locationId,
         datasetId: dataset.id,
-        type: "GOVERNORATE",
+        type: { in: ["GOVERNORATE", "DISTRICT", "SHIYAKHA"] },
         isActive: true,
       },
-      select: { id: true, nameAr: true, nameEn: true },
+      select: { id: true, type: true, nameAr: true, nameEn: true },
     });
     if (!location) {
-      throw new NotFoundError("Governorate not found", "GOVERNORATE_NOT_FOUND");
+      throw new NotFoundError("Shipping location not found", "LOCATION_NOT_FOUND");
     }
     const config = await tx.shippingPricingConfig.findUnique({
       where: { countryCode: COUNTRY_CODE },
@@ -207,7 +207,7 @@ export async function saveGovernorateShippingPrice(
         isActive: input.isActive,
       },
     });
-    await audit(tx, actor, "GOVERNORATE_SHIPPING_PRICE_SAVED", locationId, {
+    await audit(tx, actor, `${location.type}_SHIPPING_PRICE_SAVED`, locationId, {
       baseCost: cost.toString(),
       etaMinDays: input.etaMinDays,
       etaMaxDays: input.etaMaxDays,

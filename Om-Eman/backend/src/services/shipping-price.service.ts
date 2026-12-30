@@ -7,7 +7,7 @@ import {
 } from "../modules/locations/service.js";
 import { listShippingAreas, resolveShippingTariff, type IShippingArea } from "./shipping.service.js";
 
-export type TShippingPriceSource = "BASE" | "GOVERNORATE_OVERRIDE" | "TARIFF";
+export type TShippingPriceSource = "BASE" | "GOVERNORATE_OVERRIDE" | "DISTRICT_OVERRIDE" | "SHIYAKHA_OVERRIDE" | "TARIFF";
 
 export interface IResolvedShippingPrice {
   baseCost: Prisma.Decimal;
@@ -24,10 +24,21 @@ async function hasPricingTable(client: ITransactionClient): Promise<boolean> {
   return row?.available !== false;
 }
 
+async function childLocation(client: ITransactionClient, datasetId: string, parentId: string,
+  type: "DISTRICT" | "SHIYAKHA", name: string) {
+  const term = { equals: name.trim(), mode: "insensitive" } as const;
+  const matches = await client.location.findMany({
+    where: { datasetId, parentId, type, isActive: true, OR: [{ nameAr: term }, { nameEn: term }] },
+    select: { id: true }, take: 2,
+  });
+  return matches.length === 1 ? matches[0]?.id : undefined;
+}
+
 export async function resolveShippingPrice(
   client: ITransactionClient,
   governorate: string,
   city: string,
+  district?: string,
 ): Promise<IResolvedShippingPrice> {
   if (!(await hasPricingTable(client))) {
     const tariff = await resolveShippingTariff(client, governorate, city);
@@ -52,38 +63,30 @@ export async function resolveShippingPrice(
   }
 
   const match = await findGovernorateIdByName(client, governorate);
-  const override = match
-    ? await client.governorateShippingPrice.findUnique({
-        where: {
-          configId_locationId: {
-            configId: config.id,
-            locationId: match.locationId,
-          },
-        },
-        select: {
-          isActive: true,
-          baseCost: true,
-          etaMinDays: true,
-          etaMaxDays: true,
-        },
-      })
-    : null;
-
-  if (override?.isActive) {
-    return {
-      baseCost: override.baseCost,
-      etaMinDays: override.etaMinDays ?? config.etaMinDays,
-      etaMaxDays: override.etaMaxDays ?? config.etaMaxDays,
-      source: "GOVERNORATE_OVERRIDE",
-    };
-  }
-
-  return {
+  const price: IResolvedShippingPrice = {
     baseCost: config.baseCost,
     etaMinDays: config.etaMinDays,
     etaMaxDays: config.etaMaxDays,
     source: "BASE",
   };
+  if (!match) return price;
+  const center = await childLocation(client, match.datasetId, match.locationId, "DISTRICT", city);
+  const village = center && district?.trim()
+    ? await childLocation(client, match.datasetId, center, "SHIYAKHA", district) : undefined;
+  const path = [match.locationId, center, village].filter((id): id is string => !!id);
+  const rules = await client.governorateShippingPrice.findMany({
+    where: { configId: config.id, locationId: { in: path }, isActive: true },
+    select: { locationId: true, baseCost: true, etaMinDays: true, etaMaxDays: true },
+  });
+  for (const id of path) {
+    const rule = rules.find(row => row.locationId === id);
+    if (!rule) continue;
+    price.baseCost = rule.baseCost;
+    price.etaMinDays = rule.etaMinDays ?? price.etaMinDays;
+    price.etaMaxDays = rule.etaMaxDays ?? price.etaMaxDays;
+    price.source = id === village ? "SHIYAKHA_OVERRIDE" : id === center ? "DISTRICT_OVERRIDE" : "GOVERNORATE_OVERRIDE";
+  }
+  return price;
 }
 
 export async function listPricedShippingAreas(

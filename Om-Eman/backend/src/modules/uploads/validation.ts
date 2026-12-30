@@ -6,6 +6,7 @@ export const UPLOAD_KINDS = ["product", "category", "banner", "payment-qr"] as c
 export type TUploadKind = (typeof UPLOAD_KINDS)[number];
 
 export const uploadSignSchema = z.object({
+  fingerprint: z.string().regex(/^[a-f0-9]{64}$/).optional(),
   kind: z.enum(UPLOAD_KINDS, {
     message: "kind must be product, category, banner or payment-qr",
   }),
@@ -24,6 +25,7 @@ export type IUploadSignInput = z.infer<typeof uploadSignSchema>;
 export type IProofSignInput = z.infer<typeof proofSignSchema>;
 
 export interface IUploadSignature {
+  publicId?: string;
   cloudName: string;
   apiKey: string;
   timestamp: number;
@@ -35,6 +37,7 @@ export interface IUploadSignature {
 }
 
 export const uploadSignatureSchema = z.object({
+  publicId: z.string().optional(),
   cloudName: z.string().min(1), apiKey: z.string().min(1), timestamp: z.number().int(),
   signature: z.string().min(1), folder: z.string().min(1), allowedFormats: z.string().min(1), uploadUrl: z.url(),
 });

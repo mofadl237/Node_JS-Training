@@ -99,7 +99,7 @@ function assertPrimaryCategorySelected(
   }
 }
 
-function buildCreateData(
+export function buildCreateData(
   dto: Omit<ICreateProductInput, "categoryIds">,
   categoryIds: readonly string[],
 ): Prisma.ProductCreateInput {
@@ -224,6 +224,7 @@ export class ProductService {
       const existing = await tx.product.findUnique({
         where: { id },
         select: {
+          productType: true,
           primarySubcategory: { select: { categoryId: true } },
           nameAr: true,
           nameEn: true,
@@ -236,6 +237,9 @@ export class ProductService {
         throw new NotFoundError("Product not found", "PRODUCT_NOT_FOUND");
       }
 
+      if (dto.productType && dto.productType !== existing.productType) {
+        throw new ValidationError("Product type cannot be changed", "PRODUCT_TYPE_LOCKED");
+      }
       let categoryIds: string[] | undefined;
       if (requestedCategoryIds !== undefined || productData.primarySubcategoryId !== undefined) {
         const oldPrimary = existing.primarySubcategory.categoryId;

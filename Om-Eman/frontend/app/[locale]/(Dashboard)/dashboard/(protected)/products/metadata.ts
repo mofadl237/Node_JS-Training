@@ -115,3 +115,9 @@ export const generateProductImagesMetadata = async ({ params }: IEditProps): Pro
     isNoIndex: true,
   });
 };
+export const generateBundleMetadata = async ({ params }: IProps): Promise<Metadata> => {
+  const { locale } = await params;
+  const safe = isLocale(locale) ? locale : routing.defaultLocale;
+  const t = await getTranslations({ locale: safe, namespace: "builder" });
+  return buildMetadata({ title: t("bundle"), description: t("search"), locale: safe, path: "/dashboard/products/new-bundle", isNoIndex: true });
+};

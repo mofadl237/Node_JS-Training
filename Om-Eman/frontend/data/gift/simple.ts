@@ -1,6 +1,8 @@
 import { dish } from "./ingredients";
 
 export const SimpleMeals = [
+  dish("بانيه كدّاب بالبطاطس في عيش فينو", "Crispy potato cutlet rolls", "potatoes", "eggs", "breadcrumbs", "paprika", "oil", "rolls", "pickles"),
+  dish("بيتزا العيش الشامي بالطماطم والرومي", "Pita pizza with Roumy cheese", "pita", "tomato paste", "roumy cheese", "peppers", "olives"),
   dish("كشري مصري بالدقّة والبصل المقرمش", "Egyptian koshari", "rice", "lentils", "pasta", "chickpeas", "onion", "tomatoes", "garlic", "vinegar", "cumin", "chilli"),
   dish("شوربة عدس وعيش محمّص وبصل أخضر", "Egyptian lentil soup", "red lentils", "carrots", "tomatoes", "onion", "garlic", "cumin", "bread", "lemon"),
   dish("بصارة بالتقلية وبصل محمّر", "Bessara with fried onions", "split beans", "dill", "coriander", "parsley", "garlic", "onion", "cumin", "bread"),

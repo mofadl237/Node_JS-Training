@@ -2,11 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "@/i18n/navigation";
-import type { IAdminProductImage, IUploadSignature } from "@/interface";
-import { requestAdmin } from "@/lib/adminClientFetch";
+import type { IAdminProductImage } from "@/interface";
 import { resolveAdminErrorKey } from "@/lib/adminError";
-import { uploadToCloudinary } from "@/lib/cloudinaryUpload";
-import { adminUploadSignatureSchema } from "@/validation/adminUploadSign";
+import { uploadCatalogFile } from "@/lib/uploadCatalogFile";
 import { useCreateProductImageMutation, useDeleteProductImageMutation, useSetPrimaryProductImageMutation } from "@/store/dashboardImageEndpoints";
 
 export type TUploadStatus = "queued" | "signing" | "uploading" | "saving" | "done" | "error";
@@ -40,12 +38,15 @@ export const useImageUpload = ({ productId, existing, replaceImageId, onReplaceD
   const activeRef = useRef(0);
   const replacedRef = useRef(false);
 
-  useEffect(() => { itemsRef.current = items; }, [items]);
+  const commit = useCallback((next: IUploadItem[]) => {
+    itemsRef.current = next;
+    setItems(next);
+  }, []);
   useEffect(() => () => { itemsRef.current.forEach((i) => URL.revokeObjectURL(i.previewUrl)); }, []);
 
   const update = useCallback((id: string, patch: Partial<IUploadItem>) => {
-    setItems((prev) => prev.map((i) => (i.id === id ? { ...i, ...patch } : i)));
-  }, []);
+    commit(itemsRef.current.map((i) => (i.id === id ? { ...i, ...patch } : i)));
+  }, [commit]);
 
   const runSave = useCallback(async (item: IUploadItem) => {
     update(item.id, { status: "saving", error: undefined });
@@ -64,6 +65,11 @@ export const useImageUpload = ({ productId, existing, replaceImageId, onReplaceD
     }
     if (replaceImageId && !replacedRef.current) {
       const newId = (result as { data?: { data?: { id?: string } } }).data?.data?.id;
+      if (newId === replaceImageId) {
+        update(item.id, { status: "done", progress: 100 });
+        onReplaceDone?.();
+        return;
+      }
       if (replacingPrimary) {
         if (!newId) {
           update(item.id, { status: "error", error: "dashboard.products.errorUnexpected" });
@@ -89,17 +95,12 @@ export const useImageUpload = ({ productId, existing, replaceImageId, onReplaceD
   }, [createImage, deleteImage, existing, onReplaceDone, productId, replaceImageId, router, setPrimaryImage, update]);
 
   const runOne = useCallback(async (item: IUploadItem) => {
+    if (!itemsRef.current.some(i => i.id === item.id && i.status === "queued")) return;
     activeRef.current += 1;
     try {
       if (!item.secureUrl) {
         update(item.id, { status: "signing", error: undefined, progress: 0 });
-        const sign = await requestAdmin<IUploadSignature>({ url: "/api/admin/uploads/sign", method: "POST", body: { kind: "product" }, schema: adminUploadSignatureSchema });
-        if ("error" in sign) {
-          update(item.id, { status: "error", error: resolveAdminErrorKey(sign.error, "dashboard.products.errorUnexpected") });
-          return;
-        }
-        update(item.id, { status: "uploading" });
-        const up = await uploadToCloudinary({ file: item.file, signature: sign.data.data, onProgress: (percent) => update(item.id, { progress: percent }) });
+        const up = await uploadCatalogFile(item.file, productId, progress => update(item.id, { status: "uploading", progress }));
         if (!up.ok) {
           const key = up.code === "FILE_TOO_LARGE" ? "dashboard.upload.fileTooLarge" : up.code === "INVALID_FORMAT" ? "dashboard.upload.invalidFormat" : "dashboard.upload.uploadFailed";
           update(item.id, { status: "error", error: key });
@@ -111,19 +112,26 @@ export const useImageUpload = ({ productId, existing, replaceImageId, onReplaceD
         return;
       }
       await runSave(item);
+    } catch {
+      update(item.id, { status: "error", error: "dashboard.upload.uploadFailed" });
     } finally {
       activeRef.current -= 1;
       const next = itemsRef.current.find((i) => i.status === "queued");
       if (next) void runOne(next);
     }
-  }, [runSave, update]);
+  }, [productId, runSave, update]);
 
   const enqueue = useCallback((files: FileList | File[]) => {
     replacedRef.current = false;
-    const next: IUploadItem[] = Array.from(files).map((file) => ({ id: `${Date.now()}-${Math.random().toString(36).slice(2)}`, file, previewUrl: URL.createObjectURL(file), status: "queued" as const, progress: 0 }));
-    setItems((prev) => [...prev, ...next]);
-    setTimeout(() => { for (const item of next) { if (activeRef.current < MAX_CONCURRENT) void runOne(item); } }, 0);
-  }, [runOne]);
+    const key = (file: File) => `${file.name}:${file.size}:${file.lastModified}`;
+    const active = new Set(itemsRef.current.filter(i => i.status !== "done" && i.status !== "error").map(i => key(i.file)));
+    const unique = new Map(Array.from(files, file => [key(file), file] as const));
+    const next = [...unique.values()].filter(file => !active.has(key(file))).slice(0, replaceImageId ? 1 : files.length).map(file => ({
+      id: crypto.randomUUID(), file, previewUrl: URL.createObjectURL(file), status: "queued" as const, progress: 0,
+    }));
+    commit([...itemsRef.current, ...next]);
+    for (const item of next) if (activeRef.current < MAX_CONCURRENT) void runOne(item);
+  }, [commit, replaceImageId, runOne]);
 
   const retry = useCallback((id: string) => {
     const item = itemsRef.current.find((i) => i.id === id);
@@ -133,8 +141,10 @@ export const useImageUpload = ({ productId, existing, replaceImageId, onReplaceD
   }, [runOne, update]);
 
   const dismiss = useCallback((id: string) => {
-    setItems((prev) => { const item = prev.find((i) => i.id === id); if (item) URL.revokeObjectURL(item.previewUrl); return prev.filter((i) => i.id !== id); });
-  }, []);
+    const item = itemsRef.current.find(i => i.id === id);
+    if (item) URL.revokeObjectURL(item.previewUrl);
+    commit(itemsRef.current.filter(i => i.id !== id));
+  }, [commit]);
 
   return { items, enqueue, retry, dismiss };
 };

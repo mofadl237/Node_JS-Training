@@ -13,6 +13,8 @@ import ImageCard from "./ImageCard";
 import ImageDeleteDialog from "./ImageDeleteDialog";
 import ImageEditDialog from "./ImageEditDialog";
 import ImageUploader from "./ImageUploader";
+import { useGalleryActions } from "@/hooks/useGalleryActions";
+import { Button } from "@/components/ui/Button";
 
 export interface IImagesContentLabels {
   title: string; add: string; emptyTitle: string; emptyBody: string; primary: string; demo: string;
@@ -31,7 +33,10 @@ const ImagesContent = ({ productId, images, isTruncated, canEdit, labels }: IPro
   const [editing, setEditing] = useState<IAdminProductImage | null>(null);
   const [deleting, setDeleting] = useState<IAdminProductImage | null>(null);
   const [replaceId, setReplaceId] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [saving, setBusy] = useState(false);
+  const ids = images.map(image => image.id);
+  const { working, selected, select, sync, removeSelected } = useGalleryActions(productId, canEdit && !!ids.length, ids);
+  const busy = saving || working;
   const [movingId, setMovingId] = useState<string | null>(null);
   const [setPrimary] = useSetPrimaryProductImageMutation();
   const [reorderImages] = useReorderProductImagesMutation();
@@ -74,11 +79,27 @@ const ImagesContent = ({ productId, images, isTruncated, canEdit, labels }: IPro
         {!canEdit ? <p className="text-sm text-ink-soft">{labels.readOnly}</p> : null}
       </div>
       {canEdit ? <ImageUploader productId={productId} images={images} replaceImageId={replaceId} onReplaceDone={() => setReplaceId(null)} labels={labels} /> : null}
+      {canEdit && !!ids.length && <div className="flex flex-wrap items-center gap-3">
+        <Button variant="soft" disabled={busy} onClick={() => select(selected.length === ids.length ? [] : ids)}>
+          {tRoot(selected.length === ids.length ? "gallery.none" : "gallery.all")}
+        </Button>
+        <Button variant="ghost" disabled={busy} onClick={() => void sync(true)}>{tRoot("gallery.sync")}</Button>
+        <Button variant="ghost" className="text-danger" disabled={busy || !selected.length} onClick={removeSelected}>
+          {tRoot("gallery.remove", { count: selected.length })}
+        </Button>
+      </div>}
       {isTruncated ? <p role="note" className="rounded-md border border-ink/10 bg-accent/10 p-3 text-sm text-ink">{labels.truncated}</p> : null}
       {images.length === 0 ? <EmptyState title={labels.emptyTitle} body={labels.emptyBody} /> : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {images.map((image, index) => (
-            <ImageCard key={image.id} image={image} index={index} total={images.length} canEdit={canEdit} isDemo={!isCloudinaryImageUrl(image.url)} busy={busy} moving={movingId === image.id} labels={labels} onMakePrimary={(id) => void onMakePrimary(id)} onMove={(id, dir) => void onMove(id, dir)} onEdit={onEdit} onDelete={onDelete} onReplace={onReplace} />
+            <div key={image.id} className="rounded-xl p-2 transition-colors has-checked:bg-primary/10">
+              {canEdit && <label className="flex min-h-11 cursor-pointer items-center gap-2">
+                <input type="checkbox" className="size-5 accent-primary" disabled={busy} checked={selected.includes(image.id)}
+                  onChange={e => select(e.target.checked ? [...selected, image.id] : selected.filter(id => id !== image.id))} />
+                {tRoot("gallery.select", { number: index + 1 })}
+              </label>}
+              <ImageCard image={image} index={index} total={images.length} canEdit={canEdit} isDemo={!isCloudinaryImageUrl(image.url)} busy={busy} moving={movingId === image.id} labels={labels} onMakePrimary={(id) => void onMakePrimary(id)} onMove={(id, dir) => void onMove(id, dir)} onEdit={onEdit} onDelete={onDelete} onReplace={onReplace} />
+            </div>
           ))}
         </div>
       )}

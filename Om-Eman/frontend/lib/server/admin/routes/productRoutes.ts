@@ -7,6 +7,7 @@ import {
   productUpdateFormSchema,
 } from "@/validation/adminProductForm";
 import { adminProductStatusSchema } from "@/validation/adminProductStatus";
+import { buildSchema, partsQuery } from "@/validation/catalogBuild";
 import type { IAdminProxyRoute } from "../routeTypes";
 import { buildQuery, parseEmptyQuery } from "../routeTypes";
 
@@ -28,6 +29,12 @@ const parseProductUpdateBody = (body: unknown): unknown | null => {
 };
 
 export const productRoutes: readonly IAdminProxyRoute[] = [
+  { method: "GET", segments: ["products", "builder", "parts"], parseQuery(params) {
+    const parsed = partsQuery.safeParse(Object.fromEntries(params));
+    return parsed.success ? buildQuery(parsed.data) : null;
+  } },
+  { method: "POST", segments: ["products", "builder", "save"], parseQuery: parseEmptyQuery,
+    parseBody: body => buildSchema.safeParse(body).data ?? null },
   { method: "DELETE", segments: ["products", ":id"], parseQuery: parseEmptyQuery, idSchema: adminProductIdSchema },
   {
     method: "GET",

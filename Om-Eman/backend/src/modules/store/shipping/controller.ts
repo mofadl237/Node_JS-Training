@@ -26,7 +26,7 @@ export class StoreShippingController {
   ): Promise<Response | void> => {
     try {
       const query = req.query as unknown as IShippingQuoteQuery;
-      const quote = await this.service.quote(query.governorate, query.city);
+      const quote = await this.service.quote(query.governorate, query.city, query.district);
       return ApiResponse.ok(res, "Shipping quote fetched successfully", quote);
     } catch (error) {
       next(error);

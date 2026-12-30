@@ -1,4 +1,5 @@
 import { Prisma } from "@prisma/client";
+import { destroyUnused } from "./cloud.js";
 import { prisma } from "../../config/prisma.js";
 import { ConflictError, NotFoundError } from "../../shared/errors.js";
 import { resolvePagination, toPaginatedResult } from "../../shared/pagination.js";
@@ -234,9 +235,17 @@ export class ProductImageService {
   }
 
   async create(dto: ICreateProductImageInput): Promise<IProductImageResponse> {
-    const created = await prisma.productImage.create({
-      data: dto as Prisma.ProductImageUncheckedCreateInput,
-      select: selectProductImage,
+    const created = await prisma.$transaction(async tx => {
+      const productId = dto.productId;
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${productId}))`;
+      const rows = await tx.productImage.findMany({ where: { productId }, select: selectProductImage });
+      const duplicate = rows.find(row => row.url === dto.url);
+      if (duplicate) return duplicate;
+      const sortOrder = rows.some(row => row.sortOrder === dto.sortOrder)
+        ? Math.max(...rows.map(row => row.sortOrder)) + 1 : dto.sortOrder ?? 0;
+      return tx.productImage.create({ data: { ...dto, sortOrder,
+        isPrimary: !rows.length || (!!dto.isPrimary && !rows.some(row => row.isPrimary)),
+      } as Prisma.ProductImageUncheckedCreateInput, select: selectProductImage });
     });
     return created as unknown as IProductImageResponse;
   }
@@ -302,6 +311,14 @@ export class ProductImageService {
   }
 
   async remove(id: string): Promise<void> {
-    await prisma.productImage.delete({ where: { id } });
+    const row = await prisma.productImage.findUnique({ where: { id } });
+    if (!row) return;
+    await destroyUnused(row.url, id);
+    await prisma.$transaction(async tx => {
+      await tx.productImage.deleteMany({ where: { id, url: row.url } });
+      if (!row.isPrimary) return;
+      const next = await tx.productImage.findFirst({ where: { productId: row.productId }, orderBy: { sortOrder: "asc" } });
+      if (next) await tx.productImage.update({ where: { id: next.id }, data: { isPrimary: true } });
+    });
   }
 }

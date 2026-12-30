@@ -88,6 +88,10 @@ export const revalidateAdminWrite = async (
   state: IAdminWriteRevalidationState,
 ): Promise<void> => {
   if (!result.ok || path.startsWith("/uploads/sign")) return;
+  if (path === "/product-images/sync") {
+    if (z.object({ removed: z.number().positive() }).safeParse(result.data).success) revalidateCatalogTags();
+    return;
+  }
   if (path === "/merchant-settings/ONLINE_PAYMENT_DESTINATIONS") {
     revalidateStorefrontTags(["store-settings"]);
     return;
@@ -97,7 +101,7 @@ export const revalidateAdminWrite = async (
   if (path.startsWith("/promotions") || path.startsWith("/coupons")) return;
   if (isShippingTariffPath(path)) return;
 
-  if (isCatalogPath(path)) {
+  if (isCatalogPath(path) || path.startsWith("/products/builder/") || path.startsWith("/product-packages")) {
     revalidateCatalogTags();
     return;
   }

@@ -4,6 +4,7 @@ import { decimalStringSchema } from "./checkout";
 const AREA_NAME_PATTERN = /^[\u0600-\u06FF\sA-Za-z()()-]{2,60}$/;
 
 export const shippingQuoteQuerySchema = z.object({
+  district: z.string().trim().max(60).optional(),
   governorate: z
     .string("governorate is required")
     .trim()

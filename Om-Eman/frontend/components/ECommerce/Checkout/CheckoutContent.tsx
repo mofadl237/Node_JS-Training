@@ -34,7 +34,7 @@ const CheckoutContent = ({ cart, onlinePaymentOptions, onOrderPlaced }: IProps) 
   const [couponCode, setCouponCode] = useState<string | undefined>(undefined);
   const [proofSelection, setProofSelection] = useState<IProofSelection | null>(null);
   const [transactionReference, setTransactionReference] = useState("");
-  const { form, items, hasInvalidItems, governorate, city, paymentMethod, onlinePaymentMethodId } = useCheckoutForm({
+  const { form, items, hasInvalidItems, governorate, city, district, paymentMethod, onlinePaymentMethodId } = useCheckoutForm({
     lines: cart.lines,
   });
   const handleCouponChange = useCallback((nextCouponCode?: string) => {
@@ -49,6 +49,7 @@ const CheckoutContent = ({ cart, onlinePaymentOptions, onOrderPlaced }: IProps) 
   } = useCheckoutQuote({
     governorate,
     city,
+    district,
     items,
     couponCode,
     paymentMethod,
@@ -57,6 +58,7 @@ const CheckoutContent = ({ cart, onlinePaymentOptions, onOrderPlaced }: IProps) 
   const onlinePreview = useCheckoutQuote({
     governorate,
     city,
+    district,
     items,
     couponCode,
     paymentMethod: "ONLINE_TRANSFER",

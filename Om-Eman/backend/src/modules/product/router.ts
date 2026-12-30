@@ -8,6 +8,8 @@ import {
   validateQuery,
 } from "../../middlewares/validate.middleware.js";
 import { ProductController } from "./controller.js";
+import { build, parts } from "./builder/controller.js";
+import { buildSchema, partsQuery } from "./builder/validation.js";
 import {
   createProductSchema,
   listProductQuerySchema,
@@ -17,6 +19,9 @@ import {
 
 const router = Router();
 const controller = new ProductController();
+const manage = authorize(EEmployeeRole.OWNER, EEmployeeRole.ADMIN);
+router.get("/builder/parts", authenticate, manage, validateQuery(partsQuery), parts);
+router.post("/builder/save", authenticate, manage, validateBody(buildSchema), build);
 
 router.get(
   "/",

@@ -1,6 +1,8 @@
 import { dish } from "./ingredients";
 
 export const FamilyMeals = [
+  dish("كريب فراخ بانيه بالموتزاريلا", "Crispy chicken and mozzarella crepes", "flour", "eggs", "milk", "chicken breast", "breadcrumbs", "mozzarella", "oil"),
+  dish("ساندوتشات سجق إسكندراني بالطحينة", "Alexandrian sausage rolls with tahini", "sausages", "rolls", "peppers", "tomatoes", "onion", "tahini", "chilli"),
   dish("صينية بطاطس بالفراخ ورز بالشعرية", "Chicken potato traybake", "chicken", "potatoes", "tomatoes", "onion", "black pepper", "rice", "vermicelli"),
   dish("فراخ بانيه ومكرونة بالصلصة", "Chicken paneh with tomato pasta", "chicken breast", "onion", "eggs", "breadcrumbs", "black pepper", "pasta", "tomatoes"),
   dish("ملوخية بالأرانب ورز أبيض", "Molokhia with rabbit", "rabbit", "molokhia", "garlic", "ground coriander", "ghee", "rice"),

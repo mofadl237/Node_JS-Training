@@ -74,7 +74,13 @@ export const signDirectImageUpload = (folder: string): IUploadSignature => build
 
 export class UploadsService {
   // Employee uploads (dashboard forms).
-  signCatalogAsset(kind: TUploadKind): IUploadSignature {
+  signCatalogAsset(kind: TUploadKind, fingerprint?: string): IUploadSignature {
+    if (kind === "product" && fingerprint) {
+      const signed = signUpload(FOLDERS.product);
+      const signature = cloudinary.utils.api_sign_request({ folder: signed.folder, timestamp: signed.timestamp,
+        allowed_formats: ALLOWED_FORMATS, public_id: fingerprint, overwrite: "false" }, env.CLOUDINARY_API_SECRET);
+      return { ...buildSignature(signed), signature, publicId: fingerprint };
+    }
     return signDirectImageUpload(FOLDERS[kind]);
   }
 

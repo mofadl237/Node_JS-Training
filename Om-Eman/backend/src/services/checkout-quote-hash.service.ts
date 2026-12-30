@@ -39,6 +39,7 @@ export function normalizeQuoteAddress(
   return {
     governorate: address.governorate.trim(),
     city: address.city.trim(),
+    ...(address.district?.trim() ? { district: address.district.trim() } : {}),
   };
 }
 

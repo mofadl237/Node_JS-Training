@@ -16,7 +16,7 @@ const foods = {
   "green fava beans": "فول أخضر", "split beans": "فول مدشوش", peas: "بسلة", "black-eyed beans": "لوبيا مسلوقة",
   rice: "رز مصري", basmati: "رز بسمتي", freekeh: "فريك", "ground rice": "رز مطحون", "wheat bran": "ردّة",
   vermicelli: "شعرية", pasta: "مكرونة", spaghetti: "إسباجتي", orzo: "لسان عصفور", "egg noodles": "رشتة",
-  bread: "عيش بلدي", pita: "عيش شامي", rolls: "عيش فينو", flour: "دقيق", breadcrumbs: "بقسماط", "roqaq pastry": "رقاق ناشف",
+  yeast: "خميرة", bread: "عيش بلدي", pita: "عيش شامي", rolls: "عيش فينو", flour: "دقيق", breadcrumbs: "بقسماط", "roqaq pastry": "رقاق ناشف",
   filo: "جلاش", potatoes: "بطاطس", taro: "قلقاس", tomatoes: "طماطم", onion: "بصل", carrots: "جزر", celery: "كرفس",
   garlic: "ثوم", leeks: "كرّات", cauliflower: "قرنبيط", cabbage: "كرنب", aubergine: "بتنجان", courgettes: "كوسة",
   peppers: "فلفل رومي", cucumber: "خيار", rocket: "جرجير", lettuce: "خس", spinach: "سبانخ", chard: "سلق", molokhia: "ملوخية",

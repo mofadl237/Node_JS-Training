@@ -7,10 +7,11 @@ import { requireEmployee } from "@/lib/server/requireEmployee";
 import ProductFormSection from "./ProductFormSection";
 
 interface IProps {
+  bundle?: boolean;
   params: Promise<{ locale: string; id?: string }>;
 }
 
-const ProductFormGate = async ({ params }: IProps) => {
+const ProductFormGate = async ({ params, bundle = false }: IProps) => {
   const { locale, id } = await params;
   const safeLocale = isLocale(locale) ? locale : routing.defaultLocale;
   setRequestLocale(safeLocale);
@@ -18,7 +19,7 @@ const ProductFormGate = async ({ params }: IProps) => {
   if (!canManageProducts(employee.role)) {
     redirect({ href: "/dashboard/products", locale: safeLocale });
   }
-  return <ProductFormSection locale={safeLocale} productId={id} />;
+  return <ProductFormSection locale={safeLocale} productId={id} bundle={bundle} owner={employee.role === "OWNER"} />;
 };
 
 export default ProductFormGate;

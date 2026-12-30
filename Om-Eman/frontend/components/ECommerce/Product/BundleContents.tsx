@@ -16,7 +16,9 @@ export const BundleContents = async ({ components }: IProps) => {
       <h2 className="font-display text-xl text-ink">{t("bundleTitle")}</h2>
       <ul className="space-y-3">
         {ordered.map((component) => {
-          const name = component.componentPackage.nameAr ?? component.componentPackage.sku;
+          const pkg = component.componentPackage;
+          const name = pkg.nameAr && pkg.nameAr !== pkg.product.nameAr
+            ? `${pkg.product.nameAr} · ${pkg.nameAr}` : pkg.product.nameAr;
           return (
             <li key={component.componentPackage.sku} className="space-y-2 rounded-xl bg-surface p-4 shadow-rest">
               <p className="font-medium text-ink">

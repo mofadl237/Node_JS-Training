@@ -1,4 +1,5 @@
 import { Prisma } from "@prisma/client";
+import { refreshBundle } from "../product/builder/pricing.js";
 import { prisma } from "../../config/prisma.js";
 import { NotFoundError } from "../../shared/errors.js";
 import { resolvePagination, toPaginatedResult } from "../../shared/pagination.js";
@@ -21,11 +22,14 @@ const selectProductBundleComponent = {
 
 export class ProductBundleComponentService {
   async create(dto: ICreateProductBundleComponentInput): Promise<IProductBundleComponentResponse> {
-    const created = await prisma.productBundleComponent.create({
+    return prisma.$transaction(async tx => {
+    const created = await tx.productBundleComponent.create({
       data: dto as Prisma.ProductBundleComponentUncheckedCreateInput,
       select: selectProductBundleComponent,
     });
+    await refreshBundle(tx, created.bundleProductId);
     return created as unknown as IProductBundleComponentResponse;
+    }, { isolationLevel: "Serializable" });
   }
 
   async list(query: IListProductBundleComponentQuery = {} as IListProductBundleComponentQuery) {
@@ -75,15 +79,23 @@ export class ProductBundleComponentService {
   }
 
   async update(id: string, dto: IUpdateProductBundleComponentInput): Promise<IProductBundleComponentResponse> {
-    const updated = await prisma.productBundleComponent.update({
+    return prisma.$transaction(async tx => {
+    const previous = await tx.productBundleComponent.findUniqueOrThrow({ where: { id } });
+    const updated = await tx.productBundleComponent.update({
       where: { id },
       data: dto as Prisma.ProductBundleComponentUncheckedUpdateInput,
       select: selectProductBundleComponent,
     });
+    await refreshBundle(tx, updated.bundleProductId);
+    if (previous.bundleProductId !== updated.bundleProductId) await refreshBundle(tx, previous.bundleProductId);
     return updated as unknown as IProductBundleComponentResponse;
+    }, { isolationLevel: "Serializable" });
   }
 
   async remove(id: string): Promise<void> {
-    await prisma.productBundleComponent.delete({ where: { id } });
+    await prisma.$transaction(async tx => {
+      const row = await tx.productBundleComponent.delete({ where: { id } });
+      await refreshBundle(tx, row.bundleProductId);
+    }, { isolationLevel: "Serializable" });
   }
 }

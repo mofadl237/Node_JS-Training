@@ -13,7 +13,7 @@ import PricingFormFields, { type IPricingFieldValues } from "./PricingFormFields
 
 type TState = ReturnType<typeof adminShippingPricingStateSchema.parse>;
 type TOverride = TState["overrides"][number];
-type TBase = TState["base"];
+type TBase = { baseCost: string } | null;
 
 interface IProps {
   locationId: string;
@@ -29,7 +29,7 @@ const PricingOverrideFields = ({ locationId, override, base, canEdit }: IProps) 
     baseCost: override?.baseCost ?? base?.baseCost ?? "",
     etaMinDays: String(override?.etaMinDays ?? ""),
     etaMaxDays: String(override?.etaMaxDays ?? ""),
-    isActive: override?.isActive ?? true,
+    isActive: override?.isActive ?? false,
     notes: "",
   });
 
@@ -55,10 +55,12 @@ const PricingOverrideFields = ({ locationId, override, base, canEdit }: IProps) 
 
   return (
     <div className="mt-5 border-t border-ink/10 pt-5">
-      <PricingFormFields values={values} onChange={setValues} disabled={!canEdit || isLoading} />
+      <PricingFormFields values={values} onChange={next => setValues({ ...next,
+        isActive: next.isActive || next.baseCost !== values.baseCost || next.etaMinDays !== values.etaMinDays || next.etaMaxDays !== values.etaMaxDays,
+      })} disabled={!canEdit || isLoading} />
       {canEdit ? (
-        <Button type="button" className="mt-5" isLoading={isLoading} onClick={() => void handleSave()}>
-          {t("dashboard.shipping.pricing.saveOverride")}
+        <Button type="button" className="mt-5" disabled={!values.isActive && !override?.isActive} isLoading={isLoading} onClick={() => void handleSave()}>
+          {t(values.isActive ? "dashboard.shipping.pricing.saveOverride" : "dashboard.shipping.pricing.restore")}
         </Button>
       ) : (
         <p className="mt-4 text-sm text-ink-soft">

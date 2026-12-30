@@ -44,6 +44,7 @@ export const useCheckoutForm = ({ lines }: IProps) => {
   const governorate =
     useWatch({ control: form.control, name: "address.governorate" }) ?? "";
   const city = useWatch({ control: form.control, name: "address.city" }) ?? "";
+  const district = useWatch({ control: form.control, name: "address.district" }) ?? "";
   const paymentMethod =
   useWatch({ control: form.control, name: "paymentMethod" }) ?? "COD";
   const onlinePaymentMethodId = useWatch({ control: form.control, name: "onlinePaymentMethodId" });
@@ -54,6 +55,7 @@ export const useCheckoutForm = ({ lines }: IProps) => {
   hasInvalidItems,
   governorate,
   city,
+  district,
   paymentMethod,
   onlinePaymentMethodId,
   };

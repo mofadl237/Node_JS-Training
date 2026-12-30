@@ -11,12 +11,13 @@ import { adminOrderListSchema } from "@/validation/adminOrderList";
 import { adminOrderViewSchema } from "@/validation/adminOrderView";
 import { adminPackageListSchema, adminPackageRowSchema } from "@/validation/adminPackage";
 import { adminPaginationMetaSchema, adminProductListSchema, adminProductRowSchema } from "@/validation/adminProduct";
+import { buildResult, partRows } from "@/validation/catalogBuild";
 import { adminPaymentListSchema, adminPaymentReviewResultSchema } from "@/validation/adminPayments";
 import { adminPaymentSummarySchema } from "@/validation/adminPaymentSummary";
 import { adminOverviewSchema, costResultSchema, newOrdersSchema } from "@/validation/adminOverview";
 import { entrySchema, expensesSchema, inventorySchema, memberSchema, teamSchema } from "@/validation/adminOperations";
 import { branchOptionsSchema, branchQuoteSchema, branchResultSchema } from "@/validation/adminBranchOrder";
-import { adminProductImageListSchema, adminProductImageRowSchema } from "@/validation/adminProductImage";
+import { adminProductImageListSchema, adminProductImageRowSchema, imageSyncResult } from "@/validation/adminProductImage";
 import { adminShipmentActionResultSchema } from "@/validation/adminShipmentActions";
 import { adminShippingCarrierListSchema, adminShippingCarrierSchema } from "@/validation/adminShippingCarrier";
 import { adminShippingTariffListSchema, adminShippingTariffRowSchema } from "@/validation/adminShippingTariff";
@@ -90,6 +91,7 @@ export const adminReadTarget = (path: string): IAdminTargetSchema | null => {
   if (path.startsWith("/product-packages")) {
     return { schema: adminPackageListSchema, metaSchema: adminPaginationMetaSchema };
   }
+  if (path.startsWith("/products/builder/parts")) return { schema: partRows };
   if (path.startsWith("/products/")) return { schema: adminProductRowSchema };
   if (path.startsWith("/products")) {
     return { schema: adminProductListSchema, metaSchema: adminPaginationMetaSchema };
@@ -121,6 +123,7 @@ export const adminWriteTarget = (path: string): IAdminTargetSchema | null => {
   if (path.startsWith("/merchant-settings")) {
     return { schema: adminMerchantSettingWriteResultSchema };
   }
+  if (path === "/product-images/sync") return { schema: imageSyncResult };
   if (path.startsWith("/product-images")) return { schema: adminProductImageRowSchema };
   if (path.startsWith("/categories")) return { schema: adminCategoryRowSchema };
   if (path.startsWith("/subcategories")) return { schema: adminSubcategorySchema };
@@ -132,6 +135,7 @@ export const adminWriteTarget = (path: string): IAdminTargetSchema | null => {
   if (path.startsWith("/shipping-carriers")) return { schema: adminShippingCarrierSchema };
   if (path.startsWith("/shipping-tariffs")) return { schema: adminShippingTariffRowSchema };
   if (path.startsWith("/product-packages")) return { schema: adminPackageRowSchema };
+  if (path === "/products/builder/save") return { schema: buildResult };
   if (path.startsWith("/products")) return { schema: adminProductRowSchema };
   return null;
 };

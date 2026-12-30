@@ -6,6 +6,7 @@ import { prisma } from "../../../config/prisma.js";
 import { ApiResponse } from "../../../shared/response.js";
 import { validateBody } from "../../../middlewares/validate.middleware.js";
 import { StoreAuthController } from "./controller.js";
+import { newsletter, newsletterSchema } from "./newsletter.js";
 import {
   customerLoginSchema,
   forgotPasswordSchema,
@@ -49,25 +50,8 @@ router.patch("/offers", authenticateCustomer, validateBody(z.strictObject({ enab
       data: { marketingConsent: req.body.enabled }, select: { marketingConsent: true } });
     return ApiResponse.ok(res, "Email preferences updated", data);
   });
-router.post("/newsletter", authLimiter, validateBody(z.strictObject({ email: z.string().trim().email().toLowerCase().max(254) })), async (req, res) => {
-  const email = req.body.email;
-  const updated = await prisma.customer.updateMany({
-    where: { email: { equals: email, mode: "insensitive" } },
-    data: { marketingConsent: true },
-  });
-  if (updated.count === 0) {
-    try {
-      await prisma.customer.create({ data: { email, marketingConsent: true, isGuest: true, status: "ACTIVE" } });
-    } catch (error) {
-      const code = (error as { code?: string } | null)?.code;
-      if (code === "P2002") {
-        await prisma.customer.updateMany({ where: { email: { equals: email, mode: "insensitive" } }, data: { marketingConsent: true } });
-      } else {
-        throw error;
-      }
-    }
-  }
-  return ApiResponse.ok(res, "Subscribed", { subscribed: true });
+router.post("/newsletter", authLimiter, validateBody(newsletterSchema), async (req, res) => {
+  return ApiResponse.ok(res, "Newsletter", await newsletter(req.body));
 });
 
 router.post("/unsubscribe", authLimiter, validateBody(z.strictObject({ code: z.uuid() })), async (req, res) => {

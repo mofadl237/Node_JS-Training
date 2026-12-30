@@ -1,13 +1,13 @@
 import { normalizeDecimalInput } from "@/lib/normalizeDigits";
 
-const units = (value: unknown) => {
+export const units = (value: unknown) => {
   const text = normalizeDecimalInput(value);
   if (!/^\d{1,14}(?:\.\d{1,4})?$/.test(text)) return null;
   const [whole, fraction = ""] = text.split(".");
   return BigInt(whole + fraction.padEnd(4, "0"));
 };
 
-const money = (value: bigint) => {
+export const money = (value: bigint) => {
   const digits = (value < BigInt(0) ? -value : value).toString().padStart(5, "0");
   return `${value < BigInt(0) ? "-" : ""}${digits.slice(0, -4)}.${digits.slice(-4)}`.replace(/0{1,2}$/, "");
 };

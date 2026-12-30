@@ -46,6 +46,8 @@ export const adminProductImageRowSchema = z.object({
 });
 
 export const adminProductImageListSchema = z.array(adminProductImageRowSchema);
+export const imageSyncBody = z.strictObject({ productId: productIdSchema });
+export const imageSyncResult = z.object({ removed: z.number().int().nonnegative() });
 
 export const adminProductImageQuerySchema = z
   .object({

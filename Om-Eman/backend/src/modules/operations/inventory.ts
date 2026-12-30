@@ -25,7 +25,7 @@ export async function readInventory(month: string) {
       m.cost::text, m.proceeds::text, m."costPerKg"::text, m.note, o."orderNumber",
       to_char(m."createdAt",'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS at,
       CASE WHEN m.kind IN ('SELL','TRANSFER_SALE') THEN (m.proceeds - m.cost)::text END AS profit,
-      CASE WHEN m.kind IN ('SELL','TRANSFER_SALE') THEN round(greatest(m.proceeds-m.cost,0)*0.15,4)::text END AS partner
+      NULL::text AS partner
       FROM "StockMovement" m LEFT JOIN "Order" o ON o.id=m."orderId"
       WHERE m."createdAt" >= (${start}::date::timestamp AT TIME ZONE 'Africa/Cairo') AT TIME ZONE 'UTC'
         AND m."createdAt" < ((${start}::date + interval '1 month') AT TIME ZONE 'Africa/Cairo') AT TIME ZONE 'UTC'

@@ -1,4 +1,5 @@
 import { Prisma } from "@prisma/client";
+import { assertFloor, priceBundle, refreshDependents } from "../product/builder/pricing.js";
 import { prisma } from "../../config/prisma.js";
 import { deleteCatalogItem } from "../../services/catalog-delete.service.js";
 import { NotFoundError, ValidationError } from "../../shared/errors.js";
@@ -37,10 +38,16 @@ const selectProductPackage = {
 
 export class ProductPackageService {
   async create(dto: ICreateProductPackageInput): Promise<IProductPackageResponse> {
-    const created = await prisma.productPackage.create({
-      data: dto as Prisma.ProductPackageUncheckedCreateInput,
-      select: selectProductPackage,
-    });
+    const created = await prisma.$transaction(async tx => {
+      const product = await tx.product.findUniqueOrThrow({ where: { id: dto.productId } });
+      const sale = new Prisma.Decimal(dto.sellingPrice);
+      const prices = product.productType === "PREDEFINED_BUNDLE" ? await priceBundle(tx, product.id, sale) : {};
+      const row = await tx.productPackage.create({
+        data: { ...dto, ...prices } as Prisma.ProductPackageUncheckedCreateInput, select: selectProductPackage,
+      });
+      assertFloor(row.sellingPrice, row.costPrice);
+      return row;
+    }, { isolationLevel: "Serializable" });
     return created as unknown as IProductPackageResponse;
   }
 
@@ -97,7 +104,8 @@ export class ProductPackageService {
   }
 
   async update(id: string, dto: IUpdateProductPackageInput): Promise<IProductPackageResponse> {
-    const existing = await prisma.productPackage.findUnique({
+    return prisma.$transaction(async tx => {
+    const existing = await tx.productPackage.findUnique({
       where: { id },
       select: selectProductPackage,
     });
@@ -105,7 +113,15 @@ export class ProductPackageService {
       throw new NotFoundError("ProductPackage not found", "PRODUCTPACKAGE_NOT_FOUND");
     }
 
-    const merged = { ...existing, ...dto } as IUpdateProductPackageInput;
+    if (dto.productId && dto.productId !== existing.productId) throw new ValidationError("Package cannot move", "VALIDATION_ERROR");
+    const product = await tx.product.findUniqueOrThrow({ where: { id: existing.productId } });
+    const sale = new Prisma.Decimal(dto.sellingPrice ?? existing.sellingPrice);
+    const pricingChanged = !sale.eq(existing.sellingPrice) ||
+      (dto.costPrice !== undefined && (dto.costPrice === null ? existing.costPrice !== null : !existing.costPrice?.eq(dto.costPrice))) ||
+      (dto.compareAtPrice !== undefined && (dto.compareAtPrice === null ? existing.compareAtPrice !== null : !existing.compareAtPrice?.eq(dto.compareAtPrice)));
+    const prices = product.productType === "PREDEFINED_BUNDLE" && pricingChanged
+      ? await priceBundle(tx, existing.productId, sale) : {};
+    const merged = { ...existing, ...dto, ...prices } as IUpdateProductPackageInput;
     const validation = updateProductPackageBaseSchema.superRefine((value, ctx) => {
       refineProductPackageValues(merged, ctx);
     }).safeParse(dto);
@@ -113,12 +129,16 @@ export class ProductPackageService {
       throw new ValidationError("Validation failed", "VALIDATION_ERROR", validation.error.flatten());
     }
 
-    const updated = await prisma.productPackage.update({
+    const updated = await tx.productPackage.update({
       where: { id },
-      data: dto as Prisma.ProductPackageUncheckedUpdateInput,
+      data: { ...dto, ...prices } as Prisma.ProductPackageUncheckedUpdateInput,
       select: selectProductPackage,
     });
+    if (existing.costPrice !== null && updated.costPrice === null) throw new ValidationError("Cost required", "MISSING_COST");
+    assertFloor(updated.sellingPrice, updated.costPrice);
+    if (pricingChanged && product.productType === "FINISHED") await refreshDependents(tx, [id]);
     return updated as unknown as IProductPackageResponse;
+    }, { isolationLevel: "Serializable" });
   }
 
   async remove(id: string, employeeId: string): Promise<void> {

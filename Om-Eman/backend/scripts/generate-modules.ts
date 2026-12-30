@@ -28,7 +28,7 @@ interface IEnum {
 const ROOT = process.cwd();
 const SCHEMA_PATH = path.join(ROOT, "prisma", "schema.prisma");
 const MODULES_PATH = path.join(ROOT, "src", "modules");
-const SPECIALIZED_MODULE_MODELS = new Set(["Product", "ProductPackage", "Promotion"]);
+const SPECIALIZED_MODULE_MODELS = new Set(["Product", "ProductPackage", "ProductImage", "ProductBundleComponent", "Promotion"]);
 const PRESERVED_MODULE_FOLDERS = new Set([
   ...Array.from(SPECIALIZED_MODULE_MODELS, lowerFirst),
   "auth",

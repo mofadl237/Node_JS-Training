@@ -22,13 +22,12 @@ export const adminPaymentSummarySchema = z.object({
   total: amountSchema, shipping: amountSchema, tax: amountSchema, sales: signed,
   cost: amountSchema, profit: signed, partner: amountSchema, owner: signed, outstanding: amountSchema,
   receiptCount: z.number().int(), incomplete: z.number().int(),
-  expenses: amountSchema, purchases: amountSchema, externalSales: amountSchema, externalProfit: signed, externalPartner: amountSchema,
+  expenses: amountSchema, purchases: amountSchema, externalSales: amountSchema, externalProfit: signed, afterExpenses: signed,
   receipts: z.array(order.extend({ method: z.enum(["COD", "PICKUP", "BULK", "ONLINE_TRANSFER"]), at: z.iso.datetime() })),
   pending: z.array(order.extend({ carrier: z.string(), delivered: z.iso.date(), due: z.iso.date() })),
   products: z.array(z.object({
     sku: z.string(), name: z.string(), nameEn: z.string().nullable(), quantity: amountSchema,
     unitPrice: amountSchema, listPrice: amountSchema.nullable(), unitCost: amountSchema.nullable(),
     sales: signed.nullable(), discounts: signed.nullable(), profit: signed.nullable(),
-    partner: amountSchema.nullable(), owner: signed.nullable(),
   })),
 });

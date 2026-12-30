@@ -48,6 +48,7 @@ export interface IGuestCheckoutPayload {
 export interface ICheckoutQuoteAddress {
   governorate: string;
   city: string;
+  district?: string;
 }
 
 export interface ICheckoutQuotePayload {
@@ -132,6 +133,7 @@ export interface IShippingArea {
 }
 
 export interface IShippingQuoteQuery {
+  district?: string;
   governorate: string;
   city: string;
 }
@@ -167,6 +169,7 @@ export interface IProofSignPayload {
 }
 
 export interface IUploadSignature {
+  publicId?: string;
   cloudName: string;
   apiKey: string;
   timestamp: number;

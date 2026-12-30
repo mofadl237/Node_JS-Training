@@ -78,6 +78,10 @@ export const buildCloudinaryFormData = (
   formData.append("timestamp", String(signature.timestamp));
   formData.append("signature", signature.signature);
   formData.append("folder", signature.folder);
+  if (signature.publicId) {
+    formData.append("public_id", signature.publicId);
+    formData.append("overwrite", "false");
+  }
   formData.append("allowed_formats", signature.allowedFormats);
   return formData;
 };

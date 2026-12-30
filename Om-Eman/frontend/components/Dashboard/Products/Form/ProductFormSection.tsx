@@ -5,7 +5,10 @@ import { buttonVariants } from "@/components/ui/Button";
 import { Link } from "@/i18n/navigation";
 import { resolveAdminErrorKey } from "@/lib/adminError";
 import type { TLocale } from "@/lib/locale";
-import { EMPTY_PRODUCT_FORM, productToFormValues } from "@/lib/productFormValues";
+import { productToFormValues } from "@/lib/productFormValues";
+import CatalogBuilder from "../Builder/CatalogBuilder";
+import { adminFetch } from "@/lib/server/adminFetch";
+import { partRows } from "@/validation/catalogBuild";
 import { buildProductReadiness } from "@/lib/productReadiness";
 import { getAdminCategories, getAdminSubcategories } from "@/lib/server/adminQueries";
 import { loadProductWorkspace } from "@/lib/server/productWorkspaceQueries";
@@ -15,6 +18,8 @@ import ProductForm from "./ProductForm";
 import { buildProductFormLabels } from "./productFormLabels";
 
 interface IProps {
+  bundle: boolean;
+  owner: boolean;
   locale: TLocale;
   productId?: string;
 }
@@ -24,7 +29,7 @@ const PRODUCTS_PATH = "/dashboard/products";
 const isMissingProduct = (code: string): boolean =>
   code === "PRODUCT_NOT_FOUND" || code === "NOT_FOUND" || code === "VALIDATION_ERROR";
 
-const ProductFormSection = async ({ locale, productId }: IProps) => {
+const ProductFormSection = async ({ locale, productId, bundle, owner }: IProps) => {
   const t = await getTranslations({ locale });
   const labels = buildProductFormLabels((key) => t(key), Boolean(productId));
   const backAction = (
@@ -65,14 +70,7 @@ const ProductFormSection = async ({ locale, productId }: IProps) => {
       );
     }
     return (
-      <ProductForm
-        productId={undefined}
-        defaultValues={EMPTY_PRODUCT_FORM}
-        subcategories={subcategories.data}
-        categories={categories.data}
-        locale={locale}
-        labels={labels}
-      />
+      <CatalogBuilder owner={owner} bundle={bundle} subcategories={subcategories.data} categories={categories.data} />
     );
   }
 
@@ -117,6 +115,8 @@ const ProductFormSection = async ({ locale, productId }: IProps) => {
     now: new Date(),
   });
   const defaultValues: TProductForm = productToFormValues(data.product);
+  const parts = data.product.productType === "PREDEFINED_BUNDLE"
+    ? await adminFetch(`products/builder/parts?bundleId=${encodeURIComponent(productId)}`, partRows) : null;
 
   return (
     <ProductWorkspaceFrame
@@ -125,6 +125,8 @@ const ProductFormSection = async ({ locale, productId }: IProps) => {
       active="details"
       readiness={readiness}
     >
+      {parts && (parts.ok ? <CatalogBuilder key={productId} bundle owner={owner} bundleId={productId}
+        initial={parts.data} price={data.packages[0]?.sellingPrice ?? ""} /> : <p role="alert">{t("builder.failed")}</p>)}
       <ProductForm
         productId={productId}
         defaultValues={defaultValues}

@@ -13,8 +13,8 @@ const overviewSchema = paymentSummarySchema.pick({
   receiptCount: true, outstanding: true,
 }).extend({
   month: z.string(), sharePercent: z.number(), gross: money, discounts: money, coupons: money, netOwner: money,
-  expenses: money, purchases: money, externalSales: money, externalProfit: money, externalPartner: money,
-  freightCost: money, estimates: count, missingCost: count, ownerAfterShipping: money,
+  expenses: money, purchases: money, externalSales: money, externalProfit: money, afterExpenses: money,
+  freightCost: money, estimates: count, missingCost: count,
   orders: count, delivered: count, canceled: count, shipments: count, pickups: count,
   pickupCustomers: count, pickupTotal: money, branchShipping: count, inTransit: count, inTransitCod: money,
   awaitingSettlement: count, unpricedShipping: count,

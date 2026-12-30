@@ -58,7 +58,7 @@ const PricingOverrideForm = ({ state, canEdit }: IProps) => {
                     base={state.base}
                     canEdit={canEdit}
                   />
-                  <GovernorateLocations governorateId={row.id} />
+                  {price && <GovernorateLocations governorateId={row.id} inherited={price.baseCost} prices={prices} canEdit={canEdit} />}
                 </div>
               )}
             </li>

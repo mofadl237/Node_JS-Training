@@ -4,6 +4,7 @@ import {
   adminProductImageQuerySchema,
   adminProductImageReorderSchema,
   adminProductImageUpdateSchema,
+  imageSyncBody,
 } from "@/validation/adminProductImage";
 import type { IAdminProxyRoute } from "../routeTypes";
 import { buildQuery, parseEmptyQuery } from "../routeTypes";
@@ -29,6 +30,8 @@ const parseImageReorderBody = (body: unknown): unknown | null => {
 };
 
 export const imageRoutes: readonly IAdminProxyRoute[] = [
+  { method: "POST", segments: ["product-images", "sync"], parseQuery: parseEmptyQuery,
+    parseBody: body => imageSyncBody.safeParse(body).data ?? null },
   {
     method: "GET",
     segments: ["product-images"],

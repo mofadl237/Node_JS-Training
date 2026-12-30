@@ -48,11 +48,10 @@ const StockHistory = ({ data, month }: IProps) => {
               <p className="text-xs text-ink-soft">{t("rate")}: {money(row.costPerKg)}</p>
               <p>{t("cost")}: {money(row.cost)}</p>
             </div>
-            {row.profit !== null && row.partner !== null && (
+            {row.profit !== null && (
               <div className="space-y-1 rounded-md bg-card-2 p-3">
                 <p>{t("proceeds")}: {money(row.proceeds)}</p>
                 <p>{t("profit")}: {money(row.profit)}</p>
-                <p>{t("partner")}: {money(row.partner)}</p>
               </div>
             )}
           </li>

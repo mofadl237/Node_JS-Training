@@ -105,7 +105,7 @@ export async function computeCheckoutTotals(
   const couponBase = nonNegative(
     params.subtotal.minus(onlineProduct.onlinePaymentProductDiscount),
   );
-  const shipping = await resolveShippingPrice(tx, params.address.governorate, params.address.city);
+  const shipping = await resolveShippingPrice(tx, params.address.governorate, params.address.city, params.address.district);
   const requested = await resolveCoupon(
     tx,
     params.couponCode,

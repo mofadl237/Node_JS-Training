@@ -24,8 +24,9 @@ export class StoreShippingService {
   async quote(
     governorate: string,
     city: string,
+    district?: string,
   ): Promise<IShippingQuoteResponse> {
-    const price = await resolveShippingPrice(prisma, governorate, city);
+    const price = await resolveShippingPrice(prisma, governorate, city, district);
     return {
       cost: price.baseCost.toString(),
       etaMinDays: price.etaMinDays,

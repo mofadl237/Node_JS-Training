@@ -8,7 +8,7 @@ interface IProps {
   locale: TLocale;
 }
 
-const columns = ["quantity", "listPrice", "unitPrice", "unitCost", "discounts", "sales", "profit", "partner", "owner"] as const;
+const columns = ["quantity", "listPrice", "unitPrice", "unitCost", "discounts", "sales", "profit"] as const;
 
 const ProductProfits = async ({ data, locale }: IProps) => {
   const t = await getTranslations({ locale, namespace: "dashboard.profit" });

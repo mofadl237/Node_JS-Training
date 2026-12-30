@@ -57,7 +57,7 @@ export interface IAdminPaymentSummary {
   purchases: string;
   externalSales: string;
   externalProfit: string;
-  externalPartner: string;
+  afterExpenses: string;
   receipts: (IReceiptOrder & { method: "COD" | "PICKUP" | "BULK" | "ONLINE_TRANSFER"; at: string })[];
   pending: (IReceiptOrder & { carrier: string; delivered: string; due: string })[];
   products: {
@@ -71,7 +71,5 @@ export interface IAdminPaymentSummary {
     sales: string | null;
     discounts: string | null;
     profit: string | null;
-    partner: string | null;
-    owner: string | null;
   }[];
 }

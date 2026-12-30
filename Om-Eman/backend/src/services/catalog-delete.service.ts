@@ -1,4 +1,5 @@
 import { Prisma } from "@prisma/client";
+import { destroyUnused } from "../modules/productImage/cloud.js";
 import { prisma } from "../config/prisma.js";
 import { ConflictError, NotFoundError } from "../shared/errors.js";
 import { isManagedSettingKey } from "../shared/managed-settings.js";
@@ -31,7 +32,7 @@ async function checkUsage(tx: ITransactionClient, packages: string[], productId?
 }
 
 export async function deleteCatalogItem(kind: "Product" | "ProductPackage", id: string, employeeId: string) {
-  return prisma.$transaction(async (tx) => {
+  const images = await prisma.$transaction(async (tx) => {
     const wholeProduct = kind === "Product";
     const productId = wholeProduct ? id : (await tx.productPackage.findUnique({
       where: { id }, select: { productId: true },
@@ -65,10 +66,13 @@ export async function deleteCatalogItem(kind: "Product" | "ProductPackage", id: 
     }
     await tx.cartItem.deleteMany({ where: { productPackageId: { in: ids } } });
     await tx.productPackage.deleteMany({ where: { id: { in: ids }, productId } });
+    const photos = wholeProduct ? await tx.productImage.findMany({ where: { productId }, select: { url: true } }) : [];
     if (wholeProduct) await tx.product.delete({ where: { id: productId } });
     await tx.auditLog.create({ data: {
       actorEmployeeId: employeeId, module: "catalog", entityType: kind, entityId: id,
       action: wholeProduct ? "PRODUCT_DELETED" : "PACKAGE_DELETED", oldValues: { ...product, packages: packs },
     } });
+    return photos;
   }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+  for (const image of images) await destroyUnused(image.url);
 }

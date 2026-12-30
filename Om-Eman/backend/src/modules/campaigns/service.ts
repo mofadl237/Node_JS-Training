@@ -7,7 +7,8 @@ import { drainCampaigns } from "./worker.js";
 
 const audience = Prisma.sql`
   SELECT DISTINCT ON (lower(trim(email))) id, lower(trim(email)) AS email
-  FROM "Customer" WHERE status='ACTIVE' AND NOT "isGuest" AND "emailVerifiedAt" IS NOT NULL
+  FROM "Customer" c WHERE status='ACTIVE' AND ((NOT "isGuest" AND "emailVerifiedAt" IS NOT NULL)
+    OR EXISTS (SELECT 1 FROM "NewsletterConfirmation" n WHERE n.subscriber=c.id AND n.email=lower(trim(c.email))))
     AND "marketingConsent" AND email IS NOT NULL AND trim(email) <> ''
   ORDER BY lower(trim(email)), "emailVerifiedAt" DESC, id`;
 

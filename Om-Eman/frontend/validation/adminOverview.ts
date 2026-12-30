@@ -19,8 +19,8 @@ export const adminOverviewSchema = adminPaymentSummarySchema.pick({
   receiptCount: true, outstanding: true,
 }).extend({
   month: monthSchema, sharePercent: z.number(), gross: amount, discounts: amount, coupons: amount, netOwner: amount,
-  expenses: amount, purchases: amount, externalSales: amount, externalProfit: amount, externalPartner: amount,
-  freightCost: amount, estimates: count, missingCost: count, ownerAfterShipping: amount,
+  expenses: amount, purchases: amount, externalSales: amount, externalProfit: amount, afterExpenses: amount,
+  freightCost: amount, estimates: count, missingCost: count,
   orders: count, delivered: count, canceled: count, shipments: count, pickups: count,
   pickupCustomers: count, pickupTotal: amount, branchShipping: count, inTransit: count, inTransitCod: amount,
   awaitingSettlement: count, unpricedShipping: count,

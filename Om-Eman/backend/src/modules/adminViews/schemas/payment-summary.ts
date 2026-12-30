@@ -14,12 +14,12 @@ export const paymentSummarySchema = z.object({
   total: money, shipping: money, tax: money, sales: money, cost: money, profit: money,
   partner: money, owner: money, outstanding: money, currency: z.string().min(1),
   incomplete: z.number().int(), receiptCount: z.number().int(),
-  expenses: money, purchases: money, externalSales: money, externalProfit: money, externalPartner: money,
+  expenses: money, purchases: money, externalSales: money, externalProfit: money, afterExpenses: money,
   receipts: z.array(order.extend({ method: z.enum(["COD", "PICKUP", "BULK", "ONLINE_TRANSFER"]), at: z.iso.datetime() })),
   pending: z.array(order.extend({ carrier: z.string(), delivered: z.iso.date(), due: z.iso.date() })),
   products: z.array(z.object({
     sku: z.string(), name: z.string(), nameEn: z.string().nullable(), quantity: money,
     unitPrice: money, listPrice: money.nullable(), unitCost: money.nullable(), sales: money.nullable(),
-    discounts: money.nullable(), profit: money.nullable(), partner: money.nullable(), owner: money.nullable(),
+    discounts: money.nullable(), profit: money.nullable(),
   })),
 });

@@ -8,6 +8,9 @@ import {
   validateQuery,
 } from "../../middlewares/validate.middleware.js";
 import { ProductImageController } from "./controller.js";
+import { reconcileImages } from "./cloud.js";
+import { ApiResponse } from "../../shared/response.js";
+import { z } from "zod";
 import {
   createProductImageSchema,
   listProductImageQuerySchema,
@@ -17,6 +20,10 @@ import {
 } from "./validation.js";
 
 const router = Router();
+router.post("/sync", authenticate, authorize(EEmployeeRole.OWNER, EEmployeeRole.ADMIN),
+  validateBody(z.strictObject({ productId: z.string().min(1).max(64) })), async (req, res) => {
+    ApiResponse.ok(res, "Synchronized", await reconcileImages(req.body.productId));
+  });
 const controller = new ProductImageController();
 
 router.get(

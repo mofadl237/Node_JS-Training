@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { m, AnimatePresence, useReducedMotion } from "motion/react";
 import { Mail, CheckCircle2, Loader2, ArrowLeft, Sparkles, Gift, Bell, BadgePercent } from "lucide-react";
-import { API_BASE_URL } from "@/lib/config";
+import { subscribeNewsletter } from "@/lib/subscribeNewsletter";
 import { EASE_OUT } from "@/lib/motion";
 
 type TStatus = "idle" | "loading" | "success" | "error";
@@ -21,6 +21,7 @@ export const NewsletterSection = () => {
   const t = useTranslations("home.newsletter");
   const reduce = useReducedMotion();
   const [email, setEmail] = useState("");
+  const [code, setCode] = useState<string | null>(null);
   const [status, setStatus] = useState<TStatus>("idle");
   const [message, setMessage] = useState("");
 
@@ -31,18 +32,17 @@ export const NewsletterSection = () => {
     setStatus("loading");
     setMessage("");
     try {
-      const res = await fetch(`${API_BASE_URL}/api/store/auth/newsletter`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: value }),
-      });
-      if (!res.ok) throw new Error("failed");
+      if (!await subscribeNewsletter(value, code)) {
+        setCode("");
+        setStatus("idle");
+        return;
+      }
       setStatus("success");
       setMessage(t("success"));
       setEmail("");
     } catch {
       setStatus("error");
-      setMessage(t("error"));
+      setMessage(t(code === null ? "error" : "wrongCode"));
     }
   };
 
@@ -214,6 +214,7 @@ export const NewsletterSection = () => {
                         value={email}
                         onChange={(e) => {
                           setEmail(e.target.value);
+                          setCode(null);
                           if (status === "error") {
                             setStatus("idle");
                             setMessage("");
@@ -225,6 +226,13 @@ export const NewsletterSection = () => {
                       />
                     </div>
 
+                    {code !== null && <label className="grid gap-2 text-sm text-ink motion-safe:animate-page-in">
+                      {t("pin")}
+                      <input required inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code}
+                        disabled={status === "loading"} onChange={e => setCode(e.target.value)}
+                        className="rounded-xl border border-primary/30 bg-paper p-3 text-center tracking-widest" />
+                      <button type="button" disabled={status === "loading"} onClick={() => { setCode(null); setStatus("idle"); }}>{t("back")}</button>
+                    </label>}
                     <m.button
                       type="submit"
                       disabled={status === "loading"}
@@ -237,7 +245,7 @@ export const NewsletterSection = () => {
                       ) : (
                         <ArrowLeft className="size-4 transition-transform duration-300 group-hover:-translate-x-1 rtl:rotate-180 ltr:rotate-180 ltr:group-hover:translate-x-1" aria-hidden />
                       )}
-                      <span>{status === "loading" ? t("submitting") : t("cta")}</span>
+                      <span>{status === "loading" ? t("submitting") : t(code === null ? "cta" : "confirm")}</span>
                     </m.button>
 
                     {status === "error" ? (

@@ -32,6 +32,16 @@ const ProductsSection = async ({ locale, query }: IProps) => {
 
   const { data, meta } = result;
   const canEdit = canManageProducts(employee.role);
+  const createActions = canEdit && (
+    <div className="flex flex-wrap gap-2">
+      <Link href={`${PRODUCTS_PATH}/new`} className={buttonVariants({ variant: "primary" })}>
+        {t("builder.product")}
+      </Link>
+      <Link href={`${PRODUCTS_PATH}/new-bundle`} className={buttonVariants({ variant: "soft" })}>
+        {t("builder.bundle")}
+      </Link>
+    </div>
+  );
   const backAction = (
     <Link href={PRODUCTS_PATH} className={buttonVariants({ variant: "soft" })}>
       {t("dashboard.products.backToList")}
@@ -53,7 +63,7 @@ const ProductsSection = async ({ locale, query }: IProps) => {
       <EmptyState
         title={t(query.q ? "dashboard.products.noResultsTitle" : "dashboard.products.emptyTitle")}
         body={t(query.q ? "dashboard.products.noResultsBody" : "dashboard.products.emptyBody")}
-        action={backAction}
+        action={<div className="grid justify-items-center gap-3">{createActions}{(query.q || !canEdit) && backAction}</div>}
       />
     );
   }
@@ -115,11 +125,7 @@ const ProductsSection = async ({ locale, query }: IProps) => {
         <h1 className="font-display text-3xl text-ink">{t("dashboard.products.title")}</h1>
         <p className="text-ink-soft">{t("dashboard.products.subtitle")}</p>
       </div>
-      {canEdit ? (
-        <Link href={`${PRODUCTS_PATH}/new`} className={buttonVariants({ variant: "primary" })}>
-          {t("dashboard.products.form.newProduct")}
-        </Link>
-      ) : null}
+      {createActions}
       <ProductsToolbar key={`${productsPath}:toolbar`} query={query} labels={toolbarLabels} />
       <ProductTable
         key={`${productsPath}:table`}

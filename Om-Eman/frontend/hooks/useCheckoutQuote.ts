@@ -9,6 +9,7 @@ import { useGetCheckoutQuoteMutation } from "@/store/checkoutApi";
 interface IProps {
   governorate: string;
   city: string;
+  district?: string;
   items: ICheckoutItem[];
   couponCode?: string;
   paymentMethod: TCheckoutPaymentMethod;
@@ -18,6 +19,7 @@ interface IProps {
 export const useCheckoutQuote = ({
   governorate,
   city,
+  district,
   items,
   couponCode,
   paymentMethod,
@@ -47,7 +49,7 @@ export const useCheckoutQuote = ({
     setIsExpired(false);
 
     void getQuote({
-      address: { governorate: governorate.trim(), city: city.trim() },
+      address: { governorate: governorate.trim(), city: city.trim(), ...(district?.trim() ? { district: district.trim() } : {}) },
       items,
       ...(couponCode ? { couponCode } : {}),
       paymentMethod,
@@ -66,7 +68,7 @@ export const useCheckoutQuote = ({
             : "checkout.errors.networkUnclear",
         );
       });
-  }, [city, couponCode, getQuote, governorate, items, onlinePaymentMethodId, paymentMethod]);
+  }, [city, district, couponCode, getQuote, governorate, items, onlinePaymentMethodId, paymentMethod]);
 
   useEffect(() => {
     sequence.current += 1;

@@ -19,10 +19,11 @@ export async function readPaymentTotals({ from, to, receiptPage }: IPaymentPerio
     ), external_sales AS (
       SELECT m.*, 'bulk:'||m.id AS ref, abs("mainDelta"+"branchDelta") AS kg FROM movements m
       WHERE kind IN ('SELL','TRANSFER_SALE')
-    ), spending AS (
-      SELECT coalesce(sum(amount),0) AS expenses FROM "OperatingExpense"
+    ), expense_months AS (
+      SELECT date_trunc('month', "spentOn"::timestamp) AS month, sum(amount) AS expenses FROM "OperatingExpense"
       WHERE "voidedAt" IS NULL AND (${from ?? null}::date IS NULL OR "spentOn" >= ${from ?? null}::date)
         AND (${to ?? null}::date IS NULL OR "spentOn" <= ${to ?? null}::date)
+      GROUP BY 1
     ), events AS (
       SELECT "orderId", 'ONLINE_TRANSFER' AS method, amount, "confirmedAt" AS received, id
       FROM "Payment" WHERE method = 'ONLINE_TRANSFER' AND status = 'CONFIRMED' AND "confirmedAt" IS NOT NULL
@@ -62,16 +63,21 @@ export async function readPaymentTotals({ from, to, receiptPage }: IPaymentPerio
         AND c.complete) IS TRUE AS ready
       FROM received r LEFT JOIN reconciled c ON c."orderId"=r."orderId"
     ), booked AS (
-      SELECT l.* FROM lines l JOIN checked c USING ("orderId") WHERE c.ready
+      SELECT l.*, date_trunc('month', c.received AT TIME ZONE 'UTC' AT TIME ZONE 'Africa/Cairo') AS month
+      FROM lines l JOIN checked c USING ("orderId") WHERE c.ready
+    ), months AS (
+      SELECT month, coalesce(cost,0) AS cost, coalesce(profit,0) AS profit, coalesce(expenses,0) AS expenses
+      FROM (SELECT month, sum(cost) AS cost, sum(profit) AS profit FROM booked GROUP BY month) sales_by_month
+      FULL JOIN expense_months USING (month)
     ), booked_totals AS (
       SELECT coalesce(sum(cost),0) AS cost, coalesce(sum(profit),0) AS profit,
-        coalesce(sum(round(greatest(profit,0)*0.15,4)),0) AS partner FROM booked
+        coalesce(sum(expenses),0) AS expenses, coalesce(sum(profit-expenses),0) AS net,
+        coalesce(sum(round(greatest(profit-expenses,0)*0.15,4)),0) AS partner FROM months
     ), products AS (
       SELECT "skuSnapshot" AS sku, "productNameArSnapshot" AS name, "productNameEnSnapshot" AS "nameEn",
         sum(quantity)::text AS quantity, "unitPrice"::text AS "unitPrice", "listPriceSnapshot"::text AS "listPrice",
         "unitCostSnapshot"::text AS "unitCost", sum("netSalesSnapshot")::text AS sales,
-        sum("lineTotal" - "netSalesSnapshot")::text AS discounts, sum(profit) AS profit,
-        sum(round(CASE WHEN profit > 0 THEN profit * 0.15 ELSE profit * 0 END, 4)) AS partner
+        sum("lineTotal" - "netSalesSnapshot")::text AS discounts, sum(profit)::text AS profit
       FROM lines GROUP BY "productPackageId", "skuSnapshot", "productNameArSnapshot", "productNameEnSnapshot",
         "unitPrice", "listPriceSnapshot", "unitCostSnapshot", ("netSalesSnapshot" IS NULL)
     ), waiting AS (
@@ -132,18 +138,15 @@ export async function readPaymentTotals({ from, to, receiptPage }: IPaymentPerio
           (c."grandTotal" - c."shippingTotal" - c."taxTotal") OR EXISTS (
           SELECT 1 FROM lines l WHERE l."orderId"=c."orderId" AND l."netSalesSnapshot" IS NULL)
       ) x),'[]') ELSE '[]'::jsonb END AS gaps,
-      spending.expenses::text AS expenses,
+      b.expenses::text AS expenses, b.net::text AS "afterExpenses",
       (SELECT coalesce(sum(cost),0)::text FROM movements WHERE kind='BUY') AS purchases,
       (SELECT coalesce(sum(proceeds),0)::text FROM external_sales) AS "externalSales",
       (SELECT coalesce(sum(proceeds-cost),0)::text FROM external_sales) AS "externalProfit",
-      (SELECT coalesce(sum(round(greatest(proceeds-cost,0)*0.15,4)),0)::text FROM external_sales) AS "externalPartner",
-      (totals.shipping::numeric - freight.expense - spending.expenses + b.profit - b.partner)::text AS "netOwner",
+      (totals.shipping::numeric - freight.expense + b.net - b.partner)::text AS "netOwner",
       freight.expense::text AS "freightCost", freight.estimates, freight."missingCost",
-      (totals.shipping::numeric - freight.expense + b.profit - b.partner)::text AS "ownerAfterShipping",
-      b.cost::text AS cost, b.profit::text AS profit, b.partner::text AS partner, (b.profit-b.partner)::text AS owner,
+      b.cost::text AS cost, b.profit::text AS profit, b.partner::text AS partner, (b.net-b.partner)::text AS owner,
       (SELECT coalesce(sum(amount),0)::text FROM waiting) AS outstanding,
-      CASE WHEN ${overview} THEN '[]'::jsonb ELSE coalesce((SELECT jsonb_agg(to_jsonb(p) || jsonb_build_object('profit', profit::text, 'partner', partner::text,
-        'owner', (profit - partner)::text) ORDER BY name, sku) FROM products p), '[]') END AS products,
+      CASE WHEN ${overview} THEN '[]'::jsonb ELSE coalesce((SELECT jsonb_agg(p ORDER BY name, sku) FROM products p), '[]') END AS products,
       CASE WHEN ${overview} THEN '[]'::jsonb ELSE coalesce((SELECT jsonb_agg(page) FROM (
         SELECT "orderId", "orderNumber", method, amount::text, to_char(received,'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS at
         FROM received ORDER BY received DESC, id DESC LIMIT 50 OFFSET ${(receiptPage - 1) * 50}
@@ -152,7 +155,7 @@ export async function readPaymentTotals({ from, to, receiptPage }: IPaymentPerio
         'amount', amount::text, 'delivered', delivered, 'due', (SELECT delivered + n FROM generate_series(1,7) n
           WHERE extract(isodow FROM delivered + n) NOT IN (5,6) ORDER BY n OFFSET 2 LIMIT 1)) ORDER BY delivered)
         FROM waiting), '[]') END AS pending
-    FROM totals CROSS JOIN freight CROSS JOIN spending CROSS JOIN booked_totals b
+    FROM totals CROSS JOIN freight CROSS JOIN booked_totals b
   `;
   return { ...summary, currency: env.DEFAULT_CURRENCY };
 }

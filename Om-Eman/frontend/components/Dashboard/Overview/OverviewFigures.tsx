@@ -22,20 +22,23 @@ const OverviewFigures = ({ data }: IProps) => {
     { key: "sales", icon: Banknote, style: "bg-card-1" },
     { key: "cost", icon: Boxes, style: "bg-card-3" },
     { key: "profit", icon: CircleDollarSign, style: "bg-card-2" },
+    { key: "expenses", icon: HandCoins, style: "bg-surface" },
+    { key: "afterExpenses", icon: CircleDollarSign, style: "bg-primary/10" },
     { key: "partner", icon: Users, style: "bg-card-4" },
-    { key: "netOwner", icon: Wallet, style: "col-span-2 bg-primary text-on-primary xl:col-span-1" },
+    { key: "owner", icon: Wallet, style: "bg-card-1" },
+    { key: "netOwner", icon: Wallet, style: "bg-primary text-on-primary" },
   ] as const;
   const panels = [
-    { title: "collections", icon: Wallet, keys: ["total", "online", "cod", "receiptCount", "purchases", "expenses", "externalSales", "externalProfit", "externalPartner"] },
-    { title: "breakdown", icon: HandCoins, keys: ["gross", "discounts", "coupons", "sales", "cost", "profit", "partner", "owner", "shippingCoupons", "shipping", "freightCost", "ownerAfterShipping", "expenses", "netOwner"] },
+    { title: "collections", icon: Wallet, keys: ["total", "online", "cod", "receiptCount", "purchases", "expenses", "externalSales", "externalProfit"] },
+    { title: "breakdown", icon: HandCoins, keys: ["gross", "discounts", "coupons", "sales", "cost", "profit", "expenses", "afterExpenses", "partner", "owner", "shippingCoupons", "shipping", "freightCost", "netOwner"] },
     { title: "activity", icon: Store, keys: ["orders", "shipments", "delivered", "canceled", "branchShipping", "pickups", "pickupCustomers", "pickupTotal"] },
   ] as const;
 
   const figure = (key: Exclude<keyof TAdminOverview, "gaps">) => {
     const value = data[key];
-    const partial = incomplete && ["cost", "profit", "owner", "partner"].includes(key);
-    const net = key === "ownerAfterShipping" || key === "netOwner";
-    if ((partial && !data.readyOrders) || (incomplete && net)) return <small className="text-sm">{t("review.awaitCosts")}</small>;
+    const partial = incomplete && ["cost", "profit"].includes(key);
+    const net = key === "netOwner";
+    if ((partial && !data.readyOrders) || (incomplete && ["afterExpenses", "partner", "owner", "netOwner"].includes(key))) return <small className="text-sm">{t("review.awaitCosts")}</small>;
     if (missingShipping && (key === "freightCost" || net)) return <small className="text-sm">{t("review.awaitFreight")}</small>;
     if (typeof value === "number") return value;
     return <><bdi dir="ltr">{format(value)}</bdi> <small className="text-xs font-normal">{data.currency}</small>
@@ -44,7 +47,7 @@ const OverviewFigures = ({ data }: IProps) => {
 
   return (
     <div className="animate-fade-up space-y-5 tabular-nums">
-      <section className="grid grid-cols-2 gap-3 xl:grid-cols-5">
+      <section className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         {metrics.map(({ key, icon: Icon, style }) => (
           <article key={key} className={cn("rounded-lg p-4 shadow-rest transition-all hover:shadow-hover motion-safe:hover:-translate-y-1 sm:p-5", style)}>
             <Icon aria-hidden className={cn("mb-4 size-6", key !== "netOwner" && "text-primary")} />

@@ -17,6 +17,7 @@ export type TCheckoutPaymentMethod = "COD" | "ONLINE_TRANSFER";
 export interface ICheckoutQuoteAddressInput {
   governorate: string;
   city: string;
+  district?: string;
 }
 
 export interface ICheckoutQuoteInput {

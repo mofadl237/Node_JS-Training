@@ -53,6 +53,7 @@ export const checkoutQuoteSchema = z
       .object({
         governorate: z.string().trim().min(2).max(60),
         city: z.string().trim().min(2).max(60),
+        district: z.string().trim().max(60).optional(),
       })
       .strict(),
     items: z

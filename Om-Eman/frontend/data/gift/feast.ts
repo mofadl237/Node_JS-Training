@@ -1,6 +1,8 @@
 import { dish } from "./ingredients";
 
 export const FeastMeals = [
+  dish("صينية شاورما لحمة بالطحينة وعيش شامي", "Beef shawarma platter with tahini and pita", "steak", "onion", "tomatoes", "parsley", "vinegar", "mixed spices", "tahini", "pita"),
+  dish("بيتزا سي فود بالجمبري والسبيط", "Prawn and squid pizza", "flour", "yeast", "oil", "tomato paste", "prawns", "squid", "garlic", "mozzarella"),
   dish("فتّة العيد باللحمة والخل والثوم", "Egyptian Eid fatteh", "beef", "rice", "bread", "stock", "garlic", "vinegar", "tomatoes", "ghee"),
   dish("ورق عنب بالكوارع", "Vine leaves with trotters", "vine leaves", "trotters", "rice", "tomatoes", "onion", "parsley", "dill", "lemon"),
   dish("موزة ضاني بالبطاطس في الفرن", "Lamb shank and potato bake", "lamb shanks", "potatoes", "onion", "garlic", "black pepper", "rosemary"),
