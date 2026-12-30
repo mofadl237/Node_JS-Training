@@ -27,25 +27,58 @@ export async function destroyUnused(url: string, exceptId?: string) {
   }
 }
 
-export async function reconcileImages(productId: string) {
-  const images = await prisma.productImage.findMany({ where: { productId }, select: { id: true, url: true } });
-  const ids = [...new Set(images.map(i => asset(i.url)).filter((id): id is string => !!id))];
+interface IPhoto { id: string; productId: string; url: string }
+
+function lookupId(url: string) {
+  if (!url.startsWith(base)) return null;
+  const path = url.slice(base.length).split(/[?#]/)[0] ?? "";
+  const versioned = /(?:^|\/)v\d+\/(.+)$/.exec(path)?.[1];
+  const original = versioned ?? path;
+  if (!/^(?:[\w-]+\/)*[\w.-]+\.[a-z0-9]+$/i.test(original)) return null;
+  return original.replace(/\.[a-z0-9]+$/i, "");
+}
+
+async function removeMissing(productId: string, rows: IPhoto[]) {
+  return prisma.$transaction(async tx => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${productId}))`;
+    const deleted = await tx.productImage.deleteMany({ where: { productId, OR: rows.map(({ id, url }) => ({ id, url })) } });
+    const next = await tx.productImage.findFirst({ where: { productId }, orderBy: [{ isPrimary: "desc" }, { sortOrder: "asc" }, { id: "asc" }] });
+    if (next && !next.isPrimary) await tx.productImage.update({ where: { id: next.id }, data: { isPrimary: true } });
+    return deleted.count;
+  });
+}
+
+export async function reconcileImages(productId?: string) {
+  if (!env.CLOUDINARY_CLOUD_NAME || !env.CLOUDINARY_API_KEY || !env.CLOUDINARY_API_SECRET) {
+    throw new ConflictError("Cloudinary unavailable", "UPLOADS_NOT_CONFIGURED");
+  }
+  let lastId = "";
   let removed = 0;
-  for (let i = 0; i < ids.length; i += 50) {
-    const batch = ids.slice(i, i + 50);
-    const response = z.object({ resources: z.array(z.object({ public_id: z.string() })), next_cursor: z.never().optional() })
-      .parse(await cloud.api.resources_by_ids(batch, { resource_type: "image", type: "upload", max_results: 100 }));
-    const found = new Set(response.resources.map(r => r.public_id));
-    const missing = images.filter(row => {
-      const id = asset(row.url);
-      return id && batch.includes(id) && !found.has(id);
+  while (true) {
+    const photos: IPhoto[] = await prisma.productImage.findMany({
+      where: { ...(productId ? { productId } : {}), id: { gt: lastId }, OR: [{ url: { startsWith: base } }, { url: "" }] },
+      select: { id: true, productId: true, url: true }, orderBy: { id: "asc" }, take: 50,
     });
-    if (missing.length) removed += await prisma.$transaction(async tx => {
-      const deleted = await tx.productImage.deleteMany({ where: { productId, OR: missing } });
-      const next = await tx.productImage.findFirst({ where: { productId }, orderBy: [{ isPrimary: "desc" }, { sortOrder: "asc" }] });
-      if (next && !next.isPrimary) await tx.productImage.update({ where: { id: next.id }, data: { isPrimary: true } });
-      return deleted.count;
-    });
+    const last = photos.at(-1);
+    if (!last) break;
+    lastId = last.id;
+    const keys = [...new Set(photos.map(row => lookupId(row.url)).filter((key): key is string => !!key))];
+    const missing = new Set(keys);
+    if (keys.length) {
+      const result = z.object({ resources: z.array(z.object({ public_id: z.string() })), next_cursor: z.never().optional() })
+        .parse(await cloud.api.resources_by_ids(keys, { resource_type: "image", type: "upload", max_results: 100 }));
+      for (const row of result.resources) missing.delete(row.public_id);
+    }
+    const groups = new Map<string, IPhoto[]>();
+    for (const row of photos) {
+      const key = lookupId(row.url);
+      if (row.url && (!key || !missing.has(key))) continue;
+      const group = groups.get(row.productId) ?? [];
+      group.push(row);
+      groups.set(row.productId, group);
+    }
+    for (const [id, rows] of groups) removed += await removeMissing(id, rows);
+    if (photos.length < 50) break;
   }
   return { removed };
 }
