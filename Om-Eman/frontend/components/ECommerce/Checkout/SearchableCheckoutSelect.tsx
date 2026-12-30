@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useLayoutEffect, useId, useMemo, useRef, useState } from "react";
+import { memo, useId, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import type { IEgyptAddressOption } from "@/interface";
 import { normalizeLocationName, searchEgyptAddressOptions } from "@/lib/egyptAddresses";
@@ -10,6 +10,7 @@ import type { TLocationComboItem } from "./locationCombobox.types";
 
 interface IProps {
   id: string;
+  nextFieldId?: string;
   options: readonly IEgyptAddressOption[];
   value: string;
   fallbackValue?: string;
@@ -26,6 +27,7 @@ interface IProps {
 
 const CheckoutLocationCombobox = ({
   id,
+  nextFieldId,
   options,
   value,
   fallbackValue,
@@ -59,18 +61,23 @@ const CheckoutLocationCombobox = ({
     return { items, exact };
   }, [options, query, onCustomValue, isOpen]);
 
-  useLayoutEffect(() => {
-    if (isOpen || !advance.current) return;
-    advance.current = false;
-    inputRef.current?.blur();
-  }, [isOpen]);
+  const finishSelection = () => {
+    setIsOpen(false);
+    setQuery("");
+    requestAnimationFrame(() => {
+      advance.current = false;
+      if (!inputRef.current) return;
+      if (nextFieldId) document.getElementById(nextFieldId)?.focus();
+      else inputRef.current.blur();
+    });
+  };
 
   const choose = (item?: TLocationComboItem) => {
     if (!item) return;
     advance.current = true;
     if (item.kind === "custom") onCustomValue?.(query.trim());
     else onChange(item.option.value);
-    setIsOpen(false);
+    finishSelection();
   };
 
   const handleBlur = () => {
@@ -140,7 +147,7 @@ const CheckoutLocationCombobox = ({
         onToggle={() => (isOpen ? setIsOpen(false) : open())}
         options={options}
         selectedId={value}
-        onSelectId={id => { setIsOpen(false); setQuery(""); onChange(id); }}
+        onSelectId={id => { advance.current = true; onChange(id); finishSelection(); }}
       />
       {isOpen ? (
         <CheckoutLocationListbox

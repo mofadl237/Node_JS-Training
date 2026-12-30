@@ -90,6 +90,7 @@ const EgyptAddressSelector = ({ form }: IProps) => {
       >
         <SearchableCheckoutSelect
           id="checkout-governorate"
+          nextFieldId="checkout-city"
           options={governorates}
           value={selection.governorateId}
           fallbackValue={values.governorate}
@@ -112,6 +113,7 @@ const EgyptAddressSelector = ({ form }: IProps) => {
         <SearchableCheckoutSelect
           key={selection.governorateId || "empty"}
           id="checkout-city"
+          nextFieldId="checkout-district"
           options={districts}
           value={selection.districtId}
           fallbackValue={values.city}
@@ -136,6 +138,7 @@ const EgyptAddressSelector = ({ form }: IProps) => {
         <SearchableCheckoutSelect
           key={selection.districtId || values.city}
           id="checkout-district"
+          nextFieldId="checkout-street"
           options={shiyakhas}
           value={selection.shiyakhaId}
           fallbackValue={values.district}
