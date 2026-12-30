@@ -6,14 +6,15 @@ const decimal = z.string().regex(/^\d{1,14}(?:\.\d{1,4})?$/);
 const positive = decimal.refine(value => /[1-9]/.test(value));
 const identity = {
   nameAr: z.string().trim().min(1).max(200), descriptionAr: z.string().trim().max(4000),
+  nameEn: z.string().trim().max(200).optional(), descriptionEn: z.string().trim().max(4000).optional(),
   primarySubcategoryId: id, images: z.array(z.url().regex(/^https:\/\/res\.cloudinary\.com\//)).max(10),
   publish: z.boolean(), slug: z.string().max(200).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).optional(),
-  sku: z.string().trim().min(1).max(100).optional(),
 };
 const parts = z.array(z.strictObject({ id, quantity: positive, missingCost: decimal.optional() }))
   .min(1).max(100).refine(rows => new Set(rows.map(row => row.id)).size === rows.length);
 export const buildSchema = z.discriminatedUnion("mode", [
   z.strictObject({ ...identity, mode: z.literal("product"), sellingPrice: positive,
+    sku: z.string().trim().min(1).max(100).optional(),
     costPrice: decimal.optional(), compareAtPrice: positive.optional(),
     sizeValue: positive, sizeUnit: z.enum(sizeUnits) }),
   z.strictObject({ ...identity, mode: z.literal("bundle"), sellingPrice: positive, parts }),

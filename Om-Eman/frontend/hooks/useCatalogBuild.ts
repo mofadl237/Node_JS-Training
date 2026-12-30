@@ -22,9 +22,10 @@ export function useCatalogBuild(bundle: boolean, bundleId: string | undefined, r
     const parts = rows.map(row => ({ id: row.id, quantity: decimal(row.quantity),
       ...(row.missingCost ? { missingCost: decimal(row.missingCost) } : {}) }));
     const input = buildSchema.safeParse(bundleId ? { mode: "edit", bundleId, parts, sellingPrice } : {
-      nameAr: text("name"), descriptionAr: text("description"), primarySubcategoryId: text("sub"),
-      sku: text("sku") || undefined, slug: text("slug") || undefined, publish: data.has("publish"), images: [], sellingPrice,
-      ...(bundle ? { mode: "bundle", parts } : { mode: "product", sizeValue: decimal(text("size")), sizeUnit: text("unit"),
+      nameAr: text("nameAr"), nameEn: text("nameEn"), primarySubcategoryId: text("sub"),
+      descriptionAr: text("descriptionAr"), descriptionEn: text("descriptionEn"),
+      slug: text("slug") || undefined, publish: data.has("publish"), images: [], sellingPrice,
+      ...(bundle ? { mode: "bundle", parts } : { mode: "product", sku: text("sku") || undefined, sizeValue: decimal(text("size")), sizeUnit: text("unit"),
         costPrice: decimal(text("cost")) || undefined, compareAtPrice: decimal(text("list")) || undefined }),
     });
     if (!input.success) { toast.error(t("invalid")); return; }

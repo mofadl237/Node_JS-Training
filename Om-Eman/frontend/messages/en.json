@@ -950,9 +950,12 @@
     }
   },
   "builder": {
+    "bundleLink": "Customize bundle link (optional)",
+    "lineCost": "Line cost", "originalTotal": "Total original price", "bundleCost": "Bundle cost",
+    "saving": "Customer saves {amount} {currency} ({percent}%) off original prices",
     "product": "Add product", "bundle": "Add bundle", "edit": "Bundle contents and pricing", "name": "Arabic name", "sub": "Choose a subcategory",
     "description": "Description", "photos": "First photo is the cover (up to 10, 5 MB each)", "auto": "Customize automatic SKU and slug",
-    "search": "Find a product by name, SKU or barcode and pick a size", "empty": "No other matching packages", "qty": "Quantity", "remove": "Remove",
+    "search": "Find a product by name and pick a size", "empty": "No other matching packages", "qty": "Quantity", "remove": "Remove",
     "fill": "Save missing unit cost", "size": "Package size", "original": "Original price", "sale": "Selling price", "publish": "Publish now",
     "draft": "Saved as draft until the owner records the cost.", "save": "Save", "saved": "Saved successfully", "low": "Selling price is below cost.",
     "invalid": "Check name, category, quantities and prices (up to 4 decimal places).", "missing": "The owner needs to record missing costs first.",

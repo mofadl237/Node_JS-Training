@@ -11,6 +11,7 @@ async function createIdentity(tx: ITx, input: Exclude<IBuild, { mode: "edit" }>)
   const { primarySubcategoryId, nameAr, descriptionAr, publish, mode } = input;
   const sub = await tx.subcategory.findFirstOrThrow({ where: { id: primarySubcategoryId, isActive: true } });
   const data = buildCreateData({ primarySubcategoryId, nameAr, descriptionAr: descriptionAr || null,
+    nameEn: input.nameEn || null, descriptionEn: input.descriptionEn || null,
     slug: input.slug ?? `${mode}-${randomUUID().slice(0, 13)}`,
     productType: mode === "product" ? "FINISHED" : "PREDEFINED_BUNDLE",
     status: publish ? "ACTIVE" : "DRAFT", publishedAt: publish ? new Date() : null,
@@ -57,7 +58,7 @@ export function saveBuild(input: IBuild, employee: { id: string; role: string })
       await tx.productPackage.update({ where: { id: existing.id }, data: { sellingPrice, ...prices } });
     } else {
       await tx.productPackage.create({ data: {
-        productId: product.id, sku: (input.mode !== "edit" && input.sku) || `OE-${product.id.toUpperCase()}`,
+        productId: product.id, sku: (input.mode === "product" && input.sku) || `OE-${product.id.toUpperCase()}`,
         sellingPrice, ...prices, sizeValue: input.mode === "product" ? input.sizeValue : "1",
         sizeUnit: input.mode === "product" ? input.sizeUnit : "PACK", isPublished: input.mode !== "edit" && input.publish,
       } });
