@@ -15,6 +15,8 @@ export type IGuestAddressInput = IAddressSnapshotInput;
 export type TCheckoutPaymentMethod = "COD" | "ONLINE_TRANSFER";
 
 export interface ICheckoutQuoteAddressInput {
+  centerId?: string | undefined;
+  villageId?: string | undefined;
   governorate: string;
   city: string;
   district?: string;

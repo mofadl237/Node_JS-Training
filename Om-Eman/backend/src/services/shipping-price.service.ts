@@ -25,13 +25,17 @@ async function hasPricingTable(client: ITransactionClient): Promise<boolean> {
 }
 
 async function childLocation(client: ITransactionClient, datasetId: string, parentId: string,
-  type: "DISTRICT" | "SHIYAKHA", name: string) {
+  type: "DISTRICT" | "SHIYAKHA", name: string, selectedId?: string) {
   const term = { equals: name.trim(), mode: "insensitive" } as const;
   const matches = await client.location.findMany({
-    where: { datasetId, parentId, type, isActive: true, OR: [{ nameAr: term }, { nameEn: term }] },
+    where: { datasetId, parentId, type, isActive: true, ...(selectedId ? { id: selectedId } : {}),
+      OR: [{ nameAr: term }, { nameEn: term }] },
     select: { id: true }, take: 2,
   });
-  return matches.length === 1 ? matches[0]?.id : undefined;
+  if (matches.length > 1 || (selectedId && !matches.length)) {
+    throw new BadRequestError("Select the shipping area again", "INVALID_SHIPPING_LOCATION");
+  }
+  return matches[0]?.id;
 }
 
 export async function resolveShippingPrice(
@@ -39,6 +43,8 @@ export async function resolveShippingPrice(
   governorate: string,
   city: string,
   district?: string,
+  centerId?: string,
+  villageId?: string,
 ): Promise<IResolvedShippingPrice> {
   if (!(await hasPricingTable(client))) {
     const tariff = await resolveShippingTariff(client, governorate, city);
@@ -69,10 +75,12 @@ export async function resolveShippingPrice(
     etaMaxDays: config.etaMaxDays,
     source: "BASE",
   };
+  if (!match && (centerId || villageId)) throw new BadRequestError("Invalid governorate", "INVALID_SHIPPING_LOCATION");
   if (!match) return price;
-  const center = await childLocation(client, match.datasetId, match.locationId, "DISTRICT", city);
+  const center = await childLocation(client, match.datasetId, match.locationId, "DISTRICT", city, centerId);
+  if (villageId && (!center || !district?.trim())) throw new BadRequestError("Invalid village", "INVALID_SHIPPING_LOCATION");
   const village = center && district?.trim()
-    ? await childLocation(client, match.datasetId, center, "SHIYAKHA", district) : undefined;
+    ? await childLocation(client, match.datasetId, center, "SHIYAKHA", district, villageId) : undefined;
   const path = [match.locationId, center, village].filter((id): id is string => !!id);
   const rules = await client.governorateShippingPrice.findMany({
     where: { configId: config.id, locationId: { in: path }, isActive: true },

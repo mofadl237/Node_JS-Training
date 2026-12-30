@@ -11,6 +11,7 @@ import {
   allocateDocumentNumber,
 } from "./document-number.service.js";
 import { sendNewOrderNotification } from "./order-notification-email.js";
+import { notifyGuestReceipt } from "./guest-receipt-email.js";
 import { reserveInvoiceContact } from "./invoice-contact.js";
 import { ACCOUNT_CHECKOUT, notifyCustomerOrder, type ICheckoutAccount } from "./customer-order-email.js";
 import {
@@ -276,7 +277,7 @@ export async function createGuestOrder(
         orderId: order.id,
         customerName: [input.firstName, input.lastName].filter(Boolean).join(" ") || input.recipientName,
         phone,
-        email: input.email,
+        email: account?.email ?? input.email,
         address: input.address,
         recipientName: input.recipientName,
         items: preparedItems.map((item) => ({
@@ -292,8 +293,6 @@ export async function createGuestOrder(
     };
   });
 
-  if (account) notifyCustomerOrder(transactionResult.result.orderId, "RECEIVED");
-
   void sendNewOrderNotification(transactionResult.notification).catch((error) => {
     logger.warn("Order notification email failed", {
       orderNumber: transactionResult.result.orderNumber,
@@ -301,5 +300,7 @@ export async function createGuestOrder(
     });
   });
 
+  if (account?.email) notifyCustomerOrder(transactionResult.result.orderId, "RECEIVED");
+  else if (input.email) notifyGuestReceipt(input.email, transactionResult.result);
   return transactionResult.result;
 }

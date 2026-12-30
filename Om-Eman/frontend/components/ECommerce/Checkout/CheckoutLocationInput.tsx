@@ -4,6 +4,7 @@ import type { KeyboardEvent, RefObject } from "react";
 import { ChevronDown, Search } from "lucide-react";
 import { Input } from "@/components/ui/Input";
 import { cn } from "@/lib/utils";
+import type { IEgyptAddressOption } from "@/interface";
 
 interface IProps {
   id: string;
@@ -23,6 +24,9 @@ interface IProps {
   onChange: (value: string) => void;
   onKeyDown: (event: KeyboardEvent<HTMLInputElement>) => void;
   onToggle: () => void;
+  options: readonly IEgyptAddressOption[];
+  selectedId: string;
+  onSelectId: (id: string) => void;
 }
 
 const CheckoutLocationInput = ({
@@ -43,6 +47,7 @@ const CheckoutLocationInput = ({
   onChange,
   onKeyDown,
   onToggle,
+  options, selectedId, onSelectId,
 }: IProps) => (
   <div className="relative">
     <Input
@@ -73,7 +78,15 @@ const CheckoutLocationInput = ({
       aria-hidden
       className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-ink-soft"
     />}
-    <button
+    {options.length ? <div className="absolute end-0 top-0 grid h-full w-11 place-items-center rounded-md focus-within:ring-2 focus-within:ring-primary">
+      <ChevronDown aria-hidden className="size-4 text-primary" />
+      <select aria-label={placeholder} value={selectedId} disabled={disabled}
+        className="absolute inset-0 size-full cursor-pointer text-base opacity-0"
+        onChange={event => onSelectId(event.target.value)}>
+        <option value="" disabled>{placeholder}</option>
+        {options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+      </select>
+    </div> : <button
       type="button"
       tabIndex={-1}
       disabled={disabled}
@@ -86,7 +99,7 @@ const CheckoutLocationInput = ({
         aria-hidden
         className={cn("size-4 motion-safe:transition-transform duration-150", isOpen && "rotate-180 text-primary")}
       />
-    </button>
+    </button>}
   </div>
 );
 

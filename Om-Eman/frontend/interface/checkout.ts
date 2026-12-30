@@ -10,6 +10,8 @@ export type TPaymentStatus =
   | "CANCELED";
 
 export interface ICheckoutAddress {
+  centerId?: string;
+  villageId?: string;
   governorate: string;
   city: string;
   district?: string;
@@ -46,6 +48,8 @@ export interface IGuestCheckoutPayload {
 }
 
 export interface ICheckoutQuoteAddress {
+  centerId?: string;
+  villageId?: string;
   governorate: string;
   city: string;
   district?: string;

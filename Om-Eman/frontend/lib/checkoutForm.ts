@@ -48,6 +48,8 @@ export const toCheckoutPayload = (
     address: {
       governorate: form.address.governorate,
       city: form.address.city,
+      ...(form.address.centerId ? { centerId: form.address.centerId } : {}),
+      ...(form.address.villageId ? { villageId: form.address.villageId } : {}),
       street: form.address.street,
       ...(district ? { district } : {}),
       ...(building ? { building } : {}),

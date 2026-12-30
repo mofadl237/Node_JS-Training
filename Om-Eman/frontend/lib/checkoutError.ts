@@ -12,6 +12,7 @@ const CHECKOUT_ERROR_KEYS: Record<string, string> = {
   PACKAGE_NOT_SALEABLE: "checkout.errors.packageNotSaleable",
   PACKAGE_OUT_OF_STOCK: "checkout.errors.packageOutOfStock",
   SHIPPING_AREA_NOT_CONFIGURED: "checkout.errors.shippingAreaNotConfigured",
+  INVALID_SHIPPING_LOCATION: "checkout.reselectLocation",
   SHIPPING_PRICING_NOT_CONFIGURED: "checkout.shippingUnavailable",
   COUPON_INVALID: "checkout.errors.couponInvalid",
   COUPON_NOT_ACTIVE: "checkout.errors.couponNotActive",

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo } from "react";
 import { useWatch, type UseFormReturn } from "react-hook-form";
 import type { IEgyptLocation } from "@/interface";
 import {
@@ -21,17 +21,19 @@ export const useEgyptAddressSelection = ({ form, locations }: IProps) => {
   const governorate = useWatch({ control: form.control, name: "address.governorate" }) ?? "";
   const city = useWatch({ control: form.control, name: "address.city" }) ?? "";
   const district = useWatch({ control: form.control, name: "address.district" }) ?? "";
-  const [selectedDistrictId, setSelectedDistrictId] = useState("");
+  const centerId = useWatch({ control: form.control, name: "address.centerId" });
+  const villageId = useWatch({ control: form.control, name: "address.villageId" });
 
   const selection = useMemo(
-    () => resolveEgyptAddressSelection(locations, { governorate, city, district }, selectedDistrictId),
-    [city, district, governorate, locations, selectedDistrictId],
+    () => resolveEgyptAddressSelection(locations, { governorate, city, district }, centerId, villageId),
+    [city, district, governorate, locations, centerId, villageId],
   );
 
   const handleGovernorateChange = useCallback(
     (id: string) => {
       if (id === selection.governorateId) return;
-      setSelectedDistrictId("");
+      form.setValue("address.centerId", "");
+      form.setValue("address.villageId", "");
       const values = toEgyptAddressFormValues(locations, {
         ...EMPTY_EGYPT_ADDRESS_SELECTION,
         governorateId: id,
@@ -50,7 +52,8 @@ export const useEgyptAddressSelection = ({ form, locations }: IProps) => {
   const handleDistrictChange = useCallback(
     (id: string, customValue?: string) => {
       if (id ? id === selection.districtId : customValue === city) return;
-      setSelectedDistrictId(id);
+      form.setValue("address.centerId", id, { shouldDirty: true });
+      form.setValue("address.villageId", "");
       if (customValue) {
         form.setValue("address.city", cleanCustomValue(customValue), {
           shouldDirty: true,
@@ -83,6 +86,7 @@ export const useEgyptAddressSelection = ({ form, locations }: IProps) => {
             districtId: selection.districtId,
             shiyakhaId: id,
           }).district;
+      form.setValue("address.villageId", id, { shouldDirty: true });
       form.setValue("address.district", value, {
         shouldDirty: true,
         shouldValidate: true,

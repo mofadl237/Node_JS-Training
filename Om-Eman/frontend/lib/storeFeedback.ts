@@ -55,7 +55,9 @@ export function feedback(cue: TCue) {
       case "open": return note(ctx, 392, 0, 0.17, 0.04, 659);
       case "close": return note(ctx, 659, 0, 0.14, 0.035, 392);
       case "photo": return note(ctx, 280, 0, 0.18, 0.03, 560);
-      case "package": return note(ctx, 587, 0, 0.16, 0.045, 740);
+      case "package":
+        note(ctx, 392, 0, 0.18, 0.028);
+        return note(ctx, 587, 0.05, 0.22, 0.018);
       case "quantity": return note(ctx, 988, 0, 0.13, 0.035, 1175);
       case "remove":
         note(ctx, 440, 0, 0.2, 0.042);

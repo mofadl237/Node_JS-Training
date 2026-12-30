@@ -29,6 +29,8 @@ export interface IOrderTotals {
 }
 
 export interface IAddressSnapshotInput {
+  centerId?: string | undefined;
+  villageId?: string | undefined;
   governorate: string;
   city: string;
   district?: string;
@@ -105,7 +107,8 @@ export async function computeCheckoutTotals(
   const couponBase = nonNegative(
     params.subtotal.minus(onlineProduct.onlinePaymentProductDiscount),
   );
-  const shipping = await resolveShippingPrice(tx, params.address.governorate, params.address.city, params.address.district);
+  const { governorate, city, district, centerId, villageId } = params.address;
+  const shipping = await resolveShippingPrice(tx, governorate, city, district, centerId, villageId);
   const requested = await resolveCoupon(
     tx,
     params.couponCode,

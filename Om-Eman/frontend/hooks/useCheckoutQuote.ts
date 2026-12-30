@@ -10,6 +10,8 @@ interface IProps {
   governorate: string;
   city: string;
   district?: string;
+  centerId?: string;
+  villageId?: string;
   items: ICheckoutItem[];
   couponCode?: string;
   paymentMethod: TCheckoutPaymentMethod;
@@ -20,6 +22,7 @@ export const useCheckoutQuote = ({
   governorate,
   city,
   district,
+  centerId, villageId,
   items,
   couponCode,
   paymentMethod,
@@ -30,6 +33,8 @@ export const useCheckoutQuote = ({
   const [quote, setQuote] = useState<ICheckoutQuote | null>(null);
   const [errorKey, setErrorKey] = useState<string | undefined>(undefined);
   const [isExpired, setIsExpired] = useState(false);
+  const area = JSON.stringify([governorate, city, district, centerId, villageId]);
+  const [resolvedArea, setResolvedArea] = useState("");
 
   const refresh = useCallback(() => {
     if (
@@ -49,7 +54,8 @@ export const useCheckoutQuote = ({
     setIsExpired(false);
 
     void getQuote({
-      address: { governorate: governorate.trim(), city: city.trim(), ...(district?.trim() ? { district: district.trim() } : {}) },
+      address: { governorate: governorate.trim(), city: city.trim(), ...(district?.trim() ? { district: district.trim() } : {}),
+        ...(centerId ? { centerId } : {}), ...(villageId ? { villageId } : {}) },
       items,
       ...(couponCode ? { couponCode } : {}),
       paymentMethod,
@@ -57,24 +63,26 @@ export const useCheckoutQuote = ({
     }).unwrap()
       .then((result) => {
         if (sequence.current !== current) return;
+        setResolvedArea(area);
         setQuote(result);
       })
       .catch((error) => {
         if (sequence.current !== current) return;
         setQuote(null);
+        setResolvedArea(area);
         setErrorKey(
           isApiError(error)
             ? resolveCheckoutErrorKey(error, "checkout.loadFailed")
             : "checkout.errors.networkUnclear",
         );
       });
-  }, [city, district, couponCode, getQuote, governorate, items, onlinePaymentMethodId, paymentMethod]);
+  }, [area, centerId, villageId, city, district, couponCode, getQuote, governorate, items, onlinePaymentMethodId, paymentMethod]);
 
   useEffect(() => {
     sequence.current += 1;
-    const timer = window.setTimeout(refresh, 250);
+    const timer = window.setTimeout(refresh, centerId || villageId ? 60 : 250);
     return () => window.clearTimeout(timer);
-  }, [refresh]);
+  }, [refresh, centerId, villageId]);
 
   useEffect(() => {
     if (!quote) return;
@@ -89,11 +97,12 @@ export const useCheckoutQuote = ({
     return () => window.clearTimeout(timer);
   }, [quote]);
 
+  const pendingArea = area !== resolvedArea;
   return {
-    quote,
-    isLoading: mutation.isLoading,
-    errorKey,
-    isExpired,
+    quote: pendingArea ? null : quote,
+    isLoading: mutation.isLoading || (pendingArea && city.trim().length >= 2 && governorate.trim().length >= 2 && items.length > 0),
+    errorKey: pendingArea ? undefined : errorKey,
+    isExpired: !pendingArea && isExpired,
     refresh,
   };
 };

@@ -35,7 +35,7 @@ const CheckoutContent = ({ cart, onlinePaymentOptions, onOrderPlaced }: IProps) 
   const [couponCode, setCouponCode] = useState<string | undefined>(undefined);
   const [proofSelection, setProofSelection] = useState<IProofSelection | null>(null);
   const [transactionReference, setTransactionReference] = useState("");
-  const { form, items, hasInvalidItems, governorate, city, district, paymentMethod, onlinePaymentMethodId } = useCheckoutForm({
+  const { form, items, hasInvalidItems, governorate, city, district, centerId, villageId, paymentMethod, onlinePaymentMethodId } = useCheckoutForm({
     lines: cart.lines,
   });
   const handleCouponChange = useCallback((nextCouponCode?: string) => {
@@ -48,6 +48,7 @@ const CheckoutContent = ({ cart, onlinePaymentOptions, onOrderPlaced }: IProps) 
     isExpired,
     refresh: refreshQuote,
   } = useCheckoutQuote({
+    centerId, villageId,
     governorate,
     city,
     district,
@@ -57,6 +58,7 @@ const CheckoutContent = ({ cart, onlinePaymentOptions, onOrderPlaced }: IProps) 
     onlinePaymentMethodId,
   });
   const onlinePreview = useCheckoutQuote({
+    centerId, villageId,
     governorate,
     city,
     district,
@@ -98,6 +100,13 @@ const CheckoutContent = ({ cart, onlinePaymentOptions, onOrderPlaced }: IProps) 
           <CheckoutStepper activeStep={activeStep} />
           <CheckoutItems lines={cart.lines} />
           <CheckoutAddressForm form={form} />
+          <CheckoutShipping
+            governorate={governorate}
+            city={city}
+            isLoading={isQuoteLoading}
+            quote={quote}
+            errorKey={displayedQuoteErrorKey}
+          />
           <CheckoutPaymentMethod
             form={form}
             isDisabled={isSubmitting}
@@ -110,13 +119,6 @@ const CheckoutContent = ({ cart, onlinePaymentOptions, onOrderPlaced }: IProps) 
             methodId={onlinePaymentMethodId} disabled={isSubmitting} onFileChange={(file) => setProofSelection(file && quote ? { file, quoteId: quote.quoteId } : null)} onReferenceChange={setTransactionReference} /> : null}
         </div>
         <div className="space-y-6">
-          <CheckoutShipping
-            governorate={governorate}
-            city={city}
-            isLoading={isQuoteLoading}
-            quote={quote}
-            errorKey={displayedQuoteErrorKey}
-          />
           <CheckoutCoupon
             couponCode={couponCode}
             quote={quote}

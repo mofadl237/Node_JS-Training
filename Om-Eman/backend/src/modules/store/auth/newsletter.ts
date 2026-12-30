@@ -4,6 +4,7 @@ import { prisma } from "../../../config/prisma.js";
 import { env } from "../../../config/env.js";
 import { sendEmail, isEmailConfigured } from "../../../config/email.js";
 import { ConflictError, ValidationError } from "../../../shared/errors.js";
+import { renderEmailLayout, renderEmailText, type IEmailLayoutInput } from "./email-layout.js";
 
 export const newsletterSchema = z.strictObject({ email: z.string().trim().email().max(254).toLowerCase(), code: z.string().regex(/^\d{6}$/).optional() });
 const hash = (email: string, code: string) => createHmac("sha256", env.JWT_SECRET).update(`newsletter:${email}:${code}`).digest("hex");
@@ -17,8 +18,17 @@ export async function newsletter({ email, code }: z.infer<typeof newsletterSchem
       VALUES (${email},${digest},now()+interval '10 minutes') ON CONFLICT (email) DO UPDATE
       SET digest=excluded.digest,expires=excluded.expires,attempts=0 WHERE "NewsletterConfirmation".expires < now()+interval '9 minutes'`;
     if (!changed) return { subscribed: false, reused: true };
-    if (!await sendEmail({ to: email, subject: "تأكيد الاشتراك في عروض أم إيمان",
-      text: `كود اشتراكك في عروض أم إيمان: ${pin} صالح لمدة ١٠ دقايق. لو مش إنت اللي طلبته تجاهل الرسالة.` })) {
+    const layout: IEmailLayoutInput = {
+      locale: "ar", brand: "عطارة أم إيمان", heading: "فاضل خطوة ونبقى عيلة واحدة 🌿",
+      preheader: "كود تأكيد اشتراكك في عروض عطارة أم إيمان صالح لمدة ١٠ دقايق.",
+      greeting: "نوّرتنا!", verificationCode: pin,
+      paragraphs: ["عشان عروضنا توصلك، اضغط مطوّلًا على الكود وانسخه، وارجع لنفس صفحة المتجر والصقه هناك. الكود صالح لمدة ١٠ دقايق."],
+      ctaLabel: "زيارة عطارة أم إيمان", ctaUrl: `${env.FRONTEND_URL.replace(/\/+$/, "")}/ar`,
+      fallbackLabel: "رابط المتجر:", notes: ["لو مش إنت اللي طلبت الاشتراك، تجاهل الرسالة ومش هنفعّل الاشتراك."],
+      footer: "دي رسالة تأكيد اشتراكك في عروض أم إيمان.",
+    };
+    if (!await sendEmail({ to: email, subject: "كود تأكيد الاشتراك في عروض أم إيمان",
+      text: renderEmailText(layout), html: renderEmailLayout(layout) })) {
       await prisma.$executeRaw`UPDATE "NewsletterConfirmation" SET expires=now() WHERE email=${email} AND digest=${digest}`;
       throw new ConflictError("Email unavailable", "SMTP_UNAVAILABLE");
     }

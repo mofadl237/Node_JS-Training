@@ -20,6 +20,7 @@ export const resolveEgyptAddressSelection = (
   locations: readonly IEgyptLocation[],
   values: IEgyptAddressFormValues,
   selectedDistrictId?: string,
+  selectedVillageId?: string,
 ): IEgyptAddressSelection => {
   const governorate = findEgyptLocationByName(locations, values.governorate, "governorate");
   if (!governorate) return EMPTY_EGYPT_ADDRESS_SELECTION;
@@ -32,7 +33,8 @@ export const resolveEgyptAddressSelection = (
     return { governorateId: governorate.id, districtId: "", shiyakhaId: "" };
   }
 
-  const shiyakha = findEgyptLocationByName(
+  const village = selectedVillageId ? getEgyptLocation(locations, selectedVillageId) : undefined;
+  const shiyakha = village?.parentId === district.id && village.nameAr === values.district ? village : findEgyptLocationByName(
     locations,
     values.district,
     "shiyakha",

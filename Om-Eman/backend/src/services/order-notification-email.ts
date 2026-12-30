@@ -1,9 +1,11 @@
-import { sendEmail } from "../config/email.js";
+import { setTimeout as delay } from "node:timers/promises";
+import { isEmailConfigured, sendEmail } from "../config/email.js";
+import { logger } from "../utils/logger/index.js";
 import { env } from "../config/env.js";
 import { renderEmailLayout, renderEmailText } from "../modules/store/auth/email-layout.js";
 import type { IGuestCheckoutInput, IGuestCheckoutResult } from "./checkout-contracts.js";
 
-const NOTIFY_TO = "mfdl5096@gmail.com";
+const NOTIFY_TO = env.ORDER_NOTIFICATION_EMAIL || "mfdl5096@gmail.com";
 
 export interface INotifyItem {
   name: string;
@@ -42,6 +44,10 @@ const formatAddress = (address: IGuestCheckoutInput["address"]): string =>
 export async function sendNewOrderNotification(
   input: IOrderNotificationInput,
 ): Promise<void> {
+  if (!isEmailConfigured) {
+    logger.warn("Owner notification skipped: email not configured", { orderNumber: input.orderNumber });
+    return;
+  }
   const itemsText = input.items
     .map(
       (item, index) =>
@@ -75,17 +81,25 @@ export async function sendNewOrderNotification(
     heading: `طلب جديد #${input.orderNumber}`,
     greeting: "مرحبًا،",
     paragraphs,
-    ctaLabel: "فتح لوحة التحكم",
-    ctaUrl: `${env.FRONTEND_URL.replace(/\/$/, "")}/ar/dashboard/orders`,
+    ctaLabel: "فتح تفاصيل الطلب",
+    ctaUrl: `${env.FRONTEND_URL.replace(/\/$/, "")}/ar/dashboard/orders/${encodeURIComponent(input.orderId)}`,
     fallbackLabel: "رابط لوحة التحكم:",
     notes: [`معرّف الطلب: ${input.orderId}`],
     footer: "هذه رسالة إشعار تلقائية من متجر أم إيمان.",
   };
 
-  await sendEmail({
+  const message = {
     to: NOTIFY_TO,
     subject,
     text: renderEmailText(layoutInput),
     html: renderEmailLayout(layoutInput),
-  });
+  };
+  for (const wait of [0, 5000, 30000]) {
+    if (wait) await delay(wait);
+    if (await sendEmail(message)) {
+      logger.info("Owner order notification accepted by SMTP", { orderNumber: input.orderNumber });
+      return;
+    }
+  }
+  throw new Error("Owner order notification failed after three attempts");
 }

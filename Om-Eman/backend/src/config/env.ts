@@ -17,6 +17,7 @@ export interface IEnvConfig {
   readonly LOG_LEVEL: ELogLevel;
   readonly LOG_FILE: string;
   readonly EMAIL_ENABLED: boolean;
+  readonly ORDER_NOTIFICATION_EMAIL: string;
   readonly SMTP_HOST: string;
   readonly SMTP_PORT: number;
   readonly SMTP_SECURE: boolean;
@@ -115,6 +116,7 @@ export const env: Readonly<IEnvConfig> = Object.freeze({
   LOG_LEVEL: getLogLevel(),
   LOG_FILE: process.env.LOG_FILE || "logs/app.log",
   EMAIL_ENABLED: getBoolean("EMAIL_ENABLED", false),
+  ORDER_NOTIFICATION_EMAIL: getOptionalEnv("ORDER_NOTIFICATION_EMAIL", "").trim(),
   SMTP_HOST: process.env.SMTP_HOST || "smtp.gmail.com",
   SMTP_PORT: smtpPort,
   SMTP_SECURE: getBoolean("SMTP_SECURE", smtpPort === 465),

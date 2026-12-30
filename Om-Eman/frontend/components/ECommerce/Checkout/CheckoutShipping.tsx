@@ -3,7 +3,7 @@
 import { memo } from "react";
 import { useTranslations } from "next-intl";
 import CheckoutFocusSection from "@/components/ECommerce/Checkout/CheckoutFocusSection";
-import { PriceTag } from "@/components/shared/PriceTag";
+import { formatPriceAmount } from "@/lib/price";
 import { Skeleton } from "@/components/ui/Skeleton";
 import type { ICheckoutQuote } from "@/interface";
 
@@ -44,7 +44,9 @@ const CheckoutShipping = ({
   } else if (quote) {
     content = (
       <div className="space-y-2">
-        <PriceTag price={quote.effectiveShipping} />
+        <p key={quote.effectiveShipping} className="rounded-xl bg-primary/10 p-3 text-xl font-bold tabular-nums text-primary motion-safe:animate-page-in">
+          <bdi>{formatPriceAmount(quote.effectiveShipping)}</bdi> {t("common.currencyEgp")}
+        </p>
         {quote.freeShippingApplied ? (
           <p className="text-sm text-success">
             {t("checkout.freeShippingApplied")}

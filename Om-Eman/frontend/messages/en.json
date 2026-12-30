@@ -266,6 +266,7 @@
     "newsletter": {
       "eyebrow": "Deals & goodies",
       "pin": "Enter the 6-digit code we emailed you within 10 minutes.", "confirm": "Confirm subscription",
+      "paste": "Paste code",
       "back": "Request another code", "wrongCode": "Check your code or request another one.",
       "invalidEmail": "Enter a complete email address.",
       "reused": "Your last code is still valid. Check your inbox or spam folder, or request another code after a minute.",
@@ -519,6 +520,7 @@
     "selectGovernorate": "Select governorate",
     "selectCity": "Select city or markaz",
     "selectDistrict": "Select district, village or shiyakha",
+    "reselectLocation": "Choose the city and neighborhood or village from the dropdown to get the correct rate.",
     "searchGovernorate": "Search governorates",
     "searchCity": "Search cities and markazes",
     "searchDistrict": "Search districts, villages and shiyakhas",

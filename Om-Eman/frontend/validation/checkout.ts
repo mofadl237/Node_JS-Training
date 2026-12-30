@@ -6,7 +6,9 @@ const DECIMAL_STRING_PATTERN = /^\d+(\.\d{1,4})?$/;
 
 export const decimalStringSchema = z.string().regex(DECIMAL_STRING_PATTERN);
 
+const areaIds = { centerId: z.string().trim().max(150).optional(), villageId: z.string().trim().max(150).optional() };
 export const checkoutAddressSchema = z.object({
+  ...areaIds,
   governorate: z.string("governorate is required").trim().min(2).max(60),
   city: z.string("city is required").trim().min(2).max(60),
   district: z.string().trim().max(60).optional(),
@@ -59,6 +61,7 @@ export const checkoutQuoteSchema = z
   .object({
     address: z
       .object({
+        ...areaIds,
         governorate: z.string().trim().min(2).max(60),
         city: z.string().trim().min(2).max(60),
         district: z.string().trim().max(60).optional(),

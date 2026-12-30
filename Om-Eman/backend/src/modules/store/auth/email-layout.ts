@@ -23,6 +23,7 @@ export interface IEmailLayoutInput {
   heading: string;
   greeting: string;
   paragraphs: readonly string[];
+  verificationCode?: string;
   summary?: { title: string; detail: string; total: string };
   ctaLabel: string;
   ctaUrl: string;
@@ -57,6 +58,9 @@ export function renderEmailLayout(input: IEmailLayoutInput): string {
   const body = [
     paragraph(input.greeting, COLORS.ink, 16),
     ...input.paragraphs.map((text) => paragraph(text, COLORS.ink, 16)),
+    input.verificationCode ? `<div dir="ltr" style="text-align:center;background:${COLORS.surface2};border:1px dashed ${COLORS.accent};border-radius:14px;margin:18px 0;padding:18px 6px;">
+      <code style="display:inline-block;color:${COLORS.primary};font:bold 34px/1.4 monospace;letter-spacing:5px;white-space:nowrap;-webkit-user-select:all;user-select:all;">${escapeHtml(input.verificationCode)}</code>
+    </div>` : "",
     input.summary ? `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
       <tr><td bgcolor="${COLORS.surface2}" style="padding:18px;border-radius:12px;border-top:3px solid ${COLORS.accent};line-height:1.8;">
       <strong style="color:${COLORS.primary};">${escapeHtml(input.summary.title)}</strong>
@@ -103,6 +107,7 @@ export function renderEmailText(input: IEmailLayoutInput): string {
     input.greeting,
     "",
     ...input.paragraphs.flatMap((text) => [text, ""]),
+    ...(input.verificationCode ? [input.verificationCode, ""] : []),
     ...(input.summary ? [input.summary.title, input.summary.detail, input.summary.total, ""] : []),
     `${input.ctaLabel}:`,
     input.ctaUrl,

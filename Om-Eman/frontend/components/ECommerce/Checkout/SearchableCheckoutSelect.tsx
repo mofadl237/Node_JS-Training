@@ -10,7 +10,6 @@ import type { TLocationComboItem } from "./locationCombobox.types";
 
 interface IProps {
   id: string;
-  nextFieldId?: string;
   options: readonly IEgyptAddressOption[];
   value: string;
   fallbackValue?: string;
@@ -27,7 +26,6 @@ interface IProps {
 
 const CheckoutLocationCombobox = ({
   id,
-  nextFieldId,
   options,
   value,
   fallbackValue,
@@ -52,20 +50,20 @@ const CheckoutLocationCombobox = ({
     options.find((option) => option.value === value)?.label ?? fallbackValue ?? "";
 
   const { items, exact } = useMemo(() => {
+    if (!isOpen) return { items: [], exact: [] };
     const matches = searchEgyptAddressOptions(options, query);
     const normalized = normalizeLocationName(query);
     const exact = normalized ? matches.filter((o) => o.searchNames.includes(normalized)) : [];
     const items: TLocationComboItem[] = matches.map((option) => ({ kind: "option", option }));
     if (onCustomValue && query.trim().length >= 2 && !exact.length) items.push({ kind: "custom" });
     return { items, exact };
-  }, [options, query, onCustomValue]);
+  }, [options, query, onCustomValue, isOpen]);
 
   useLayoutEffect(() => {
     if (isOpen || !advance.current) return;
     advance.current = false;
-    if (nextFieldId) document.getElementById(nextFieldId)?.focus();
-    else inputRef.current?.blur();
-  }, [isOpen, nextFieldId]);
+    inputRef.current?.blur();
+  }, [isOpen]);
 
   const choose = (item?: TLocationComboItem) => {
     if (!item) return;
@@ -140,6 +138,9 @@ const CheckoutLocationCombobox = ({
         }}
         onKeyDown={handleKeyDown}
         onToggle={() => (isOpen ? setIsOpen(false) : open())}
+        options={options}
+        selectedId={value}
+        onSelectId={id => { setIsOpen(false); setQuery(""); onChange(id); }}
       />
       {isOpen ? (
         <CheckoutLocationListbox

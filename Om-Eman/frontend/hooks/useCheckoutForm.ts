@@ -45,6 +45,8 @@ export const useCheckoutForm = ({ lines }: IProps) => {
     useWatch({ control: form.control, name: "address.governorate" }) ?? "";
   const city = useWatch({ control: form.control, name: "address.city" }) ?? "";
   const district = useWatch({ control: form.control, name: "address.district" }) ?? "";
+  const centerId = useWatch({ control: form.control, name: "address.centerId" }) ?? "";
+  const villageId = useWatch({ control: form.control, name: "address.villageId" }) ?? "";
   const paymentMethod =
   useWatch({ control: form.control, name: "paymentMethod" }) ?? "COD";
   const onlinePaymentMethodId = useWatch({ control: form.control, name: "onlinePaymentMethodId" });
@@ -56,6 +58,7 @@ export const useCheckoutForm = ({ lines }: IProps) => {
   governorate,
   city,
   district,
+  centerId, villageId,
   paymentMethod,
   onlinePaymentMethodId,
   };

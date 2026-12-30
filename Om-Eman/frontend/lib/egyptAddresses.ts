@@ -6,10 +6,30 @@ import type {
 import type { TLocale } from "@/lib/locale";
 import { normalizeArabicDigits } from "@/lib/normalizeDigits";
 
+const indexes = new WeakMap<readonly IEgyptLocation[], {
+  byId: Map<string, IEgyptLocation>; children: Map<string | null, IEgyptLocation[]>;
+}>();
+
+function locationIndex(locations: readonly IEgyptLocation[]) {
+  const cached = indexes.get(locations);
+  if (cached) return cached;
+  const byId = new Map<string, IEgyptLocation>();
+  const children = new Map<string | null, IEgyptLocation[]>();
+  for (const row of locations) {
+    byId.set(row.id, row);
+    const group = children.get(row.parentId) ?? [];
+    group.push(row);
+    children.set(row.parentId, group);
+  }
+  const index = { byId, children };
+  indexes.set(locations, index);
+  return index;
+}
+
 export const getEgyptLocation = (
   locations: readonly IEgyptLocation[],
   id: string,
-): IEgyptLocation | undefined => locations.find((location) => location.id === id);
+): IEgyptLocation | undefined => id ? locationIndex(locations).byId.get(id) : undefined;
 
 export const getEgyptLocationName = (
   location: IEgyptLocation,
@@ -21,11 +41,7 @@ export const getEgyptChildren = (
   parentId: string | null,
   type: TEgyptLocationType,
 ): readonly IEgyptLocation[] =>
-  locations.filter(
-    (location) =>
-      location.type === type &&
-      (parentId === null ? location.parentId === null : location.parentId === parentId),
-  );
+  (locationIndex(locations).children.get(parentId) ?? []).filter(row => row.type === type);
 
 export const normalizeLocationName = (value: string): string =>
   normalizeArabicDigits(value).toLowerCase().normalize("NFKD")
@@ -80,7 +96,8 @@ export const findEgyptLocationByName = (
 ): IEgyptLocation | undefined => {
   const normalized = value.trim().toLocaleLowerCase();
   if (!normalized) return undefined;
-  return locations.find(
+  const candidates = parentId || type === "governorate" ? getEgyptChildren(locations, parentId ?? null, type) : locations;
+  return candidates.find(
     (location) =>
       location.type === type &&
       (!parentId || location.parentId === parentId) &&
