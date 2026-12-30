@@ -47,7 +47,7 @@ export function isCloudinaryUrl(value: string): boolean {
 // Development fallback: without a configured cloud, accept any https URL so
 // local work is not blocked. Production must fail loudly instead of accepting
 // arbitrary hosts.
-function buildBaseSchema(): ZodSchema {
+function buildBaseSchema(): ZodSchema<string> {
   const base = z
     .string("image URL is required")
     .trim()
