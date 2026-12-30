@@ -10,6 +10,10 @@ export async function sitemapProducts() {
   cacheTag("store-products");
   const result = await storeFetch<unknown>("store/sitemap");
   const data = result.ok ? feed.safeParse(result.data).data : undefined;
-  cacheLife(data ? "minutes" : "seconds");
+  if (data) {
+    cacheLife("minutes");
+  } else {
+    cacheLife("seconds");
+  }
   return data?.products.filter(row => isStoreProductSlug(row.slug)) ?? [];
 }
