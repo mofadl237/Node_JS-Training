@@ -7,7 +7,6 @@ import { useTranslations } from "next-intl";
 import { StoreImage } from "@/components/shared/StoreImage";
 import { pickLocalized } from "@/lib/localized";
 import { cn } from "@/lib/utils";
-import { feedback, primeSound } from "@/lib/storeFeedback";
 import type { IStorefrontImage } from "@/interface";
 
 interface IProps {
@@ -69,8 +68,6 @@ export const ProductGallery = ({ images, locale, name, fallbackLabel }: IProps) 
 
   const choose = (index: number) => {
     setPlaying(false);
-    primeSound();
-    if (index !== selected) feedback("photo");
     select(index);
   };
   const move = (step: number) => choose((selected + step + ordered.length) % ordered.length);

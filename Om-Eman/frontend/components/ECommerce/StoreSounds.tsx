@@ -11,18 +11,8 @@ export default function StoreSounds() {
     const gestures = ["pointerdown", "touchend", "keydown"] as const;
     const click = (event: MouseEvent) => {
       if (!event.isTrusted || !(event.target instanceof Element)) return;
-      const target = event.target.closest("button:not(:disabled), [role='button'], a[href], input, summary");
-      if (!target) return;
-      primeSound();
-      if (target.closest("[data-gallery], #checkout-payment")) return;
-      if (target instanceof HTMLAnchorElement) {
-        feedback(/\/checkout\/?$/.test(target.pathname) ? "checkout" : "tap");
-        return;
-      }
-      if (target.matches("input:not([type='submit'])")) return;
-      if (target.matches("summary")) feedback(target.parentElement?.hasAttribute("open") ? "close" : "open");
-      else if (target.hasAttribute("aria-expanded")) feedback(target.getAttribute("aria-expanded") === "true" ? "close" : "open");
-      else feedback("tap");
+      const link = event.target.closest("a[href]");
+      if (link instanceof HTMLAnchorElement && /\/checkout\/?$/.test(link.pathname)) feedback("checkout");
     };
     for (const type of gestures) document.addEventListener(type, activate, { capture: true, passive: true });
     document.addEventListener("visibilitychange", restoreSound);
