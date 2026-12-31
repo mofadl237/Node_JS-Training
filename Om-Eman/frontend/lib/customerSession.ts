@@ -12,25 +12,32 @@ const notifySessionChange = (): void => {
 export const saveCustomerToken = (token: string): void => {
   customerTokenSchema.parse(token);
   if (typeof window !== "undefined") {
-    window.sessionStorage.setItem(CUSTOMER_TOKEN_KEY, token);
+    window.localStorage.setItem(CUSTOMER_TOKEN_KEY, token);
+    window.sessionStorage.removeItem(CUSTOMER_TOKEN_KEY);
     notifySessionChange();
   }
 };
 
 export const readCustomerToken = (): string | null => {
   if (typeof window === "undefined") return null;
-  const raw = window.sessionStorage.getItem(CUSTOMER_TOKEN_KEY);
+  const raw = window.localStorage.getItem(CUSTOMER_TOKEN_KEY) ?? window.sessionStorage.getItem(CUSTOMER_TOKEN_KEY);
   if (!raw) return null;
   const parsed = customerTokenSchema.safeParse(raw);
   if (!parsed.success) {
+    window.localStorage.removeItem(CUSTOMER_TOKEN_KEY);
     window.sessionStorage.removeItem(CUSTOMER_TOKEN_KEY);
     return null;
+  }
+  if (!window.localStorage.getItem(CUSTOMER_TOKEN_KEY)) {
+    window.localStorage.setItem(CUSTOMER_TOKEN_KEY, parsed.data);
+    window.sessionStorage.removeItem(CUSTOMER_TOKEN_KEY);
   }
   return parsed.data;
 };
 
 export const clearCustomerToken = (): void => {
   if (typeof window !== "undefined") {
+    window.localStorage.removeItem(CUSTOMER_TOKEN_KEY);
     window.sessionStorage.removeItem(CUSTOMER_TOKEN_KEY);
     notifySessionChange();
   }

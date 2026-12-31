@@ -33,12 +33,18 @@ const InvoicePdfActions = ({ invoice, giftUrl }: IProps) => {
             <Button variant="soft" onClick={() => void prepare()}>{t("pdfError")}</Button>
           ) : (
             <>
-              {canShare && <Button variant="whatsapp" onClick={() => void share()}><Share2 aria-hidden className="size-4" />{t("shareFile")}</Button>}
+              {canShare ? (
+                <Button variant="whatsapp" onClick={() => void share()}><WhatsAppBrand size={18} />{t("openChat")}</Button>
+              ) : chat ? (
+                <a href={chat} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "whatsapp", size: "sm" })}>
+                  <WhatsAppBrand size={18} />{t("openChat")}
+                </a>
+              ) : null}
               <p className="text-ink-soft">{t(canShare ? "chooseContact" : "attachFile")}</p>
               <div className="flex flex-wrap gap-2">
                 {download}
-                {chat && <a href={chat} target="_blank" rel="noopener noreferrer" className={buttonVariants({ size: "sm" })}>
-                  <ExternalLink aria-hidden className="size-4" />{t("openChat")}
+                {chat && canShare && <a href={chat} target="_blank" rel="noopener noreferrer" className={buttonVariants({ size: "sm" })}>
+                  <ExternalLink aria-hidden className="size-4" />{t("openChatLink")}
                 </a>}
               </div>
             </>
