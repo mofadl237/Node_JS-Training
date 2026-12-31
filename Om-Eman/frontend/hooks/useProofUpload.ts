@@ -6,6 +6,7 @@ import type { ICheckoutResult, TPaymentStatus } from "@/interface";
 import { isApiError } from "@/lib/apiError";
 import { resolveCheckoutErrorKey } from "@/lib/checkoutError";
 import { uploadProofImage } from "@/lib/proofUpload";
+import { feedback } from "@/lib/storeFeedback";
 import { useSignProofMutation, useSubmitProofMutation } from "@/store/paymentApi";
 
 interface IProofUploadState {
@@ -86,6 +87,7 @@ export const useProofUpload = (receipt: ICheckoutResult): IProofUploadState => {
             trackingToken: receipt.trackingToken,
           }).unwrap();
           const upload = await uploadProofImage({ file, signature });
+          if (upload.ok) feedback("upload");
           if (!upload.ok) {
             setErrorKey(upload.errorKey);
             return;

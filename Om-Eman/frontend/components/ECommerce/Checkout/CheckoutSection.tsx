@@ -24,9 +24,10 @@ const getServerSnapshot = () => false;
 
 interface IProps {
   onlinePaymentOptions: IOnlinePaymentOption[];
+  onlineMinimum: number;
 }
 
-const CheckoutSection = ({ onlinePaymentOptions }: IProps) => {
+const CheckoutSection = ({ onlinePaymentOptions, onlineMinimum }: IProps) => {
   const t = useTranslations();
   const { completed, onOrderPlaced } = useCheckoutCompletion();
   const { receipt } = useOrderReceipt();
@@ -91,7 +92,7 @@ const CheckoutSection = ({ onlinePaymentOptions }: IProps) => {
       />
     );
   } else {
-    content = <CheckoutContent key={cartKey} cart={cart} onlinePaymentOptions={onlinePaymentOptions} onOrderPlaced={onOrderPlaced} />;
+    content = <CheckoutContent key={cartKey} cart={cart} onlineMinimum={onlineMinimum} onlinePaymentOptions={onlinePaymentOptions} onOrderPlaced={onOrderPlaced} />;
   }
 
   return <div>{content}</div>;

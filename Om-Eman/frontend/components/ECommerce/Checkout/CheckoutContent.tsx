@@ -1,7 +1,7 @@
 "use client";
 import { feedback, primeSound } from "@/lib/storeFeedback";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { useTranslations } from "next-intl";
 import CheckoutAddressForm from "@/components/ECommerce/Checkout/CheckoutAddressForm";
 import CheckoutCoupon from "@/components/ECommerce/Checkout/CheckoutCoupon";
@@ -22,6 +22,7 @@ import type { ICheckoutResult } from "@/interface";
 interface IProps {
   cart: IStoreCart;
   onlinePaymentOptions: IOnlinePaymentOption[];
+  onlineMinimum: number;
   onOrderPlaced: (result: ICheckoutResult) => void;
 }
 
@@ -30,7 +31,7 @@ interface IProofSelection {
   file: File;
 }
 
-const CheckoutContent = ({ cart, onlinePaymentOptions, onOrderPlaced }: IProps) => {
+const CheckoutContent = ({ cart, onlinePaymentOptions, onlineMinimum, onOrderPlaced }: IProps) => {
   const t = useTranslations();
   const [couponCode, setCouponCode] = useState<string | undefined>(undefined);
   const [proofSelection, setProofSelection] = useState<IProofSelection | null>(null);
@@ -55,9 +56,10 @@ const CheckoutContent = ({ cart, onlinePaymentOptions, onOrderPlaced }: IProps) 
     items,
     couponCode,
     paymentMethod,
-    onlinePaymentMethodId,
+    onlinePaymentMethodId: paymentMethod === "ONLINE_TRANSFER" ? onlinePaymentMethodId : undefined,
   });
   const onlinePreview = useCheckoutQuote({
+    enabled: paymentMethod === "COD" && onlinePaymentOptions.length > 0,
     centerId, villageId,
     governorate,
     city,
@@ -72,9 +74,6 @@ const CheckoutContent = ({ cart, onlinePaymentOptions, onOrderPlaced }: IProps) 
   const displayedQuoteErrorKey = isExpired
     ? "checkout.errors.quoteExpired"
     : quoteErrorKey;
-  useEffect(() => {
-    if (quoteErrorKey) feedback("error");
-  }, [quoteErrorKey]);
   const { submit, isSubmitting, isLocked, errorKey } =
     useCheckoutSubmit({
       form,
@@ -89,7 +88,8 @@ const CheckoutContent = ({ cart, onlinePaymentOptions, onOrderPlaced }: IProps) 
   return (
     <form onSubmit={submit} noValidate className="space-y-6" onChange={event => {
       const field = event.target;
-      if (field instanceof HTMLInputElement && field.type === "radio") {
+      if (field instanceof HTMLInputElement && field.type === "radio" && field.checked &&
+        (field.name === "paymentMethod" || field.name === "onlinePaymentMethodId")) {
         primeSound();
         feedback("payment");
       }
@@ -108,12 +108,13 @@ const CheckoutContent = ({ cart, onlinePaymentOptions, onOrderPlaced }: IProps) 
             errorKey={displayedQuoteErrorKey}
           />
           <CheckoutPaymentMethod
+            onlineMinimum={onlineMinimum}
             form={form}
             isDisabled={isSubmitting}
             onlinePaymentOptions={onlinePaymentOptions}
             currentQuote={quote}
-            onlinePreviewQuote={onlinePreview.quote}
-            isPreviewLoading={onlinePreview.isLoading}
+            onlinePreviewQuote={paymentMethod === "ONLINE_TRANSFER" ? quote : onlinePreview.quote}
+            isPreviewLoading={paymentMethod === "ONLINE_TRANSFER" ? isQuoteLoading : onlinePreview.isLoading}
           />
           {paymentMethod === "ONLINE_TRANSFER" ? <CheckoutOnlineProofFields key={quote?.quoteId} quote={quote}
             methodId={onlinePaymentMethodId} disabled={isSubmitting} onFileChange={(file) => setProofSelection(file && quote ? { file, quoteId: quote.quoteId } : null)} onReferenceChange={setTransactionReference} /> : null}

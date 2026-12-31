@@ -2,7 +2,6 @@
 
 import { useTranslations } from "next-intl";
 import type { UseFormReturn } from "react-hook-form";
-import CheckoutAddressRecipientFields from "@/components/ECommerce/Checkout/CheckoutAddressRecipientFields";
 import CheckoutField from "@/components/ECommerce/Checkout/CheckoutField";
 import EgyptAddressSelector from "@/components/ECommerce/Checkout/EgyptAddressSelector";
 import { Input } from "@/components/ui/Input";
@@ -20,7 +19,6 @@ const CheckoutAddressMainFields = ({ form }: IProps) => {
 
   return (
     <>
-      <CheckoutAddressRecipientFields form={form} />
       <EgyptAddressSelector form={form} />
       <CheckoutField
         label={t("checkout.street")}

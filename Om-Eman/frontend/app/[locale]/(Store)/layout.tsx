@@ -13,6 +13,7 @@ import { FooterSkeleton } from "@/components/Skelton/FooterSkeleton";
 export default function StoreLayout({ children }: { children: ReactNode }) {
   return (
     <>
+      <link rel="preconnect" href="https://res.cloudinary.com" />
       <SkipLink />
       <StoreSounds />
       <StoreHeader />

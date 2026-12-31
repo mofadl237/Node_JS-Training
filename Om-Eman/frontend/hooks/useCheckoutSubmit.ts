@@ -111,6 +111,7 @@ export const useCheckoutSubmit = ({
                 return;
               }
               payload.proofImageUrl = upload.secureUrl;
+              feedback("upload");
               payload.transactionReference = transactionReference.trim() || undefined;
             }
             const checkoutResult = await placeOrder({ ...payload, locale }).unwrap();

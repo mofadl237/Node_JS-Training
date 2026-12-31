@@ -30,11 +30,12 @@ async function sendOrderUpdate(orderId: string, event: TCustomerOrderEvent): Pro
       customer: { status: "ACTIVE", isGuest: false, emailVerifiedAt: { not: null } },
     },
     select: {
-      orderNumber: true, grandTotal: true,
+      orderNumber: true, grandTotal: true, discountTotal: true, shippingTotal: true,
       customer: { select: { email: true, firstName: true } },
       items: {
-        select: { productNameArSnapshot: true, productNameEnSnapshot: true, quantity: true },
-        orderBy: { id: "asc" }, take: 4,
+        select: { productNameArSnapshot: true, productNameEnSnapshot: true, quantity: true,
+          packageNameArSnapshot: true, packageNameEnSnapshot: true, lineTotal: true },
+        orderBy: { id: "asc" }, take: event === "RECEIVED" ? 50 : 4,
       },
     },
   });
@@ -46,20 +47,23 @@ async function sendOrderUpdate(orderId: string, event: TCustomerOrderEvent): Pro
   const firstName = order.customer.firstName?.trim();
   const number = order.orderNumber;
   const total = `${order.grandTotal.toFixed(2)} ${env.DEFAULT_CURRENCY}`;
-  const items = order.items.slice(0, 3).map((item) => {
+  const receipt = event === "RECEIVED";
+  const items = order.items.slice(0, receipt ? 50 : 3).map((item) => {
     const name = ar ? item.productNameArSnapshot : item.productNameEnSnapshot || item.productNameArSnapshot;
+    const pack = ar ? item.packageNameArSnapshot : item.packageNameEnSnapshot || item.packageNameArSnapshot;
+    if (receipt) return `${[name, pack].filter(Boolean).join(" · ")} × ${item.quantity} — ${item.lineTotal.toFixed(2)} ${env.DEFAULT_CURRENCY}`;
     return `${name} × ${item.quantity.toString()}`;
   });
-  if (order.items.length > 3) items.push("…");
+  if (!receipt && order.items.length > 3) items.push("…");
 
   const layout = {
     locale, brand, heading,
     preheader: `${number} · ${detail}`,
     greeting: ar ? `أهلًا${firstName ? ` يا ${firstName}` : ""}،` : `Hello${firstName ? ` ${firstName}` : ""},`,
-    paragraphs: [detail],
+    paragraphs: receipt ? [detail, ...items] : [detail],
     summary: {
       title: `${ar ? "طلب رقم" : "Order"} ${number}`,
-      detail: items.join("  ·  "),
+      detail: receipt ? `${ar ? "خصم المنتجات" : "Product discount"}: ${order.discountTotal.toFixed(2)} ${env.DEFAULT_CURRENCY} · ${ar ? "الشحن" : "Shipping"}: ${order.shippingTotal.toFixed(2)} ${env.DEFAULT_CURRENCY}` : items.join("  ·  "),
       total: `${ar ? "إجمالي الطلب" : "Order total"}: ${total}`,
     },
     ctaLabel: ar ? "عرض طلباتي والتواصل معنا" : "View orders & get help",

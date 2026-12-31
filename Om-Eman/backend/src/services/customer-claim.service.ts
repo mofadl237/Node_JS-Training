@@ -130,6 +130,7 @@ export async function resolveCustomerForAuthIdentity(
       data: {
         email,
         isGuest: false,
+        marketingConsent: identity.provider === EAuthProvider.GOOGLE,
         emailVerifiedAt: identity.provider === EAuthProvider.GOOGLE ? new Date() : null,
         claimedAt: new Date(),
         lastLoginAt: new Date(),

@@ -27,7 +27,6 @@ export const useCartActions = (token: string | undefined): IResult => {
       setErrorKey(null);
       try {
         await updateCartItem({ guestToken: token, itemId, quantity }).unwrap();
-        feedback("quantity");
         toast.success(t("updateSuccess"));
       } catch (error: unknown) {
         const key = resolveCartErrorKey(error, "updateFailed");

@@ -1,4 +1,5 @@
 import { baseApi, unwrapEnvelope } from "./baseApi";
+import { checkoutAddressesSchema, type TSavedAddress } from "@/validation/checkoutAddresses";
 import type { IApiSuccess } from "@/interface/api";
 import type { TLocale } from "@/lib/locale";
 import type {
@@ -16,6 +17,11 @@ import {
 
 export const checkoutApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
+    checkoutAddresses: build.query<TSavedAddress[], string>({
+      query: () => ({ url: "/store/auth/checkout-addresses", cache: "no-store" }),
+      transformResponse: (response: IApiSuccess<unknown>) => checkoutAddressesSchema.parse(unwrapEnvelope(response).data),
+      keepUnusedDataFor: 0,
+    }),
     getCheckoutQuote: build.mutation<ICheckoutQuote, ICheckoutQuotePayload>({
       query: (payload) => ({
         url: "/store/checkout/quote",
@@ -40,4 +46,4 @@ export const checkoutApi = baseApi.injectEndpoints({
   overrideExisting: false,
 });
 
-export const { useGetCheckoutQuoteMutation, usePlaceOrderMutation } = checkoutApi;
+export const { useGetCheckoutQuoteMutation, usePlaceOrderMutation, useCheckoutAddressesQuery } = checkoutApi;

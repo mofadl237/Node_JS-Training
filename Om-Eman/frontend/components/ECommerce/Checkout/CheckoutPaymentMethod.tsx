@@ -1,6 +1,7 @@
 "use client";
 
 import { memo } from "react";
+import { BadgePercent } from "lucide-react";
 import { useTranslations } from "next-intl";
 import CheckoutFocusSection from "@/components/ECommerce/Checkout/CheckoutFocusSection";
 import { useWatch, type UseFormReturn } from "react-hook-form";
@@ -15,6 +16,7 @@ interface IProps {
   form: UseFormReturn<TCheckoutForm>;
   isDisabled: boolean;
   onlinePaymentOptions: IOnlinePaymentOption[];
+  onlineMinimum: number;
   currentQuote: ICheckoutQuote | null;
   onlinePreviewQuote: ICheckoutQuote | null;
   isPreviewLoading: boolean;
@@ -55,6 +57,7 @@ const CheckoutPaymentMethod = ({
   form,
   isDisabled,
   onlinePaymentOptions,
+  onlineMinimum,
   currentQuote,
   onlinePreviewQuote,
   isPreviewLoading,
@@ -73,7 +76,7 @@ const CheckoutPaymentMethod = ({
   const showLoading = hasOnline && !preview && isPreviewLoading && governorateReady(form);
   const codTotal = toNum(currentQuote?.grandTotal);
   const onlineTotal = toNum(onlinePreviewQuote?.grandTotal);
-  const savingsVsCurrent = codTotal > 0 && onlineTotal > 0 ? Math.max(0, codTotal - onlineTotal) : totalDiscount;
+  const savingsVsCurrent = paymentMethod === "COD" && currentQuote && preview ? Math.max(0, codTotal - onlineTotal) : totalDiscount;
   const currency = t("common.currencyEgp");
 
   return (
@@ -83,7 +86,12 @@ const CheckoutPaymentMethod = ({
         aria-describedby={formState.errors.paymentMethod ? "checkout-payment-error" : undefined}
       >
         <legend className="font-display text-xl text-ink">{t("checkout.paymentMethodTitle")}</legend>
-        <p className="text-sm text-ink-soft">{t("checkout.paymentMethodHint")}</p>
+        {hasOnline && onlineMinimum > 0 ? (
+          <p className="flex items-center gap-3 rounded-xl border border-accent/25 bg-accent/10 px-4 py-3 text-sm font-semibold leading-6 text-ink motion-safe:animate-page-in">
+            <BadgePercent className="size-6 shrink-0 text-primary" aria-hidden />
+            {t("checkout.onlineMinimumNote", { amount: onlineMinimum })}
+          </p>
+        ) : <p className="text-sm text-ink-soft">{t("checkout.paymentMethodHint")}</p>}
         <div className="grid gap-2 sm:grid-cols-2">
           <label className={cn("flex items-start gap-2 rounded-xl border p-3 text-ink transition-colors", paymentMethod === "COD" ? "border-ink/20 bg-paper" : "border-ink/10 bg-paper/70")}>
             <input
@@ -111,20 +119,20 @@ const CheckoutPaymentMethod = ({
               <span className="min-w-0">
                 <span className="flex flex-wrap items-center gap-2">
                   <span className="text-sm font-semibold">{t("checkout.paymentOnline")}</span>
-                  {kind ? (
+                  {kind && savingsVsCurrent > 0 ? (
                     <span className="inline-flex rounded-full bg-success/10 px-2 py-0.5 text-[11px] font-semibold text-success">
-                      {t("checkout.onlineSaveBadge", { amount: formatEgp(savingsVsCurrent > 0 ? savingsVsCurrent : totalDiscount, currency) })}
+                      {t("checkout.onlineSaveBadge", { amount: formatEgp(savingsVsCurrent, currency) })}
                     </span>
                   ) : null}
                 </span>
                 <span className="mt-1 block text-xs text-ink-soft">
                   {showLoading
                     ? t("checkout.onlineDiscountCalculating")
-                    : kind
-                      ? incentiveLabel(t, kind, totalDiscount, currency)
+                    : kind && savingsVsCurrent > 0
+                      ? incentiveLabel(t, kind, savingsVsCurrent, currency)
                       : t("checkout.paymentOnlineHint")}
                 </span>
-                {kind ? <span className="mt-1 block text-[11px] text-success">{t("checkout.onlineDiscountEncourage")}</span> : null}
+                {kind && savingsVsCurrent > 0 ? <span className="mt-1 block text-[11px] text-success">{t("checkout.onlineDiscountEncourage")}</span> : null}
               </span>
             </label>
           ) : null}

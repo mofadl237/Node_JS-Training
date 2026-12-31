@@ -29,6 +29,7 @@ export interface ICheckoutItem {
 }
 
 export interface IGuestCheckoutPayload {
+  marketingConsent?: boolean;
   phone: string;
   firstName?: string;
   lastName?: string;

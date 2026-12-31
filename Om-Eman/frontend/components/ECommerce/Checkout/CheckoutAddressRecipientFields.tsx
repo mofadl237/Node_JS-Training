@@ -10,16 +10,18 @@ import type { TCheckoutForm } from "@/validation/checkout";
 
 interface IProps {
   form: UseFormReturn<TCheckoutForm>;
+  showName?: boolean;
+  showPhone?: boolean;
 }
 
-const CheckoutAddressRecipientFields = ({ form }: IProps) => {
+const CheckoutAddressRecipientFields = ({ form, showName = true, showPhone = true }: IProps) => {
   const t = useTranslations();
   const { register, formState } = form;
   const { errors } = formState;
 
   return (
     <>
-      <CheckoutField
+      {showName && <CheckoutField
         label={t("checkout.recipientName")}
         htmlFor="checkout-recipient"
         errorKey={errors.recipientName ? resolveCheckoutFieldErrorKey("recipientName") : undefined}
@@ -32,9 +34,9 @@ const CheckoutAddressRecipientFields = ({ form }: IProps) => {
           aria-describedby={errors.recipientName ? "checkout-recipient-error" : undefined}
           {...register("recipientName")}
         />
-      </CheckoutField>
+      </CheckoutField>}
 
-      <CheckoutField
+      {showPhone && <CheckoutField
         label={t("checkout.phone")}
         htmlFor="checkout-phone"
         errorKey={errors.phone ? resolveCheckoutFieldErrorKey("phone") : undefined}
@@ -49,7 +51,7 @@ const CheckoutAddressRecipientFields = ({ form }: IProps) => {
           aria-describedby={errors.phone ? "checkout-phone-error" : undefined}
           {...register("phone")}
         />
-      </CheckoutField>
+      </CheckoutField>}
     </>
   );
 };

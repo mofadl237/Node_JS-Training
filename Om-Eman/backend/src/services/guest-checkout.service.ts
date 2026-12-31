@@ -12,6 +12,7 @@ import {
 } from "./document-number.service.js";
 import { sendNewOrderNotification } from "./order-notification-email.js";
 import { notifyGuestReceipt } from "./guest-receipt-email.js";
+import { subscribeFromOrder } from "./order-subscription.js";
 import { reserveInvoiceContact } from "./invoice-contact.js";
 import { ACCOUNT_CHECKOUT, notifyCustomerOrder, type ICheckoutAccount } from "./customer-order-email.js";
 import {
@@ -233,7 +234,9 @@ export async function createGuestOrder(
       await tx.auditLog.create({
         data: {
           action: ACCOUNT_CHECKOUT, module: "orders", entityType: "Order", entityId: order.id,
-          actorCustomerId: account.customerId, newValues: { locale: account.locale },
+          actorCustomerId: account.customerId, newValues: { locale: account.locale,
+            ...(input.address.centerId ? { centerId: input.address.centerId } : {}),
+            ...(input.address.villageId ? { villageId: input.address.villageId } : {}) },
         },
       });
     }
@@ -272,6 +275,7 @@ export async function createGuestOrder(
 
     return {
       result,
+      customerId: customer.id,
       notification: {
         orderNumber,
         orderId: order.id,
@@ -281,7 +285,7 @@ export async function createGuestOrder(
         address: input.address,
         recipientName: input.recipientName,
         items: preparedItems.map((item) => ({
-          name: item.productNameArSnapshot ?? item.productNameEnSnapshot ?? item.skuSnapshot,
+          name: [item.productNameArSnapshot ?? item.productNameEnSnapshot ?? item.skuSnapshot, item.packageNameArSnapshot].filter(Boolean).join(" · "),
           quantity: item.quantity.toNumber(),
           unitPrice: item.unitPrice.toFixed(4),
           lineTotal: item.lineTotal.toFixed(4),
@@ -301,6 +305,12 @@ export async function createGuestOrder(
   });
 
   if (account?.email) notifyCustomerOrder(transactionResult.result.orderId, "RECEIVED");
-  else if (input.email) notifyGuestReceipt(input.email, transactionResult.result);
+  else if (input.email) notifyGuestReceipt(input.email, transactionResult.notification);
+  const email = account?.email ?? input.email;
+  if (input.marketingConsent && email) {
+    void subscribeFromOrder(transactionResult.customerId, email, !!account?.email).catch(() => {
+      logger.warn("Checkout subscription failed", { orderNumber: transactionResult.result.orderNumber });
+    });
+  }
   return transactionResult.result;
 }

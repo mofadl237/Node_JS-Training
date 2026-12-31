@@ -1,4 +1,4 @@
-type TCue = "cart" | "remove" | "checkout" | "coupon" | "success" | "error" | "fly" | "quantity" | "payment";
+type TCue = "cart" | "remove" | "checkout" | "coupon" | "success" | "error" | "fly" | "upload" | "payment";
 let audio: AudioContext | undefined;
 let lastError = -1000;
 type TAudioWindow = Window & { webkitAudioContext?: typeof AudioContext };
@@ -59,7 +59,7 @@ export function feedback(cue: TCue) {
       case "coupon":
         [659, 988, 1318].forEach((hz, i) => note(ctx, hz, i * 0.07, 0.27, 0.04));
         return;
-      case "quantity": return note(ctx, 988, 0, 0.13, 0.035, 1175);
+      case "upload": return note(ctx, 660, 0, 0.14, 0.033, 990);
       case "fly":
         note(ctx, 240, 0, 0.46, 0.055, 1030);
         return note(ctx, 330, 0.055, 0.4, 0.025, 1480);

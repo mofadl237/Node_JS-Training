@@ -9,7 +9,6 @@ import { useFlyToCart } from "@/hooks/useFlyToCart";
 import { isStaleCartError } from "@/lib/cartError";
 import { bounceCartTarget } from "@/lib/cartFeedback";
 import { clearCartToken, readCartToken, writeCartToken } from "@/lib/cartToken";
-import type { IStoreCart } from "@/store/cartApi";
 import { useAddCartItemMutation, useLazyGetOrCreateCartQuery } from "@/store/cartApi";
 
 interface IOptions {
@@ -53,20 +52,19 @@ export const useAddToCart = ({ productPackageId, sourceRef, canAdd }: IOptions):
 
     try {
       const token = readCartToken();
-      let cart: IStoreCart;
+      const create = async () => {
+        const { guestToken } = await getOrCreateCart(undefined).unwrap();
+        writeCartToken(guestToken);
+        return guestToken;
+      };
+      const add = (guestToken: string) => addCartItem({ guestToken, productPackageId, quantity: 1 }).unwrap();
       try {
-        cart = await getOrCreateCart(token).unwrap();
+        await add(token || await create());
       } catch (error) {
         if (!token || !isStaleCartError(error)) throw error;
         clearCartToken();
-        cart = await getOrCreateCart(undefined).unwrap();
+        await add(await create());
       }
-      if (cart.guestToken) writeCartToken(cart.guestToken);
-      await addCartItem({
-        guestToken: cart.guestToken,
-        productPackageId,
-        quantity: 1,
-      }).unwrap();
 
       setIsAdded(true);
       if (addedTimer.current !== null) window.clearTimeout(addedTimer.current);
@@ -75,13 +73,11 @@ export const useAddToCart = ({ productPackageId, sourceRef, canAdd }: IOptions):
       const source = sourceRef.current;
       const arrive = () => { bounceCartTarget(); feedback("cart"); };
       if (source) {
-        if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) feedback("fly");
-        flyToCart({ source, onArrive: arrive });
+        flyToCart({ source, onStart: () => feedback("fly"), onArrive: arrive });
       } else arrive();
       toast.success(t("addedToCart"));
     } catch {
       setHasError(true);
-      feedback("error");
       toast.error(t("addToCartError"));
     } finally {
       inFlight.current = false;

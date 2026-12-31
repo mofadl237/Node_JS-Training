@@ -508,6 +508,13 @@
     "itemsTitle": "Cart items",
     "quantityValue": "Quantity: {count}",
     "addressTitle": "Address details",
+    "receiptEmail": "Email for order details", "receiptTo": "Order details will go to",
+    "invalidEmail": "Check the email address or clear the field.", "offers": "Also email me Om Eman offers and discounts",
+    "savedAddress": "Ship to this address?", "editAddress": "Edit for this order", "anotherAddress": "Another address",
+    "retryAddresses": "Retry loading my addresses",
+    "editContact": "Edit contact", "doneEditing": "Done", "deliveryLocation": "Delivery address",
+    "backToSaved": "Use saved address", "chooseSaved": "Choose a saved address", "hideAddresses": "Hide addresses",
+    "buildingNumber": "Building {number}", "floorNumber": "Floor {number}",
     "recipientName": "Recipient name",
     "phone": "Phone number",
     "governorate": "Governorate",
@@ -615,6 +622,7 @@
       "receiptStorageFailed": "Your order was submitted, but we could not save the receipt in this browser. Contact us immediately and do not submit again."
     },
     "paymentMethodHint": "Choose a payment method. We show your savings before you place the order.",
+    "onlineMinimumNote": "Spending EGP {amount} or more? Pay online to get a discount before you confirm your order.",
     "paymentCodHint": "Pay the courier on delivery.",
     "paymentOnlineHint": "Transfer online and upload the receipt to confirm your order.",
     "onlineSaveBadge": "Save {amount}",
@@ -767,6 +775,9 @@
     }
   },
   "account": {
+    "addressesTitle": "My addresses", "nextDelivery": "Suggested for your next order", "moreAddresses": "Other addresses ({count})",
+    "addressHint": "Choose another address or edit this one at checkout.",
+    "noAddresses": "Once you order while signed in, your delivery address will appear here for next time.",
     "offers": {
       "join": "Email me offers and meal ideas from Om Eman (optional).",
       "joined": "Subscribed to Om Eman offers.",
@@ -780,7 +791,7 @@
     "title": "My account",
     "subtitle": "Sign in or create an account to follow your orders.",
     "welcome": "Welcome back, {name}",
-    "overview": "Follow your orders from checkout to your doorstep.",
+    "overview": "Track your orders, check your addresses and make your next checkout easier.",
     "orders": {
       "title": "My orders",
       "current": "Current orders",

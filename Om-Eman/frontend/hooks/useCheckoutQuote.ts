@@ -7,6 +7,7 @@ import { resolveCheckoutErrorKey } from "@/lib/checkoutError";
 import { useGetCheckoutQuoteMutation } from "@/store/checkoutApi";
 
 interface IProps {
+  enabled?: boolean;
   governorate: string;
   city: string;
   district?: string;
@@ -19,6 +20,7 @@ interface IProps {
 }
 
 export const useCheckoutQuote = ({
+  enabled = true,
   governorate,
   city,
   district,
@@ -33,7 +35,7 @@ export const useCheckoutQuote = ({
   const [quote, setQuote] = useState<ICheckoutQuote | null>(null);
   const [errorKey, setErrorKey] = useState<string | undefined>(undefined);
   const [isExpired, setIsExpired] = useState(false);
-  const area = JSON.stringify([governorate, city, district, centerId, villageId]);
+  const area = JSON.stringify([governorate, city, district, centerId, villageId, couponCode, paymentMethod, onlinePaymentMethodId, items]);
   const [resolvedArea, setResolvedArea] = useState("");
 
   const refresh = useCallback(() => {
@@ -53,14 +55,15 @@ export const useCheckoutQuote = ({
     setErrorKey(undefined);
     setIsExpired(false);
 
-    void getQuote({
+    const request = getQuote({
       address: { governorate: governorate.trim(), city: city.trim(), ...(district?.trim() ? { district: district.trim() } : {}),
         ...(centerId ? { centerId } : {}), ...(villageId ? { villageId } : {}) },
       items,
       ...(couponCode ? { couponCode } : {}),
       paymentMethod,
       ...(paymentMethod === "ONLINE_TRANSFER" && onlinePaymentMethodId ? { onlinePaymentMethodId } : {}),
-    }).unwrap()
+    });
+    void request.unwrap()
       .then((result) => {
         if (sequence.current !== current) return;
         setResolvedArea(area);
@@ -76,13 +79,16 @@ export const useCheckoutQuote = ({
             : "checkout.errors.networkUnclear",
         );
       });
+    return request.abort;
   }, [area, centerId, villageId, city, district, couponCode, getQuote, governorate, items, onlinePaymentMethodId, paymentMethod]);
 
   useEffect(() => {
     sequence.current += 1;
-    const timer = window.setTimeout(refresh, centerId || villageId ? 60 : 250);
-    return () => window.clearTimeout(timer);
-  }, [refresh, centerId, villageId]);
+    if (!enabled) return;
+    let abort: (() => void) | undefined;
+    const timer = window.setTimeout(() => { abort = refresh(); }, centerId || villageId ? 60 : 250);
+    return () => { sequence.current += 1; window.clearTimeout(timer); abort?.(); };
+  }, [refresh, centerId, villageId, enabled]);
 
   useEffect(() => {
     if (!quote) return;
@@ -97,10 +103,10 @@ export const useCheckoutQuote = ({
     return () => window.clearTimeout(timer);
   }, [quote]);
 
-  const pendingArea = area !== resolvedArea;
+  const pendingArea = !enabled || area !== resolvedArea;
   return {
     quote: pendingArea ? null : quote,
-    isLoading: mutation.isLoading || (pendingArea && city.trim().length >= 2 && governorate.trim().length >= 2 && items.length > 0),
+    isLoading: enabled && (mutation.isLoading || (pendingArea && city.trim().length >= 2 && governorate.trim().length >= 2 && items.length > 0)),
     errorKey: pendingArea ? undefined : errorKey,
     isExpired: !pendingArea && isExpired,
     refresh,

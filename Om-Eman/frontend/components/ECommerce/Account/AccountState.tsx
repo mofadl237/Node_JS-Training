@@ -1,4 +1,5 @@
 "use client";
+import AccountAddresses from "./AccountAddresses";
 
 import { memo } from "react";
 import { useTranslations } from "next-intl";
@@ -92,8 +93,15 @@ const AccountState = ({
 
   return customer ? (
     <div className="animate-fade-up grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-      <AccountOrders key={customer.id} customerId={customer.id} />
-      <AccountProfile customer={customer} isLoggingOut={isLoggingOut} onLogout={onLogout} />
+      <div id="account-orders-panel" className="min-w-0 scroll-mt-28">
+        <AccountOrders key={customer.id} customerId={customer.id} />
+      </div>
+      <div className="min-w-0 space-y-5">
+        <AccountAddresses customerId={customer.id} />
+        <div id="account-profile-panel" className="scroll-mt-28">
+          <AccountProfile customer={customer} isLoggingOut={isLoggingOut} onLogout={onLogout} />
+        </div>
+      </div>
     </div>
   ) : null;
 };

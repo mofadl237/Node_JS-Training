@@ -67,6 +67,7 @@ export interface ICheckoutQuoteResult {
 }
 
 export interface IGuestCheckoutInput {
+  marketingConsent?: boolean;
   phone: string;
   firstName?: string;
   lastName?: string;

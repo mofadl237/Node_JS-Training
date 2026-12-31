@@ -7,6 +7,7 @@ import { ApiResponse } from "../../../shared/response.js";
 import { validateBody } from "../../../middlewares/validate.middleware.js";
 import { StoreAuthController } from "./controller.js";
 import { newsletter, newsletterSchema } from "./newsletter.js";
+import { checkoutAddresses } from "./checkout-addresses.js";
 import {
   customerLoginSchema,
   forgotPasswordSchema,
@@ -44,6 +45,10 @@ router.post("/forgot-password", authLimiter, validateBody(forgotPasswordSchema),
 router.post("/reset-password", authLimiter, validateBody(resetPasswordSchema), controller.resetPassword);
 router.post("/logout", authenticateCustomer, controller.logout);
 router.get("/me", authenticateCustomer, controller.me);
+router.get("/checkout-addresses", authenticateCustomer, async (req: ICustomerAuthRequest, res) => {
+  res.setHeader("Cache-Control", "private, no-store");
+  return ApiResponse.ok(res, "Checkout addresses", await checkoutAddresses(req.customer!.id));
+});
 router.patch("/offers", authenticateCustomer, validateBody(z.strictObject({ enabled: z.boolean() })),
   async (req: ICustomerAuthRequest, res) => {
     const data = await prisma.customer.update({ where: { id: req.customer!.id },

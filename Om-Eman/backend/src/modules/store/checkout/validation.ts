@@ -24,6 +24,7 @@ export const guestCheckoutSchema = z.object({
   firstName: z.string().trim().max(60).optional(),
   lastName: z.string().trim().max(60).optional(),
   email: z.string().trim().email().toLowerCase().optional(),
+  marketingConsent: z.boolean().optional(),
   recipientName: z.string().trim().min(2).max(120),
   address: addressSchema,
   items: z

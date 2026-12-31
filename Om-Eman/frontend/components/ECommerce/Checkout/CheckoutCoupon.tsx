@@ -41,21 +41,17 @@ const CheckoutCoupon = ({
     onCouponChange(undefined);
   };
 
-  const shippingApplied = Boolean(quote?.shippingCouponDiscount && quote.shippingCouponDiscount !== "0.0000");
-  const hasAppliedCoupon =
-    Boolean(couponCode) &&
-    Boolean(quote) &&
-    Boolean(quote && (shippingApplied || quote.couponDiscount !== "0.0000"));
+  const shippingApplied = Number(quote?.shippingCouponDiscount) > 0;
+  const hasAppliedCoupon = Boolean(couponCode) && (shippingApplied || Number(quote?.couponDiscount) > 0);
   const appliedCouponCode = couponCode ?? "";
   const appliedCouponDiscount = (shippingApplied ? quote?.shippingCouponDiscount : quote?.couponDiscount) ?? "0.0000";
   const heard = useRef("");
   useEffect(() => {
     if (!couponCode) heard.current = "";
     if (!couponCode || !hasAppliedCoupon || isQuoteLoading || quoteErrorKey || heard.current === couponCode) return;
-    if (!(Number(appliedCouponDiscount) > 0)) return;
     heard.current = couponCode;
     feedback("coupon");
-  }, [couponCode, hasAppliedCoupon, isQuoteLoading, quoteErrorKey, appliedCouponDiscount]);
+  }, [couponCode, hasAppliedCoupon, isQuoteLoading, quoteErrorKey]);
 
   return (
     <CheckoutFocusSection id="checkout-coupon" className="space-y-3">
@@ -75,6 +71,7 @@ const CheckoutCoupon = ({
       </Shake>
       <div className="flex flex-wrap gap-2">
         <Button
+          type="button"
           onClick={handleApply}
           disabled={isDisabled}
           isLoading={isQuoteLoading}
@@ -82,7 +79,7 @@ const CheckoutCoupon = ({
           {t("checkout.applyCoupon")}
         </Button>
         {couponCode ? (
-          <Button variant="ghost" onClick={handleClear}>
+          <Button type="button" variant="ghost" onClick={handleClear}>
             {t("checkout.clearCoupon")}
           </Button>
         ) : null}

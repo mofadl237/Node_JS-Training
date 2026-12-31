@@ -5,10 +5,11 @@ import { animate } from "motion/react";
 
 interface IFlyOptions {
   source: HTMLElement;
+  onStart?: () => void;
   onArrive?: () => void;
 }
 
-const FLIGHT_MS = 700;
+const FLIGHT_MS = 460;
 
 const findCartTarget = (): HTMLElement | null => {
   const candidates = document.querySelectorAll<HTMLElement>("[data-cart-target]");
@@ -24,7 +25,7 @@ const findCartTarget = (): HTMLElement | null => {
 // use different easings) + scale down + fade. Without a visible target or under
 // prefers-reduced-motion it calls onArrive() immediately with no animation.
 export const useFlyToCart = (): ((options: IFlyOptions) => void) =>
-  useCallback(({ source, onArrive }: IFlyOptions) => {
+  useCallback(({ source, onStart, onArrive }: IFlyOptions) => {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const target = findCartTarget();
 
@@ -62,6 +63,7 @@ export const useFlyToCart = (): ((options: IFlyOptions) => void) =>
       onArrive?.();
     };
 
+    onStart?.();
     animate(
       clone,
       { x: [0, targetX], y: [0, targetY * 0.4, targetY], scale: [1, 0.9, 0.3], opacity: [1, 1, 0] },

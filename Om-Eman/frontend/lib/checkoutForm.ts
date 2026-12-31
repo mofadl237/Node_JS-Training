@@ -44,6 +44,7 @@ export const toCheckoutPayload = (
     ...(firstName ? { firstName } : {}),
     ...(lastName ? { lastName } : {}),
     ...(email ? { email } : {}),
+    ...(form.marketingConsent ? { marketingConsent: true } : {}),
     recipientName: form.recipientName,
     address: {
       governorate: form.address.governorate,

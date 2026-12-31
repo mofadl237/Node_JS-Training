@@ -11,7 +11,7 @@ import RegisterFields from "@/components/ECommerce/Account/RegisterFields";
 import { useCustomerAuth } from "@/hooks/useCustomerAuth";
 import { registerCustomerSchema, type TRegisterCustomerForm } from "@/validation/customerAuth";
 
-const defaultValues: TRegisterCustomerForm = { email: "", password: "" };
+const defaultValues: TRegisterCustomerForm = { email: "", password: "", marketingConsent: true };
 
 const parseToken = (link: string): string | null =>
   new URLSearchParams(link.split("?")[1] ?? "").get("token");

@@ -33,6 +33,7 @@ const checkoutFieldsSchema = z.object({
   firstName: z.string().trim().max(60).optional(),
   lastName: z.string().trim().max(60).optional(),
   email: z.string().trim().email().toLowerCase().optional(),
+  marketingConsent: z.boolean().optional(),
   recipientName: z.string().trim().min(2).max(120),
   address: checkoutAddressSchema,
   items: z.array(checkoutItemSchema).min(1).max(50),
