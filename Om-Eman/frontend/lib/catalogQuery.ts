@@ -1,5 +1,5 @@
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const PAGE_SIZE = 12;
+const PAGE_SIZE = 8;
 
 export type TCatalogSort = "newest" | "price_asc" | "price_desc" | "name";
 
