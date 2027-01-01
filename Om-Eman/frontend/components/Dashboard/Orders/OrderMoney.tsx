@@ -1,3 +1,5 @@
+import { formatPriceAmount } from "@/lib/price";
+
 interface IProps {
   amount: string | null;
   currency: string;
@@ -5,6 +7,6 @@ interface IProps {
 }
 
 const OrderMoney = ({ amount, currency, fallback }: IProps) =>
-  amount === null ? (fallback ?? null) : <><bdi dir="ltr">{amount}</bdi> {currency}</>;
+  amount === null ? (fallback ?? null) : <><bdi dir="ltr">{formatPriceAmount(amount)}</bdi> {currency}</>;
 
 export default OrderMoney;

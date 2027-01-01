@@ -8,12 +8,12 @@ import { getFeaturedProducts, getStoreProducts } from "@/lib/server/storeQueries
 import { FeaturedGrid } from "./FeaturedGrid";
 import StoreCarousel from "./StoreCarousel";
 
-const PAGE_SIZE = 3;
+const PAGE_SIZE = 6;
 
 export const FeaturedSection = async () => {
   const [featured, latest, locale, t] = await Promise.all([
     getFeaturedProducts(),
-    getStoreProducts({ sort: "newest", page: 1 }, 12),
+    getStoreProducts({ sort: "newest", page: 1 }, 6),
     getLocale(),
     getTranslations("home.featured"),
   ]);
@@ -27,7 +27,7 @@ export const FeaturedSection = async () => {
   }
 
   const items = [...(featured.ok ? featured.data : []), ...(latest.ok ? latest.data : [])];
-  const products = [...new Map(items.map((item) => [item.id, item])).values()].slice(0, 12);
+  const products = [...new Map(items.map((item) => [item.id, item])).values()].slice(0, 6);
   if (products.length === 0) {
     return (
       <section className="mx-auto max-w-6xl px-4">

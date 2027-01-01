@@ -51,7 +51,7 @@ export const getStoreBanners = async (): Promise<TStoreResult<IStoreBanner[]>> =
 export const getFeaturedProducts = async (): Promise<TStoreResult<IStoreProductCard[]>> => {
   "use cache";
   cacheTag("store-products");
-  const result = await storeFetch<IStoreProductCard[]>("store/products?featured=true&limit=8&sort=newest");
+  const result = await storeFetch<IStoreProductCard[]>("store/products?featured=true&limit=6&sort=newest");
   if (result.ok) {
     cacheLife("minutes");
   } else {

@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import type { IInvoiceLine } from "@/interface";
 import type { TLocale } from "@/lib/locale";
 import { pickLocalized } from "@/lib/localized";
+import { formatPriceAmount } from "@/lib/price";
 import styles from "./InvoicePrint.module.css";
 
 interface IProps {
@@ -48,10 +49,10 @@ const InvoicePrintLines = async ({ locale, lines, isVoid }: IProps) => {
                     {pickLocalized(locale, line.descriptionAr, line.descriptionEn) ?? line.descriptionAr}
                     <span className="block text-xs font-normal"><bdi dir="ltr">{line.sku}</bdi></span>
                   </th>
-                  <td><bdi dir="ltr">{line.quantity}</bdi></td>
-                  <td><bdi dir="ltr">{line.unitPrice}</bdi></td>
-                  <td><bdi dir="ltr">{line.discountAmount}</bdi></td>
-                  <td><bdi dir="ltr">{line.lineTotal}</bdi></td>
+                  <td><bdi dir="ltr">{formatPriceAmount(line.quantity)}</bdi></td>
+                  <td><bdi dir="ltr">{formatPriceAmount(line.unitPrice)}</bdi></td>
+                  <td><bdi dir="ltr">{formatPriceAmount(line.discountAmount)}</bdi></td>
+                  <td><bdi dir="ltr">{formatPriceAmount(line.lineTotal)}</bdi></td>
                 </tr>
               ))}
             </tbody>

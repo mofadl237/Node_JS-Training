@@ -15,6 +15,9 @@ export const useCartBadge = (): IUseCartBadgeResult => {
   const { data, isError } = useGetCartByTokenQuery(token ?? "", {
     skip: token === undefined,
   });
+  if (token === undefined) {
+    return { itemsCount: 0, isEmpty: true, isReady: true, hasError: false };
+  }
   const itemsCount = data?.itemsCount ?? 0;
 
   return {

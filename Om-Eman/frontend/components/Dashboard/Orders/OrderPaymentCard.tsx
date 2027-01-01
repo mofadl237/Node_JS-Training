@@ -8,6 +8,7 @@ import type { TLocale } from "@/lib/locale";
 import type { IOrderSuccessAction } from "@/lib/orderMutationContext";
 import { paymentReviewAnchor } from "@/lib/paymentReviewAnchor";
 import { buildPaymentReviewRules } from "@/lib/paymentReviewRules";
+import { formatPriceAmount } from "@/lib/price";
 import { adminPaymentProofUrlSchema } from "@/validation/adminPaymentProof";
 import PaymentProofViewer from "./Actions/PaymentProofViewer";
 import PaymentReviewActions from "./Actions/PaymentReviewActions";
@@ -39,7 +40,7 @@ const OrderPaymentCard = async ({ locale, role, orderStatus, payment, channel, m
         <PaymentStatusBadge animateChanges status={payment.status} label={t(`track.paymentStatus.${payment.status}`)} />
       </div>
       <p className="font-display text-lg text-ink">
-        {payment.amount} {t("common.currencyEgp")}
+        {formatPriceAmount(payment.amount)} {t("common.currencyEgp")}
       </p>
       {payment.method === "ONLINE_TRANSFER" && channel ? (
         <p className="text-ink-soft">{methodLabel ? `${methodLabel} · ` : ""}{t(`onlinePayment.channels.${channel}`)}</p>

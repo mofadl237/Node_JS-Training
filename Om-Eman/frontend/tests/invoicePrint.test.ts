@@ -62,7 +62,7 @@ describe("G4 print preview", () => {
     expect(html).toContain("Sample item");
     expect(html).toContain("Example business");
     expect(html).toContain("Sample customer");
-    expect(html).toContain("116.2500");
+    expect(html).toContain("116.25");
     expect(html).toContain("Print invoice");
     expect(html).not.toContain("VOID — canceled invoice");
   });

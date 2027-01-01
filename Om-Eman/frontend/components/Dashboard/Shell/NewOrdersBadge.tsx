@@ -12,18 +12,21 @@ const playOrderAlert = () => {
     const ctx = new AudioCtx();
     const start = ctx.currentTime + 0.01;
     [880, 1174.66, 1567.98].forEach((hz, i) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "triangle";
-      osc.frequency.setValueAtTime(hz, start + i * 0.13);
-      gain.gain.setValueAtTime(0.0001, start + i * 0.13);
-      gain.gain.exponentialRampToValueAtTime(0.6, start + i * 0.13 + 0.015);
-      gain.gain.exponentialRampToValueAtTime(0.0001, start + i * 0.13 + 0.42);
-      osc.connect(gain).connect(ctx.destination);
-      osc.start(start + i * 0.13);
-      osc.stop(start + i * 0.13 + 0.43);
+      for (let repeat = 0; repeat < 3; repeat++) {
+        const at = start + i * 0.13 + repeat * 0.55;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(hz, at);
+        gain.gain.setValueAtTime(0.0001, at);
+        gain.gain.exponentialRampToValueAtTime(0.6, at + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.42);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(at);
+        osc.stop(at + 0.43);
+      }
     });
-    window.setTimeout(() => { void ctx.close().catch(() => undefined); }, 1800);
+    window.setTimeout(() => { void ctx.close().catch(() => undefined); }, 3000);
   } catch {
     return;
   }

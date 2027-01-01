@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import type { IInvoiceLine } from "@/interface";
 import type { TLocale } from "@/lib/locale";
 import { pickLocalized } from "@/lib/localized";
+import { formatPriceAmount } from "@/lib/price";
 import OrderDetailFields from "../OrderDetailFields";
 import OrderMoney from "../OrderMoney";
 
@@ -31,7 +32,7 @@ const InvoiceLines = async ({ locale, lines }: IProps) => {
                 {t("dashboard.orders.items.sku")}: <bdi dir="ltr">{line.sku}</bdi>
               </p>
               <OrderDetailFields className="lg:grid-cols-3" fields={[
-                { label: t("dashboard.orders.invoice.lineQuantity"), value: line.quantity, dir: "ltr" },
+                { label: t("dashboard.orders.invoice.lineQuantity"), value: formatPriceAmount(line.quantity), dir: "ltr" },
                 { label: t("dashboard.orders.invoice.lineUnitPrice"), value: money(line.unitPrice) },
                 { label: t("dashboard.orders.invoice.discount"), value: money(line.discountAmount) },
                 { label: t("dashboard.orders.invoice.lineTotal"), value: money(line.lineTotal) },

@@ -2,8 +2,8 @@ import { Skeleton } from "@/components/ui/Skeleton";
 
 export const FeaturedSkeleton = () => (
   <div className="mx-auto max-w-6xl px-4">
-    <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-      {Array.from({ length: 4 }).map((_, index) => (
+    <div className="grid grid-cols-1 gap-3 md:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+      {Array.from({ length: 6 }).map((_, index) => (
         <div key={index} className="overflow-hidden rounded-lg bg-surface shadow-rest">
           <Skeleton className="aspect-square w-full rounded-none" />
           <div className="space-y-2 p-3">
